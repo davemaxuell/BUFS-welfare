@@ -114,6 +114,9 @@ These things were found on the way. They were so in the old structure, and the r
 - **An open page can hold the server when it stops.** The server waits for a running question, or for a second Ctrl+C.
 - **`POST /api/messages` has no size limit** before its body is read. `POST /api/portal` has one.
 - **browser-use sends usage data** unless `ANONYMIZED_TELEMETRY=false` stands in the environment.
+- **The AI's own Python can read files of this computer**, also `.env` and the saved chats. Its browser can open addresses inside the local network. [Host the service](../../how-to/host.md#before-you-invite-students) says what to separate before students use the app, and [the web tools](../../../app/tools/web_tools/README.md) explain the second point.
+- **The notice labels for one student are paid**, and they do not count towards the limit of $1 a day. See [Settings and limits](../../architecture/settings-and-limits.md).
+- Smaller points. `/static/index.html` gives the page without its content policy, and `/` gives it with the policy. The program `docker` starts with the whole environment of the server, but the container does not get it. The images begin with `python:3.12-slim-trixie`, and what this name stands for changes with time. Two tests are skipped, because the package `pypdf` is only in the image.
 - Unused parts were kept: `app/features/student_portal/container/dom/sso_entry.js`, `app/frontend/assets/bufs-logo.svg`, and rules for `#recent-drawer` in `app/frontend/styles/app.css`.
 
 ## What is left
