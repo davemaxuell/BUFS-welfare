@@ -1,6 +1,8 @@
-# Block 2C.3b · Following a lead
+# Following a lead
 
-20 December 2026 · [Run data and citations](../output/research-evaluation.json) · [Earlier baseline](search-evaluation.md)
+Formerly Block 2C.3b.
+
+20 December 2026 · [Run data and citations](../../../evaluation/recordings/output/research-evaluation.json) · [Earlier baseline](search-evaluation.md)
 
 **Gemini followed leads and recovered from empty searches. It still stopped with a requested file missing.**
 
@@ -23,10 +25,10 @@ Four live runs used two synthetic questions with local Chrome, scope checks and 
 
 ## Block 2C.3c · Offline follow-up
 
-In [scripted Chrome tests](../playground/test_reader_integration.py), a direct lookup finished after one read. A manual for universities left the student guide request open through another search. The server labeled the reply partial even when the agent also reported success. Live Gemini behavior after this change remains untested.
+In [scripted Chrome tests](../../../tests/integration/test_reader_integration.py), a direct lookup finished after one read. A manual for universities left the student guide request open through another search. The server labeled the reply partial even when the agent also reported success. Live Gemini behavior after this change remains untested.
 
 ## Block 3A · Evidence assessment
 
 In offline tests, an early answer cited a nonexistent read. With steps left, the same scripted agent read a corrected notice and answered. A repeated unsupported claim or a last-step guess gave a partial reply with the guess withheld.
 
-We replayed the 17 saved work-study reads with the manual explicitly marked as a mismatch. Citing a different page of that PDF initially bypassed the check. After [the fix](../playground/test_evidence.py), all three citation combinations kept the application route and notice supported and the student guide open. This tests the server's handling of a known mismatch. Live Gemini judgment remains untested.
+We replayed the 17 saved work-study reads with the manual explicitly marked as a mismatch. Citing a different page of that PDF initially bypassed the check. After [the fix](../../../tests/research/test_evidence.py), all three citation combinations kept the application route and notice supported and the student guide open. This tests the server's handling of a known mismatch. Live Gemini judgment remains untested.

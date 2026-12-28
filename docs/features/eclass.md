@@ -1,6 +1,21 @@
-# e-Class helper
+# e-Class
 
 A student signs in to [e-Class](https://eclass.bufs.ac.kr/) once, inside the chat. They see what is due, what they can still save, what they missed and what each class announced. Then they can ask about anything that e-Class holds for their classes: the course plan, a file, a board, a message, a score. The app only reads. It never does coursework, plays a video or changes anything on e-Class.
+
+## At a glance
+
+| | |
+| --- | --- |
+| Purpose | Show a student what their classes ask of them, and answer questions about those classes. |
+| Entry points | `POST /api/portal` with the operations `start_eclass`, `eclass`, and `eclass_notes`. `app/main.py` passes them to `COMMANDS` in `app/features/eclass/commands.py`.<br>`/api/portal/display`, the picture of the sign-in page, served by `app/core/browser/viewer.py`. |
+| Source files | On the server:<br>`app/features/eclass/flow.py` holds the steps of the card.<br>`app/features/eclass/bridge.py` is the server's side of the container.<br>`app/features/eclass/board.py` sorts everything by e-Class's own dates.<br>`app/features/eclass/dates.py` reads the days, hours, and numbers in a text, and finds those in an answer that no line states.<br>`app/features/eclass/rooms.py` and `app/features/eclass/words.py` turn the facts into lines that a reply can cite, in Korean and English.<br>`app/features/eclass/papers.py` opens what a line leads to, and turns a file or a picture into lines.<br>`app/features/eclass/hiding.py` decides what Gemini never reads.<br>`app/features/eclass/assistant.py` holds the prompts and Gemini's work on notices and questions.<br>`app/features/eclass/demo.py` is a fictional student.<br>In the container:<br>`app/features/eclass/container/window.py`, `app/features/eclass/container/worker.py`, and `app/features/eclass/container/policy.json` show the sign-in page, close the browser, and then read.<br>`app/features/eclass/container/site.py` reads what the overview needs and turns e-Class's replies into plain facts.<br>`app/features/eclass/container/inside.py` reads what only a question needs.<br>`app/features/eclass/container/markup.py` turns a text on e-Class into plain words with its files.<br>`app/features/eclass/container/own.py` finds the student's name, number, and email in a text.<br>`app/features/eclass/container/shapes.py` holds the only facts that can leave the container. Both sides check them. |
+| Frontend files | `app/frontend/features/eclass/eclass.js` and `app/frontend/features/eclass/eclass.css`.<br>`app/frontend/components/sign_in/private-card.js` runs the steps that this card shares with the library card. |
+| Dependencies | `app/core/sessions/`, `app/core/browser/`, and `app/core/ai/private_gemini.py`.<br>`app/tools/document_lines.py` and `app/tools/document_reader/` for files and pictures, and `app/tools/public_sites/syllabus.py` for the school's course plans.<br>`eclass.bufs.ac.kr`, `canvas.bufs.ac.kr`, `commons.bufs.ac.kr`, `sugang.bufs.ac.kr`, Gemini, and Docker. |
+| Configuration | `GOOGLE_API_KEY`, or `GEMINI_API_KEY` when the first is missing.<br>`--portal-demo` or `BUFS_PORTAL_DEMO=1` uses the fictional student. Gemini still costs money then.<br>The image name in `app/features/eclass/bridge.py`, and the image itself in `infrastructure/docker/eclass/Dockerfile`.<br>Limits for one question in `app/features/eclass/assistant.py` and `app/features/eclass/papers.py`, for one list in `app/features/eclass/container/site.py`, and for one session in `app/core/sessions/connections.py`. |
+| Tests | `tests/features/eclass/`. Only `test_eclass_window.py` there needs Chrome.<br>`tests/e2e/eclass/test_eclass_ui.py` needs Chrome.<br>No test starts the real e-Class image, so none needs Docker.<br>Every student, class, and message in the tests is fictional. |
+| Extension points | For another kind of fact, add its address to `ADDRESSES` in `app/features/eclass/container/site.py`, its shape in `app/features/eclass/container/shapes.py`, and its room in `app/features/eclass/rooms.py`. Read [what reading leaves behind](#what-reading-leaves-behind-on-e-class) first.<br>After a change in the container, [raise the tag of the image](../how-to/change-a-container.md).<br>To hide something else, see [Hide personal data](../how-to/hide-personal-data.md). |
+
+The sign-in itself works as in [the private browser](../architecture/private-browser.md). A visit has the same time limits as the other cards. It ends after 15 minutes without use or after one hour, and the student has five minutes to sign in.
 
 ## What the student gets
 
@@ -26,7 +41,7 @@ On the student portal, the agent has to move through menus in a browser. e-Class
 - **One reading covers every class.** e-Class itself shows at most five items per class in its to-do list, and leaves out training that runs outside a semester. Mandatory training is often outside a semester.
 - **One reading takes seconds.** For a real account with 20 classes, the card stood about ten seconds after the sign-in. Each kind of list has its own line of three requests, so that one slow address cannot hold up the others.
 
-e-Class gives at most 50 rows at a time, whatever the address asks for. Only the `Link` header of a reply names the next page, so `window.py` follows that header, and only its page name. Some lists, such as the student's submissions, ignore a page number that the app makes up. They would give the same rows again.
+e-Class gives at most 50 rows at a time, whatever the address asks for. Only the `Link` header of a reply names the next page, so `app/features/eclass/container/window.py` follows that header, and takes only the page name from it. Some lists, such as the student's submissions, ignore a page number that the app makes up. They would give the same rows again.
 
 ## What reading leaves behind on e-Class
 
@@ -59,11 +74,11 @@ Gemini never sees an address and cannot give one. It names a line, and the app k
 
 ### The course plan
 
-The **수업계획서** page of a class is usually only a button. The button leads to the school's own plan at `sugang.bufs.ac.kr`, which is public and draws the plan as a picture in a viewer. `syllabus_site.py` reads the data behind that picture and labels it the way the form does. The professor's phone number and email are left out.
+The **수업계획서** page of a class is usually only a button. The button leads to the school's own plan at `sugang.bufs.ac.kr`, which is public and draws the plan as a picture in a viewer. `app/tools/public_sites/syllabus.py` reads the data behind that picture and labels it the way the form does. The professor's phone number and email are left out.
 
 The same reader works for a plan link that a student pastes into the chat. That needs no sign-in.
 
-The app reads the plans of all classes right after the sign-in, because some days stand nowhere else. On the real account, the plan of one class named two events that everyone has to attend, and no notice did. The school has two forms for a plan. Practical classes use other fields for their weeks and their exam, and `syllabus_site.py` reads both.
+The app reads the plans of all classes right after the sign-in, because some days stand nowhere else. On the real account, the plan of one class named two events that everyone has to attend, and no notice did. The school has two forms for a plan. Practical classes use other fields for their weeks and their exam, and the same module reads both.
 
 ### Files and messages that no lesson shows
 
@@ -103,7 +118,7 @@ A question asked more than five minutes after the last reading reads e-Class aga
 
 ## Dates
 
-`dates.py` reads how a text writes its days and hours, such as `10. 20.(화) ~ 22.(목)`, `11/17~18`, `June 12` or `오후 2시 반`. A day counts only as a whole. When a notice names April 20 and May 13, an answer with April 13 is refused, although both numbers stand in the notice. A year that stands beside a day has to be the right one.
+`app/features/eclass/dates.py` reads how a text writes its days and hours, such as `10. 20.(화) ~ 22.(목)`, `11/17~18`, `June 12` or `오후 2시 반`. A day counts only as a whole. When a notice names April 20 and May 13, an answer with April 13 is refused, although both numbers stand in the notice. A year that stands beside a day has to be the right one.
 
 Some writing can be read in two ways. "1. 10월 20일까지" is the first item of a list and not January 10. On the page every way to read it counts, because a refused right answer hides a deadline and a second request to Gemini still looks at what passes. In an answer, only what can be nothing but a day or a time has to stand on the page.
 
@@ -123,8 +138,8 @@ Five kinds of items are not in the list: documents, pages and links in a lesson,
 
 ## Privacy
 
-- The student types the password on the real e-Class page inside a disposable container. The server passes on the picture and the keys, and does not store them.
-- The container's browser reaches only `eclass.bufs.ac.kr` and `canvas.bufs.ac.kr`. It can send nothing to Canvas except the sign-in, and only to the addresses that `window.py` lists for it. The picture stops as soon as the browser leaves the sign-in page.
+- The student types the password on the real e-Class page inside a container that is destroyed afterwards. The server passes on the picture and the keys, and does not store them.
+- The container's browser reaches only `eclass.bufs.ac.kr` and `canvas.bufs.ac.kr`. It can send nothing to Canvas except the sign-in, and only to the addresses that `app/features/eclass/container/window.py` lists for it. The picture stops as soon as the browser leaves the sign-in page.
 - The **일반로그인** button at the bottom of the sign-in page does nothing here. It leads to a second form for accounts that do not belong to students. The window knows the sign-in page by its address. If e-Class shows the form at another address after a wrong password, the button ends the visit with a message.
 - The container replaces the student's name, student number and email with `[본인]` in every text that it sends out. It finds them in the forms that the points below describe. The server never learns the name.
 - A file or a picture leaves the container unchanged. The server reads it in memory and does not store it. The text of the file, and the question itself, go back into the container for the same replacement before Gemini gets them.
@@ -132,12 +147,12 @@ Five kinds of items are not in the list: documents, pages and links in a lesson,
 - A name in Latin letters is replaced in any order, with or without its accents, joined as in `FinalMinaTest.pdf`, and in syllables such as `Kim Min-ji` for KIM MINJI. Three parts of it that stand together always count. Two parts count when they have six letters or when both have their capital. So `hoa nguyen` is replaced for NGUYEN THI HOA, and `do an` stays for DO VAN AN. The full name counts in small letters too, unless it is short and joined into one word, as in `like` for LI KE.
 - One part alone stays, such as a given name without the family name, because many of them are ordinary words. A name of one word that e-Class shows beside the full name counts only with its capital. An initial, as in `Nguyen T. Hoa`, is not recognised, and neither is a second name that e-Class shows in brackets behind the first. In the classes seen so far, only student numbers stand there. The card says before sign-in that a name written differently stays visible.
 - Right after sign-in, Gemini gets up to 24 of the newest notices and those parts of the course plans that write a date. For a question, it gets the question, the lines it asked for and the files it opened. The card says this before sign-in.
-- `hiding.py` replaces links, emails, phone numbers and numbers of seven or more digits before a request to Gemini. This covers the question, earlier questions and everything that was read. Dates stay. The student sees the originals below the answer.
-- `hiding.py` also replaces the names of other students who wrote a post, share a team or are in a message thread with the student, with or without the spaces in them. A name of two syllables is replaced only where it stands alone. Gemini reads `[이름 A]`, and the student reads the name. The professors of the student's own classes keep their names. e-Class does not mark a professor of an earlier class, so that name is replaced too. A classmate is known only after the class was read, so a name that the student types in a first question reaches Gemini.
+- `app/features/eclass/hiding.py` replaces links, emails, phone numbers and numbers of seven or more digits before a request to Gemini. This covers the question, earlier questions and everything that was read. Dates stay. The student sees the originals below the answer.
+- `app/features/eclass/hiding.py` also replaces the names of other students who wrote a post, share a team or are in a message thread with the student, with or without the spaces in them. A name of two syllables is replaced only where it stands alone. Gemini reads `[이름 A]`, and the student reads the name. The professors of the student's own classes keep their names. e-Class does not mark a professor of an earlier class, so that name is replaced too. A classmate is known only after the class was read, so a name that the student types in a first question reaches Gemini.
 - Eight digits can be a date, as in `20261130`, or a student number. They stay readable only when they are a day between a month ago and 200 days ahead.
-- `hiding.py` knows only the usual forms. It does not recognise a chat ID, a four-digit extension or an address written as `kim at bufs.ac.kr`. A name that stands only inside a notice or a file is not hidden, because nothing marks it as the name of a student.
+- `app/features/eclass/hiding.py` knows only the usual forms. It does not recognise a chat ID, a four-digit extension or an address written as `kim at bufs.ac.kr`. A name that stands only inside a notice or a file is not hidden, because nothing marks it as the name of a student.
 - Gemini gets a picture as it is. A name or a phone number that is drawn in it cannot be hidden.
-- Nothing is saved. A visit ends after 15 minutes without use or after one hour, and everything that was read is dropped. The first question is saved in the chat like any other question.
+- Nothing is saved. When a visit ends, everything that was read is dropped. The first question is saved in the chat like any other question.
 
 ## What the app does not read
 
@@ -158,25 +173,3 @@ Five kinds of items are not in the list: documents, pages and links in a lesson,
 One student account was read twice on 2026-12-25, after the last class of the semester. The sign-in, all lists of 20 classes, the inbox and the file menus worked. The marks on e-Class were compared before and after, and none had changed. The number of unread messages was the same as e-Class's own count.
 
 The account held no calendar event, no quiz, no notice for the whole school and no moved class. The code for these four is tested only with made-up data. The timetable of a running week was tested with the recorded data and an earlier clock.
-
-## Files
-
-| File in `playground/eclass` | Job |
-| --- | --- |
-| `window.py`, `worker.py`, `Dockerfile`, `policy.json` | The container. It shows the sign-in page, closes the browser and then reads. |
-| `site.py` | What the overview needs, and the way from e-Class's replies to plain facts. |
-| `inside.py` | Everything that is read only when a question needs it. |
-| `markup.py` | A text on e-Class as plain words, with the files that belong to it. |
-| `own.py` | Finds the student's name, number and email in a text, in the forms that people write. |
-| `shapes.py` | The only facts that can leave the container. Both sides check them. |
-| `bridge.py` | The server's side of the container. |
-| `board.py` | Sorts everything by e-Class's own dates. |
-| `dates.py` | Reads the days, hours and numbers in a text, and finds those in an answer that no line states. |
-| `rooms.py`, `words.py` | The same facts as lines that a reply can cite, in Korean and English. |
-| `papers.py` | Opens what a line leads to, and turns a file or a picture into lines. |
-| `hiding.py` | What Gemini never reads. |
-| `assistant.py` | Gemini's work on notices and questions. |
-| `flow.py` | The steps of the card. |
-| `demo.py` | A fictional student for `--portal-demo` and the tests. |
-
-`syllabus_site.py` in `playground` reads the school's course plan. `static/eclass.js` and `static/eclass.css` draw the card. The private channel, the sign-in display and the time limits are those of the [student portal](student-portal.md).

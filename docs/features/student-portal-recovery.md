@@ -1,6 +1,10 @@
-# Block 6J · Recovering a portal lookup
+# Recovering a portal lookup
 
-[Sign-in flow](block-6i.md) · [Access and privacy](block-6-access.md)
+Formerly Block 6J.
+
+A part of the [student portal](student-portal.md) card. It keeps a lookup alive through short disturbances, and ends it when the app can no longer be sure whose session it is.
+
+[Sign-in](student-portal-sign-in.md) · [Lookup](student-portal-lookup.md) · [Access and privacy](student-portal-privacy.md)
 
 ```mermaid
 flowchart LR
@@ -12,11 +16,14 @@ flowchart LR
     D -->|Still uncertain| E
 ```
 
-| What happened | What the assistant does |
+| What happened | What the app does |
 | --- | --- |
-| The logout control redraws | Both readers use the [same check](../playground/student_portal/records/dom/session.js). They wait up to eight times at 200 ms intervals. An identical replacement must stay in the same position in the original account area across two checks. |
-| A report times out or returns a server error | The [agent](../playground/student_portal/records/research.py) can inspect the menu afresh once per report, within the existing action and time limits. |
-| Chat loses a reply | Chat retries the same request ID once. A completed lookup returns its existing result. |
-| The connection can no longer be verified | The card explains the problem in Korean or English. Only fixed error codes cross the [reader boundary](../playground/student_portal/records/boundary.py). |
+| The logout control is missing for a moment | `app/features/student_portal/container/window.py` looks again up to eight times, 200 ms apart. The check itself is in `app/features/student_portal/container/dom/session.js`. A new control counts only when it looks the same and stands in the same position in the original account area, in two checks. |
+| A page times out or returns a server error | `app/features/student_portal/research.py` looks at the menu afresh and tries the page once more, within the same action and time limits. |
+| Gemini gives no usable reply | The app sends the same request once more. |
+| The chat loses a reply of the server | The chat sends the same message ID once more. A step that is already finished returns its first result and does not run again. |
+| The connection can no longer be verified | The card explains the problem in Korean or English. Only the fixed codes in `app/core/sessions/failures.py` can leave the container. `app/features/student_portal/container/boundary.py` enforces that. |
 
-The check establishes continuity of the original browser page. BUFS has yet to provide independent confirmation of account identity. The [web card](../playground/test_record_ui.py) and [browser](../playground/test_record_window.py) tests use fictional records.
+The check shows that the browser is still on the original page. BUFS does not confirm independently whose account it is.
+
+`tests/features/student_portal/test_record_window.py` and `tests/e2e/student_portal/test_record_ui.py` test this in Chrome with fictional records. They need no Docker.

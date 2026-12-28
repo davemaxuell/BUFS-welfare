@@ -1,6 +1,8 @@
-# Block 4G · Recovering missing information
+# Recovering missing information
 
-20 December 2026 · [4F findings](live-pilot-4f.md) · [Offline results](../output/evaluation-verification/4g-offline.json) · [Reader guide](../playground/web_tools/README.md#reading-a-panel)
+Formerly Block 4G.
+
+20 December 2026 · [4F findings](../archive/evaluation/live-pilot-4f.md) · [Offline results](../archive/evaluation/evidence/evaluation-verification/4g-offline.json) · [Reader guide](../../app/tools/web_tools/README.md#reading-a-panel)
 
 | Stage | Behavior |
 | --- | --- |

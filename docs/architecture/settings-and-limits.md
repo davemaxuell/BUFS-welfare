@@ -1,0 +1,163 @@
+# Settings and limits
+
+This page lists every option, every name that is read from the environment, and the main limits. Nearly every other limit is a constant at the top of the module that uses it.
+
+A limit stands once in the server code, in the file named here. A few have a copy in the page, and those rows name both files. To change one, follow [Change a limit](../how-to/change-a-limit.md).
+
+## Options of the server
+
+`uv run python -m app.main --help` prints them. [`app/main.py`](../../app/main.py) reads them.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--port` | `PORT`, or 7861 | The port |
+| `--public-origin` | `BUFS_PUBLIC_ORIGIN`, or none | The outside HTTPS address. With it the server listens on every network, else only on this computer. |
+| `--open` | Off | Open the page in the browser |
+| `--no-scope-check` | Off | Answer questions about anything. For development only. |
+| `--portal-demo` | On with `BUFS_PORTAL_DEMO=1` | The private cards show a made-up student |
+| `--max-seconds` | 210 | Working time for one question. The last 30 seconds are kept for the reply, or half of the time if that is less. |
+| `--max-tokens` | None | Input and output of one question |
+| `--max-usd` | None | Estimated cost of one question, with the prices in `app/core/ai/model.py` |
+| `--workers` | 2 | Questions at the same time |
+| `--queue-size` | 8 | Questions that may wait. The next one gets 429. |
+
+The limits for tokens and dollars are checked **between requests to Gemini**, so one request can go past them. With either limit set, the readers work one after another, and replies take longer. The notice service and the evaluations have limits of their own.
+
+## Environment variables
+
+### Names that the app reads
+
+They can stand in the environment or in `.env` in the project folder. The environment decides first.
+
+| Name | Read in | Meaning |
+| --- | --- | --- |
+| `GOOGLE_API_KEY` or `GEMINI_API_KEY` | `app/core/ai/private_gemini.py`, and the package browser-use for public questions, notices, and the calendar | The Gemini key. Needed. |
+| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | `app/tools/web_tools/search.py` | Both together switch the Naver search on. |
+| `NOTICES_HOME` | `app/features/notices/_state.py` | Another folder for the notices. The default is `data/notices`. |
+| `CALENDAR_HOME` | `app/features/academic_calendar/academic.py` | Another folder for the dates. The default is `data/calendar`. |
+| `PORT`, `BUFS_PUBLIC_ORIGIN`, `BUFS_PORTAL_DEMO` | `app/main.py` | See the options above. |
+
+`app/core/ai/model.py` loads `.env` when the server starts. `NOTICES_HOME` and `CALENDAR_HOME` are read through `env` in `app/config.py`, because their modules can load earlier.
+
+### Names that `start.bat` reads
+
+`start.bat` reads two of these names itself. It looks **only at the environment** and never into `.env`.
+
+| Name | What `start.bat` does with it |
+| --- | --- |
+| `BUFS_PORTAL_DEMO` | With `1` it does not build the images for the private cards. |
+| `BUFS_PUBLIC_ORIGIN` | If it is set, the server starts without `--open` and `--no-scope-check`. |
+
+So set `BUFS_PUBLIC_ORIGIN` in the environment when you host with `start.bat`. If it stands only in `.env`, the server is public but starts with `--no-scope-check`, and then it answers questions about anything.
+
+### Names for the Python of the browser agent
+
+The browser agent runs its own Python beside the server. Nobody sets these names by hand.
+
+| Name | Set by | Read in | Meaning |
+| --- | --- | --- | --- |
+| `PYTHONPATH` | `app/research/run.py`, which keeps what was there | Python | Puts `app/tools/` first, so that the agent finds the readers |
+| `BU_MODEL_CODE` | The package browser-use | `app/tools/reader_events.py` | `1` in code that the AI wrote. Only then are reads recorded. |
+| `BU_STATE_DIR` | The package browser-use | `app/tools/reader_events.py` | The folder of the record |
+| `BU_DOMAINS` | The package browser-use | `app/tools/document_reader/__init__.py` | The sites that the agent may not open |
+
+### Names outside the server
+
+| Name | Where | Meaning |
+| --- | --- | --- |
+| `ANONYMIZED_TELEMETRY` | The package browser-use reads it. The evaluations set it to `false`. The server does not set it. | `false` stops the usage data of the package. |
+| `BROWSER_USE_AUTO_LOGIN` | The package browser-use reads it. The evaluations set it to `0`. | `0` stops the package from asking for a sign-in to its own service. |
+| `LANGUAGE` | `app/core/browser/bridge.py` gives it to a container. | The language of the browser inside |
+| `DISPLAY`, `HOME`, `PYTHONDONTWRITEBYTECODE` | The Dockerfiles in `infrastructure/docker/` | The screen, the home folder, and no cached Python files in a container |
+| `X11VNC_AVOID_WINDOWS` | `app/features/student_portal/container/hands.py` gives it to the picture server. | A setting of that program |
+| `CHROME`, `STREAM_SHOTS`, `PROGRESS_SHOTS`, `INSPECTOR_SHOTS` | Some tests | The path of Chrome, and folders for screenshots |
+
+The package browser-use reads more names of its own, which start with `BROWSER_USE_` or `BU_`. The app sets none of them for the server.
+
+## Questions and chats
+
+| Limit | Value | Owner |
+| --- | --- | --- |
+| No constant | One running question for each browser, whatever `--workers` says | `Queue._available` in `app/core/queue.py` |
+| `MAX_TASK_CHARS` | 4,000 characters in a question | `app/features/chat/routes.py` |
+| `MAX_TITLE_CHARS` | 80 characters in the title of a chat | `app/features/chat/routes.py` |
+| `MAX_QUERY_CHARS` | 100 characters in a search of the chats | `app/features/chat/routes.py` |
+| `MAX_NOTICES` | 5 notices attached to a question | `app/features/chat/routes.py`, and `MAX_ATTACHED` in `app/frontend/features/chat/send.js` |
+| `DEFAULT_STEPS`, `STEPS_LIMIT` | 30 steps, at most 100 | `app/research/limits.py`, and `MAX_STEPS` in `app/frontend/features/chat/send.js` |
+| `CHATS_SHOWN` | 50 chats in the list, and every pinned one | `app/features/chat/conversations.py` |
+| `IMAGE_STORE_BYTES` | 128 MiB of saved pictures. The oldest go first. | `app/features/chat/conversations.py` |
+| `SETTLE_SECONDS` | 5 seconds for a stopped run to clean up | `app/features/chat/runs.py` |
+
+## Research
+
+| Limit | Value | Owner |
+| --- | --- | --- |
+| `GOAL_TIMEOUT` | 12 seconds for one try to understand the goal | `app/research/agents/goals.py` |
+| `AGENTS` | 8 requests to Gemini at the same time | `app/research/agents/team.py` |
+| `WAVE_SOURCES` | 8 sources between two turns of the lead agent | `app/research/agents/team.py` |
+| `HOPS` | 3 links from a search result onward | `app/research/agents/team.py` |
+| `SETTLED_GRACE` | 3 seconds for a reader that is still at work when all is settled | `app/research/agents/team.py` |
+| `BROWSER_SECONDS` | 60 seconds. With less time left, no browser agent starts. | `app/research/agents/team.py` |
+| `DELIVERY_SECONDS` | 3 seconds to check and save the reply | `app/research/agents/team.py` |
+| `MAX_IMAGES` | 6 pictures in an answer | `app/research/evidence/answer_images.py` |
+
+## Reading public pages
+
+These are in `app/tools/public_sites/sources.py`.
+
+| Limit | Value |
+| --- | --- |
+| `SHARE_CHARS`, `SHARE_TILES` | 20,000 characters and 12 picture tiles for one reader |
+| `MAX_SHARES` | 3 readers for one long source |
+| `OPEN_SECONDS`, `REQUEST_SECONDS`, `FILE_SECONDS` | 25 seconds for a source, 12 for one request, 150 for one long file |
+| `HOST_REQUESTS` | 4 requests to one site at the same time |
+| `MAX_REDIRECTS` | 5 |
+| `MAX_PAGE_BYTES`, `MAX_FILE_BYTES` | 5 MB for a page, 20 MB for a file |
+| `MAX_FILES`, `MAX_MEMBERS` | 10 attachments of a page, 5 files of a ZIP |
+| `MAX_LINKS` | 80 links of a page |
+
+The document reader has [limits of its own](../../app/tools/document_reader/README.md#know-the-limits), and so does the [image reader](../../app/tools/vision_reader/README.md#know-the-limits).
+
+## Notices
+
+| Limit | Value | Owner |
+| --- | --- | --- |
+| `PLACES` | 10 shown and 15 kept for www.bufs.ac.kr, 5 and 8 for the library | `app/features/notices/_state.py` |
+| `LOOKBACK` | A post older than 30 days is never new | `app/features/notices/_state.py` |
+| `UNDATED_DAYS` | A notice without a deadline closes after 45 days | `app/features/notices/_state.py`, and `UNDATED` in `app/frontend/features/home/closing-soon.js` |
+| `DAILY_BUDGET_USD` | $1.00 a day in Korea for reading and rating new notices. The labels for one student (`_match.py`) are paid too and do not count. | `app/features/notices/_state.py` |
+| `TICK_EVERY` | 10 minutes | `app/features/notices/_keeper.py` |
+| `READ_BOARD_EVERY`, `READ_BOARD_MAX` | Each board every hour. After failures the wait doubles, up to 6 hours. | `app/features/notices/_keeper.py` |
+| `WATCH_SHOWN_EVERY`, `WATCH_STANDBY_EVERY` | 2 hours for a shown notice, 6 for one that stands by | `app/features/notices/_keeper.py` |
+| `MAX_PAGES` | 3 pages of a list in one round | `app/features/notices/_keeper.py` |
+| `JUDGES_AT_ONCE` | 4 notices judged at the same time | `app/features/notices/_keeper.py` |
+| `SECONDS`, `REMEMBERED` | 40 seconds to match notices with a profile, 500 sets of details kept in memory | `app/features/notices/_match.py` |
+
+## Calendar
+
+| Limit | Value | Owner |
+| --- | --- | --- |
+| `RUN_SECONDS` | 300 seconds for one update of the academic dates | `app/features/academic_calendar/academic.py` |
+| `MAX_REQUESTS`, `MAX_TOOL_CALLS` | 10 requests to Gemini and 12 uses of a tool in one update | `app/features/academic_calendar/academic.py` |
+| `STALE` | The public holidays are read again after one day | `app/features/academic_calendar/holidays.py` |
+
+## Private cards
+
+| Limit | Value | Owner |
+| --- | --- | --- |
+| `PENDING_SECONDS` | 180 seconds to begin after a card was opened | `app/core/sessions/connections.py` |
+| `SIGN_IN_SECONDS` | 300 seconds to sign in | `app/core/sessions/visit.py` |
+| `IDLE_SECONDS`, `MAX_SECONDS` | 15 minutes without use, one hour in all. See below. | `app/core/sessions/connections.py` |
+| `MAX_CONNECTIONS` | 128 sessions at the same time | `app/core/sessions/connections.py` |
+| `MAX_TURNS`, `MAX_RECORD_TURNS` | 60 questions about a timetable, 200 steps of the other cards | `app/core/sessions/connections.py` |
+| `MAX_BODY` | 64 KiB for one command | `app/core/sessions/api.py` |
+| `MAX_ROWS`, `MAX_EVIDENCE` | 80 lines and 12,000 characters of evidence for one portal lookup | `app/features/student_portal/research.py` |
+| `Limits`, `FORM_LIMITS` | 30 actions and 170 seconds for a portal lookup, 120 actions for help with a form | `app/features/student_portal/research.py` |
+| `LIMITS` | 200 actions and 280 seconds for a look through several portal pages | `app/features/student_portal/overview.py` |
+| `QUESTION_SECONDS` | 110 seconds for one question about e-Class | `app/features/eclass/assistant.py` |
+| `TURN_SECONDS` | 30 seconds for one request to Gemini from a private card | `app/core/ai/private_gemini.py` |
+| `MAX_NOTES` | 24 e-Class notices summed up after the sign-in | `app/features/eclass/assistant.py` |
+
+**The page keeps its own copy of the 15 minutes.** The copies are in `app/frontend/components/sign_in/private-card.js`, `app/frontend/features/student_portal/student-records.js` and `app/frontend/features/timetable/timetable.js`. They are the time that the page counts before the server has told it the real rest. The texts of the e-Class and library cards name 15 minutes too, in `app/frontend/features/eclass/eclass.js` and `app/frontend/features/library/my-library.js`. Change both sides together.
+
+`MAX_SECONDS` has a copy as well. Each Dockerfile of a card ends its container after `3600s`.

@@ -1,21 +1,25 @@
 # Student portal · Access and privacy
 
-[Block 6](block-6.md) · [Student portal](https://m.bufs.ac.kr/Default.aspx) · [Portal review](student-portal.md)
+How the [student portal](student-portal.md) card protects a student's sign-in and records, and what has to happen before real students use it. [Hide personal data](../how-to/hide-personal-data.md) says how to change what is hidden.
+
+[Access list](student-portal-access.md) · [Portal review](student-portal-menus.md) · [The private browser](../architecture/private-browser.md)
 
 ## Web service
 
-- The [chat server](../playground/server.py) saves the first question in the public conversation and sends it to Gemini. Keep identifiers and credentials out of chat.
-- The student controls the BUFS page through a [private display](../playground/student_portal/records/viewer.py). The server relays its binary stream, including input, and the files that the student attaches or saves. Trust in the host and its administrators is required. The app has no credential form, vault or session recording.
-- [Each container](../playground/student_portal/records/Dockerfile) runs one browser with a temporary profile in memory. It has no host mounts, published display ports or public debugging URL. The [Playwright profile](https://playwright.dev/python/docs/docker) supports Chromium sandboxing.
-- The display checks the browser cookie, origin, tab secret and active step. A second viewer is rejected. The [agent](block-6i.md) gets only status during sign-in. After confirmation Gemini can receive the text of the approved pages it opens, with [identity and contact details hidden](../playground/student_portal/records/view.py).
-- One press on an approved [Open page](portal-access.md) allows one request to that same page. On an application page the agent's presses can only load a list. Only the student can save or send, by a press in the [window](portal-access.md#filling-in-a-form-together). Message boxes are read, and every confirmation question that the agent meets is answered no. The [print reader](../playground/student_portal/records/dom/printed.js) reads the words of every sheet or reports that it could not. It sends no images.
-- [Private state](../playground/student_portal/sessions.py) expires after 15 minutes idle or one hour total. Sign-in has a five-minute deadline. Disconnect ends the browser session and cannot retract earlier model requests.
+- **The first question is saved, and nothing else.** `app/features/chat/routes.py` saves the first question in the chat and sends it to Gemini. Students must keep identifiers and passwords out of it. What follows in the card stays in memory only.
+- **The student uses the BUFS page through a picture.** `app/core/browser/viewer.py` relays the picture and the student's keys. `app/features/student_portal/routes.py` relays the files that the student attaches or saves. So students have to trust the host and its administrators. The app has no form for a password, no store for one, and records no session.
+- **Each student gets one container.** `app/core/browser/bridge.py` starts it and ends it. The browser keeps its profile in memory. The container has no folder of the host, no open port, and no address for debugging. The [Playwright profile](https://playwright.dev/python/docs/docker) lets Chromium keep its own sandbox.
+- **Only the student's tab gets the picture.** The server checks the browser cookie, the origin, a secret that only the tab holds, and the current step. There is one line for the picture at a time. A new line from the same tab replaces the old one, so a page that lost its connection can come back.
+- **During sign-in the agent gets only the status.** After it, Gemini can get the text of the approved pages that it opens. `app/features/student_portal/container/view.py` first hides the student's name and number, the captions of personal details, and accounts. `app/core/personal_data.py` hides e-mail addresses, phone numbers, and long numbers.
+- **The agent cannot send a form.** One press on an approved [Open page](student-portal-access.md) allows one request to that same page. On an application page its presses can only load a list. Only the student saves or sends, by a press in the [window](student-portal-access.md#filling-in-a-form-together). The app reads message boxes and answers every confirmation question that the agent meets with no.
+- **A printed document is read as words.** `app/features/student_portal/container/dom/printed.js` reads every sheet or reports that it could not. It sends no pictures.
+- **Everything ends by itself.** `app/core/sessions/connections.py` ends a session after 15 minutes without use or one hour in all. The student has five minutes to sign in. **Disconnect** ends the browser at once. It cannot take back what Gemini already got.
 
 ## Institutional integration
 
 The [BUFS student guide](https://oiaglobal.bufs.ac.kr/it) explains portal use. A university-supported connection and test environment have yet to be confirmed.
 
-The web service uses no BUFS API. The sign-in check establishes continuity of the portal session. Independent student identity verification is pending.
+The app uses no BUFS API. The sign-in check establishes continuity of the portal session. Independent student identity verification is pending.
 
 If BUFS supports OAuth, use [authorization code with PKCE](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1). An [ordinary portal tab](https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy) cannot grant access by itself.
 
@@ -29,6 +33,10 @@ If BUFS supports OAuth, use [authorization code with PKCE](https://www.rfc-edito
 
 ## Before a student trial with real records
 
-- Compare an authorized student's selected report, visible rows and answer against the live portal. Verify the account and the allowed read scope independently before any multi-user rollout.
+- With an authorized student, compare the selected report, the visible rows, and the answer with the live portal. Verify the account and the allowed read scope independently before any multi-user rollout.
 - Isolate the public Python worker from the reader and its session. Test a malicious page requesting records, two students on one device, wrong destinations, repeated callbacks and disconnect during lookup. Enforce [expiry on the server](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#session-expiration).
 - Put unique fake values in both login fields and unapproved rows. Check Gemini requests for those values. Check all personal data against SQLite, browser storage, [logs](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude), history, traces and image previews for leaks.
+
+## Tests
+
+`tests/features/student_portal/test_portal_view.py` checks what is hidden. It needs neither Chrome nor Docker. `tests/integration/test_portal_container.py` checks the real container and needs both. All students and records in the tests are fictional.

@@ -1,0 +1,192 @@
+# Saved data
+
+Everything that the server keeps is in the folder `data/` of the project. It holds one SQLite database and a few JSON files. Git ignores the folder.
+
+## Files of the server
+
+| File | What it holds | Owner | If it is missing |
+| --- | --- | --- | --- |
+| `data/conversations.sqlite3` | Chats, pictures of answers, and profiles, in SQLite | `app/core/database.py` opens it. `app/features/chat/conversations.py` and `app/features/profile/store.py` own the tables. | The server makes an empty one. All chats and profiles are gone. |
+| `data/conversations.sqlite3-wal` | The latest changes to the database, while the server runs | SQLite | Normal after a clean stop. After a crash it holds changes that are nowhere else. |
+| `data/notices/state.json` | The notices on the panel, those that wait, every post seen in the last 30 days, and the money spent | `app/features/notices/_state.py` | The state is empty. The next round reads all boards and **pays** again to judge the posts of the last 30 days. |
+| `data/notices/state.tmp` | A draft of that file | `app/features/notices/_state.py` | Normal |
+| `data/notices/writer.lock` | A lock, so that only one process changes the notices | `app/features/notices/_state.py` | It is made again. |
+| `data/calendar/state.json` | The academic dates of each year | `app/features/academic_calendar/academic.py` | The calendar is empty. The next look makes a **paid** update. |
+| `data/calendar/previous-<date>.json` | The academic dates from before an update that changed something | `app/features/academic_calendar/academic.py` | There is no earlier version to go back to. |
+| `data/calendar/holidays.json` | The public holidays | `app/features/academic_calendar/holidays.py` | They are read again within the hour, free of charge. |
+
+`NOTICES_HOME` and `CALENDAR_HOME` put the notices and the dates into other folders. The database has no such setting.
+
+The JSON files are written in full to a draft, which then replaces the old file. A crash leaves the old file whole.
+
+A broken file is not the same as a missing one.
+
+- **Database.** The server does not start with a file that is not a database.
+- **Notices.** The server never guesses. `GET /api/notices` answers 500, and each round writes an error to the log.
+- **Academic dates.** The calendar fails to load, and the log says why.
+- **Holidays.** The file counts as missing.
+
+The command line tools of [the notices](../features/notices.md) and [the academic calendar](../features/academic-calendar.md) read these files, and can bring an earlier calendar back.
+
+## Tables of the database
+
+```mermaid
+erDiagram
+    turns {
+        INTEGER position PK
+        TEXT owner
+        TEXT conversation_id
+        TEXT message_id "unique for one owner"
+        TEXT parent_id "the message before, or null"
+        TEXT task "the question"
+        INTEGER max_steps
+        TEXT run_id UK
+        REAL created_at
+        REAL started_at
+        TEXT status
+        TEXT goal "JSON"
+        TEXT notice "JSON"
+        TEXT usage "JSON"
+        TEXT result "JSON"
+        INTEGER retry
+    }
+    steps {
+        TEXT run_id PK, FK
+        INTEGER seq PK
+        TEXT text
+    }
+    research_notes {
+        TEXT run_id PK, FK
+        INTEGER note_id PK
+        REAL recorded_at
+        TEXT note "JSON"
+    }
+    research_searches {
+        TEXT run_id PK, FK
+        INTEGER search_id PK
+        REAL recorded_at
+        TEXT attempt "JSON"
+    }
+    research_reads {
+        TEXT run_id PK, FK
+        INTEGER read_id PK
+        REAL recorded_at
+        TEXT event "JSON"
+    }
+    answer_images {
+        TEXT run_id PK, FK
+        INTEGER slot PK
+        TEXT caption
+        INTEGER after_block
+        TEXT source_url
+        INTEGER width
+        INTEGER height
+        BLOB preview
+        BLOB full
+    }
+    chats {
+        TEXT owner PK
+        TEXT conversation_id PK
+        TEXT title
+        REAL pinned_at
+    }
+    profiles {
+        TEXT owner PK
+        TEXT profile "JSON"
+    }
+    turns ||--o{ steps : "run_id"
+    turns ||--o{ research_notes : "run_id"
+    turns ||--o{ research_searches : "run_id"
+    turns ||--o{ research_reads : "run_id"
+    turns ||--o{ answer_images : "run_id"
+    chats |o..|{ turns : "same chat, no foreign key"
+    profiles |o..o{ turns : "same owner, no foreign key"
+```
+
+- One row of `turns` is one question with its answer. A chat is all rows with the same `conversation_id`.
+- `chats` has a row only for a chat that was renamed or pinned.
+- `owner` is the SHA-256 hash of the cookie. The cookie itself is never saved.
+- `parent_id` can be used once for each owner, so a chat never branches.
+
+Chats stay until the student deletes them. Deleting a chat removes its rows from every table. A profile stays until the student clears it. Pictures share 128 MiB, and the oldest galleries go first.
+
+A question that opens a private card is saved like any other question. The offer of the card is saved with it. What the card shows afterwards is not.
+
+## One connection and one process
+
+`app/core/database.py` opens one connection when the server starts. The connection holds an exclusive lock until the server stops. A second program that opens the file gets "database is locked", even if it only wants to read.
+
+The reason is the restart. When the server starts, it marks every unfinished question as interrupted, because it must never repeat paid requests by itself. A second server would do that to questions that are still running in the first one.
+
+This rules out:
+
+- two server processes on one `data/` folder, so also a web server with several worker processes
+- looking into the database with another program while the server runs
+- a copy of the database file while the server runs
+
+Sessions of the private cards are in the memory of the same process. They would not survive a second process either. [One database file](../decisions/one-database-file.md) gives the reasons for the choice.
+
+The notices can be changed from outside, for example by a scheduled job. `data/notices/writer.lock` lets one process write at a time.
+
+## What is never stored
+
+| What | Where it is instead |
+| --- | --- |
+| Passwords for BUFS | The student types them into the browser in the container. The server passes the keys on and does not read them. |
+| Records from the student portal, e-Class, and the library | In memory, until the session ends |
+| Questions and answers inside a private card | In memory, until the session ends |
+| A timetable that was typed in | In memory, until the session ends |
+| Files that a student attaches to a portal form or saves from it | They pass through the server in pieces. |
+| Which notices fit a profile | In memory, for the last 500 sets of details |
+
+After a restart all of this is gone. [The private browser](private-browser.md) describes the sessions.
+
+A research run uses a temporary folder whose name starts with `bufs-`. It is removed after the run.
+
+## What the browser keeps
+
+| Place | Name | Content |
+| --- | --- | --- |
+| Cookie | `bufs_browser` | A random secret for one year. Scripts cannot read it. |
+| localStorage | `playground.lang`, `playground.theme`, `playground.mode` | Language, light or dark, student or developer view |
+| localStorage | `playground.hintSeen` | Whether the hint was opened |
+| localStorage | `playground.examples`, `playground.hero`, `playground.scene` | What the home screen showed last, so the next visit shows something else |
+| localStorage | `playground.menu.<section>`, `playground.menu.panel` | Which parts of the menu are open |
+| localStorage | `playground.saved` | Notices that the student saved. They are only here. |
+| localStorage | `playground.seen` | Which notices are no longer new |
+| localStorage | `playground.calendar` | The last calendar, to draw it at once |
+| localStorage | `playground.closingDismissed` | Which closing dates were put away today |
+| sessionStorage | `playground.noticeTab`, `playground.noticeFilter` | The open tab and the filter of the notices |
+| sessionStorage | `playground.send.<path>`, `playground.send.<path>.cards` | A question on its way, so that a reload does not lose it. It is removed when the server has it. |
+
+Every name in localStorage and sessionStorage starts with `playground.`. A changed prefix would make every student lose saved notices and choices.
+
+The private cards keep nothing in the browser.
+
+There are no accounts. Whoever has the cookie has the chats. A student who deletes the cookie cannot reach the old chats again, and they stay in the database.
+
+## Back up or move `data/`
+
+1. Stop the server. A clean stop also moves the latest changes into the database file.
+2. Copy the whole folder. If `data/conversations.sqlite3-wal` is still there, copy it together with the database.
+3. If `NOTICES_HOME` or `CALENDAR_HOME` is set, copy those folders too.
+4. To move, put the copy into the new project folder as `data/`, then start the server there.
+
+The folder holds the chats and profiles of students. Treat a copy like the original, and never hand it on.
+
+## Change a table
+
+There is no migration tool. The server compares the table with the code at each start and adds what is missing. `goal`, `notice`, `usage` and `retry` came into `turns` in this way.
+
+1. Add the column to the `CREATE TABLE` statement, for new databases.
+2. In the same `__init__`, add it to the check that reads `PRAGMA table_info(turns)` and runs `ALTER TABLE`. The column must allow no value.
+3. Let every reader accept an old row without the value. `stored_notices` in `app/features/chat/conversations.py` shows this for an older form.
+4. Add a test that removes the column, opens the database again, and reads an old chat. `tests/features/chat/test_conversations.py` has two such tests.
+
+A new table needs only `CREATE TABLE IF NOT EXISTS`. If its rows belong to a run, remove them where a chat is deleted.
+
+Do not rename or remove a column. An older version of the app could then no longer open the file. The JSON in `data/notices/state.json` and `data/calendar/state.json` refuses unknown names, so there an older version cannot read a file with a new field.
+
+## Data of the evaluations
+
+An evaluation never touches `data/`. Each batch has its own `evaluation.sqlite3` in `output/evaluations/<run>/`, with the same tables. See [Run an evaluation](../how-to/run-an-evaluation.md).

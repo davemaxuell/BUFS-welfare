@@ -1,0 +1,136 @@
+# The page
+
+The page is plain HTML, CSS and JavaScript in `app/frontend/`. There is no build step and no framework. A changed file is live after a reload. [A page without a build step](../decisions/page-without-a-build-step.md) gives the reasons.
+
+`app/frontend/index.html` is the only page of the chat. It holds the icons, the empty parts of the page, and the list of all styles and scripts.
+
+## One space of names
+
+The scripts are classic scripts, not modules. They share one space of names. Two rules follow.
+
+- **Every name at the top level of a script must be unique.** If two scripts declare the same `const`, the browser refuses the second script as a whole. Its functions are then missing, and only the console says why. A second function with the same name silently replaces the first.
+- **The order in `app/frontend/index.html` matters.** A function may use a name from a later script when it is called later. Code that runs while the script loads can only use names from earlier scripts.
+
+The scripts at the top of the list wrap themselves and give out one name, such as `Portal`, `AcademicCalendar` or `ClosingSoon`. The later ones share small helpers such as `$`, `h`, `store`, and `state` directly. `app/frontend/start.js` is last. It connects the buttons, draws the page and loads the data.
+
+`tests/architecture/test_frontend.py` checks that every address in the pages is answered, that every script is loaded by exactly one page, and that no two scripts of a page declare the same name.
+
+## What is where
+
+| Folder | What it holds |
+| --- | --- |
+| `app/frontend/styles/` | The colours, sizes, and basic parts, and the layout of the page |
+| `app/frontend/assets/` | Fonts, logos, icons, and flags |
+| `app/frontend/components/` | What several features use |
+| `app/frontend/features/` | One folder for each feature, with the name it has in `app/features/` |
+
+### Shared parts
+
+| File | What it does |
+| --- | --- |
+| `app/frontend/components/page.js` | `store` for localStorage, `$` to find an element, `h` to make one, `icon`, and how dates are written |
+| `app/frontend/components/words.js` | The words of the page in Korean and English |
+| `app/frontend/components/render.js` | Draws the page from `state`, and connects the language, theme, mode, and menu |
+| `app/frontend/components/gestures.js` | The links to the official sites that grow under the pointer, and the bounce at the ends of the recent chats |
+| `app/frontend/components/picker.js`, `app/frontend/components/picker.css` | A field with a list that can be searched |
+| `app/frontend/components/sign_in/portal.js`, `app/frontend/components/sign_in/portal.css` | The window around every private card, with its session and its end, and the styles that several cards use |
+| `app/frontend/components/sign_in/private-card.js`, `app/frontend/components/sign_in/private-card.css` | What the cards of e-Class and the library share: consent, sign-in, and steps |
+| `app/frontend/components/sign_in/portal-display.js` | The built viewer of the sign-in picture. Never edit it. |
+
+### Features
+
+| Folder | What it holds |
+| --- | --- |
+| `app/frontend/features/academic_calendar/` | The monthly calendar in the menu |
+| `app/frontend/features/chat/` | `state`, sending a question, the text field, the turns, the answers, the wait, and the recent chats |
+| `app/frontend/features/eclass/` | The e-Class card |
+| `app/frontend/features/home/` | The home screen: greeting, example questions, campus drawing, and the strip of dates that close soon |
+| `app/frontend/features/library/` | The library card |
+| `app/frontend/features/notices/` | The notices in the menu, and the saved ones |
+| `app/frontend/features/profile/` | The form for the profile, and its choices |
+| `app/frontend/features/research/` | What the server recorded about a run, for the developer view |
+| `app/frontend/features/student_portal/` | The student portal card, the window for forms, and its files |
+| `app/frontend/features/timetable/` | The timetable card: the rows that a student types in, and the answers about them |
+
+`app/frontend/features/home/` has no folder in `app/features/`. The home screen belongs to the page alone and has no address of its own. It joins the saved notices with the academic calendar. Its strip of closing dates is tested in `tests/e2e/notices/test_closing_soon_ui.py`.
+
+## Words in two languages
+
+`WORDS` in `app/frontend/components/words.js` holds every word of the page twice, under `ko` and `en`. An element names its word.
+
+| Attribute | What is filled in |
+| --- | --- |
+| `data-t` | The text |
+| `data-t-label` | The label for screen readers |
+| `data-t-alt` | The description of a picture |
+
+`PLAIN` in the same file replaces some words in the student view with simpler ones. Each name there must also be in `WORDS`. The console reports a mistake.
+
+Three kinds of parts keep their own words, because they are separate from the rest.
+
+- The academic calendar, the strip of closing dates and the card that shows while a question runs have a table `TEXT`.
+- The private cards write both languages in one call, `t('English', '한국어')`.
+- The example questions in `app/frontend/features/home/home.js` have `ko` and `en` side by side.
+
+Always write both languages.
+
+## Styles
+
+The order in `app/frontend/index.html` decides which rule wins. There are no layers and no imports between the files.
+
+1. `app/frontend/assets/fonts/fonts.css` names the fonts.
+2. `app/frontend/styles/app.css` defines the colours and sizes as variables, for light and dark, and the basic parts.
+3. `app/frontend/styles/student-page.css` changes and extends it for the page of the students.
+4. Each feature and each shared part has its own file. It uses the variables and never a colour of its own for something that has a variable. `portal.css` comes before the files of the private cards, because they build on it.
+
+`scripts/research_inspector/app.py` shows its own page with some of these files. Look at the inspector too after a change to `app/frontend/styles/app.css` or to `app/frontend/features/chat/answer-view.css`.
+
+## Add a script or a style
+
+1. Put the file into the folder of its feature. If several features need it, put it into `app/frontend/components/`.
+2. Start a script with `'use strict';` and choose names that no other script has.
+3. Add its line to `app/frontend/index.html`. A style goes after `app/frontend/styles/student-page.css`. A script goes after everything that it uses while it loads, and before `app/frontend/start.js`.
+4. Call its first function in `app/frontend/start.js`, if it has one.
+5. Run `uv run pytest tests/architecture/test_frontend.py`.
+
+[Add a feature](../how-to/add-a-feature.md) shows this with an example.
+
+## What the content policy forbids
+
+`PAGE_POLICY` in `app/core/web_policy.py` goes out with the page. The browser then refuses:
+
+- a script or a style that is written inside the HTML, also `onclick="…"` and `style="…"`
+- scripts, styles, fonts, pictures, and requests from any other site
+- pictures written as `data:` addresses
+- a form that the browser sends by itself
+- our page inside a frame of another page
+
+A script may still set a style through the `style` object of an element. Only our own server may be shown in a frame, which is how the sign-in window works.
+
+Text from the server or from the AI is never put in as HTML. `h` makes text from every string that it gets.
+
+The inner page for the sign-in picture has a policy of its own in `app/core/browser/viewer.py`.
+
+## The one built file
+
+`app/frontend/components/sign_in/portal-display.js` is made from `app/core/browser/display/`. It holds the noVNC viewer and our code for keys and touch. The server delivers the built file, so nobody needs Node to run the app.
+
+After a change in `app/core/browser/display/`, build it again and commit both.
+
+```sh
+npm ci --prefix app/core/browser/display
+npm run build --prefix app/core/browser/display
+```
+
+The file is not in `app/frontend/index.html`. `app/core/browser/display/index.html` loads it as a module. `app/frontend/components/sign_in/portal-display.LICENSE.txt` is the licence of noVNC and stays beside it.
+
+## How files are cached
+
+| What | Header | Effect |
+| --- | --- | --- |
+| Files under `/static` | `Cache-Control: no-cache` | The browser keeps a copy and asks each time whether it is still right. An unchanged file costs only a short answer, 304. |
+| The page and all data | `Cache-Control: no-store` | The browser keeps nothing. |
+
+A changed script therefore shows after a normal reload. File names need no version number. `FreshStatic` in `app/core/web_policy.py` does this.
+
+What the page saves itself is listed in [Saved data](data-and-storage.md#what-the-browser-keeps).

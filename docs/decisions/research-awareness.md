@@ -1,6 +1,8 @@
-# Block 4E · Research progress and follow-ups
+# Research progress and follow-ups
 
-20 December 2026 · [Architecture](architecture.md) · [4D baseline](live-pilot-4d.md) · [Offline results](../output/evaluation-verification/4e-offline.json)
+Formerly Block 4E.
+
+20 December 2026 · [Architecture](../architecture/overview.md) · [4D baseline](../archive/evaluation/live-pilot-4d.md) · [Offline results](../archive/evaluation/evidence/evaluation-verification/4e-offline.json)
 
 All six pilot runs reached the answer step without saving a research note. The checklist still showed every question as open.
 

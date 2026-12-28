@@ -1,0 +1,40 @@
+# Decisions
+
+A decision record says why the project is built the way it is. Read the record before you undo something that looks odd. How a part works today stands in [Architecture](../architecture/overview.md) and [Features](../features/README.md), not here.
+
+## The records
+
+| Record | Date | What was decided |
+| --- | --- | --- |
+| [One application with a folder for each feature](modular-monolith.md) | 29 Dec 2026 | One Python application, clear borders between its parts, and a test that keeps them |
+| [The project owns its environment](own-project.md) | 29 Dec 2026 | Its own `pyproject.toml` and `uv.lock`, with browser-use fixed to one commit |
+| [One database file](one-database-file.md) | 29 Dec 2026 | SQLite, one connection and one server process |
+| [A private browser in a container](private-browser-in-a-container.md) | 29 Dec 2026 | The student signs in on the real page, in a browser that is thrown away |
+| [A page without a build step](page-without-a-build-step.md) | 29 Dec 2026 | Classic scripts, no framework, and one built file |
+| [Bare names for three tools](bare-tool-names.md) | 29 Dec 2026 | The browser agent's Python finds the readers and never the app |
+| [Tests by kind](tests-by-kind.md) | 29 Dec 2026 | Folders say what a test is about, marks say what it needs |
+| [Why a team of agents](research-team.md) | 22 Dec 2026 | Several agents share the research that one browser agent did alone |
+| [Shorter student replies](answer-quality.md) | 20 Dec 2026 | The expanded writing instructions were refused, and the mandatory closing line was removed |
+| [Recovering missing information](research-recovery.md) | 20 Dec 2026 | Tabs and closed sections are listed, and a failed goal is tried once more |
+| [Research progress and follow-ups](research-awareness.md) | 20 Dec 2026 | The agent sees which questions are open and how many turns remain |
+| [When to keep looking](research-decisions.md) | 20 Dec 2026 | Gemini follows a lead only if the missing fact could change the answer |
+| [How the notice service was designed](notice-service.md) | 19 Dec 2026 | One writer, one state file, and what is due is read from that file |
+
+The records of 29 December describe the restructuring and older choices that nobody had written down. The three research records of 20 December were made for the single browser agent. The team replaced it for most questions two days later.
+
+## Write a new record
+
+Write one when a choice is hard to undo, or when a reader would ask "why not the usual way?". A small choice belongs in a comment beside the code.
+
+Name the file after the choice, for example `one-database-file.md`, and add a line to the table above. Use this form.
+
+1. **Date and status.** The status is "in force", or "replaced by" with a link.
+2. **Situation.** What was true before, and what was wrong with it.
+3. **Decision.** What the project does now.
+4. **Reasons**, with the other choices and why they were not taken.
+5. **What it costs.**
+6. **What would make us change it.**
+
+The six records before 29 December are older than this form and keep their own.
+
+A record stays as it was decided. Correct a link or the name of a file that moved. If the decision itself changes, write a new record and change the status of the old one.

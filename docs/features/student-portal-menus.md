@@ -1,12 +1,12 @@
 # BUFS student portal · What students can look up
 
-[Portal home](https://m.bufs.ac.kr/Default.aspx) · 20–22 Dec 2026 · Read-only review
+What the pages of the portal show, for someone who works on the [student portal](student-portal.md) card. The review of the [portal](https://m.bufs.ac.kr/Default.aspx) took place from 20 to 22 Dec 2026 and only read.
 
-The public page has academic guidance, deadlines and announcements. Signing in through BUFS adds personal records. The tables below cover 27 screens from the initial review and a follow-up check. What the assistant may open is set page by page in the [access list](portal-access.md). Headings describe available fields. Actual results can depend on the student, term and release date.
+The public page has academic guidance, deadlines, and announcements. Signing in through BUFS adds personal records. The tables below cover 27 screens from the first review and a follow-up check. The app knows 77 pages today. What it may open is set page by page in the [access list](student-portal-access.md). The headings describe the fields of a page. Actual results can depend on the student, the term, and the release date.
 
-## How the agent uses this guide
+## How the agent knows the pages
 
-Gemini chooses from the [report catalog](../playground/student_portal/records/catalog.py) by meaning. The [dictionary](../playground/student_portal/records/handbook.py) explains the fields of a page. Gemini finds its own way through the tabs, filters and buttons it sees. The browser checks the live destination and the student's permission on each step.
+Gemini does not read this document. It chooses from the catalog in `app/features/student_portal/container/catalog.py` by meaning. The notes in `app/features/student_portal/container/handbook.py` explain the fields of a page to it. Gemini finds its own way through the tabs, filters, and buttons that it sees. The browser checks the destination and the student's permission on each step. When a page of the portal changes, correct the note in the handbook too.
 
 | Portal area | What to use it for |
 | --- | --- |
@@ -29,8 +29,8 @@ Gemini chooses from the [report catalog](../playground/student_portal/records/ca
 | Checked | Scope |
 | --- | --- |
 | Live portal, 22 Dec 2026 | The app's reader ran 조회 and read both sheets. |
-| Isolated browser with fictional data | Tested the form postback, delayed pages, repeated totals and a missing sheet. |
-| Still to verify | The same steps inside the Docker browser with a real sign-in. |
+| Isolated browser with fictional data | Tested the form postback, delayed pages, repeated totals, and a missing sheet. |
+| Not verified when this was written | The same steps inside the Docker browser with a real sign-in. |
 
 ## Classes and grades
 
@@ -74,10 +74,12 @@ Gemini chooses from the [report catalog](../playground/student_portal/records/ca
 | 교류프로그램 → TOPIK장학금신청확인 | TOPIK level and acquisition date, scholarship payment status, amount and date. |
 | 교류프로그램 → 지원서접수내역관리 | Dormitory application, acceptance status and assigned room. |
 
-## [Checking a record from chat](block-6.md)
+## Checking a class time
 
-**“Where is my next class?”** Match the selected semester’s timetable to the student’s registered section and room. Check the academic calendar for breaks before naming the next meeting. Keep class times and exam rooms separate.
+A question such as "Where is my next class?" needs more than one page. The timetable of the selected semester has to match the student's registered section and room, and the academic calendar has to be checked for breaks. Class times and exam rooms are different things. A student can also type in the meetings without a sign-in. That is the [timetable](timetable.md).
 
-The [chat](student-records.md) opens a temporary browser after consent and resumes after university sign-in. A timetable can also use fictional sections or meetings the student enters. A [live signed-in comparison](block-6-access.md) remains open.
+A [comparison with a real record](student-portal-privacy.md#before-a-student-trial-with-real-records) remains open.
 
-No applications, consents, edits, payments or document issuance were performed. e-Class and course registration have separate links and were outside this review.
+## Limits of this review
+
+Nobody applied, agreed, edited, paid, or issued a document. [e-Class](eclass.md) and course registration have separate links and were outside this review.

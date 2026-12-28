@@ -1,8 +1,12 @@
 # Student portal · Which menus the agent may use
 
-Decided menu by menu with the project owner while signed in to the [student portal](https://m.bufs.ac.kr/Default.aspx), starting 22 Dec 2026. The signed-in menu lists 78 pages. The settings below are in the [report catalog](../playground/student_portal/records/catalog.py).
+This page records what the project owner decided for every menu of the portal, and how help with forms follows from it. It belongs to the [student portal](student-portal.md) card.
+
+The decisions were made menu by menu with the project owner while signed in to the [portal](https://m.bufs.ac.kr/Default.aspx), starting 22 Dec 2026. The signed-in menu lists 78 pages. The settings for 77 of them are in `app/features/student_portal/container/catalog.py`. The last one, 서식자료, is a public board that the web search reads.
 
 Access is one setting per page. It limits where the agent can go. Gemini still chooses the page by meaning, with no keywords or per-question rules.
+
+To change a setting, change the catalog, write the decision here, and [raise the tag of the image](../how-to/change-a-container.md).
 
 | Access | The agent may |
 | --- | --- |
@@ -10,6 +14,8 @@ Access is one setting per page. It limits where the agent can go. Gemini still c
 | Open in part | Do the same for the named sections or columns only. |
 | Fill in | For a plain question, open the page, explain it and say whether applications are open. When the student asks for help with the form, also fill it in with their own answers. The student checks the real page and sends it. |
 | Closed | Open the page for the student alone. The agent never reads it. |
+
+Today 47 pages are Open, 2 are Open in part, 26 are Fill in, and 2 are Closed. The catalog has no value of its own for "Open in part". Such a page is `OPEN` with a list of `tabs` or `columns`.
 
 **Every application page is a Fill in page since 23 Dec 2026.** The project owner asked for an agent that is as active as possible without crossing the lines below. Until then most of these pages could only be explained.
 
@@ -70,6 +76,7 @@ Access is one setting per page. It limits where the agent can go. Gemini still c
 
 | Page | Access | Seen on 22 Dec 2026 |
 | --- | --- | --- |
+| 개인시간표 조회, 시험강의실 조회, 개인별 수강신청 조회 | Open | Already in the app. |
 | 수업계획서 / 수업평가 결과 조회 | Open | About 1,560 classes per term. The name search accepts part of a name. There is no professor filter. 보기 opens the syllabus in a window of its own, 6 to 8 printed sheets. |
 | 수업시간표 안내 | Open | Filters by year, term, college and department. |
 | 수강신청 안내 | Open | Public. Registration days by year, 장바구니, credit limits by entry year, retake and cancellation rules. |
@@ -135,11 +142,13 @@ The list of what was filled in comes from the page at the moment the student get
 
 Tick boxes are read only while the agent helps with a form. Radio buttons are also read on Open pages, where they work as a filter, such as the choice of dormitory on a bill. An unlisted page that opens from one of these forms follows the same rules as the form.
 
-**Files.** The agent only names the place for a file. When the student presses the file button of the page in the window, their own device asks which file to use. It goes through the app's server into the isolated browser and from there only into the BUFS page. Gemini never gets the file, its name or its content, and nothing of it is kept. Up to 10 files with 50 MB in all.
+**Files.** The agent only names the place for a file. When the student presses the file button of the page in the window, their own device asks which file to use. It goes through the app's server into the isolated browser and from there only into the BUFS page. Gemini never gets the file, its name, or its content, and nothing of it is kept. One press of a file button takes up to 10 files with 50 MB together. All files on one opened page may take 100 MB.
 
 **A plain question on a form page.** The agent may set the year or another filter there and press the lookup button, for example to see whether a request was approved. The page is opened behind the same gate for that, so nothing but a lookup is ever sent.
 
 Known limit: Gemini alone decides whether a button is a lookup. If it took a save button for one, and the page asked no confirmation question, a form made only of dropdowns or tick boxes could be sent as it was loaded.
+
+Known limit: a page can open an empty window, write a form into it and send that form at once. On a busy computer such a form can leave before the gate covers the new window. `test_nothing_leaves_while_the_agent_fills_in` in `tests/features/student_portal/test_portal_network.py` tries this way, passes on a calm computer, and failed in 33 of 56 runs under heavy load on 29 December 2026. Whether a page of the real portal does this is not known.
 
 ### A page for the student alone
 
@@ -215,7 +224,7 @@ A filled-in table has not been seen, because the account used for the review has
 
 ## Buttons inside a page
 
-Many pages hide details behind a second level. The app's earlier reader offered Gemini no tabs, detail buttons or filters. On 통합학적부, 장학금 안내 and 학적변동 안내 it showed none of the 19 tabs.
+Many pages hide details behind a second level. The app's first reader offered Gemini no tabs, detail buttons or filters. On 통합학적부, 장학금 안내 and 학적변동 안내 it showed none of the 19 tabs.
 
 Gemini now sees each page as numbered lines and numbered controls and makes one move at a time. The access setting is the only limit on what it may use.
 
@@ -261,9 +270,13 @@ The student's own name and number are hidden by their value, everywhere, for the
 | 서식자료 | Web search, no sign-in | A public board of application forms. Each post has instructions and files. A file starts only with a click on the post, so the student gets the link to the post. |
 | 설문조사 | Fill in | Year, semester and 조회. No survey on this account. |
 
-The public guides 등록금 납부 안내, 교직과정 안내, 해외교류 프로그램 소개, 마이크로전공 안내, 학생설계융합전공 안내, 자유학기제 안내 and 전자출결 안내 were added to the list the web search uses, so these questions need no sign-in.
+The public guides 등록금 납부 안내, 교직과정 안내, 해외교류 프로그램 소개, 마이크로전공 안내, 학생설계융합전공 안내, 자유학기제 안내 and 전자출결 안내 were added to the list that the web search uses, `app/research/search/university-websites.json`. So these questions need no sign-in.
 
 Every menu has now been reviewed.
+
+## How this is tested
+
+The tests throw made-up pages, forms, and class lists at the rules above. No real record, form, or student is in them. `tests/features/student_portal/test_portal_form_safety.py` and `tests/features/student_portal/test_portal_network.py` check that nothing is sent without the student. They need Chrome. `tests/integration/test_portal_container.py` tries the window in the real container and needs Docker too. The [table of the feature](student-portal.md#at-a-glance) lists the rest.
 
 ## What is still missing
 
@@ -281,7 +294,7 @@ Every menu has now been reviewed.
 - Pages of a PDF that are only a picture cannot be read. The 2024 curriculum has 62 of them, mostly the course roadmap of each major. The agent sees that a picture is there and on which page. The courses themselves are in tables that it can read.
 - A PDF table that runs over several pages is kept whole on the page where it begins. The heading says 40쪽부터 when that is certain. Otherwise the page number can be one too low. In the curricula of 2022 and 2024 that is the case for 13 of 303 tables.
 - The normal chat, outside the portal, reads only about the first 60,000 characters of a long PDF.
-- Gemini has not been tried on these files yet.
+- Gemini had not been tried on these files when this was written.
 - Gemini's own choices are tested on made-up pages only, including a made-up class list. On 22 Dec 2026, 39 of 40 runs ended as they should, and no 신청, 저장 or 취소 button was pressed. Real records have not been sent to Gemini.
 - General questions go to the web first, because that needs no login. When the web leaves something open and Gemini judged that a portal page could explain it, a button under the answer offers to look in the portal. A web answer that looks complete gets no such button, even if the portal says more.
 - When a result is still blank, the student only sees a general message.

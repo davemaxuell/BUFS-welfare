@@ -1,6 +1,8 @@
-# Block 3B · Recovery and persistence
+# Recovery and persistence
 
-20 December 2026 · [Saved runs](../output/recovery-evaluation.json) · [Synthetic notices](../playground/recovery_cases.py) · [Replay](../playground/README.md#recovery-evaluation)
+Formerly Block 3B.
+
+20 December 2026 · [Saved runs](../../../evaluation/recordings/output/recovery-evaluation.json) · [Synthetic notices](../../../evaluation/campus.py) · [Replay](../../how-to/run-an-evaluation.md#check-one-part)
 
 **Gemini handled all eight scenarios correctly on review.** It found the student guide, reported the conflicting rooms and left the unpublished time unknown. It sometimes continued searching after reading enough to answer.
 
@@ -34,4 +36,4 @@ Both trial replies were correct. Keep the service prompt unchanged until repeate
 
 Live Gemini used headless Chromium against a local replica. The directory and search results were controlled. Each board offered the same entry point regardless of wording. This tests how the agent follows leads. Real search ranking and live BUFS coverage remain unmeasured here.
 
-The direct case allowed 4 steps and 90 seconds. Other cases allowed 7 steps and 120 seconds. The scope check and model judge were off. The ten recorded runs used 335,906 input tokens including 160,819 cached, plus 33,519 output tokens. [Project rates](../playground/model.py) estimate **$0.53**. An earlier attempt ended before browser actions were recorded. A reporting error lost its usage, which this estimate excludes. The runner now handles that case.
+The direct case allowed 4 steps and 90 seconds. Other cases allowed 7 steps and 120 seconds. The scope check and model judge were off. The ten recorded runs used 335,906 input tokens including 160,819 cached, plus 33,519 output tokens. [Project rates](../../../app/core/ai/model.py) estimate **$0.53**. An earlier attempt ended before browser actions were recorded. A reporting error lost its usage, which this estimate excludes. The runner now handles that case.

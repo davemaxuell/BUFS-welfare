@@ -1,0 +1,122 @@
+# Server addresses
+
+All addresses are listed in [`app/main.py`](../../app/main.py). The tables name the file that answers each one. The page is the only client, so there is no promise that they stay the same.
+
+## Rules for every address
+
+- The first visit to `/` or `/t/{message_id}` sets the cookie `bufs_browser`. Addresses that read or change something of one browser need it. Without it they answer 401. `GET /api/notices` and `GET /api/calendar` are the same for everyone and need no cookie.
+- A request that changes something must have the content type `application/json`, else it gets 415. On a server with a public origin it must also come from the site itself, else it gets 403. `POST /api/portal` checks the origin on every server.
+- An unknown address, and a question or run of another browser, gets 404. Deleting is the exception. It answers 204 also when there was nothing to delete.
+- An error answer has a `message`. The private cards use `error` with a short code, except for the missing cookie.
+- A WebSocket is closed with code 1008 when the cookie is missing or the origin is wrong.
+- The browser never stores an answer that holds data (`Cache-Control: no-store`).
+
+## Pages and files
+
+| Address | What it gives | File |
+| --- | --- | --- |
+| `GET /` | The page | `app/core/web_policy.py` |
+| `GET /t/{message_id}` | The same page. It opens the chat of that question. | `app/core/web_policy.py` |
+| `GET /static/…` | The files of `app/frontend/` | `app/core/web_policy.py` |
+
+## Questions
+
+These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py).
+
+| Address | What it does |
+| --- | --- |
+| `POST /api/messages` | Ask a question |
+| `GET /api/messages/{message_id}` | The whole conversation, with the goal, the saved progress, and the result of each turn |
+| `GET /api/runs/{run_id}/events?after=0` | Stream the progress as `application/x-ndjson`, one JSON object on each line. The last line is the result. To continue, pass the number of the last step. |
+| `POST /api/runs/{run_id}/stop` | Stop the search. The body is not read, but the content type must be JSON. It answers 204. |
+| `GET /api/runs/{run_id}/research` | The goal, notes, searches, reads, evidence, open leads, and usage |
+| `GET /api/runs/{run_id}/images/{slot}` | One picture of the answer as JPEG. `?size=preview` gives the small one. |
+
+### `POST /api/messages`
+
+| Field | Meaning |
+| --- | --- |
+| `message_id` | A new UUID, version 4. Sending the same one again returns the same run. |
+| `task` | The question, up to 4,000 characters |
+| `parent_id` | The latest message of the chat, for a follow-up. Leave it out for a new chat. |
+| `notice_keys` | Up to 5 notices to attach, also saved ones that left the panel |
+| `retry_of` | Ask the latest answer again. It has the same value as `parent_id`. The server repeats the question and the notices, so `task` and `notice_keys` can be left out. |
+| `max_steps` | 1 to 100. The default is 30. |
+
+The language of the page travels in `Accept-Language`. The answer holds the three IDs and the address of the question.
+
+| Status | Meaning |
+| --- | --- |
+| 201 | Accepted |
+| 200 | This message was accepted before. The IDs are the first ones. |
+| 400 | Something in the request is wrong. With `reason` `gone`, `notice_keys` names every attached notice that was removed from its site. |
+| 409 | The same `message_id` with another content, a parent that is not the latest message, or a turn to repeat that is still running |
+| 429 | The queue is full. `Retry-After` is 5 seconds. |
+| 503 | With `reason` `unreachable`, the site of an attached notice did not answer. |
+
+A result keeps `queue_seconds` apart from the active `seconds`. A run that met a limit can return `completion: partial` with a `limit_reason`. With `usage_incomplete`, the totals hold only the usage that was reported.
+
+## Chats
+
+These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py) too.
+
+| Address | What it does |
+| --- | --- |
+| `GET /api/conversations` | The chats of this browser: every pinned one, newest pin first, then the 50 that changed last |
+| `GET /api/conversations?q=…` | Up to 50 chats with this text in their title or in a question. The text can have up to 100 characters. |
+| `PATCH /api/conversations/{conversation_id}` | Change `title` (1 to 80 characters, or `null` for the first question) or `pinned`. It answers with the chat. |
+| `DELETE /api/conversations/{conversation_id}` | Delete one chat and stop its search. It answers 204, also when there was none. |
+| `DELETE /api/conversations` | Do that for every chat of this browser |
+
+## Notices, calendar, and profile
+
+| Address | What it gives | File |
+| --- | --- | --- |
+| `GET /api/notices` | `items`, the notices on the panel, and `standby`, the notices that the server still checks. `checked_at` and `checking` tell the state of the last look. | `app/features/notices/routes.py` |
+| `GET /api/notices/mine` | `labels`, which open notices fit the saved profile and why. New ones cost a **paid** request. | `app/features/notices/routes.py` |
+| `GET /api/calendar` | `years` with the academic dates, `holidays` and `checked_at` | `app/features/academic_calendar/routes.py` |
+| `GET /api/profile` | The saved profile | `app/features/profile/routes.py` |
+| `PATCH /api/profile` | Change only the named fields. A wrong value gets 400. | `app/features/profile/routes.py` |
+
+## Private cards
+
+| Address | What it does | File |
+| --- | --- | --- |
+| `POST /api/portal` | Every command of every card | `app/core/sessions/api.py` |
+| `GET /portal/sign-in` | The small page that shows the sign-in window | `app/core/browser/viewer.py` |
+| WebSocket `/api/portal/display` | The picture of the browser in the container, and the student's keys and clicks | `app/core/browser/viewer.py` |
+| WebSocket `/api/portal/files` | Files between the student and an open portal form | `app/features/student_portal/routes.py` |
+
+The name `portal` in these addresses is older than the other cards. All cards use them.
+
+The field `op` of `POST /api/portal` names the command.
+
+| `op` | Card | Meaning |
+| --- | --- | --- |
+| `status`, `progress`, `disconnect` | All | Look at the session, look at the current phase, end the session |
+| `check_login` | All with a sign-in | Look again whether the sign-in worked |
+| `start`, `confirm`, `ask` | Timetable | Open it, save what was typed in, ask about it |
+| `start_records`, `records` | Student portal | Open the card, take one step |
+| `start_eclass`, `eclass`, `eclass_notes` | e-Class | Open the card, take one step, wait for the summaries of the notices |
+| `start_library`, `library` | Library | Open the card, take one step |
+
+Opening a card returns a `proof`. The page sends it back in the header `X-Bufs-Session` with every later command, so another tab cannot take over the session. `confirm` gives a new `proof`.
+
+A step has a `message_id`. Sending the same step again returns the same answer. For the cards with a sign-in this holds only for the latest step, and an older one gets 409.
+
+Opening a card, `status` and `confirm` answer with `status`, `source` and `expires_in`, the seconds until the session ends. `last` says whether its full hour is over then. A step answers with `conversation_id`, `message_id`, `run_id`, `result` and `expires_in`. `result` holds what the card shows.
+
+| Status | `error` | Meaning |
+| --- | --- | --- |
+| 400 | `input` | The command has the wrong form. |
+| 401 | `expired` | There is no such session any more, or the `proof` is wrong. A session ends by time, by its number of turns, or because the student closed it. |
+| 401 | `unconfirmed`, `signed_out`, `restricted`, `unfinished` | The sign-in ended. `app/core/sessions/failures.py` lists the codes. |
+| 403 | `origin` | The request did not come from the page. |
+| 409 | `conflict` | The step does not fit the state of the card. |
+| 413 | `size` | The body is larger than 64 KiB. |
+| 415 | `format` | The body is not JSON. |
+| 429 | `busy` | The server has no free place for another session, or another command of this session is still running. |
+| 503 | `browser_error` | The browser in the container failed. |
+| 503 | `unavailable` | A step failed for another reason. The answer does not say which. |
+
+A container that cannot start is not an error of the address. The answer is 200, the card stays at the consent, and `issue` is `browser`. [The private browser](private-browser.md) explains the sessions.

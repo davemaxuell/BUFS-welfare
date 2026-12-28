@@ -61,7 +61,7 @@ Two rows need a warning.
 
 ## Build in four steps, with the book request early
 
-**Step 1: library notices.** This is the smallest step with the most urgent benefit. Your notice service was designed so that a new site needs one new reader, and its AI already reads the pictures in a notice (`design/notices.md`). Four things need care.
+**Step 1: library notices.** This is the smallest step with the most urgent benefit. Your notice service was designed so that a new site needs one new reader, and its AI already reads the pictures in a notice ([design of the notice service](../decisions/notice-service.md)). Four things need care.
 
 **Two deadlines in one notice.** The design keeps one deadline per notice and closes it at midnight (inferred from the design note). The January carrel notice closes at 10:00 and has a second deadline two days later. A winner who misses the second one cannot apply again for six months. So the card must show the hour and the second date.
 

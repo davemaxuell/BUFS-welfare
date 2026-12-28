@@ -1,0 +1,48 @@
+# Run an evaluation
+
+An evaluation asks real questions and lets you compare two versions. Use it after a change to a prompt, a model or a limit. Looking at saved runs is free. New runs are **paid**. Most of the paid commands need the extra word `--live`. The four commands for student records do not.
+
+## Look at saved runs, free
+
+```sh
+uv run python -m evaluation validate
+uv run python -m evaluation replay evaluation/recordings/output/recovery-evaluation.json
+uv run python -m evaluation replay docs/archive/evaluation/evidence/evaluations/pilot
+uv run python -m evaluation audit-evidence docs/archive/evaluation/evidence/evaluations/pilot
+```
+
+`validate` lists the 40 questions of the set. `replay` sums up a saved batch. `audit-evidence` checks its citations again with today's rules.
+
+To read one run step by step, open the [research inspector](../../scripts/research_inspector/README.md).
+
+## Ask new questions, paid
+
+1. Look at the plan first. Without `--live` nothing is sent.
+
+   ```sh
+   uv run python -m evaluation run --run baseline --difficulty follow-up --limit 2 --max-usd 1
+   ```
+
+2. Add `--live` to the same command. **Now it costs money.** `--max-usd` is checked between messages, so one message can go past it.
+3. If the batch stopped, continue it with `uv run python -m evaluation resume --run baseline --live`.
+4. Make your change and run the same questions under another name.
+5. Read the answers yourself and save one review for each run. The [README of the tool](../../evaluation/README.md#saved-files) describes the file.
+6. Compare the two batches: `uv run python -m evaluation compare baseline improved`.
+
+New batches are saved in `output/evaluations/<name>/`, which never enters Git. If a report cites a run, copy its JSON files to `docs/archive/evaluation/evidence/evaluations/`. Do not copy the SQLite file.
+
+Many questions depend on the date. Read [the notes on the questions](../../evaluation/cases/README.md) before you judge an old answer.
+
+## Check one part
+
+| Part | Free | Paid |
+| --- | --- | --- |
+| Search | `uv run python -m evaluation.search` lists the cases | `uv run python -m evaluation.search --live work` |
+| Recovery from a dead end | `uv run python -m evaluation.recovery --replay evaluation/recordings/output/recovery-evaluation.json` | `uv run python -m evaluation.recovery --live retry --save output/new-retry.json` |
+| Student records | Add `--help` to a command to see its options | `uv run python -m evaluation.records --threshold-usd 0.5 --max-requests 50`, and the same with `portal_research`, `portal_menus` or `timetable` in place of `records` |
+
+The four commands in the last row use made-up students. They have no plan to look at first. **They start at once, without `--live`.** `--threshold-usd` and `--max-requests` are required. The numbers above are only an example. The spending is checked between requests, so the last one can go past the threshold. They print the result, and `--output` also saves it.
+
+The recovery check uses made-up pages on this computer. `--trial` tests an extra instruction to stop earlier. The replay compares values, links, reads and the final decision. An answer that also names a second value goes to a person for review.
+
+The search check has its own `--steps`, `--timeout` and `--focused`. They change only the evaluation.

@@ -1,0 +1,69 @@
+# Changelog
+
+What changed for students, for the owner and for developers, newest first. The project has no version numbers. Each part has the day on which the change was installed.
+
+Write one line for each change under the day, in one of the groups Added, Changed, Fixed and Removed. Say what is different now, and link the page that explains it. A change that nobody notices belongs into the commit message only.
+
+## 2026-12-29
+
+### Changed
+
+- **The project has a new structure.** The app is one Python application with a folder for each feature. Nothing changes for students. [The restructuring](docs/archive/restructuring/README.md) says what moved where, and [the decision](docs/decisions/modular-monolith.md) says why.
+- The app has its own `pyproject.toml` and `uv.lock`. It takes browser-use from Git at one fixed commit and no longer needs a copy of it. See [the decision](docs/decisions/own-project.md).
+- Keys are in `.env` in the project folder. Saved chats, notices and dates are in `data/`. Both were moved, and nothing was lost.
+- The server starts with `uv run python -m app.main`. `start.bat` stands in the project folder and works as before.
+- The images have the names `bufs-portal:12`, `bufs-browser:1`, `bufs-eclass:3` and `bufs-library:3`. Their programs are the same.
+
+### Added
+
+- Tests that check the structure: who imports whom, what each image holds, whether every address of the page exists, and whether every link in the documents works.
+- [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), this page, a page for each feature, and pages about the architecture.
+- A local Git repository.
+
+## 2026-12-25
+
+### Added
+
+- The student portal shows the filled-in form in a window over the chat. The student checks it and presses the last button. See [which menus the agent may use](docs/features/student-portal-access.md).
+- A list of the applications that are open for the student now, and any portal page opened for the student alone.
+- e-Class answers from course plans, files and pictures. See [e-Class](docs/features/eclass.md).
+- The chat reads PowerPoint files.
+
+## 2026-12-24
+
+### Added
+
+- The chat searches the library for books, online services and rules. See [Library](docs/features/library.md).
+- The library card shows loans, reservations and free study rooms after a private sign-in.
+- The portal card reads the PDF files of public portal pages.
+
+## 2026-12-23
+
+### Added
+
+- Library notices in the notice panel.
+- The student portal card covers all menus. It can fill in application forms together with the student.
+
+## 2026-12-22
+
+### Added
+
+- [e-Class](docs/features/eclass.md) card with everything that is due.
+- [Academic calendar](docs/features/academic-calendar.md) with public holidays, and the strip with what closes soon.
+- [Student profile](docs/features/profile.md) without an account.
+- The agent moves through the pages of the student portal and searches for classes.
+
+### Changed
+
+- A [team of agents](docs/features/research.md) reads several sources at the same time. The median wait on the pilot questions fell from 95.8 to 28.3 seconds.
+
+## 2026-12-19 to 2026-12-21
+
+### Added
+
+- The chat with saved conversations, linked sources and pictures in the answers.
+- The [notice panel](docs/features/notices.md).
+- The first [student records](docs/features/student-portal.md) and the [timetable](docs/features/timetable.md).
+- The [evaluation](evaluation/README.md) and the research inspector.
+
+[Build history](docs/archive/build-history.md) describes these first days.
