@@ -1,4 +1,4 @@
-"""What every card with a sign-in of its own shares: agree, sign in on the real page, then read. eclass and my_library use it."""
+"""One visit to a site with a sign-in of its own: agree, sign in on the real page, then read. A card adds what it reads."""
 
 import asyncio
 import contextlib
@@ -8,8 +8,17 @@ from dataclasses import dataclass, field
 from typing import Literal, Protocol
 from uuid import UUID, uuid4
 
-from .records.workflow import PortalFailure, close_window
-from .sessions import Conflict, Expired
+from .connections import Conflict, Expired, PortalFailure
+
+SIGN_IN_SECONDS = 300
+
+# The student has a page of the portal to themselves here, a filled-in form or another one.
+THEIRS = ('submit', 'page')
+
+
+async def close_window(bridge):
+	with contextlib.suppress(Exception):
+		await bridge.close()
 
 
 class Browser(Protocol):

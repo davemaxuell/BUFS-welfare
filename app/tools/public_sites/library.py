@@ -12,12 +12,14 @@ import re
 from collections.abc import Awaitable, Callable, Coroutine
 from contextlib import suppress
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 from functools import partial
 from typing import Any, Generic, TypeVar
 from urllib.parse import parse_qs, quote, urljoin, urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.core.clock import KST
 
 SITE = 'https://library.bufs.ac.kr'
 SOURCE = '중앙도서관'  # its name among the search sources
@@ -47,7 +49,7 @@ class LibraryPage:
 
 
 API = f'{SITE}/pyxis-api/1'
-KST = timezone(timedelta(hours=9))
+
 AT_ONCE = 4
 LISTED = 20  # printed books on a results page
 EBOOKS = 5

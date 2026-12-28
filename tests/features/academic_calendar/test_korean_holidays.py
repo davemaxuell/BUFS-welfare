@@ -7,10 +7,9 @@ from datetime import date, datetime, timedelta
 import httpx
 import pytest
 
-import academic_calendar
-import korean_holidays
-from korean_holidays import load, update, view
-from notices import KST
+from app.core.clock import KST
+from app.features.academic_calendar import academic, holidays
+from app.features.academic_calendar.holidays import load, update, view
 
 NOW = datetime(2026, 12, 22, 10, tzinfo=KST)
 ALMANAC = {
@@ -98,7 +97,7 @@ def test_a_feed_that_drops_a_year_it_had_is_broken(tmp_path):
 
 
 def test_a_finished_school_year_in_the_menu_keeps_its_holidays(tmp_path):
-	entry = academic_calendar.SchoolYear.model_validate(
+	entry = academic.SchoolYear.model_validate(
 		{
 			'year': 2026,
 			'source': 'https://www.bufs.ac.kr/x',
@@ -115,7 +114,7 @@ def test_a_finished_school_year_in_the_menu_keeps_its_holidays(tmp_path):
 			],
 		}
 	)
-	academic_calendar.replace_file(tmp_path / 'state.json', academic_calendar.State(years={2026: entry}))
+	academic.replace_file(tmp_path / 'state.json', academic.State(years={2026: entry}))
 	run(tmp_path, feeds(), datetime(2027, 3, 2, 9, tzinfo=KST))
 	assert {'2026-12-25', '2027-02-07', '2027-05-05'} <= set(shown(tmp_path)) and '2025-12-25' not in shown(tmp_path)
 
@@ -151,33 +150,33 @@ def test_the_keeper_updates_once_a_day_and_tries_again_after_a_failure(tmp_path,
 		updates.append(home)
 		if len(updates) == 1:
 			raise httpx.ConnectError('offline')
-		korean_holidays.replace_file(home / 'holidays.json', korean_holidays.State(checked_at=datetime.now(KST) - aged[0]))
+		holidays.replace_file(home / 'holidays.json', holidays.State(checked_at=datetime.now(KST) - aged[0]))
 
 	async def nap(seconds):
 		naps.append(seconds)
 		if len(naps) == 4:
 			raise Stop
 
-	monkeypatch.setattr(korean_holidays, 'update', scripted)
-	monkeypatch.setattr(korean_holidays.asyncio, 'sleep', nap)
+	monkeypatch.setattr(holidays, 'update', scripted)
+	monkeypatch.setattr(holidays.asyncio, 'sleep', nap)
 	for age, expected in ((timedelta(0), 2), (timedelta(days=1), 4)):
 		aged = [age]
 		updates.clear(), naps.clear()
 		(tmp_path / 'holidays.json').unlink(missing_ok=True)
 		with pytest.raises(Stop):
-			asyncio.run(korean_holidays.keep(tmp_path))
+			asyncio.run(holidays.keep(tmp_path))
 		assert len(updates) == expected and set(naps) == {3600}
 
 
 def test_the_page_gets_both_calendars_from_one_address(tmp_path, monkeypatch):
 	from starlette.testclient import TestClient
 
-	import server
+	from app import main
 
 	run(tmp_path, feeds())
-	monkeypatch.setattr(korean_holidays, 'view', lambda: view(tmp_path))
-	app = server.build_app(database=tmp_path / 'chat.sqlite')
-	assert korean_holidays.keep in app.state.keepers
+	monkeypatch.setattr(holidays, 'view', lambda: view(tmp_path))
+	app = main.build_app(database=tmp_path / 'chat.sqlite')
+	assert holidays.keep in app.state.keepers
 	app.state.keepers = ()
 	with TestClient(app, base_url='http://127.0.0.1') as client:
 		told = client.get('/api/calendar').json()

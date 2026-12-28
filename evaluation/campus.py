@@ -12,9 +12,8 @@ from urllib.parse import urlsplit
 
 from openpyxl import Workbook
 
-import public_search
-import source_directory
-from conversations import Question
+from app.research.question import Question
+from app.research.search import public_search, source_directory
 from web_tools.search import Hit
 
 

@@ -18,11 +18,11 @@ from typing import Any
 import httpx
 import pytest
 
-import notices
-from notices import _judge, _keeper, _sources, _state
-from notices._judge import JudgeDown, NoVerdict
-from notices._sources import Board, Gnuboard, Label, Listed, Pyxis, Unreadable, Web
-from notices._state import GONE, KST, BoardId, Digest, NoticeKey, Page, Post, State, StateUnreadable, load, writing
+from app.features import notices
+from app.features.notices import _judge, _keeper, _sources, _state
+from app.features.notices._judge import JudgeDown, NoVerdict
+from app.features.notices._sources import Board, Gnuboard, Label, Listed, Pyxis, Unreadable, Web
+from app.features.notices._state import GONE, KST, BoardId, Digest, NoticeKey, Page, Post, State, StateUnreadable, load, writing
 
 NOW = datetime(2026, 12, 19, 10, 0, tzinfo=KST)
 TODAY = NOW.date()
@@ -528,7 +528,7 @@ def test_a_second_writer_in_one_process_is_refused_and_the_lock_is_released_afte
 
 
 def test_a_process_holding_the_writer_makes_ticks_here_busy_until_it_dies(w: World) -> None:
-	code = 'import sys\nfrom pathlib import Path\nfrom notices._state import writing\nwith writing(Path(sys.argv[1])) as w:\n\tprint(w is not None, flush=True)\n\tsys.stdin.readline()\n'
+	code = 'import sys\nfrom pathlib import Path\nfrom app.features.notices._state import writing\nwith writing(Path(sys.argv[1])) as w:\n\tprint(w is not None, flush=True)\n\tsys.stdin.readline()\n'
 	env = {**os.environ, 'PYTHONPATH': os.pathsep.join(path for path in sys.path if path)}
 	holder = subprocess.Popen(
 		[sys.executable, '-c', code, str(w.home)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env
@@ -774,7 +774,7 @@ def test_the_command_line_reports_a_broken_state_file_and_exits_1(tmp_path: Path
 	(tmp_path / 'state.json').write_text('nonsense', encoding='utf-8')
 	env = {**os.environ, 'PYTHONPATH': os.pathsep.join(path for path in sys.path if path), 'NOTICES_HOME': str(tmp_path)}
 
-	done = subprocess.run([sys.executable, '-m', 'notices'], env=env, capture_output=True, text=True, timeout=60)
+	done = subprocess.run([sys.executable, '-m', 'app.features.notices'], env=env, capture_output=True, text=True, timeout=60)
 
 	assert done.returncode == 1 and 'does not validate' in done.stderr
 

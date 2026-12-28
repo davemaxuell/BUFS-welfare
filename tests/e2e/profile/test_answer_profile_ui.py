@@ -1,14 +1,15 @@
 """Under an answer: the profile details it used, and the missing ones with their choices. In a real headless browser."""
 
-import server
-import test_web_tools
-from goals import Goal
-from test_answer_actions_ui import answers
-from test_answer_integration import local_chat, submit, tap, wait_for
-from test_profile_ui import box, find, load, press, settle, stored
-from test_profile_ui import choose as pick
+import pytest
 
-chrome = test_web_tools.chrome
+from app.features.notices import routes as notices_routes
+from app.research.agents.goals import Goal
+from tests.support.chat_page import answers, local_chat, submit, tap, wait_for
+from tests.support.profile import box, find, load, press, settle, stored
+from tests.support.profile import choose as pick
+
+pytestmark = pytest.mark.browser
+
 LAST = '.turn:last-child '
 
 
@@ -25,7 +26,7 @@ def choose(tab, word):
 
 
 def chat(tmp_path, monkeypatch, missing, unknowns=()):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'standby': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'standby': [], 'checking': False})
 	asked = []
 
 	async def driver(question, steps, emit):

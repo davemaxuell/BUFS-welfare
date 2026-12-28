@@ -1,8 +1,51 @@
-"""A made-up class list with printed syllabuses, laid out like the portal's. No class, professor or contact here is real."""
+"""Made-up classes in the shape that the portal prints them."""
 
 import json
 from dataclasses import dataclass, replace
 from urllib.parse import parse_qs, urlsplit
+
+from app.features.student_portal.reasoning import Access, Reading, Reply
+from app.features.student_portal.research import Meant
+
+from .portal import Planner, page
+
+KEY = 'syllabus'
+VAGUE = "What's Professor Michael's English speaking class like?"
+LINES = [
+	'과목코드 GCE107 · 분반 01 · 과목명 College English: Speaking A2 · 강의시간 월1,2 · 담당교수 마이클',
+	'과목코드 GCE107 · 분반 02 · 과목명 College English: Speaking A2 · 강의시간 화1,2 · 담당교수 마이클',
+]
+LABELS = ['College English: Speaking A2 · 분반 01 · 월1,2 · 마이클', 'College English: Speaking A2 · 분반 02 · 화1,2 · 마이클']
+WHICH = 'Which of these classes do you mean?'
+ASK = {'move': 'ask', 'text': WHICH, 'choices': [1, 2], 'labels': LABELS}
+PLAN = '교과목 개요 · Students hold weekly debates.'
+
+
+def syllabus_page(*lines, **extra):
+	return page(*lines, key=KEY, **extra)
+
+
+class Talker(Planner):
+	"""Also says what kind of request each message is."""
+
+	def __init__(self, *moves, kinds=(), meant=(), intent='Class', **extra):
+		super().__init__(*moves, **extra)
+		self.meant = list(meant)
+		self.source, self.kinds, self.intent = KEY, list(kinds), intent
+		self.reading = Reading(result='Direct', evidence=[1], reply='The class holds weekly debates.')
+
+	async def structured(self, messages, schema, **kwargs):
+		if schema is Reply:
+			self.inputs.append(('Reply', json.loads(messages[-1]['content'])))
+			return Reply(kind=self.kinds.pop(0))
+		if schema is Meant:
+			self.inputs.append(('Meant', json.loads(messages[-1]['content'])))
+			return Meant(meant=self.meant.pop(0))
+		if schema is Access and self.intent:
+			self.inputs.append(('Access', json.loads(messages[-1]['content'])))
+			return Access(intent=self.intent)
+		return await super().structured(messages, schema, **kwargs)
+
 
 LIST = '/LESN/LESN2010.ASPX'
 OFFERED = '/LESN/LESN6010.ASPX'
@@ -79,8 +122,12 @@ def _named():
 	yield Class('BIG301', '01', '데이터베이스시스템', '목5,6,7', '김민재', '3.98', room='I301')
 	yield Class('SPA110', '01', '스페인어회화(1)', '월3,4', '카를로스', '4.44', room='A110')
 	yield Class('SPA110', '02', '스페인어회화(1)', '수3,4', '카를로스', '4.40', room='A112')
-	for i, professor in enumerate(('이도윤', '최하준', '정예은', '한지우', '오서연', '강민석', '윤채원', '임건우', '송다은', '배현우', '서지훈', '문가영')):
-		yield Class('BUS101', f'{i + 1:02}', '경영학원론', f'{"월화수목금"[i % 5]}{i % 6 + 1},{i % 6 + 2}', professor, f'3.{60 + i}')
+	for i, professor in enumerate(
+		('이도윤', '최하준', '정예은', '한지우', '오서연', '강민석', '윤채원', '임건우', '송다은', '배현우', '서지훈', '문가영')
+	):
+		yield Class(
+			'BUS101', f'{i + 1:02}', '경영학원론', f'{"월화수목금"[i % 5]}{i % 6 + 1},{i % 6 + 2}', professor, f'3.{60 + i}'
+		)
 
 
 def _filler():
@@ -90,7 +137,12 @@ def _filler():
 	for i in range(1200):
 		field, kind = fields[i % 20], kinds[i // 20 % 10]
 		yield Class(
-			f'GEN{100 + i // 6}', f'{i % 6 + 1:02}', f'{field}{kind}', f'{"월화수목금"[i % 5]}{i % 7 + 1}', names[i * 7 % 10], f'3.{i % 90 + 10}'
+			f'GEN{100 + i // 6}',
+			f'{i % 6 + 1:02}',
+			f'{field}{kind}',
+			f'{"월화수목금"[i % 5]}{i % 7 + 1}',
+			names[i * 7 % 10],
+			f'3.{i % 90 + 10}',
 		)
 
 
@@ -126,7 +178,9 @@ async function show(i) {{ window.open(await post({{ open: i }})); }}
 
 def offered() -> str:
 	"""The other list of the portal that names classes. It has rooms, but no rating and no syllabus."""
-	head = ''.join(f'<th>{name}</th>' for name in ('이수학년', '분반', '과목코드', '과목명', '담당교수', '수업시간', '호실', '학점'))
+	head = ''.join(
+		f'<th>{name}</th>' for name in ('이수학년', '분반', '과목코드', '과목명', '담당교수', '수업시간', '호실', '학점')
+	)
 	body = ''.join(
 		'<tr>' + ''.join(f'<td>{v}</td>' for v in ('2', c.section, c.code, c.name, c.professor, c.time, c.room, '3.0')) + '</tr>'
 		for c in CLASSES
@@ -144,7 +198,12 @@ def _sheets(c: Class) -> list[list[tuple]]:
 	marks = [(at[i], 830, 30, 'O') for i, share in enumerate(c.grading) if share is not None]
 	first = [
 		(300, 60, 220, '2026학년도 2학기 수업계획서'),
-		*((80, 100, 60, '과목명'), (175, 100, 230, c.name), (420, 100, 60, '과목번호(분반)'), (520, 100, 90, f'{c.code}({c.section})')),
+		*(
+			(80, 100, 60, '과목명'),
+			(175, 100, 230, c.name),
+			(420, 100, 60, '과목번호(분반)'),
+			(520, 100, 90, f'{c.code}({c.section})'),
+		),
 		*((80, 130, 60, '담당교수'), (175, 130, 90, c.professor), (420, 130, 60, '수업시간'), (520, 130, 90, c.time)),
 		*((80, 160, 60, '강의실'), (175, 160, 60, c.room), (420, 160, 60, '학점'), (520, 160, 30, '3.0')),
 		*((80, 190, 90, '연락처 및 E-mail'), (190, 190, 110, PHONE), (420, 190, 160, EMAIL)),
@@ -157,7 +216,11 @@ def _sheets(c: Class) -> list[list[tuple]]:
 	second = [
 		*((80, 60, 160, '교재 및 참고자료'), (80, 90, 40, '서명'), (175, 90, 360, c.book)),
 		(80, 140, 160, '주별수업계획'),
-		*(word for w in range(1, 16) for word in ((80, 140 + 30 * w, 50, f'제{w}주'), (175, 140 + 30 * w, 300, f'{c.name} {w}단원'))),
+		*(
+			word
+			for w in range(1, 16)
+			for word in ((80, 140 + 30 * w, 50, f'제{w}주'), (175, 140 + 30 * w, 300, f'{c.name} {w}단원'))
+		),
 	]
 	return [first, second]
 

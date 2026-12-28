@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from student_portal.records import figures
+from app.core import figures
 
 MONTHS = 'January February March April May June July August September October November December'.split()
 MONTH = '|'.join(f'{name[:3]}(?:t|{name[3:]})?|{name[:3].upper()}(?:T|{name[3:].upper()})?' for name in MONTHS)

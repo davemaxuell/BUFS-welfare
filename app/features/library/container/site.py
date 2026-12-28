@@ -6,7 +6,7 @@ import re
 from collections.abc import Awaitable, Callable
 from datetime import date, datetime, timezone
 
-from eclass.site import SignedOut, Unreadable, visible
+from app.core.browser.container.reads import SignedOut, Unreadable, visible
 
 from .shapes import Block, Booking, Fact, Hold, Listed, Loan, Missed, Room, Rooms, Shelf, Stretch
 

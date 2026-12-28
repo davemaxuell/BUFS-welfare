@@ -1,34 +1,42 @@
 """Ways in which a form could be sent, or what the student typed could be read, without them. Every page is fictional."""
 
 import asyncio
-import json
 import time
 
 import pytest
 
-import test_private_api
-from student_portal.records.catalog import HOME, REPORTS
-from student_portal.records.view import concealed
-from student_portal.records.window import UNSENT
-from test_portal_forms import CHECK, COMMENT, HEAD, SAVED, Helper, drawn, entry, fill, helping, rating
-from test_portal_research import press
-from test_record_window import ROOT, campus, connected, pick
+from app.features.student_portal.container.catalog import HOME, REPORTS
+from app.features.student_portal.container.view import concealed
+from app.features.student_portal.container.window import UNSENT
+from tests.support.portal import press
+from tests.support.portal_forms import (
+	CHECK,
+	COMMENT,
+	ESSAY,
+	HERE,
+	HOLDER,
+	SAVED,
+	SHOWN,
+	STOPS,
+	WHY,
+	Helper,
+	api_of,
+	drawn,
+	entry,
+	fill,
+	helping,
+	rating,
+	served,
+	typed,
+)
+from tests.support.portal_pages import ROOT, campus, connected, pick
 
-client = test_private_api.client
+pytestmark = pytest.mark.browser
 
-ESSAY = '어머니가 암 투병 중이셔서 제가 간병을 해야 하고 가계 소득이 없어 등록금을 마련하기 어려운 형편이라 휴학을 신청합니다'
 GUARD = 'if (this.dataset.busy) return false; this.dataset.busy = 1; this.form.submit()'
-HERE = ROOT + REPORTS['leave'].address
+
 NEXT = ROOT + '/SAHJ/SAHJ1021.ASPX'
 PLAN = ROOT + '/MRD/LESN/LESN2010P_RD.ASPX?no=1'
-
-
-def api_of():
-	return pytest.importorskip('playwright.async_api')
-
-
-WHY = '<p><label for="why">휴학사유</label> <select id="why" name="why"><option value="">선택<option value="M" selected>군 입대</select></p>'
-STOPS = ({'move': 'stop'}, {'move': 'stop'})
 
 
 async def pressed(body, key, words, *, effect='Shows', others=(), moves=(), **more):
@@ -178,27 +186,6 @@ async def test_nothing_was_sent_is_only_said_when_nothing_at_all_left_the_page(h
 		await agent.give_back()
 		assert (UNSENT in str(model.given('Offered')[-1]['messages'])) == quiet
 		assert len(sent) == (how in ('sent', 'asked a picture'))
-	finally:
-		await portal.close()
-
-
-HOLDER = '<p><label for="holder">신청인</label> <input id="holder" name="holder"{0}></p>'
-SHOWN = '<p>접수 {0}</p>'
-
-
-async def typed(body, student, *, posted='', key='leave', others=()):
-	"""Everything Gemini got after the student did this with the form."""
-	sent = []
-	portal = await drawn(api_of(), body, sent, {**dict(others), **({'POST': posted} if posted else {})}, key)
-	model = Helper(CHECK, *STOPS)
-	agent = helping(portal, model, key)
-	try:
-		assert (await agent.run()).handover
-		portal.report.on('dialog', lambda box: box.accept())
-		await student(portal.report)
-		await asyncio.sleep(0.5)
-		await agent.give_back()
-		return json.dumps(model.inputs, ensure_ascii=False).casefold()
 	finally:
 		await portal.close()
 
@@ -595,8 +582,8 @@ async def test_a_survey_opened_from_its_list_is_not_sent(place):
 
 @pytest.mark.parametrize('kind', ['button', 'choice', 'field'])
 def test_the_trusted_side_refuses_what_a_lookup_may_not_use(kind):
-	from student_portal.records.boundary import checked_reply
-	from test_portal_research import control, page
+	from app.features.student_portal.container.boundary import checked_reply
+	from tests.support.portal import control, page
 
 	extra = {'choice': {'options': ['a'], 'selected': 0}}.get(kind, {})
 	reply = page('줄', key='leave', controls=[control(kind, '신청', **extra)])
@@ -608,8 +595,7 @@ def test_the_trusted_side_refuses_what_a_lookup_may_not_use(kind):
 
 @pytest.mark.parametrize('intent,stage', [('Own', 'consent'), ('Unclear', 'clarify'), ('Forbidden', 'unsupported')])
 def test_the_offer_allows_nothing_but_a_general_question_to_become_a_form(client, intent, stage):
-	from test_portal_research import Planner
-	from test_private_records import Browser
+	from tests.support.portal import Browser, Planner
 
 	b = Browser(client)
 	model = client.app.state.private_interpreter = Planner()
@@ -700,22 +686,6 @@ async def test_a_name_that_is_a_part_of_a_word_on_the_page():
 
 	form = f'<h2>이수정보</h2><form method="post">{HOLDER.format("").replace("신청인", "보호자")}<button>신청</button></form>'
 	assert '보호자 이수정' not in await typed(form, student, posted='<p>접수 보호자 이수정</p>')
-
-
-async def served(answer, key='leave'):
-	async def serve(route):
-		request = route.request
-		page = await answer(request)
-		if page is None:
-			page = campus((REPORTS[key].address, REPORTS[key].title))
-		elif not page.startswith('raw:'):
-			page = HEAD + page + '</div>'
-		await route.fulfill(status=200, content_type='text/html; charset=utf-8', body=page.removeprefix('raw:'))
-
-	portal = await connected(api_of(), serve)
-	await portal.page.goto(HOME)
-	assert await portal.verify()
-	return portal
 
 
 @pytest.mark.asyncio

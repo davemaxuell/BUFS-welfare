@@ -1,0 +1,75 @@
+'use strict';
+
+/**
+ * What a finished turn ended in. `ok` is the page's reading of the server's status and success flag.
+ * @typedef {{kind: 'done', ok?: boolean, status: string, completion?: 'complete' | 'partial' | 'clarify', answer: string, seconds?: number}
+ *  | {kind: 'error', message: string, seconds: number}
+ *  | {kind: 'stopped' | 'superseded' | 'interrupted', seconds: number}} Result
+ * A null result means this message is queued or running. Every result also carries `raw`, the terminal stream line as received.
+ * @typedef {{objective: string, checks: string[], constraints: string[], unknowns: string[], plan: string[], optional_context?: string[],
+ *   profile_used?: Record<string, string | number>, profile_missing?: string[]}} Goal `profile_used` holds the details as they were when the question was asked.
+ * @typedef {{steps: number, max_steps: number, tokens: {input: number, output: number}, cost_usd: number, in_flight: number,
+ *   usage_incomplete: boolean, limits: {max_seconds?: number, max_tokens?: number, max_usd?: number}}} Usage
+ * @typedef {{task: string, goal: Goal | null, steps: string[], startedAt: number, createdAt: number | null, stepsOpen: boolean, traceOpen: boolean,
+ *   usage: Usage | null, queuePosition?: number,
+ *   messageId: string, runId: string, status: string, result: Result | null, retry: boolean,
+ *   notices: {url: string, title: {ko: string, en: string}, board: {ko: string, en: string}}[]}} Turn
+ * @typedef {'student' | 'developer'} Mode Who the page is drawn for. Student is the product; developer adds the process behind each answer.
+ */
+
+/**
+ * @typedef {{name: string | null, department: string | null, entry_year: number | null, year_of_study: string | null, student_group: string | null,
+ *   nationality: string | null, interests: string[], languages_spoken: string[], languages_to_learn: string[], note: string | null}} Profile
+ */
+/** @type {Profile} */
+const BLANK_PROFILE = { name: null, department: null, entry_year: null, year_of_study: null, student_group: null, nationality: null, interests: [], languages_spoken: [], languages_to_learn: [], note: null };
+
+/** The page's whole state. Everything on screen is drawn from it by `render`. */
+const state = {
+  lang: store.read('lang', ['ko', 'en']) ?? (navigator.language.startsWith('ko') ? 'ko' : 'en'),
+  theme: store.read('theme', ['light', 'dark']) ?? 'light',
+  /** @type {Mode} */
+  mode: store.read('mode', ['student', 'developer']) ?? 'student',
+  draft: '',
+  hintOpen: false,
+  hintSeen: store.read('hintSeen', ['1']) === '1',
+  conversationId: null,
+  opening: location.pathname.startsWith('/t/'),
+  sending: false,
+  sendingSlow: false,
+  issue: '',
+  /** @type {(keyof typeof EXAMPLES)[]} */
+  examples: pickExamples(),
+  hero: pickHero(),
+  /** @type {{status: 'loading' | 'ready' | 'error', checking: boolean, items: NoticeItem[]}} */
+  notices: { status: 'loading', checking: false, items: [] },
+  /** Copies of the notices the next question carries, in the order they were attached, so they outlive a refresh of the panel. @type {NoticeItem[]} */
+  attached: [],
+  /** The attached notices the server last said are gone from the BUFS site, marked on their cards until taken off. @type {string[]} */
+  goneNotices: [],
+  /** The notices the student bookmarked, newest first. Copies, so they outlive the day's lineup; they live on this device only. @type {SavedNotice[]} */
+  saved: readSaved(),
+  /** Which list the notices panel shows. It lasts the browser tab's session. @type {'top' | 'saved'} */
+  noticeTab: readNoticeTab(),
+  noticeFilter: readNoticeFilter(),
+  /** The keys of the notices whose deadlines the server still rechecks; null until it has answered. @type {Set<string> | null} */
+  followed: null,
+  /** Today's notices the student had not seen before this visit. It only grows while the page is open, so the dots stay until the next visit. @type {Set<string>} */
+  unseen: new Set(),
+  labels: new Map(), // by notice key: 'group' for one meant for this student, 'interest' for one close to what they want
+  /** @type {Turn[]} */
+  turns: [],
+  /**
+   * `saved` is the server's copy, null until one has loaded. `draft` is what the fields show.
+   * `queued` counts the writes still on their way. `resend` holds the fields to send again even if they look unchanged.
+   * @type {{saved: Profile | null, draft: Profile, queued: number, resend: Set<string>, status: '' | 'saved' | 'saveFailed' | 'loadFailed'}}
+   */
+  profile: { saved: null, draft: { ...BLANK_PROFILE }, queued: 0, resend: new Set(), status: '' },
+};
+
+/** The words for the current language and audience. */
+const words = () => VOICES[state.lang][state.mode];
+const lastTurn = () => state.turns.at(-1);
+const isRunning = () => lastTurn()?.result === null;
+/** 'home' before the first question, 'working' while the last turn runs, 'answer' once it has ended. */
+const viewOf = () => state.opening ? 'opening' : !state.turns.length ? 'home' : isRunning() ? 'working' : 'answer';

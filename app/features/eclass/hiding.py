@@ -4,7 +4,7 @@ import re
 from collections.abc import Iterable, Iterator
 from datetime import date
 
-from .own import BASE, CASED, OWN
+from app.features.eclass.container.own import BASE, CASED, OWN
 
 GAP = r'[\s.·)‐‑–—−-]{0,3}'
 DASH = r'[‐‑–—−-]?'

@@ -7,39 +7,31 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-import test_private_api
-from student_portal.records.boundary import checked_reply, valid_action
-from student_portal.records.catalog import REPORTS, Access
-from student_portal.records.handbook import BOOK, reading_guide
-from student_portal.records.reasoning import MenuChoice, Reading, Selection, Verification
-from student_portal.records.research import MAX_REFUSALS, MAX_REPEATS, Effect, Investigation, Limits, Step, step_for
-from student_portal.records.workflow import Records
-from student_portal.sessions import Expired
-from test_private_records import CREDITS, Browser, Local, Window, screen
+from app.core.sessions.connections import Expired
+from app.features.student_portal.container.boundary import checked_reply, valid_action
+from app.features.student_portal.container.catalog import REPORTS, Access
+from app.features.student_portal.container.handbook import BOOK, reading_guide
+from app.features.student_portal.reasoning import Reading, Verification
+from app.features.student_portal.research import MAX_REFUSALS, MAX_REPEATS, Investigation, Limits, Step, step_for
+from app.features.student_portal.workflow import Records
+from tests.support.portal import (
+	ANSWER,
+	AUDIT,
+	CREDITS,
+	STOP,
+	Planner,
+	ScriptedBrowser,
+	control,
+	link,
+	notes,
+	observation,
+	page,
+	start,
+)
 
-client = test_private_api.client
-
-AUDIT = 'credit_audit'
 OTHER = 'graduation_result'
 TITLE = REPORTS[AUDIT].title
 REMAINING = '전체 부족학점 · 22'
-MISSING = Reading(result='Missing', evidence=[], reply='')
-
-
-def observation(state, options=(), **extra):
-	return {'state': state, 'options': list(options), 'cursor': uuid4().hex, **extra}
-
-
-def page(*lines, key=AUDIT, **extra):
-	return {'state': 'page', 'cursor': uuid4().hex, **screen(key, *lines, **extra)}
-
-
-def link(key=AUDIT):
-	return observation('link', [REPORTS[key].title])
-
-
-def control(kind, label, usable=True, **extra):
-	return {'kind': kind, 'label': label, 'usable': usable, **extra}
 
 
 def tab(label, active=False):
@@ -55,96 +47,8 @@ DETAIL = control('button', '자세히')
 MORE = control('more', '다음 내용 계속 읽기')
 
 
-class ScriptedBrowser(Window):
-	def __init__(self, *views):
-		super().__init__()
-		self.views = list(views)
-		self.last = None
-		self.opened_manually = False
-
-	async def navigate(self, op, key, *, cursor=None, choice=None, option=None, text=None, filling=False, lookup=False):
-		assert self.signed_in and not self.closed and self.views
-		assert valid_action(op, key, cursor, choice, option, text, filling, lookup)
-		assert cursor == (None if op in ('survey', 'look') else self.last)
-		self.visits.append((key, op, choice, *(value for value in (option, text) if value is not None)))
-		view = self.views.pop(0)
-		self.last = view.get('cursor')
-		return view
-
-	async def assist(self, key):
-		assert self.signed_in
-		self.opened_manually = True
-		return {'state': 'manual'}
-
-
-class Planner(Local):
-	"""Plays back moves. With none left it keeps every line and answers."""
-
-	def __init__(self, *moves, menus=(), related=(), readings=(), checks=(), effects=()):
-		super().__init__()
-		self.moves = list(moves)
-		self.menus = list(menus)
-		self.related = list(related)
-		self.readings = list(readings)
-		self.checks = list(checks)
-		self.effects = list(effects)
-
-	async def structured(self, messages, schema, **kwargs):
-		data = json.loads(messages[-1]['content'])
-		if schema is MenuChoice:
-			reply = MenuChoice(index=self.menus.pop(0))
-		elif issubclass(schema, Step) and self.moves:
-			move = dict(self.moves.pop(0))
-			if label := move.pop('press', None):
-				move['control'] = next(int(i) for i, words in data['controls'].items() if words.startswith(label))
-			reply = schema(**{'seen': 'A page.', 'keep': [], **move})
-		elif schema is Selection:
-			reply = Selection(source=self.source, related=self.related)
-		elif schema is Reading and self.readings:
-			reply = self.readings.pop(0)
-		elif schema is Verification and self.checks:
-			reply = Verification(result=self.checks.pop(0))
-		elif schema is Effect and self.effects:
-			reply = Effect(effect=self.effects.pop(0))
-		else:
-			return await super().structured(messages, schema, **kwargs)
-		self.inputs.append((schema.__name__, data))
-		return reply
-
-	def given(self, name):
-		return [data for kind, data in self.inputs if kind == name]
-
-
 def use(number, **extra):
 	return {'move': 'use', 'control': number, **extra}
-
-
-def press(words):
-	"""Use whichever control is described with these words on the page in front of the model."""
-	return {'move': 'use', 'press': words}
-
-
-ANSWER = {'move': 'answer', 'keep': [1]}
-STOP = {'move': 'stop'}
-
-
-def notes(data):
-	return ' / '.join(item['note'] for item in data['so_far'] if 'note' in item)
-
-
-def start(client, model, window):
-	b = Browser(client)
-	client.app.state.private_interpreter = model
-	client.app.state.portal_factory = lambda: window
-	offer = b.act('plan', 'consent', text=CREDITS)
-	assert not window.opened
-	signin = b.act('connect', 'waiting', pause_after_signin=True)
-	assert signin.get('related') == offer.get('related')
-	window.signed_in = True
-	verified = b.act('resume', 'consent')
-	assert verified['signed_in'] and not window.visits
-	assert verified.get('related') == offer.get('related')
-	return b, offer
 
 
 def test_one_grant_recovers_from_wrong_and_nested_menus_then_reuses_the_cited_rows(client):
@@ -591,7 +495,7 @@ def test_changed_menu_can_still_take_a_fresh_route_with_the_same_name(client):
 
 
 def test_too_many_lines_are_refused_instead_of_silently_cut(client, monkeypatch):
-	monkeypatch.setattr('student_portal.records.research.MAX_EVIDENCE', 6000)
+	monkeypatch.setattr('app.features.student_portal.research.MAX_EVIDENCE', 6000)
 	lines = [f'과목 {i} · ' + '가' * 180 for i in range(36)]
 	window = ScriptedBrowser(link(), page(*lines))
 	model = Planner({'move': 'use', 'control': 0, 'keep': list(range(1, 37))}, ANSWER)

@@ -3,18 +3,19 @@
 import json
 from functools import partial
 
+import pytest
+from browser_use import ChatGoogle
 from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolReturnPart
 from pydantic_ai.models import override_allow_model_requests
 from pydantic_ai.models.function import FunctionModel
 
-import evaluate
-import evaluate_search
-import test_reader_integration
+from app.core.ai import model as ai_model
+from app.research.agents.goals import Goal
+from evaluation import cli, search
+from evaluation.campus import CASES, campus
 from evaluation.reports import load_reports
-from goals import Goal
-from recovery_cases import CASES, campus
 
-local_chrome = test_reader_integration.local_chrome
+pytestmark = pytest.mark.browser
 
 
 def test_local_campus_to_cli_and_replay(local_chrome, tmp_path, monkeypatch, capsys):
@@ -37,11 +38,11 @@ def test_local_campus_to_cli_and_replay(local_chrome, tmp_path, monkeypatch, cap
 			parts=[ToolCallPart('finish', dict(result={'answer': f'C214 {url}', 'evidence': [check]}, success=True))]
 		)
 
-	monkeypatch.setattr(evaluate_search.server.ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
-	monkeypatch.setattr(evaluate_search.server, 'MODEL', 'scripted')
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
+	monkeypatch.setattr(ai_model, 'MODEL', 'scripted')
 	with override_allow_model_requests(False), campus(case) as origin:
 		url = origin + '/clubs/70'
-		monkeypatch.setattr(evaluate_search, 'evaluate', partial(evaluate_search.evaluate, campus=origin))
+		monkeypatch.setattr(search, 'evaluate', partial(search.evaluate, campus=origin))
 		path = tmp_path / 'single.json'
 		path.write_text(
 			json.dumps(
@@ -57,7 +58,7 @@ def test_local_campus_to_cli_and_replay(local_chrome, tmp_path, monkeypatch, cap
 			encoding='utf8',
 		)
 		args = ['--output', str(tmp_path), '--run', 'first', '--live']
-		evaluate.main(['run', '--dataset', str(path), *args])
+		cli.main(['run', '--dataset', str(path), *args])
 		data = json.loads(capsys.readouterr().out)
 		assert data['recorded'] == 1 and data['failed'] == 0
 		runs, reviews = load_reports(tmp_path / 'first')
@@ -67,9 +68,9 @@ def test_local_campus_to_cli_and_replay(local_chrome, tmp_path, monkeypatch, cap
 		assert len(run.reads) == 1 and run.prompts and url in run.prompts['task']
 		assert not reviews and private not in run.model_dump_json()
 		assert len(seen) == 3 and all(private not in prompt for prompt in seen)
-		evaluate.main(['resume', *args])
+		cli.main(['resume', *args])
 		assert json.loads(capsys.readouterr().out)['new_turns'] == 0
-		evaluate.main(['replay', 'first', '--output', str(tmp_path)])
+		cli.main(['replay', 'first', '--output', str(tmp_path)])
 		summary = json.loads(capsys.readouterr().out)
 		assert summary['research']['reads'] == 1 and summary['reviews'] == {'unreviewed': 1}
 		assert len(seen) == 3

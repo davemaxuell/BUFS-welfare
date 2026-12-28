@@ -7,14 +7,12 @@ import time
 import pytest
 from PIL import Image
 
-import academic_calendar
-import server
-import test_web_tools
-from test_academic_calendar_ui import AFTER, FIRST, LAST, event, feed, idle_driver
-from test_answer_integration import local_chat, tap, wait_for
-from test_recent_chats_ui import MENU_OPEN, seed
+from app.features.academic_calendar import academic
+from app.features.notices import routes as notices_routes
+from tests.support.calendar import AFTER, FIRST, LAST, event, feed
+from tests.support.chat_page import MENU_OPEN, idle_driver, local_chat, seed, tap, wait_for
 
-chrome = test_web_tools.chrome
+pytestmark = pytest.mark.browser
 
 PANEL = "document.querySelector('#notice-panel')"
 SETTLED = f"{PANEL}.getAnimations({{ subtree: true }}).every((animation) => animation.playState !== 'running')"
@@ -35,9 +33,9 @@ def menu(chrome, tmp_path, monkeypatch):
 		}
 		for i in range(10)
 	]
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': notices, 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': notices, 'checking': False})
 	monkeypatch.setattr(
-		academic_calendar,
+		academic,
 		'view',
 		lambda: feed(*(event(f'Event {i}', FIRST, LAST) for i in range(4)), event('Later', AFTER, AFTER)),
 	)

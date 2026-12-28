@@ -6,8 +6,10 @@ from typing import Literal
 
 from pydantic import Field
 
-from .catalog import FORMS, REPORTS, describe
-from .reasoning import Choice, Talk, infer, inquiry, now
+from app.core.ai.private_gemini import Choice, infer
+from app.features.student_portal.container.catalog import FORMS, REPORTS, describe
+
+from .reasoning import Talk, inquiry, now
 from .research import Investigation, Limits, Result, Stop, spoken
 
 # Opening all form pages one after the other takes a few minutes at most.

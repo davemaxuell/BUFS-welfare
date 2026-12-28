@@ -1,6 +1,6 @@
 """Compares the majors a student can choose with the ones on BUFS's college pages.
 
-By hand, from playground/: `uv run --project ../browser-use python check_majors.py`. It reads five public pages, asks no
+By hand: `uv run python -m scripts.check_majors`. It reads five public pages, asks no
 model and changes nothing. A name it reports is for a person to look at: the pages keep some old names, and the admission
 guides, where the list comes from, have majors the pages leave out.
 """
@@ -8,13 +8,14 @@ guides, where the list comes from, have majors the pages leave out.
 import json
 import re
 from html import unescape
-from pathlib import Path
 
 import httpx
 
+from app import config
+
 PAGE = 'https://www.bufs.ac.kr/bbs/board.php'
 COLLEGES = ('유럽미주대학', '아시아대학', '사회과학대학', '상경대학', '디지털미디어·IT대학')
-CHOICES = Path(__file__).parent / 'static' / 'profile-choices.js'
+CHOICES = config.FRONTEND / 'features/profile/profile-choices.js'
 
 
 def offered() -> dict[str, set[str]]:

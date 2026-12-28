@@ -18,12 +18,12 @@ import httpx
 from w3lib.url import safe_url_string
 
 import document_reader
-import library_site
-import syllabus_site
 import web_tools
+from app.tools.vision_reader import tiles
 from document_reader import Archive, Aside, Document, DocumentError, Visual
-from vision_reader import _tiles
 from web_tools.page import check_public
+
+from . import library, syllabus
 
 SHARE_CHARS = 20_000  # text one reader sees
 SHARE_TILES = 12  # picture tiles one reader sees, 1,154 input tokens each
@@ -49,7 +49,7 @@ STUDENT_ONLY = frozenset(
 	| {('pufs.dcollection.net', '')}
 )
 
-# Chrome would show what library_site leaves out, a shared login among it.
+# Chrome would show what library.py leaves out, a shared login among it.
 NOT_FOR_BROWSER = sorted({host for host, _ in STUDENT_ONLY})
 
 Tile = tuple[bytes, str]  # encoded picture, media type
@@ -147,7 +147,7 @@ class Library:
 	async def open(self, url: str, label: str = '') -> tuple[Source, ...]:
 		"""At least one share, or SourceError. `label` names a file whose URL carries no name.
 
-		A library address that library_site reads and a course plan that syllabus_site reads come from the site's data,
+		A library address that library.py reads and a course plan that syllabus.py reads come from the site's data,
 		any other from the address itself.
 		"""
 		deadline = asyncio.get_running_loop().time() + OPEN_SECONDS
@@ -158,9 +158,9 @@ class Library:
 		async with _client(self._transport) as client:
 			try:
 				async with asyncio.timeout_at(deadline):
-					if library_site.reads(url):
+					if library.reads(url):
 						return _shares(await self._library(client, url, deadline))
-					if syllabus_site.reads(url):
+					if syllabus.reads(url):
 						return _shares(await self._syllabus(client, url))
 					main = await self._main(client, url, label)
 					direct = await asyncio.to_thread(_read_direct, main, label) if isinstance(main, _File) else None
@@ -214,8 +214,8 @@ class Library:
 			return (await _get(client, address, MAX_PAGE_BYTES))[1]
 
 		try:
-			page = await library_site.read(get, url)
-		except library_site.Unreadable as e:
+			page = await library.read(get, url)
+		except library.Unreadable as e:
 			raise SourceError('unreadable', str(e) or 'the library did not answer with the page') from None
 		if page.html:
 			markup = f'<html><head><meta charset="utf-8"><title>{html.escape(page.title)}</title></head><body>{page.html}</body></html>'
@@ -242,8 +242,8 @@ class Library:
 			return (await _get(client, address, MAX_PAGE_BYTES))[1]
 
 		try:
-			plan = await syllabus_site.read(get, url)
-		except syllabus_site.Unreadable as e:
+			plan = await syllabus.read(get, url)
+		except syllabus.Unreadable as e:
 			raise SourceError('unreadable', str(e)) from None
 		# A piece per line, so no share ends in the middle of one.
 		found = _Found(plan.url, plan.title, pieces=list(plan.lines))
@@ -590,11 +590,11 @@ def _document_links(document: Document) -> list[SourceLink]:
 async def _picture(client: httpx.AsyncClient, url: str, i: int, referer: str) -> Part | str:
 	"""The picture as a part, '' when it is one solid colour, or why it failed."""
 	try:
-		final, data = await _get(client, url, _tiles.MAX_BYTES, referer)
+		final, data = await _get(client, url, tiles.MAX_BYTES, referer)
 		return await asyncio.to_thread(_image_part, data, f'image {i}', final)
 	except SourceError as e:
 		return f'could not be downloaded: {e.kind}, {e.detail}'
-	except _tiles.VisionError:
+	except tiles.VisionError:
 		return 'could not be read: not a readable picture'
 
 
@@ -607,10 +607,10 @@ def _visual(document: Document, visual: Visual) -> Part | str:
 
 def _pictured(data: bytes) -> tuple[tuple[int, int], tuple[Tile, ...], bool]:
 	"""The size of a picture, its tiles that are not blank, and whether it was too tall to cover."""
-	image = _tiles.decode(data)
-	plan = _tiles.plan(image, None)
-	boxes = [box for box in plan.tiles if not _tiles.blank(image, box)]
-	return image.size, tuple(_tiles.cut(image, boxes)), plan.unread is not None
+	image = tiles.decode(data)
+	plan = tiles.plan(image, None)
+	boxes = [box for box in plan.tiles if not tiles.blank(image, box)]
+	return image.size, tuple(tiles.cut(image, boxes)), plan.unread is not None
 
 
 def _image_part(data: bytes, label: str, url: str) -> Part | str:

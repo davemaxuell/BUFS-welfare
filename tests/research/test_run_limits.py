@@ -12,20 +12,18 @@ from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.tools import ToolDefinition
 from pydantic_ai.usage import RequestUsage
 
-import server
-from conversations import Question
-from goals import Assessment
-from model import estimate_cost
-from research_memory import Note, ResearchMemory
-from research_progress import LIMIT_NOTICE, ResearchModel, limited_delivery
-from research_updates import ResearchUpdates
-from resources import LimitReached, MeteredModel, RunLimits, RunMeter, UsageUpdate
-from scope_replies import EXCLUSIONS
-from test_evidence import read
-from test_goals import SHUTTLE, fake_browser, reply
-from test_research_progress import action, update
-from test_vision_reader import SOURCE, Gemini, block, encode, one_block_per_part, page, poster
-from vision_reader import VisionReader
+from app.core.ai.model import estimate_cost
+from app.research import run as research_run
+from app.research.agents.goals import Assessment
+from app.research.agents.progress import LIMIT_NOTICE, ResearchModel, limited_delivery
+from app.research.agents.scope_replies import EXCLUSIONS
+from app.research.limits import LimitReached, MeteredModel, RunLimits, RunMeter, UsageUpdate
+from app.research.memory.notes import Note, ResearchMemory
+from app.research.memory.updates import ResearchUpdates
+from app.research.question import Question
+from app.tools.vision_reader import VisionReader
+from tests.support.pictures import SOURCE, Gemini, block, encode, one_block_per_part, page, poster
+from tests.support.research import SHUTTLE, action, fake_browser, read, reply, update
 
 
 @pytest.fixture(autouse=True)
@@ -226,7 +224,7 @@ async def test_intake_exhausts_the_budget_before_chrome(monkeypatch, limits, rea
 		return reply(SHUTTLE.model_dump_json())
 
 	fake_browser(monkeypatch, respond, allow_chrome=False)
-	result = await server.drive(Question('요금?', language='ko'), 7, events.append, limits=limits, scope_check=False)
+	result = await research_run.drive(Question('요금?', language='ko'), 7, events.append, limits=limits, scope_check=False)
 	assert len(calls) == 1 and result['limit_reason'] == reason
 	assert result['type'] == 'done' and result['completion'] == 'partial' and not result['success']
 	assert result['steps'] == 0 and result['check_states'] == ['open', 'open']
@@ -241,7 +239,7 @@ async def test_fixed_greeting_still_finishes_at_threshold(monkeypatch):
 		return reply(Assessment(decision='greeting', reason='in_scope', dropped=[], goal=None).model_dump_json())
 
 	fake_browser(monkeypatch, respond, allow_chrome=False)
-	result = await server.drive(Question('Hi'), 3, lambda _: None, limits=RunLimits(max_tokens=130))
+	result = await research_run.drive(Question('Hi'), 3, lambda _: None, limits=RunLimits(max_tokens=130))
 	assert result['decision'] == 'greeting' and result['success'] and 'limit_reason' not in result
 
 
@@ -251,7 +249,7 @@ async def test_mixed_scope_keeps_its_exclusions_on_a_budget_stop(monkeypatch):
 		return reply(Assessment(decision='answer_part', reason='code', dropped=['code'], goal=SHUTTLE).model_dump_json())
 
 	fake_browser(monkeypatch, respond, allow_chrome=False)
-	result = await server.drive(Question('Fare and code?'), 4, lambda _: None, limits=RunLimits(max_tokens=130))
+	result = await research_run.drive(Question('Fare and code?'), 4, lambda _: None, limits=RunLimits(max_tokens=130))
 	assert result['limit_reason'] == 'tokens' and result['decision'] == 'answer_part'
 	assert result['dropped'] == ['code'] and EXCLUSIONS['code']['en'] in result['answer']
 
@@ -264,14 +262,14 @@ async def test_a_checked_answer_returned_on_the_crossing_call_is_delivered(monke
 		return ModelResponse(parts=[ToolCallPart('finish', {})], usage=RequestUsage(input_tokens=70, output_tokens=10))
 
 	browsed = fake_browser(monkeypatch, respond)
-	original = server.Agent.run
+	original = research_run.Agent.run
 
 	async def run(self, max_steps):
 		await browsed[0]['llm'].request(prompt(), None, tools())
 		return await original(self, max_steps)
 
-	monkeypatch.setattr(server.Agent, 'run', run)
-	result = await server.drive(Question('Fee?'), 4, lambda _: None, scope_check=False, limits=RunLimits(max_tokens=200))
+	monkeypatch.setattr(research_run.Agent, 'run', run)
+	result = await research_run.drive(Question('Fee?'), 4, lambda _: None, scope_check=False, limits=RunLimits(max_tokens=200))
 	assert result['completion'] == 'complete' and result['answer'] == 'Previous answer.'
 	assert result['tokens'] == {'input': 170, 'cache_read': 5, 'output': 40}
 	assert 'limit_reason' not in result
@@ -286,7 +284,9 @@ async def test_active_deadline_includes_a_stalled_goal_and_blocks_retries(monkey
 		await asyncio.Event().wait()
 
 	fake_browser(monkeypatch, respond, allow_chrome=False)
-	result = await asyncio.wait_for(server.drive(Question('Fare?'), 8, lambda _: None, limits=RunLimits(max_seconds=0.1)), 2)
+	result = await asyncio.wait_for(
+		research_run.drive(Question('Fare?'), 8, lambda _: None, limits=RunLimits(max_seconds=0.1)), 2
+	)
 	assert len(calls) == 1 and result['limit_reason'] == 'time'
 	assert result['usage_incomplete'] and not result['success'] and result['steps'] == 0
 
@@ -324,9 +324,9 @@ async def test_server_recovers_inline_facts_without_showing_draft_or_starting_an
 		assert stop == 'steps'
 		return SimpleNamespace(status='max_steps', steps=max_steps, structured_output='Private draft', usage={})
 
-	monkeypatch.setattr(server.Agent, 'run', run)
+	monkeypatch.setattr(research_run.Agent, 'run', run)
 	limits = RunLimits(max_tokens=250 if stop == 'tokens' else None, max_seconds=15)
-	result = await server.drive(Question('Fee?'), 4, lambda _: None, scope_check=False, limits=limits)
+	result = await research_run.drive(Question('Fee?'), 4, lambda _: None, scope_check=False, limits=limits)
 	assert len(calls) == 2 and len(browsed) == 1
 	assert result['limit_reason'] == stop and result['steps'] == 1
 	assert result['completion'] == 'partial' and result['check_states'] == ['supported', 'open']

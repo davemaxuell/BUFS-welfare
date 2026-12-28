@@ -3,13 +3,13 @@
 import asyncio
 import contextlib
 import json
-import os
 import re
 import time
-from pathlib import Path
 from urllib.parse import parse_qs, urljoin, urlsplit, urlunsplit
 
-from playwright.async_api import Error, async_playwright
+from playwright.async_api import Error
+
+from app.core.browser.container.window import HANDOVER_SECONDS, READ_MS, SignInWindow, host
 
 from .inside import Inside
 from .site import Answer
@@ -22,9 +22,7 @@ FORM = f'https://{SIGN_IN}/xn-sso/login.php'
 CANVAS_FORM = '/login/canvas'
 # e-Class may hand a signed-in student over to Canvas by form. These addresses only sign in.
 HANDOVER = re.compile(rf'/learningx/login(?:/\w+)?|{CANVAS_FORM}')
-# The handover takes a few seconds, and the student sees nothing meanwhile. After this long it will not finish.
-HANDOVER_SECONDS = 30
-READ_MS = 15000
+
 FILE_MS = 30000
 # e-Class hands a file on to the place that holds it.
 REDIRECTS = 3
@@ -34,57 +32,6 @@ HOSTED_FILE = re.compile(r'/(?:(?:courses|groups|users)/[0-9~]+/)?files/[0-9~]+(
 
 # The part of a Link header that leads to the next page of a list.
 NEXT = re.compile(r'<([^<>]*)>\s*;\s*rel="?next\b')
-
-# No published port. Only docker exec can attach. Never enable the clipboard.
-VIEWER = (
-	'x11vnc',
-	'-norc',
-	'-display',
-	':71',
-	'-localhost',
-	'-listen',
-	'127.0.0.1',
-	'-no6',
-	'-rfbport',
-	'5900',
-	'-nopw',
-	'-forever',
-	'-noshared',
-	'-noclipboard',
-	'-nosetclipboard',
-	'-noprimary',
-	'-nosetprimary',
-	# noVNC already sends the character the student typed. Lock state stays local, so X11 does not invert case.
-	'-skip_lockkeys',
-	'-noxdamage',
-	'-quiet',
-	'-clip',
-	'758x608+0+88',
-	'-buttonmap',
-	'23-11',
-	'-remap',
-	','.join(
-		f'{key}-VoidSymbol'
-		for key in (
-			'Control_L',
-			'Control_R',
-			'Alt_L',
-			'Alt_R',
-			'Super_L',
-			'Super_R',
-			'Meta_L',
-			'Meta_R',
-			'F12',
-			'F10',
-			'Menu',
-		)
-	),
-)
-
-
-def host(url: str) -> str:
-	parts = urlsplit(url)
-	return parts.netloc if parts.scheme == 'https' else ''
 
 
 def onward(url: str, location: str) -> str:
@@ -108,108 +55,15 @@ def following(link: str) -> str:
 	return parse_qs(urlsplit(found[1]).query).get('page', [''])[0] if found else ''
 
 
-async def start(*args):
-	return await asyncio.create_subprocess_exec(
-		*args, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL
-	)
-
-
-async def stop(process):
-	if process and process.returncode is None:
-		with contextlib.suppress(ProcessLookupError):
-			process.kill()
-		await process.wait()
-
-
-async def ready(process, check, seconds: float):
-	async with asyncio.timeout(seconds):
-		while not check():
-			if process.returncode is not None:
-				raise RuntimeError('Display unavailable')
-			await asyncio.sleep(0.05)
-
-
-def listening() -> bool:
-	"""Whether the viewer waits on 127.0.0.1:5900. Read from the kernel, because connecting would count as a viewer."""
-	rows = (line.split() for line in Path('/proc/net/tcp').read_text().splitlines()[1:])
-	return any(row[1] == '0100007F:170C' and row[3] == '0A' for row in rows)
-
-
-class Display:
-	"""The private X screen of the container and its one viewer."""
-
-	def __init__(self):
-		self.screen = self.viewer = None
-
-	@property
-	def alive(self) -> bool:
-		return self.viewer is not None and self.viewer.returncode is None
-
-	async def start(self):
-		os.umask(0o077)
-		Path('/tmp/profile').mkdir(mode=0o700, exist_ok=True)
-		self.screen = await start('Xvfb', ':71', '-screen', '0', '760x700x24', '-nolisten', 'tcp', '-noreset')
-		await ready(self.screen, Path('/tmp/.X11-unix/X71').exists, 5)
-
-	async def show(self):
-		self.viewer = await start(*VIEWER)
-		await ready(self.viewer, listening, 6)
-
-	def cut(self):
-		"""Stop showing the screen at once. It cannot wait, so close() collects the process."""
-		if self.alive:
-			with contextlib.suppress(ProcessLookupError):
-				self.viewer.kill()
-
-	async def close(self):
-		await stop(self.viewer)
-		await stop(self.screen)
-
-
-class SignIn:
+class SignIn(SignInWindow):
 	"""One student. The browser lasts until the sign-in is confirmed, then only GET requests with its cookies remain."""
 
 	def __init__(self, display=None):
-		self.display = display or Display()
-		self.driver = self.browser = self.context = self.page = self.api = self.site = self.going = None
-		self.token = self.failure = ''
-		self.left_form = 0.0
-
-	async def launch(self, driver):
-		return await driver.chromium.launch(
-			executable_path='/usr/bin/chromium',
-			headless=False,  # Visible only inside this disposable display.
-			chromium_sandbox=True,
-			args=[
-				'--kiosk',
-				'--window-position=0,0',
-				'--window-size=760,700',
-				'--disable-extensions',
-				'--disable-sync',
-				'--disable-save-password-bubble',
-				'--disable-session-crashed-bubble',
-				'--disable-gpu',
-			],
-			timeout=25000,
-		)
-
-	async def connect(self, state):
-		"""The requests that outlive the browser."""
-		return await self.driver.request.new_context(storage_state=state)
+		super().__init__(display)
+		self.going = None
 
 	async def open(self):
-		self.driver = await async_playwright().start()
-		await self.display.start()
-		self.browser = await self.launch(self.driver)
-		self.context = await self.browser.new_context(
-			accept_downloads=False, service_workers='block', locale='ko-KR', no_viewport=True
-		)
-		await self.context.route('**/*', self._guard)
-		await self.context.route_web_socket('**/*', lambda ws: ws.close())
-		self.page = await self.context.new_page()
-		self.context.on('page', lambda tab: tab.close())
-		self.page.on('framenavigated', self._navigated)
-		self.page.on('dialog', self._dialog)
+		await self.prepare()
 		await self.page.goto(HOME, wait_until='commit', timeout=20000)
 		# Signed out, e-Class sends the visitor to its sign-in page. A password must not be typed anywhere else.
 		await self.page.wait_for_url(lambda url: host(url) == SIGN_IN, wait_until='domcontentloaded', timeout=10000)
@@ -325,22 +179,3 @@ class SignIn:
 			# The driver's message holds the address, so it does not travel further.
 			raise OSError('e-Class did not give the file.') from None
 		return status, b''
-
-	async def _close_browser(self):
-		for part in (self.page, self.context, self.browser):
-			if part:
-				with contextlib.suppress(Error):
-					await part.close()
-		self.page = self.context = self.browser = None
-		await self.display.close()
-
-	async def close(self):
-		self.site = None
-		if self.api:
-			with contextlib.suppress(Error):
-				await self.api.dispose()
-			self.api = None
-		await self._close_browser()
-		if self.driver:
-			await self.driver.stop()
-			self.driver = None

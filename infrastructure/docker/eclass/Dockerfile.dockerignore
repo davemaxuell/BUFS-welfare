@@ -1,0 +1,3 @@
+*
+!features/eclass/container/*.py
+!features/eclass/container/policy.json

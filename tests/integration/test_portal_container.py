@@ -13,13 +13,15 @@ from pathlib import Path
 
 import pytest
 
-import server
-from evaluation.fixtures.portal import practice
-from student_portal.records.bridge import LivePortalBridge
-from student_portal.records.reasoning import Reading
-from test_answer_integration import serve_app
-from test_portal_forms import Helper, entry
-from test_private_ui import assert_absent_from_disk
+from app import main
+from app.features.notices import routes as notices_routes
+from app.features.student_portal.bridge import LivePortalBridge
+from app.features.student_portal.reasoning import Reading
+from tests.support.chat_page import assert_absent_from_disk, serve_app
+from tests.support.portal_forms import Helper, entry
+from tests.support.practice import portal as practice
+
+pytestmark = [pytest.mark.browser, pytest.mark.docker]
 
 PHONE, HOLDER = '010-1234-5678', '김예금'
 AT = 'el => { const at = el.getBoundingClientRect(); return [at.x, at.y, at.width / el.width]; }'
@@ -103,7 +105,7 @@ def test_only_the_press_of_the_student_sends_the_form(tmp_path, monkeypatch, off
 		or subprocess.run(['docker', 'image', 'inspect', LivePortalBridge.image], capture_output=True, timeout=20).returncode
 	):
 		pytest.skip(f'Build {LivePortalBridge.image} to run this offline check.')
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 
 	async def driver(question, steps, emit):
 		return {'type': 'done', 'success': True, 'offer': 'student_records', 'portal_only': True, 'answer': 'Portal.'}
@@ -118,7 +120,7 @@ def test_only_the_press_of_the_student_sends_the_form(tmp_path, monkeypatch, off
 	model.intent, model.source = 'Fill', 'leave'
 	model.reading = Reading(evidence=[1], reply='휴학 신청이 접수되었어요.', result='Direct')
 	factory, opened = offline
-	app = server.build_app(database=tmp_path / 'web.db', driver=driver, private_interpreter=model)
+	app = main.build_app(database=tmp_path / 'web.db', driver=driver, private_interpreter=model)
 	app.state.keepers, app.state.portal_factory = (), factory
 	size = {'width': 390, 'height': 844} if phone else {'width': 1440, 'height': 900}
 	with serve_app(app) as base, sync_playwright() as pw:
@@ -148,6 +150,7 @@ def test_only_the_press_of_the_student_sends_the_form(tmp_path, monkeypatch, off
 			assert '일반휴학' in window.inner_text() and '개인 사정' in window.inner_text()
 			window.locator('#record-done').click()
 			window.locator('.form-window-unsent').wait_for()
+			student.look()
 			student.write('phone', PHONE)
 			student.write('holder', HOLDER)
 			student.press('agree')

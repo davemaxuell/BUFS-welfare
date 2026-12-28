@@ -7,11 +7,13 @@ import asyncio
 
 import pytest
 
-from student_portal.records.research import FORM, Given
-from student_portal.records.window import HELD, NOT_TAKEN, SENDS
-from test_portal_forms import CHECK, Helper, drawn, entry, fill, helping
-from test_portal_research import notes
-from test_record_window import ROOT, pick
+from app.features.student_portal.container.window import HELD, NOT_TAKEN, SENDS
+from app.features.student_portal.research import FORM, Given
+from tests.support.portal import notes
+from tests.support.portal_forms import CHECK, Helper, drawn, entry, fill, helping
+from tests.support.portal_pages import ROOT, pick
+
+pytestmark = pytest.mark.browser
 
 KEY = 'leave'
 TICKS = ['선택 안 함', '선택함']

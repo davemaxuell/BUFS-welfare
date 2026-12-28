@@ -8,11 +8,13 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
+from app.core.ai import private_gemini
+from app.core.ai.model import MODEL, estimate_cost
+from app.core.ai.private_gemini import infer
+from app.features.student_portal.reasoning import Reading, Row, analyze, select
+from app.features.timetable import language
+from app.features.timetable.language import Decision, GeminiInterpreter, Intent
 from evaluation.portal_gemini import EvaluationStopped, MeteredGemini
-from model import MODEL, estimate_cost
-from student_portal import language
-from student_portal.language import Decision, GeminiInterpreter, Intent
-from student_portal.records.reasoning import Reading, Row, analyze, infer, select
 
 pytestmark = pytest.mark.asyncio
 TEST_KEY = 'fictional-test-key'
@@ -183,7 +185,7 @@ async def test_timeouts_and_cancellation_propagate_correctly(monkeypatch):
 	task.cancel()
 	with pytest.raises(asyncio.CancelledError):
 		await task
-	monkeypatch.setattr(language, 'TURN_SECONDS', 0.02)
+	monkeypatch.setattr(private_gemini, 'TURN_SECONDS', 0.02)
 	assert await model.decide('student', None) is None
 
 

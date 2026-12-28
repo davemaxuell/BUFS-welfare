@@ -1,4 +1,4 @@
-"""Private browser worker. The parent sends operation names and report IDs only."""
+"""Private browser worker. The parent sends operation names, report IDs, and what the student chose or typed for a form."""
 
 import asyncio
 import json
@@ -18,7 +18,7 @@ async def run():
 
 		window = UniversityPortal()
 	else:
-		from .simulation import FictionalPortal
+		from app.features.student_portal.demo.simulation import FictionalPortal
 
 		window = FictionalPortal()
 	try:

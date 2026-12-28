@@ -1,11 +1,11 @@
 /**
- * Draws the model's answer string as Markdown, built from DOM nodes only. A classic script, loaded before playground.js:
+ * Draws the model's answer string as Markdown, built from DOM nodes only. A classic script, loaded before features/chat/turns.js:
  *
- *   <link rel="stylesheet" href="/static/answer-view.css">     (index.html, after playground.css)
- *   <script src="/static/answer-view.js"></script>             (index.html, before playground.js)
- *   AnswerView.render(answer, { labels: t.answerView, icon })  (playground.js, buildCard)
- *   AnswerView.stream(card)                                    (playground.js, paintTurn, a card that arrives live)
- *   AnswerView.plainText(answer, { images })                   (playground.js, the Copy button)
+ *   <link rel="stylesheet" href="/static/features/chat/answer-view.css">     (index.html, after styles/student-page.css)
+ *   <script src="/static/features/chat/answer-view.js"></script>             (index.html, before features/chat/turns.js)
+ *   AnswerView.render(answer, { labels: t.answerView, icon })  (features/chat/turns.js, buildCard)
+ *   AnswerView.stream(card)                                    (features/chat/turns.js, paintTurn, a card that arrives live)
+ *   AnswerView.plainText(answer, { images })                   (features/chat/turns.js, the Copy button)
  *
  * Invariants, each held in one place:
  *  - No model text becomes markup. The file uses no API that parses a string as HTML, so text reaches the page through
@@ -715,7 +715,7 @@ const AnswerView = (() => {
   }
 
   /**
-   * Blocks to nodes. An answer's shallowest heading becomes h3 under the card's h2, and deeper ones follow, capped at h6.
+   * Blocks to nodes. An answer's shallowest heading becomes h3, and deeper ones follow, capped at h6.
    * A table sits in a focusable, labelled scroller so a wide one scrolls inside the card; alignment is a data attribute
    * because the page's CSP blocks style attributes.
    */
@@ -782,18 +782,18 @@ const AnswerView = (() => {
   // ───────────────────────────────────────────────────────────── plain text
 
   /**
-   * Inlines as words with no Markdown. A link reads "words (address)", so the address survives a paste into a chat app. A
-   * citation "[1]" and a link whose words already are its address stay as written: the definition line is in the text.
-   * @param {Inline[]} inlines
-   * @returns {string}
-   */
-  /**
    * Links met while copying, listed after the answer. A messenger's linkifier can glue a Hangul particle or a closing
    * bracket onto an address in running text (`wr_id=804에서`), so an address goes on its own line instead.
    * @type {Map<string, string> | null}
    */
   let copiedLinks = null;
 
+  /**
+   * Inlines as words with no Markdown. The address of a link goes into `copiedLinks`. A citation "[1]" and a link whose words
+   * already are its address stay as written, because the address is in the text.
+   * @param {Inline[]} inlines
+   * @returns {string}
+   */
   function inlineText(inlines) {
     return inlines.map((node) => {
       switch (node.type) {
@@ -842,11 +842,11 @@ const AnswerView = (() => {
   }
 
   /**
-   * The answer as text to paste somewhere that shows no Markdown: headings and bullets stay lines, emphasis marks go, links
-   * read "words (address)". The pictures' sources, which the answer's text does not hold, follow under `imagesHeading`.
+   * The answer as text to paste somewhere that shows no Markdown: headings and bullets stay lines and emphasis marks go. The
+   * addresses of its links follow under `linksHeading`, and the sources of its pictures under `imagesHeading`.
    * A source drawn as plain text (see `render`) is returned as it is. Never throws.
    * @param {string} source the answer, as the server sent it
-   * @param {{images?: Visual[], imagesHeading?: string}} [options]
+   * @param {{images?: Visual[], imagesHeading?: string, linksHeading?: string}} [options]
    * @returns {string}
    */
   function plainText(source, options = {}) {

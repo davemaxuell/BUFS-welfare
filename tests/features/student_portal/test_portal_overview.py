@@ -4,13 +4,10 @@ import json
 
 import pytest
 
-import test_private_api
-from student_portal.records.catalog import FORMS
-from student_portal.records.overview import BATCH, Pages, State, States
-from test_portal_dialogue import HAND, Listener, Portal, card
-from test_private_records import screen
-
-client = test_private_api.client
+from app.features.student_portal.container.catalog import FORMS
+from app.features.student_portal.overview import BATCH, Pages, State, States
+from tests.support.portal import screen
+from tests.support.portal_forms import HAND, Listener, Portal, card
 
 PERIOD = '신청기간 · 2026-12-20 ~ 2027-01-05'
 OVER = '현재 신청기간이 아닙니다.'

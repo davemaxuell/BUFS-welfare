@@ -4,30 +4,35 @@ import asyncio
 import json
 import threading
 
-import test_web_tools
-from test_answer_integration import local_chat, submit, tap, wait_for
+import pytest
 
-import server
+from app import main
+from app.features.notices import routes as notices_routes
+from tests.support.chat_page import answers, local_chat, submit, tap, wait_for
 
-chrome = test_web_tools.chrome
+pytestmark = pytest.mark.browser
 
-ANSWER = '\n'.join([
-	'## Shuttle fares',
-	'- **Fare**: 1,000 won *per ride*',
-	'- Details: [the notice](https://www.bufs.ac.kr/notice/7)',
-	'',
-	'Source: https://www.bufs.ac.kr/notice/7',
-])
-COPIED = '\n'.join([
-	'Shuttle fares',
-	'• Fare: 1,000 won per ride',
-	'• Details: the notice',
-	'',
-	'Source: https://www.bufs.ac.kr/notice/7',
-	'',
-	'Links',
-	'• the notice: https://www.bufs.ac.kr/notice/7',
-])
+ANSWER = '\n'.join(
+	[
+		'## Shuttle fares',
+		'- **Fare**: 1,000 won *per ride*',
+		'- Details: [the notice](https://www.bufs.ac.kr/notice/7)',
+		'',
+		'Source: https://www.bufs.ac.kr/notice/7',
+	]
+)
+COPIED = '\n'.join(
+	[
+		'Shuttle fares',
+		'• Fare: 1,000 won per ride',
+		'• Details: the notice',
+		'',
+		'Source: https://www.bufs.ac.kr/notice/7',
+		'',
+		'Links',
+		'• the notice: https://www.bufs.ac.kr/notice/7',
+	]
+)
 
 COPY = '.answer-copy'
 AGAIN = '.answer-again'
@@ -49,25 +54,22 @@ def shown(selector):
 
 def settled(tab):
 	"""A finished card with its arrival played out, so its buttons can be tapped."""
-	wait_for(tab, "document.querySelectorAll('.answer .answer-actions').length > 0 && !document.querySelector('.answer[aria-busy]')")
-
-
-def answers(tab, count):
 	wait_for(
-		tab,
-		f"document.querySelectorAll('.feed > .answer').length === {count} && !document.querySelector('.answer[aria-busy]') && !document.querySelector('#wait:not([hidden])')",
+		tab, "document.querySelectorAll('.answer .answer-actions').length > 0 && !document.querySelector('.answer[aria-busy]')"
 	)
 
 
 def test_copy_puts_the_answer_on_the_clipboard_as_plain_text(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 
 	async def driver(question, steps, emit):
 		return {'type': 'done', 'answer': ANSWER}
 
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', driver) as base:
-		tab.send('Browser.grantPermissions', permissions=['clipboardReadWrite', 'clipboardSanitizedWrite'], origin=base.rstrip('/'))
+		tab.send(
+			'Browser.grantPermissions', permissions=['clipboardReadWrite', 'clipboardSanitizedWrite'], origin=base.rstrip('/')
+		)
 		tab.send('Emulation.setFocusEmulationEnabled', enabled=True)
 		tab.goto(base, '!!document.querySelector("#ask-text")')
 		tab.js(WATCH_ERRORS)
@@ -99,7 +101,9 @@ def test_copy_puts_the_answer_on_the_clipboard_as_plain_text(chrome, tmp_path, m
 		tab.js("Object.defineProperty(navigator, 'clipboard', {value: undefined, configurable: true}); true")
 		tap(tab, COPY)
 		wait_for(tab, f"document.querySelector('{COPY}').dataset.state === 'copied'")
-		assert tab.js("document.activeElement.classList.contains('answer-copy') && !document.querySelector('textarea.visually-hidden')")
+		assert tab.js(
+			"document.activeElement.classList.contains('answer-copy') && !document.querySelector('textarea.visually-hidden')"
+		)
 		tab.js('delete navigator.clipboard; true')
 		assert tab.js('navigator.clipboard.readText()').replace('\r\n', '\n') == COPIED
 		wait_for(tab, f"document.querySelector('{COPY}').dataset.state === 'idle'")
@@ -123,25 +127,40 @@ def test_copy_puts_the_answer_on_the_clipboard_as_plain_text(chrome, tmp_path, m
 
 def test_research_again_asks_the_latest_question_with_its_notices_and_leaves_older_answers_alone(chrome, tmp_path, monkeypatch):
 	first = {
-		'key': 'www.notice_uni:7', 'url': 'https://www.bufs.ac.kr/notice/7', 'board': {'ko': '학사공지', 'en': 'Academic'},
-		'title': {'ko': '장학금 신청 안내', 'en': 'Scholarship applications'}, 'posted': '2026-12-10', 'deadline': None,
+		'key': 'www.notice_uni:7',
+		'url': 'https://www.bufs.ac.kr/notice/7',
+		'board': {'ko': '학사공지', 'en': 'Academic'},
+		'title': {'ko': '장학금 신청 안내', 'en': 'Scholarship applications'},
+		'posted': '2026-12-10',
+		'deadline': None,
 	}
 	second = {
-		'key': 'www.notice_uni:9', 'url': 'https://www.bufs.ac.kr/notice/9', 'board': {'ko': '학생지원', 'en': 'Student support'},
-		'title': {'ko': '기숙사 입사 신청', 'en': 'Dormitory applications'}, 'posted': '2026-12-12', 'deadline': None,
+		'key': 'www.notice_uni:9',
+		'url': 'https://www.bufs.ac.kr/notice/9',
+		'board': {'ko': '학생지원', 'en': 'Student support'},
+		'title': {'ko': '기숙사 입사 신청', 'en': 'Dormitory applications'},
+		'posted': '2026-12-12',
+		'deadline': None,
 	}
 	listed = {notice['key']: notice for notice in (first, second)}
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': list(listed.values()), 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': list(listed.values()), 'checking': False})
 
 	async def background(key):
 		notice = listed.get(key)
 		return notice and {
-			'key': key, 'title': notice['title']['ko'], 'title_en': notice['title']['en'], 'url': notice['url'],
-			'board': notice['board']['ko'], 'board_en': notice['board']['en'], 'posted': notice['posted'], 'deadline': None,
-			'text': f"{notice['title']['en']} details.", 'files': ['form.hwp'],
+			'key': key,
+			'title': notice['title']['ko'],
+			'title_en': notice['title']['en'],
+			'url': notice['url'],
+			'board': notice['board']['ko'],
+			'board_en': notice['board']['en'],
+			'posted': notice['posted'],
+			'deadline': None,
+			'text': f'{notice["title"]["en"]} details.',
+			'files': ['form.hwp'],
 		}
 
-	monkeypatch.setattr(server, 'notice_background', background)
+	monkeypatch.setattr(main, 'notice_background', background)
 	received = []
 	gate = threading.Event()
 
@@ -163,8 +182,8 @@ def test_research_again_asks_the_latest_question_with_its_notices_and_leaves_old
 		tab.js(WATCH_ERRORS)
 		tab.js("document.querySelector('[data-lang=en]').click()")
 		wait_for(tab, "document.querySelectorAll('.notice-ask').length === 2")
-		tab.js(f"document.querySelector('.notice-ask[data-notice-key=\"{two}\"]').click()")
-		tab.js(f"document.querySelector('.notice-ask[data-notice-key=\"{one}\"]').click()")
+		tab.js(f'document.querySelector(\'.notice-ask[data-notice-key="{two}"]\').click()')
+		tab.js(f'document.querySelector(\'.notice-ask[data-notice-key="{one}"]\').click()')
 		wait_for(tab, "document.querySelectorAll('#ask-notices .ask-notice').length === 2")
 		submit(tab, 'Am I eligible?')
 		answers(tab, 1)
@@ -184,9 +203,13 @@ def test_research_again_asks_the_latest_question_with_its_notices_and_leaves_old
 		assert tab.js(captions) == [notices, notices]
 		assert tab.js('location.pathname') not in (first_thread, '/') and tab.js('location.pathname').startswith('/t/')
 		assert tab.js("document.querySelector('#ask-text').value") == 'half a thought', 'the draft being typed stays'
-		assert tab.js(shown('.answer .answer-again')) == [False], 'the older answer cannot be researched again while the newer one runs'
+		assert tab.js(shown('.answer .answer-again')) == [False], (
+			'the older answer cannot be researched again while the newer one runs'
+		)
 		assert tab.js(shown('.answer-copy')) == [True]
-		assert tab.js("document.querySelectorAll('.turn:last-child .answer-actions').length") == 0, 'a running turn has no actions'
+		assert tab.js("document.querySelectorAll('.turn:last-child .answer-actions').length") == 0, (
+			'a running turn has no actions'
+		)
 		gate.set()
 		answers(tab, 2)
 
@@ -202,7 +225,14 @@ def test_research_again_asks_the_latest_question_with_its_notices_and_leaves_old
 
 		tab.js(f"document.querySelectorAll('{AGAIN}')[1].focus()")
 		for kind in ('keyDown', 'keyUp'):
-			tab.send('Input.dispatchKeyEvent', type=kind, key='Enter', code='Enter', windowsVirtualKeyCode=13, text='\r' if kind == 'keyDown' else '')
+			tab.send(
+				'Input.dispatchKeyEvent',
+				type=kind,
+				key='Enter',
+				code='Enter',
+				windowsVirtualKeyCode=13,
+				text='\r' if kind == 'keyDown' else '',
+			)
 		answers(tab, 3)
 		assert [question.retry for question in received] == [False, True, True]
 		assert received[2].text == 'Am I eligible?'
@@ -224,7 +254,7 @@ def test_research_again_asks_the_latest_question_with_its_notices_and_leaves_old
 
 
 def test_a_lost_acknowledgement_never_runs_the_same_research_twice(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	received = []
 
 	async def driver(question, steps, emit):
@@ -279,14 +309,16 @@ def test_a_lost_acknowledgement_never_runs_the_same_research_twice(chrome, tmp_p
 		wait_for(tab, "document.querySelector('#message-status')?.innerText.includes('wasn’t confirmed')")
 		before = tab.js('location.href')
 		tab.send('Page.reload')
-		wait_for(tab, "document.querySelectorAll('.feed > .answer').length === 3 && !document.querySelector('#wait:not([hidden])')")
+		wait_for(
+			tab, "document.querySelectorAll('.feed > .answer').length === 3 && !document.querySelector('#wait:not([hidden])')"
+		)
 		assert tab.js('location.href') != before, 'a reload follows the retry the server already holds'
 		assert tab.js("document.querySelectorAll('.turn-again').length") == 2
 		assert received == [('Library hours?', False), ('Library hours?', True), ('Library hours?', True)]
 
 
 def test_a_stopped_answer_can_be_researched_again_but_has_nothing_to_copy(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	received = []
 
 	async def driver(question, steps, emit):

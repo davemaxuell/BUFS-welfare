@@ -1,7 +1,7 @@
 """Public web search through the official Naver Search API: free up to 25,000 calls a day, best coverage of Korean pages.
 
 It runs in the server process. The agent's Python worker inherits only an allowlist of environment variables, so the
-keys are not in its environment; the worker can still read files, browser-use/.env included, like the Gemini key there.
+keys are not in its environment; the worker can still read files, .env included, like the Gemini key there.
 """
 
 import asyncio
@@ -61,7 +61,7 @@ class SearchResults:
 
 
 def credentials() -> tuple[str, str] | None:
-	"""NAVER_CLIENT_ID and NAVER_CLIENT_SECRET (the server loads them from browser-use/.env), or None."""
+	"""NAVER_CLIENT_ID and NAVER_CLIENT_SECRET (the server loads them from .env), or None."""
 	pair = (os.environ.get('NAVER_CLIENT_ID', '').strip(), os.environ.get('NAVER_CLIENT_SECRET', '').strip())
 	return pair if all(pair) else None
 

@@ -3,16 +3,16 @@
 import json
 import time
 from datetime import date, datetime, timedelta
-from datetime import time as clock_time
 
-import academic_calendar
-import server
-import test_web_tools
-from notices import _state
-from test_answer_integration import local_chat, submit, tap, wait_for
-from test_saved_notices_ui import notice
+import pytest
 
-chrome = test_web_tools.chrome
+from app.features.academic_calendar import academic
+from app.features.notices import _state
+from app.features.notices import routes as notices_routes
+from tests.support.chat_page import idle_driver, local_chat, open_home, submit, tap, wait_for
+from tests.support.notices import freeze, notice
+
+pytestmark = pytest.mark.browser
 
 TODAY = datetime.now(_state.KST).date()
 ROWS = (
@@ -33,48 +33,26 @@ def event(title, first, last, day_off=False):
 	return {'title': {'ko': f'{title} (ko)', 'en': title}, 'first': ahead(first), 'last': ahead(last), 'day_off': day_off}
 
 
-def freeze(tab, day, hour, minute=0):
-	"""The page's clock stands at this moment in Korea, and the page is looked at again."""
-	stamp = int(datetime.combine(day, clock_time(hour, minute), _state.KST).timestamp() * 1000)
-	tab.js(f"""(() => {{
-		window.Real ??= Date;
-		window.Date = class extends Real {{ constructor(...given) {{ given.length ? super(...given) : super({stamp}); }} }};
-		document.dispatchEvent(new Event('visibilitychange'));
-	}})()""")
-
-
 CARREL_DAY = date(2026, 12, 28)
 
 
 def carrel(register_at='13:00'):
 	"""The library's private study rooms: applications close at 10:00, and a winner registers two days later."""
-	step = {'day': '2026-12-30', 'closes_at': register_at, 'what': {'ko': '이용료 입금, 신청서 제출', 'en': 'Pay the fee, hand in the form'}}
+	step = {
+		'day': '2026-12-30',
+		'closes_at': register_at,
+		'what': {'ko': '이용료 입금, 신청서 제출', 'en': 'Pay the fee, hand in the form'},
+	}
 	return {**notice(5, 'Study room draw', deadline=CARREL_DAY.isoformat()), 'closes_at': '10:00', 'next_steps': [step]}
-
-
-async def idle_driver(question, steps, emit):
-	return {'type': 'done', 'answer': 'Done.'}
-
-
-def open_home(tab, base, saved=()):
-	"""The home screen in English for a student who saved these notices."""
-	kept = [{**item, 'saved_at': 1_700_000_000_000 + i} for i, item in enumerate(saved)]
-	tab.goto(base, '!!document.querySelector("#ask-text")')
-	tab.js(
-		f"window.old = true; localStorage.clear(); localStorage.setItem('playground.saved', {json.dumps(json.dumps(kept))}); true"
-	)
-	tab.goto(
-		base, '!window.old && !!document.querySelector("#ask-text")'
-	)  # same address, so the old page would pass for the new one
-	tab.js("document.querySelector('[data-lang=en]').click()")
-	wait_for(tab, "document.documentElement.lang === 'en'")
 
 
 def script(monkeypatch, events=(), items=(), standby=()):
 	"""What the server answers. It still rechecks the notices in `items` and `standby`."""
 	years = [{'year': TODAY.year, 'source': 'https://www.bufs.ac.kr/', 'events': list(events)}]
-	monkeypatch.setattr(academic_calendar, 'view', lambda: {'checked_at': None, 'years': years})
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': list(items), 'standby': list(standby), 'checking': False})
+	monkeypatch.setattr(academic, 'view', lambda: {'checked_at': None, 'years': years})
+	monkeypatch.setattr(
+		notices_routes, 'view_notices', lambda: {'items': list(items), 'standby': list(standby), 'checking': False}
+	)
 
 
 def test_the_strip_lists_what_closes_or_begins_soon_with_the_nearest_first(chrome, tmp_path, monkeypatch):
@@ -240,7 +218,7 @@ def test_what_could_not_be_checked_is_said(chrome, tmp_path, monkeypatch):
 		open_home(tab, base, [notice(2, 'No date found', posted=ahead(-3))])
 		wait_for(tab, f"{seen} && {note} === 'No deadline was found for 1 saved notice.'")
 
-		monkeypatch.setattr(academic_calendar, 'view', lambda: 1 / 0)
+		monkeypatch.setattr(academic, 'view', lambda: 1 / 0)
 		open_home(tab, base)
 		wait_for(tab, f"{seen} && {note} === 'The academic calendar did not load.'")
 
@@ -327,7 +305,10 @@ def test_dismissing_hides_the_strip_through_reloads_until_tomorrow_in_korea(chro
 			# Pointer tap dismisses without stealing focus into the composer.
 			tap(tab, '#closing-dismiss')
 			wait_for(tab, f'!{seen}')
-			wait_for(tab, "document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity)")
+			wait_for(
+				tab,
+				"document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity)",
+			)
 			assert tab.js(campus)
 			assert tab.js("document.querySelector('.campus:not([hidden])').getBoundingClientRect().top") > campus_top
 			assert tab.js('document.activeElement?.id') != 'ask-text'
@@ -354,7 +335,7 @@ def test_dismissing_hides_the_strip_through_reloads_until_tomorrow_in_korea(chro
 			})()""")
 			wait_for(tab, seen)
 			assert tab.js("document.querySelector('#closing-dismiss').getAttribute('aria-label')") == '곧 마감 닫기'
-			assert tab.js(ROWS) == [f'오늘 | Exams (ko) | {tab.js("AcademicCalendar.dayName(\'" + ahead(1) + "\', \'ko\')")}까지']
+			assert tab.js(ROWS) == [f'오늘 | Exams (ko) | {tab.js("AcademicCalendar.dayName('" + ahead(1) + "', 'ko')")}까지']
 		finally:
 			tab.send('Emulation.clearDeviceMetricsOverride')
 
@@ -364,7 +345,11 @@ def test_a_dismissed_strip_comes_back_for_a_new_or_moved_deadline(chrome, tmp_pa
 	second = notice(2, 'Second', deadline=ahead(6))
 	far = notice(3, 'Far away', deadline=ahead(20))
 	undated = notice(4, 'No date found', posted=ahead(-2))
-	script(monkeypatch, [event('Exams', 0, 2), event('Registration', 5, 8), event('Seminar', 9, 9)], items=[first, second, far, undated])
+	script(
+		monkeypatch,
+		[event('Exams', 0, 2), event('Registration', 5, 8), event('Seminar', 9, 9)],
+		items=[first, second, far, undated],
+	)
 	seen = "document.querySelector('#closing-soon').checkVisibility()"
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
@@ -389,7 +374,11 @@ def test_a_dismissed_strip_comes_back_for_a_new_or_moved_deadline(chrome, tmp_pa
 		# Moving a dismissed notice's deadline also brings the strip back.
 		tap(tab, '#closing-dismiss')
 		wait_for(tab, f'!{seen}')
-		script(monkeypatch, [event('Exams', 0, 2), event('Registration', 5, 8), event('Seminar', 9, 9)], items=[{**first, 'deadline': ahead(2)}, second, far, undated])
+		script(
+			monkeypatch,
+			[event('Exams', 0, 2), event('Registration', 5, 8), event('Seminar', 9, 9)],
+			items=[{**first, 'deadline': ahead(2)}, second, far, undated],
+		)
 		tab.js('loadNotices(); true')
 		wait_for(tab, f"{seen} && {ROWS}.includes('2 days | First | Closes {name(2)}')")
 
@@ -398,7 +387,10 @@ def test_a_dismissed_strip_comes_back_for_a_new_or_moved_deadline(chrome, tmp_pa
 		wait_for(tab, f'!{seen}')
 		tab.js("document.querySelector('#notice-list > li:nth-child(4) .notice-save').scrollIntoView({ block: 'center' }); true")
 		tap(tab, '#notice-list > li:nth-child(4) .notice-save')
-		wait_for(tab, f"{seen} && document.querySelector('#closing-note').textContent.includes('No deadline was found for 1 saved notice.')")
+		wait_for(
+			tab,
+			f"{seen} && document.querySelector('#closing-note').textContent.includes('No deadline was found for 1 saved notice.')",
+		)
 
 
 def test_keyboard_dismissal_moves_focus_and_syncs_across_tabs(chrome, tmp_path, monkeypatch):

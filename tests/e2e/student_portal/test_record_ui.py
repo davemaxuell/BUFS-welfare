@@ -6,18 +6,15 @@ import threading
 
 import pytest
 
-import server
-import test_private_ui
-import test_web_tools
-from student_portal.records.catalog import public_question
-from student_portal.records.reasoning import MenuChoice, Reading, Selection
-from student_portal.sessions import Conflict
-from test_answer_integration import serve_app, submit, wait_for
-from test_private_records import CREDITS, Local, Window
-from test_private_ui import assert_absent_from_disk, click, visible
+from app import main
+from app.core.sessions.connections import Conflict
+from app.features.notices import routes as notices_routes
+from app.features.student_portal.container.catalog import public_question
+from app.features.student_portal.reasoning import MenuChoice, Reading, Selection
+from tests.support.chat_page import assert_absent_from_disk, click, serve_app, submit, visible, wait_for
+from tests.support.portal import CREDITS, Local, Window
 
-chrome = test_web_tools.chrome
-web_records = test_private_ui.web_records
+pytestmark = pytest.mark.browser
 
 
 def field(tab, selector, text):
@@ -138,8 +135,8 @@ def test_web_card_tracks_research_without_collecting_credentials(chrome, web_rec
 
 
 def test_web_demo_runs_a_headless_graduation_lookup_and_clears_the_session(chrome, web_records):
-	from student_portal.records.bridge import PortalBridge
-	from test_portal_research import Planner
+	from app.features.student_portal.bridge import PortalBridge
+	from tests.support.portal import Planner
 
 	app = web_records
 	tab, _ = chrome
@@ -335,8 +332,8 @@ def test_fresh_question_to_automatic_answer_then_restore_with_no_login(chrome, t
 			'portal_only': True,
 		}
 
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-	app = server.build_app(database=tmp_path / 'inline.db', driver=driver, private_interpreter=model)
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	app = main.build_app(database=tmp_path / 'inline.db', driver=driver, private_interpreter=model)
 	app.state.keepers = ()
 	app.state.portal_factory = lambda: window
 	with serve_app(app) as base:
@@ -434,8 +431,8 @@ def test_a_web_answer_stays_in_view_and_the_student_opens_the_portal(chrome, tmp
 			'offer': offer,
 		}
 
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-	app = server.build_app(database=tmp_path / 'web.db', driver=driver, scope_check=False, private_interpreter=model)
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	app = main.build_app(database=tmp_path / 'web.db', driver=driver, scope_check=False, private_interpreter=model)
 	app.state.keepers = ()
 	app.state.portal_factory = Window
 	with serve_app(app) as base:
@@ -479,8 +476,8 @@ def test_saved_chat_offer_to_portal_and_back(chrome, tmp_path, monkeypatch):
 			'evidence': [{'verdict': 'supported', 'read_ids': [1]}],
 		}
 
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-	app = server.build_app(database=tmp_path / 'web.db', driver=driver, scope_check=False, private_interpreter=model)
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	app = main.build_app(database=tmp_path / 'web.db', driver=driver, scope_check=False, private_interpreter=model)
 	app.state.keepers = ()
 	app.state.portal_factory = lambda: window
 	with serve_app(app) as base:
@@ -550,7 +547,7 @@ def test_saved_chat_offer_to_portal_and_back(chrome, tmp_path, monkeypatch):
 def test_web_record_sharing_as_an_alternative_in_both_languages(chrome, width, language, web_records):
 	tab, _ = chrome
 	app = web_records
-	assert app.state.portal_factory is server.LivePortalBridge
+	assert app.state.portal_factory is main.LivePortalBridge
 	with serve_app(app) as base:
 		tab.send('Emulation.setDeviceMetricsOverride', width=width, height=740, deviceScaleFactor=1, mobile=False)
 		tab.goto(base, '!!document.querySelector("#ask-text")')
@@ -584,7 +581,7 @@ def test_web_record_sharing_as_an_alternative_in_both_languages(chrome, width, l
 		click(tab, '.record-sources summary')
 		visible(tab, '직접 입력' if language == 'ko' else 'Your excerpt')
 		assert tab.js('(()=>{const p=document.querySelector("#portal-session"); return p.scrollWidth<=p.clientWidth})()')
-		assert app.state.portal_factory is server.LivePortalBridge
+		assert app.state.portal_factory is main.LivePortalBridge
 		tab.send('Input.dispatchKeyEvent', type='keyDown', key='Escape', code='Escape', windowsVirtualKeyCode=27)
 		wait_for(tab, 'document.querySelector("#portal-session").hidden')
 		assert not tab.js('document.body.innerText.includes("전공 부족학점")')
@@ -851,8 +848,8 @@ def test_server_labels_are_plain_text_and_fit_a_narrow_phone(chooser):
 
 
 def test_a_vague_class_question_is_asked_back_and_answered_by_the_real_server(chrome, web_records, tmp_path):
-	from test_class_lookup import ASK, KEY, LABELS, LINES, PLAN, VAGUE, WHICH, Talker, syllabus_page
-	from test_portal_research import ScriptedBrowser, link
+	from tests.support.portal import ScriptedBrowser, link
+	from tests.support.portal_classes import ASK, KEY, LABELS, LINES, PLAN, VAGUE, WHICH, Talker, syllabus_page
 
 	app = web_records
 	tab, _ = chrome

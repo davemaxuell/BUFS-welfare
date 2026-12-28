@@ -4,10 +4,11 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from student_portal.answers import answer
-from student_portal.calendars import REVIEWED, public_question
-from student_portal.demo import DEMO_NOW, DEMO_TERM, example
-from student_portal.timetable import KST, Slot, Term, resolve
+from app.core.clock import KST
+from app.features.timetable.answers import answer
+from app.features.timetable.calendars import REVIEWED, public_question
+from app.features.timetable.demo import DEMO_NOW, DEMO_TERM, example
+from app.features.timetable.timetable import Slot, Term, resolve
 
 
 def test_reviewed_terms_have_unique_scope_and_source():

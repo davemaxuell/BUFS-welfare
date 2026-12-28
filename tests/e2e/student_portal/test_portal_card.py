@@ -6,10 +6,12 @@ from uuid import uuid4
 
 import pytest
 
-import server
-from student_portal.api import REQUEST
-from test_answer_integration import serve_app
-from test_private_records import Local
+from app import main
+from app.features.notices import routes as notices_routes
+from tests.support.chat_page import serve_app
+from tests.support.portal import Local
+
+pytestmark = pytest.mark.browser
 
 VIEW = '<!doctype html><body><script>parent.loads = (parent.loads || 0) + 1;</script><canvas width=758 height=608 tabindex=0></canvas>'
 LEAVE = {'id': 'leave', 'path': '학적 → 온라인 휴·복학 신청', 'en': 'Leave or return application', 'automatic': True}
@@ -113,8 +115,8 @@ def site(tmp_path_factory):
 		return {'type': 'done', 'success': True, 'offer': 'student_records', 'portal_only': True, 'answer': 'Report.'}
 
 	with pytest.MonkeyPatch.context() as patch:
-		patch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-		app = server.build_app(database=tmp_path_factory.mktemp('card') / 'web.db', driver=driver, private_interpreter=Local())
+		patch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+		app = main.build_app(database=tmp_path_factory.mktemp('card') / 'web.db', driver=driver, private_interpreter=Local())
 		app.state.keepers = ()
 		with serve_app(app) as base:
 			yield base
@@ -334,7 +336,7 @@ def test_a_long_answer_outlives_a_lost_connection_too(card):
 	page.locator('#my-restart').click()
 	page.locator('#record-connect').wait_for()
 	again = portal.sent('plan')[-1]
-	REQUEST.validate_json(json.dumps(again))
+	main.PRIVATE_COMMANDS.request.validate_json(json.dumps(again))
 	assert again['text'] == WISH and len(again['said']) > 1
 	assert ''.join(''.join(again['said']).split()).endswith(''.join(plan.split()))
 

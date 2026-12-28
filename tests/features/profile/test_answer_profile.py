@@ -5,11 +5,11 @@ import json
 import pytest
 from pydantic_ai.models.function import FunctionModel
 
-from conversations import Question
-from goals import Goal, understand_goal
-from profiles import Profile
-from test_goals import SHUTTLE, approved, reply
-from test_profile import assistant
+from app.features.profile.profiles import Profile
+from app.research.agents.goals import Goal, understand_goal
+from app.research.question import Question
+from tests.support.profile import assistant
+from tests.support.research import SHUTTLE, approved, reply
 
 SAVED = Profile(name='김하늘', department='영어학부', entry_year=2023, student_group='domestic')
 

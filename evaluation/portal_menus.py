@@ -5,10 +5,11 @@ import asyncio
 import json
 from pathlib import Path
 
-from evaluation.portal_gemini import EvaluationStopped, evaluator, spending_options
-from student_portal.records.boundary import valid_menu
-from student_portal.records.reasoning import choose_menu
-from student_portal.timetable import seoul_now
+from app.core.clock import seoul_now
+from app.features.student_portal.container.boundary import valid_menu
+from app.features.student_portal.reasoning import choose_menu
+
+from .portal_gemini import EvaluationStopped, evaluator, spending_options
 
 # 1-based menu positions. Zero means that the model should decline to choose.
 CASES = (
@@ -63,7 +64,7 @@ async def evaluate(model, split='development'):
 
 
 if __name__ == '__main__':
-	parser = argparse.ArgumentParser(description=__doc__)
+	parser = argparse.ArgumentParser(prog='python -m evaluation.portal_menus', description=__doc__)
 	parser.add_argument('--split', choices=['development', 'holdout'], default='development')
 	parser.add_argument('--output', type=Path)
 	spending_options(parser)

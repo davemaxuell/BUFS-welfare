@@ -1,4 +1,4 @@
-/* The developer trace (trace.js): one disclosure under each turn, shown only in developer mode (playground.css).
+/* The developer trace (trace.js): one disclosure under each turn, shown only in developer mode (student-page.css).
  * Tokens only, so both themes come from app.css. Load it after answer-view.css. */
 
 .trace-panel { padding-inline-start: var(--s-3); font-size: var(--t-small); }

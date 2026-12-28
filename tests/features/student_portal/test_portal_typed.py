@@ -6,12 +6,11 @@ import json
 
 import pytest
 
-from student_portal.records.catalog import REPORTS
-from student_portal.records.view import concealed, personal, withhold
-from student_portal.records.window import BrowserPortal
-from test_portal_form_safety import ESSAY, HOLDER, SHOWN, STOPS, WHY, api_of, typed
-from test_portal_forms import CHECK, HEAD, Helper, drawn, helping
-from test_record_window import ROOT
+from app.features.student_portal.container.catalog import REPORTS
+from app.features.student_portal.container.view import concealed, personal, withhold
+from app.features.student_portal.container.window import BrowserPortal
+from tests.support.portal_forms import CHECK, ESSAY, HEAD, HOLDER, SHOWN, STOPS, WHY, Helper, api_of, drawn, helping, typed
+from tests.support.portal_pages import ROOT
 
 NEXT, THIRD = ROOT + '/SAHJ/SAHJ1021.ASPX', ROOT + '/SAHJ/SAHJ1022.ASPX'
 
@@ -113,6 +112,7 @@ def test_an_amount_or_a_date_in_figures_is_no_personal_detail():
 COMMAS = " oninput=\"this.value = this.value.replace(/\\D/g, '').replace(/\\B(?=(\\d{3})+$)/g, ',')\""
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
 	'extra,entry,line',
@@ -130,6 +130,7 @@ async def test_the_result_page_writes_a_number_in_its_own_way(extra, entry, line
 	assert line.split()[0] in seen and line not in seen
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 @pytest.mark.parametrize('sends', [True, False])
 @pytest.mark.parametrize('on', ["ed.contentDocument.designMode = 'on'", "ed.contentDocument.body.contentEditable = 'true'"])
@@ -170,6 +171,7 @@ async def given_back(body, student, others=(), slow=None):
 		await portal.close()
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_what_is_typed_into_a_question_of_the_page():
 	add = "kin.insertAdjacentHTML('beforeend', '<li>가족 ' + prompt('가족 이름') + '</li>')"
@@ -182,6 +184,7 @@ async def test_what_is_typed_into_a_question_of_the_page():
 	assert '가족' in seen and 'tran minh' not in seen
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_what_is_typed_in_a_window_that_another_window_opened():
 	first = f'<p>가족 찾기</p><button onclick="window.open(\'{THIRD}\')">새로 입력</button>'
@@ -204,6 +207,7 @@ async def test_what_is_typed_in_a_window_that_another_window_opened():
 	assert not {NEXT, THIRD} & set(left)
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_what_is_typed_in_a_frame_of_a_window():
 	inner = '<input id="name"> <button onclick="top.opener.kin.textContent = document.querySelector(\'#name\').value; top.close()">확인</button>'
@@ -220,6 +224,7 @@ async def test_what_is_typed_in_a_frame_of_a_window():
 	assert 'tran minh' not in (await given_back(body, student, {NEXT: outer}, slow=(THIRD, inner)))[0]
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_a_page_closed_to_the_assistant_is_not_read_in_a_frame_of_the_form():
 	"""The student may open it there during their own turn."""
@@ -236,6 +241,7 @@ async def test_a_page_closed_to_the_assistant_is_not_read_in_a_frame_of_the_form
 	assert '연락처 확인' in seen and 'tran lan' not in seen and '비상연락' not in seen
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 @pytest.mark.parametrize('essay', [ESSAY, '어머니 암 투병으로 간병이 필요하여 휴학을 신청합니다'], ids=['long', 'short'])
 async def test_a_printed_document_breaks_a_text_into_lines(essay):
@@ -261,6 +267,7 @@ async def test_a_printed_document_breaks_a_text_into_lines(essay):
 	assert [line for line in lines if line.casefold() in seen] == []
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_a_place_that_sends_the_form_while_it_is_typed():
 	auto = ' oninput="if (this.value.length === 9) this.form.submit()"'
@@ -273,6 +280,7 @@ async def test_a_place_that_sends_the_form_while_it_is_typed():
 	assert 'tran minh' not in await typed(body, student, posted=SHOWN.format('Tran Minh'))
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_a_birth_date_in_three_places_and_a_term_on_the_result_page():
 	async def student(page):

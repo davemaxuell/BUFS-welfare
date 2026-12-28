@@ -38,7 +38,7 @@ IT_GUIDE = Guide(
 
 
 class Access(StrEnum):
-	"""What the agent may do on a page. Decided page by page in design/portal-access.md."""
+	"""What the agent may do on a page. Decided page by page in docs/features/student-portal-access.md."""
 
 	OPEN = 'open'  # Read it and use any control on it.
 	FILL = 'fill'  # Read it. Only when asked to, fill in its form with the student, who presses the final button.

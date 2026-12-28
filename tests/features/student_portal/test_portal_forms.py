@@ -6,25 +6,38 @@ from urllib.parse import parse_qs
 
 import pytest
 
-import test_private_api
-from student_portal.records.boundary import valid_action
-from student_portal.records.catalog import FORMS, HOME, REPORTS
-from student_portal.records.reasoning import Reading, Reply
-from student_portal.records.research import FORM_LIMITS, WORDLESS, Belongs, Given, Investigation, Origin, step_for
-from student_portal.records.window import HELD, UNSENT
-from test_portal_research import Planner, notes, press
-from test_private_records import Browser, Window, screen
-from test_record_window import PAGES, ROOT, campus, connected, pick
+from app.features.student_portal.container.boundary import valid_action
+from app.features.student_portal.container.catalog import FORMS, HOME, REPORTS
+from app.features.student_portal.container.window import HELD, UNSENT
+from app.features.student_portal.reasoning import Reading
+from app.features.student_portal.research import WORDLESS, Given, Origin, step_for
+from tests.support.portal import Browser, Planner, notes, press
+from tests.support.portal_forms import (
+	ADVICE,
+	CHECK,
+	COMMENT,
+	FORM,
+	GOAL,
+	OPEN_FORM,
+	WORK,
+	FormWindow,
+	Helper,
+	drawn,
+	entry,
+	fill,
+	helping,
+	rating,
+)
+from tests.support.portal_pages import PRACTICE, ROOT, campus, connected, pick
 
-client = test_private_api.client
+pytestmark = pytest.mark.browser
 
-FORM = 'course_evaluation'
 ADDRESS = REPORTS[FORM].address
 
 
 async def form(api, sent, key=FORM, filling=True):
 	"""The fictional form behind its real address. A saved form is answered with a message and the list."""
-	body = (PAGES / 'evaluation.html').read_text(encoding='utf-8')
+	body = (PRACTICE / 'evaluation.html').read_text(encoding='utf-8')
 
 	async def serve(route):
 		request = route.request
@@ -128,69 +141,7 @@ def test_only_a_form_can_be_opened_for_help_and_only_a_press_on_it_can_be_a_look
 	assert not valid_action('reclaim', FORM) and valid_action('reclaim', FORM, filling=True)
 
 
-GOAL, WORK, ADVICE = '1 · 수업 목표가 분명했다', '2 · 과제가 도움이 되었다', '3. 이 수업을 추천하겠습니까?'
 NOTE, AGREE = '좋았던 점', '위 내용은 본인이 작성했습니다'
-
-
-class Helper(Planner):
-	"""Plays back moves that name controls by their words, and says where each entry came from."""
-
-	def __init__(self, *moves, origins=(), private=(), **more):
-		super().__init__(*moves, **more)
-		self.origins = list(origins)
-		# The places that are left to the student, by their words.
-		self.private = private
-		self.reply = 'Answer'
-
-	async def structured(self, messages, schema, **kwargs):
-		if schema is Reply:
-			return Reply(kind=self.reply)
-		if schema is Origin:
-			reply = Origin(origins=self.origins.pop(0))
-			self.inputs.append(('Origin', json.loads(messages[-1]['content'])))
-			return reply
-		if schema is Belongs:
-			asked = json.loads(messages[-1]['content'])
-			self.inputs.append(('Belongs', asked))
-			places = [place['name'] for place in asked['places'].values()]
-			return Belongs(belongs=['Page' if any(words in name for words in self.private) else 'Chat' for name in places])
-		if self.moves and 'move' in schema.model_fields:
-			shown = json.loads(messages[-1]['content'])['controls']
-
-			def number(words):
-				return next(int(i) for i, text in shown.items() if words in text)
-
-			move = dict(self.moves.pop(0))
-			if 'fields' in move:
-				move['fields'] = [number(words) for words in move['fields']]
-			if 'entries' in move:
-				move['entries'] = [{**entry, 'control': number(entry['control'])} for entry in move['entries']]
-			self.moves.insert(0, move)
-		return await super().structured(messages, schema, **kwargs)
-
-
-def entry(words, option=0, text=''):
-	return {'control': words, 'option': option, 'text': text}
-
-
-async def nothing():
-	pass
-
-
-def helping(portal, model, key=FORM, **more):
-	return Investigation(
-		browser=portal,
-		model=model,
-		check=nothing,
-		progress=lambda phase: None,
-		scope=(key,),
-		question='마이클 교수님 수업평가 도와줘',
-		language='ko',
-		**{'filling': True, 'limits': FORM_LIMITS, **more},
-	)
-
-
-OPEN_FORM = press('button 평가하기')
 
 
 @pytest.mark.asyncio
@@ -421,25 +372,6 @@ async def test_a_question_may_look_into_a_form_but_fills_in_and_sends_nothing():
 		await portal.close()
 
 
-class FormWindow(Window):
-	"""A form page that remembers when the student had it."""
-
-	def __init__(self):
-		super().__init__()
-		self.signed_in, self.log = True, []
-
-	async def navigate(self, op, key, *, cursor=None, choice=None, option=None, text=None, filling=False, lookup=False):
-		assert filling
-		self.log.append(op)
-		if op in ('survey',):
-			return await super().navigate(op, key, cursor=cursor, choice=choice)
-		return {'state': 'page', 'cursor': '0' * 32, **screen(key, '저장되었습니다.')}
-
-	async def present(self, key):
-		self.log.append('present')
-		return {'state': 'shown', 'filled': []}
-
-
 def test_a_bank_account_in_the_request_never_reaches_the_model(client):
 	b = Browser(client)
 	model = client.app.state.private_interpreter = Helper()
@@ -502,41 +434,9 @@ def test_every_form_and_no_other_page_can_be_filled_in(client):
 	assert set(model.given('Selection')[0]['catalog']) == set(FORMS)
 
 
-# Pages that behave in ways a real form might.
-HEAD = '<!doctype html><meta charset="utf-8"><div id="divMember"><span class="name">홍길동</span></div><div id="content">'
 SCALE = '<tr><th>번호</th><th>문항</th><th>매우 그렇다</th><th>보통이다</th><th>그렇지 않다</th></tr>'
-SAVED = "<script>alert('저장되었습니다.')</script>"
-CHECK = {'move': 'hand', 'text': '확인해 주세요.'}
-COMMENT = '<p><label for="note">좋았던 점</label> <textarea id="note" name="note"></textarea></p>'
+
 CHECKED = '() => [...document.querySelectorAll("input:checked")].map(el => `${el.name}=${el.value}`)'
-
-
-def rating(number, text, group=''):
-	marks = ''.join(f'<td><input type="radio" name="{group}{number}" value="{value}"></td>' for value in (5, 3, 1))
-	return f'<tr><td>{number}</td><td>{text}</td>{marks}</tr>'
-
-
-async def drawn(api, body, sent, others=(), key=FORM):
-	"""The form page with this content. A save is answered with the entry for POST, if there is one."""
-	others = {name: HEAD + text + '</div>' for name, text in dict(others).items()}
-
-	async def serve(route):
-		request, page = route.request, HEAD + f'<h1>{REPORTS[key].title}</h1>{body}</div>'
-		if request.method == 'POST' or '?' in request.url:
-			sent.append(parse_qs(request.post_data or request.url.partition('?')[2], keep_blank_values=True))
-			page = others.get('POST', page)
-		elif request.url != ROOT + REPORTS[key].address:
-			page = others.get(request.url) or campus((REPORTS[key].address, REPORTS[key].title))
-		await route.fulfill(status=200, content_type='text/html; charset=utf-8', body=page)
-
-	portal = await connected(api, serve)
-	await portal.page.goto(HOME)
-	assert await portal.verify()
-	return portal
-
-
-def fill(*entries):
-	return {'move': 'fill', 'entries': list(entries)}
 
 
 @pytest.mark.asyncio
@@ -959,7 +859,7 @@ def test_contact_details_in_a_reply_are_hidden_before_gemini_reads_it(client):
 
 
 def test_using_the_live_view_of_a_form_keeps_the_session_open_and_watching_it_does_not(client):
-	from test_private_api import BASE, request_private
+	from tests.support.private import BASE, request_private
 
 	class Shown(FormWindow):
 		live, view_finished, closed = True, False, False

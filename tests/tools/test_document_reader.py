@@ -13,17 +13,19 @@ import zlib
 from datetime import datetime
 from pathlib import Path
 
-import document_reader as dr
 import pytest
-from document_reader import _kordoc, _model, _pdf, _pptx, _sniff, _xlsx
-from document_reader._model import Block, Extract, Loc, Table, Visual
 from openpyxl import Workbook
 from openpyxl.comments import Comment
 from openpyxl.drawing.image import Image as SheetImage
 from PIL import Image
-from student_portal.records.files import read_lines
 
-FIXTURES = Path(__file__).parent / 'document_reader' / 'fixtures'
+import document_reader as dr
+from app.tools.document_lines import read_lines
+from document_reader import _kordoc, _model, _pdf, _pptx, _sniff, _xlsx
+from document_reader._model import Block, Extract, Loc, Table, Visual
+from tests.support.documents import DRAWING, box, deck, pic, png, rels, slide_xml, zip_of
+
+FIXTURES = Path(__file__).parent / 'fixtures/documents'
 URL = 'https://www.bufs.ac.kr/bbs/download.php?bo_table=notice_sch&wr_id=818&no=0'
 SECRETS = re.compile(r'KEY|TOKEN|SECRET|PASSW|CREDENTIAL|AUTH', re.I)
 
@@ -36,20 +38,6 @@ def kordoc_installed():
 
 def read(name: str, **kw):
 	return dr.read_document((FIXTURES / name).read_bytes(), URL, name, **kw)
-
-
-def png(width: int, height: int, color=(200, 30, 30)) -> bytes:
-	out = io.BytesIO()
-	Image.new('RGB', (width, height), color).save(out, 'PNG')
-	return out.getvalue()
-
-
-def zip_of(files: dict[str, bytes], method=zipfile.ZIP_DEFLATED) -> bytes:
-	out = io.BytesIO()
-	with zipfile.ZipFile(out, 'w', method) as z:
-		for name, data in files.items():
-			z.writestr(name, data)
-	return out.getvalue()
 
 
 def rc4(key: bytes, data: bytes) -> bytes:
@@ -449,54 +437,6 @@ def test_archive_lists_only_the_first_200_files():
 	raw = zip_of({f'f{i:03}.png': b'x' for i in range(205)}, zipfile.ZIP_STORED)
 	a = dr.read_document(raw, URL, 'many.zip')
 	assert len(a.members) == 200 and 'first 200 are listed' in a.notes[0]
-
-
-# ---------- PowerPoint ----------
-
-DRAWING = (
-	'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
-	'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
-	'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
-)
-
-
-def rels(*targets: tuple[str, str]) -> str:
-	rows = ''.join(
-		f'<Relationship Id="rId{i}" Type="http://x/{kind}" Target="{target}"/>' for i, (kind, target) in enumerate(targets, 1)
-	)
-	return f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{rows}</Relationships>'
-
-
-def box(words: str | list[str], x=0, y: int | None = 0, ph: str = '') -> str:
-	paragraphs = ''.join(f'<a:p><a:r><a:t>{w}</a:t></a:r></a:p>' for w in ([words] if isinstance(words, str) else words))
-	holder = f'<p:ph type="{ph}"/>' if ph else ''
-	place = '' if y is None else f'<a:xfrm><a:off x="{x}" y="{y}"/></a:xfrm>'
-	return f'<p:sp><p:nvSpPr><p:nvPr>{holder}</p:nvPr></p:nvSpPr><p:spPr>{place}</p:spPr><p:txBody>{paragraphs}</p:txBody></p:sp>'
-
-
-def pic(rid: str) -> str:
-	return f'<p:pic><p:blipFill><a:blip r:embed="{rid}"/></p:blipFill><p:spPr/></p:pic>'
-
-
-def slide_xml(*shapes: str, show: bool = True, root='sld') -> str:
-	hidden = '' if show else ' show="0"'
-	return f'<p:{root} {DRAWING}{hidden}><p:cSld><p:spTree>{"".join(shapes)}</p:spTree></p:cSld></p:{root}>'
-
-
-def deck(*slides: tuple[str, list[tuple[str, str]]], extra: dict[str, bytes | str] | None = None) -> bytes:
-	# The files are numbered backwards, so that only the presentation's own list gives the order.
-	names = [f'slide{len(slides) - i}.xml' for i in range(len(slides))]
-	ids = ''.join(f'<p:sldId id="{256 + i}" r:id="rId{i + 1}"/>' for i in range(len(slides)))
-	files = {
-		'[Content_Types].xml': '<Types/>',
-		'ppt/presentation.xml': f'<p:presentation {DRAWING}><p:sldIdLst>{ids}</p:sldIdLst></p:presentation>',
-		'ppt/_rels/presentation.xml.rels': rels(*(('slide', f'slides/{name}') for name in names)),
-	}
-	for name, (xml, targets) in zip(names, slides):
-		files[f'ppt/slides/{name}'] = xml
-		files[f'ppt/slides/_rels/{name}.rels'] = rels(*targets)
-	files |= extra or {}
-	return zip_of({name: data.encode() if isinstance(data, str) else data for name, data in files.items()})
 
 
 def pptx(data: bytes) -> dr.Document:

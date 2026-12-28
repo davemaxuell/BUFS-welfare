@@ -4,9 +4,9 @@ from datetime import date, datetime, time, timedelta
 
 import pytest
 
-from eclass.board import KST, Board, Standing, letters, page, standing
-from eclass.rooms import Library, Place
-from eclass.shapes import Course, Gap, Lesson, Notice, Person, Post, Posts, Snapshot, Task
+from app.features.eclass.board import KST, Board, Standing, letters, page, standing
+from app.features.eclass.container.shapes import Course, Gap, Lesson, Notice, Person, Post, Posts, Snapshot, Task
+from app.features.eclass.rooms import Library, Place
 
 NOW = datetime(2026, 3, 10, 12, 0, tzinfo=KST)
 SECOND = timedelta(seconds=1)

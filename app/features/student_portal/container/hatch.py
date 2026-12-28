@@ -17,7 +17,7 @@ SOCKET = '/tmp/hatch'
 GIVEN = '/tmp/given'
 CHUNK = 2**16
 MAX_FILES = 10
-# Together, for one press of a file button. Everything given in one session may take twice as much.
+# Together, for one press of a file button. Everything given to one opened page may take twice as much.
 MAX_BYTES = 50 * 2**20
 MAX_PAPER = 40 * 2**20
 MAX_NAME = 255

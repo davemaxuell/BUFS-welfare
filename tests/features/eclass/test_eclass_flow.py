@@ -2,7 +2,6 @@
 
 import asyncio
 import json
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
@@ -11,160 +10,14 @@ from uuid import uuid4
 
 import pytest
 
-import test_eclass_papers
-import test_private_api
-import test_private_records
-from eclass.board import KST
-from eclass.bridge import DemoEclass, LiveEclass
-from eclass.flow import Eclass
-from eclass.worker import READS
-from syllabus_site import Syllabus, Week
-from test_eclass_papers import MATE, PLAN_LINK, SNAPSHOT
-from test_private_api import request_private
-
-client = test_private_api.client
-
-
-class Browser(test_eclass_papers.Bridge):
-	"""Follows the EclassBrowser protocol over the made-up student of the reading tests."""
-
-	live = False
-
-	def __init__(self, **how):
-		self.failure = ''
-		self.signed_in = True
-		self.readings = 0
-		# Replies of e-Class that are lost, and reads after which the sign-in is over.
-		self.unreadable = 0
-		self.ends_on = ()
-		self.closed = threading.Event()
-		super().__init__(**how)
-
-	async def open(self):
-		self.log.append('open')
-
-	async def verify(self, *, refresh=False):
-		confirmed = self.signed_in.pop(0) if isinstance(self.signed_in, list) else self.signed_in
-		self.log.append(('verify', confirmed))
-		return confirmed
-
-	async def overview(self):
-		self.log.append('overview')
-		if 'overview' in self.ends_on:
-			self.failure = 'signed_out'
-			return None
-		if self.unreadable:
-			self.unreadable -= 1
-			return None
-		self.readings += 1
-		if self.readings == 1:
-			return SNAPSHOT
-		# A later reading is told apart by the names of its classes.
-		courses = tuple(course.model_copy(update={'name': f'{course.name} (새로 읽음)'}) for course in SNAPSHOT.courses)
-		return SNAPSHOT.model_copy(update={'courses': courses})
-
-	async def details(self, course):
-		if 'details' in self.ends_on:
-			self.failure = 'signed_out'
-			return None
-		return await super().details(course)
-
-	async def close(self):
-		self.closed.set()
-
-
-class Model:
-	"""Every notice is one to know about. A question looks where it is told and finds nothing, unless scripted."""
-
-	def __init__(self):
-		self.shown = []
-		self.places = [{'number': 0, 'room': 'todo'}]
-		self.holding = ''
-		# What it answers, and a word of the lines that say so.
-		self.answer = None
-		# The notices cannot be judged.
-		self.deaf = False
-		self.held, self.cancelled = threading.Event(), threading.Event()
-		self.release = threading.Event()
-
-	async def structured(self, messages, schema, **options):
-		data = json.loads(messages[-1]['content'])
-		self.shown.append((schema.__name__, data))
-		if schema.__name__ == self.holding:
-			self.held.set()
-			try:
-				# The test thread sets it, so it cannot be an asyncio.Event.
-				while not self.release.is_set():  # noqa: ASYNC110
-					await asyncio.sleep(0.01)
-			except asyncio.CancelledError:
-				self.cancelled.set()
-				raise
-		if schema.__name__ == 'Faults':
-			return schema(gists=[], dates=[])
-		if schema.__name__ == 'Notes':
-			if self.deaf:
-				return None
-			return schema(
-				notices=[
-					{'notice': int(key), 'matters': 'Know', 'gist': '확인해 주세요.', 'dates': []} for key in data['notices']
-				]
-			)
-		if schema.__name__ == 'Plan':
-			return schema(request='Look', places=self.places)
-		if schema.__name__ == 'Check':
-			return schema(result='Supported', fault='')
-		if self.answer:
-			reply, word = self.answer
-			evidence = [int(key) for key, line in data['lines'].items() if word in line]
-			return schema(result='Answer', evidence=evidence, reply=reply, places=[], open=[])
-		return schema(result='Missing', evidence=[], reply='', places=[], open=[])
-
-	def asked(self, schema):
-		return sum(name == schema for name, _ in self.shown)
-
-
-class Visit:
-	def __init__(self, client, **how):
-		self.client, self.browsers = client, []
-		self.model = client.app.state.private_interpreter = Model()
-
-		def factory():
-			self.browsers.append(Browser(**how))
-			return self.browsers[-1]
-
-		client.app.state.eclass_factory = factory
-		self.start()
-
-	def start(self):
-		start = request_private(self.client, 'start_eclass', language='ko').json()
-		self.proof, self.step = start['proof'], start['step']
-
-	@property
-	def browser(self):
-		return self.browsers[-1]
-
-	def command(self, action, **extra):
-		return {'step': self.step, 'message_id': str(uuid4()), 'action': action, **extra}
-
-	def post(self, command):
-		return request_private(self.client, 'eclass', self.proof, **command)
-
-	def act(self, action, **extra):
-		response = self.post(self.command(action, **extra))
-		assert response.status_code == 200, response.text
-		result = response.json()['result']
-		self.step = result['step']
-		return result
-
-	def signed_in(self):
-		self.act('connect')
-		return self.act('resume')
-
-	def notes(self):
-		return request_private(self.client, 'eclass_notes', self.proof)
-
-	def status(self):
-		return request_private(self.client, 'status', self.proof)
+from app.core.clock import KST
+from app.features.eclass.bridge import DemoEclass, LiveEclass
+from app.features.eclass.container.worker import READS
+from app.features.eclass.flow import Eclass
+from app.tools.public_sites.syllabus import Syllabus, Week
+from tests.support import portal as support_portal
+from tests.support.eclass import MATE, PLAN_LINK, SNAPSHOT, Browser, Model, Visit
+from tests.support.private import request_private
 
 
 def test_nothing_is_read_before_the_sign_in_is_confirmed_and_the_board_follows_it(client):
@@ -186,7 +39,7 @@ def test_nothing_is_read_before_the_sign_in_is_confirmed_and_the_board_follows_i
 
 
 def test_a_sign_in_that_is_never_confirmed_reads_nothing(client, monkeypatch):
-	monkeypatch.setattr('eclass.flow.SIGN_IN_SECONDS', 0.3)
+	monkeypatch.setattr('app.features.eclass.flow.SIGN_IN_SECONDS', 0.3)
 	visit = Visit(client, signed_in=False)
 	visit.act('connect')
 	result = visit.act('resume')
@@ -298,11 +151,11 @@ def test_each_card_takes_only_its_own_commands(client):
 	assert request_private(client, 'confirm', visit.proof).status_code == 409
 	assert visit.act('refresh')['board']
 
-	portal = test_private_records.Browser(client)
+	portal = support_portal.Browser(client)
 	# Opening the other card ended the e-Class visit.
 	assert visit.browser.closed.wait(5) and len(visit.browsers) == 1
 	assert visit.status().status_code == 401
-	portal.act('plan', 'consent', text=test_private_records.CREDITS)
+	portal.act('plan', 'consent', text=support_portal.CREDITS)
 	foreign = {'step': portal.step, 'message_id': str(uuid4()), 'action': 'connect'}
 	assert request_private(client, 'eclass', portal.proof, **foreign).status_code == 409
 	assert request_private(client, 'eclass_notes', portal.proof).status_code == 409
@@ -370,7 +223,7 @@ def test_the_course_plans_come_with_the_summaries_and_are_read_once(client, monk
 		return Syllabus('https://sugang.bufs.ac.kr/', '수업계획서', week.lines, (), (week,))
 
 	site = SimpleNamespace(find=lambda text: PLAN_LINK if PLAN_LINK in text else None, read=read, Unreadable=LookupError)
-	monkeypatch.setattr('eclass.papers.syllabus_site', site)
+	monkeypatch.setattr('app.features.eclass.papers.syllabus', site)
 	visit = Visit(client)
 	visit.signed_in()
 	found = visit.notes().json()['plans']
@@ -420,8 +273,8 @@ def later(monkeypatch):
 			return datetime.now(tz) + timedelta(seconds=ahead[0])
 
 	clocks = SimpleNamespace(monotonic=lambda: time.monotonic() + ahead[0], time=lambda: time.time() + ahead[0])
-	monkeypatch.setattr('eclass.flow.datetime', Ahead, raising=False)
-	monkeypatch.setattr('eclass.flow.time', clocks, raising=False)
+	monkeypatch.setattr('app.features.eclass.flow.datetime', Ahead, raising=False)
+	monkeypatch.setattr('app.features.eclass.flow.time', clocks, raising=False)
 
 	def move(minutes):
 		ahead[0] += minutes * 60
@@ -451,7 +304,7 @@ def test_a_question_is_answered_from_the_earlier_reading_when_reading_again_fail
 
 
 class Container:
-	"""Stands in for the container's process and answers like eclass/worker.py, over the made-up student."""
+	"""Stands in for the container's process and answers like eclass/container/worker.py, over the made-up student."""
 
 	returncode = None
 
@@ -554,7 +407,7 @@ async def signed_in(browser, model):
 
 @pytest.mark.asyncio
 async def test_a_read_that_outlives_its_question_ends_by_itself_and_serves_the_next_question(monkeypatch):
-	monkeypatch.setattr('eclass.assistant.QUESTION_SECONDS', 0.3)
+	monkeypatch.setattr('app.features.eclass.assistant.QUESTION_SECONDS', 0.3)
 	browser, model = Slow(0.45), Model()
 	model.places = [{'number': 1, 'room': 'scores'}]
 	visit = await signed_in(browser, model)
@@ -573,7 +426,7 @@ async def test_a_read_that_outlives_its_question_ends_by_itself_and_serves_the_n
 
 @pytest.mark.asyncio
 async def test_a_read_that_was_left_behind_and_failed_is_asked_for_again(monkeypatch):
-	monkeypatch.setattr('eclass.assistant.QUESTION_SECONDS', 0.1)
+	monkeypatch.setattr('app.features.eclass.assistant.QUESTION_SECONDS', 0.1)
 	browser, model = Slow(0.2, silent=('details',)), Model()
 	model.places = [{'number': 1, 'room': 'scores'}]
 	visit = await signed_in(browser, model)
@@ -605,7 +458,7 @@ async def test_a_classmate_in_an_earlier_reply_stays_hidden_after_a_refresh():
 
 @pytest.mark.asyncio
 async def test_a_refresh_waits_for_a_read_that_a_question_left_behind(monkeypatch):
-	monkeypatch.setattr('eclass.assistant.QUESTION_SECONDS', 0.1)
+	monkeypatch.setattr('app.features.eclass.assistant.QUESTION_SECONDS', 0.1)
 	browser, model = Slow(0.4), Model()
 	model.places = [{'number': 1, 'room': 'boards'}]
 	visit = await signed_in(browser, model)

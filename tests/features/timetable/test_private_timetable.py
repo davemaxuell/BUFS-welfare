@@ -5,8 +5,8 @@ from datetime import time, timezone
 
 import pytest
 
-from student_portal.demo import DEMO_NOW, DEMO_TERM, example
-from student_portal.timetable import Meeting, Registration, Section, Slot, Term, Timetable, resolve
+from app.features.timetable.demo import DEMO_NOW, DEMO_TERM, example
+from app.features.timetable.timetable import Meeting, Registration, Section, Slot, Term, Timetable, resolve
 
 
 def test_same_course_different_student_different_room():

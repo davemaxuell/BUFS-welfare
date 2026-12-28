@@ -11,21 +11,17 @@ from types import SimpleNamespace
 import pytest
 from starlette.websockets import WebSocketDisconnect
 
-import test_private_api
-from student_portal.records import simulation, worker
-from student_portal.records.catalog import REPORTS
-from student_portal.records.hatch import MAX_BYTES, Hatch, from_browser, from_student, pack, unpack
-from student_portal.records.view import concealed
-from student_portal.records.window import HELD as HOLDS
-from student_portal.records.window import BrowserPortal, Wish
-from test_portal_form_safety import HERE, WHY, api_of, served
-from test_portal_forms import CHECK, FORM, FormWindow, Helper, drawn, helping
-from test_portal_research import press
-from test_private_api import BASE, request_private
-from test_private_records import Browser
-from test_record_window import PAGES, pick
-
-client = test_private_api.client
+from app.features.student_portal.container import worker
+from app.features.student_portal.container.catalog import REPORTS
+from app.features.student_portal.container.hatch import MAX_BYTES, Hatch, from_browser, from_student, pack, unpack
+from app.features.student_portal.container.view import concealed
+from app.features.student_portal.container.window import HELD as HOLDS
+from app.features.student_portal.container.window import BrowserPortal, Wish
+from app.features.student_portal.demo import simulation
+from tests.support.portal import Browser, press
+from tests.support.portal_forms import CHECK, FORM, HERE, WHY, FormWindow, Helper, api_of, drawn, helping, served
+from tests.support.portal_pages import PRACTICE, pick
+from tests.support.private import BASE, request_private
 
 PLACE = '<p><label for="proof">증빙서류</label> <input type="file" id="proof" name="proof"{}></p>'
 STOPS = ({'move': 'stop'}, {'move': 'stop'})
@@ -64,6 +60,7 @@ def stored(folder: Path, name='진단서 홍길동.jpg', data=b'\xff\xd8 made up
 HELD = "[...document.querySelector('#proof').files].map(file => [file.name, file.size])"
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_a_file_goes_in_only_while_the_student_has_the_page_and_its_name_stays_theirs(tmp_path):
 	shown = f'<p>접수된 파일 진단서 홍길동.jpg</p>{WHY}'
@@ -114,6 +111,7 @@ async def test_a_file_named_after_the_document_does_not_hide_the_words_of_the_pa
 	assert '병적기록' not in concealed('올린 파일: 전역증명서.pdf, 김하늘 병적기록.jpg', portal.own)
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_a_page_that_asks_for_a_file_while_the_agent_works_gets_none(tmp_path):
 	body = f"""{PLACE.format('')}<button type="button" onclick="proof.click()">안내 보기</button>
@@ -134,6 +132,7 @@ async def test_a_page_that_asks_for_a_file_while_the_agent_works_gets_none(tmp_p
 		await portal.close()
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_a_request_ends_with_the_students_turn(tmp_path):
 	body = f'<form method="post">{PLACE.format(" onchange=this.form.submit()")}<button>신청</button></form>'
@@ -151,6 +150,7 @@ async def test_a_request_ends_with_the_students_turn(tmp_path):
 		await portal.close()
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_an_attached_file_is_not_lost_when_the_agent_presses_a_held_button(tmp_path):
 	body = f'<form method="post">{WHY}{PLACE.format("")}<button type="button">미리보기</button><button>신청</button></form>'
@@ -168,6 +168,7 @@ async def test_an_attached_file_is_not_lost_when_the_agent_presses_a_held_button
 		await portal.close()
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_what_the_page_saves_or_prints_in_the_students_turn_goes_to_them_alone():
 	pytest.importorskip('pypdf')
@@ -203,17 +204,18 @@ async def test_what_the_page_saves_or_prints_in_the_students_turn_goes_to_them_a
 
 @pytest.mark.asyncio
 async def test_a_print_that_never_ends_is_given_up_and_the_student_hears_it(monkeypatch):
-	monkeypatch.setattr('student_portal.records.window.PAPER_SECONDS', 0.05)
+	monkeypatch.setattr('app.features.student_portal.container.window.PAPER_SECONDS', 0.05)
 	portal = BrowserPortal()
 	portal.page_key, told = 'transcript', Told(portal)
 	portal._start_paper(asyncio.Event().wait())
 	assert (await told.of('paper'))['paper'] == 0 and not told.files
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_a_printed_document_is_taken_home_whole_and_only_when_nothing_else_runs():
 	pypdf = pytest.importorskip('pypdf')
-	body = (PAGES / 'printed.html').read_text(encoding='utf-8')
+	body = (PRACTICE / 'printed.html').read_text(encoding='utf-8')
 	portal = await drawn(api_of(), body, [], key='credit_audit')
 	told = Told(portal)
 	try:
@@ -302,7 +304,7 @@ class Out:
 @pytest.mark.asyncio
 @pytest.mark.parametrize('wanted', [True, False])
 async def test_a_file_is_put_together_in_the_container_under_its_own_name(tmp_path, monkeypatch, wanted):
-	monkeypatch.setattr('student_portal.records.hatch.GIVEN', str(tmp_path / 'given'))
+	monkeypatch.setattr('app.features.student_portal.container.hatch.GIVEN', str(tmp_path / 'given'))
 	got = []
 
 	class Window:

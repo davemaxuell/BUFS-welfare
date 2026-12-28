@@ -1,20 +1,18 @@
-"""Only sample and student-supplied timetables are available until BUFS grants read access."""
+"""The timetables that this card may use: a sample, or the rows that the student typed. It never signs in at BUFS."""
 
 from dataclasses import dataclass
 from datetime import time
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import Field, StringConstraints
+
+from app.core.sessions.wire import Input
 
 from .demo import example
 from .timetable import Meeting, Registration, Season, Section, Slot, Term, Timetable
 
 Source = Literal['pine', 'sea', 'manual']
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=90)]
-
-
-class Input(BaseModel):
-	model_config = ConfigDict(extra='forbid', strict=True, frozen=True)
 
 
 class Row(Input):

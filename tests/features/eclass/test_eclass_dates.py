@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from eclass.dates import days_of, hours_of, loose
+from app.features.eclass.dates import days_of, hours_of, loose
 
 
 @pytest.mark.parametrize(

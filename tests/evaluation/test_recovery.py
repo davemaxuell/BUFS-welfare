@@ -5,21 +5,20 @@ import json
 from urllib.request import urlopen
 
 import pytest
+from browser_use import ChatGoogle
 from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolReturnPart
 from pydantic_ai.models import override_allow_model_requests
 from pydantic_ai.models.function import FunctionModel
 
 import document_reader as dr
-import evaluate_recovery
-import public_search
-import server
-import source_directory
 import web_tools as wt
-from evaluate_recovery import run_case, score, summarize
+from app.research import run as research_run
+from app.research.agents.goals import Goal
+from app.research.search import public_search, source_directory
+from evaluation import recovery
+from evaluation.campus import CASES, campus, render
+from evaluation.recovery import run_case, score, summarize
 from evaluation.reports import split_report
-from goals import Goal
-from recovery_cases import CASES, campus, render
-from test_reader_integration import local_chrome  # noqa: F401
 
 BASE = 'https://campus.test'
 
@@ -113,18 +112,18 @@ def test_retry_and_shortcut_are_different_experiments():
 
 
 def test_experiment_restores_service_prompt_and_search_even_on_error(monkeypatch):
-	original, search = server.BROWSER_INSTRUCTIONS, public_search.search_bufs
+	original, search = research_run.BROWSER_INSTRUCTIONS, public_search.search_bufs
 
 	async def fail(name, **kwargs):
 		assert name == 'retry' and kwargs['simulate_empty']
-		assert server.BROWSER_INSTRUCTIONS == original + '\n' + evaluate_recovery.STOPPING_TRIAL
+		assert research_run.BROWSER_INSTRUCTIONS == original + '\n' + recovery.STOPPING_TRIAL
 		assert kwargs['question'].text == CASES['empty'].question.text
 		raise RuntimeError('Simulated interruption')
 
-	monkeypatch.setattr(evaluate_recovery, 'evaluate', fail)
+	monkeypatch.setattr(recovery, 'evaluate', fail)
 	with override_allow_model_requests(False), pytest.raises(RuntimeError, match='Simulated interruption'):
 		asyncio.run(run_case('retry', trial=True))
-	assert server.BROWSER_INSTRUCTIONS == original and public_search.search_bufs is search
+	assert research_run.BROWSER_INSTRUCTIONS == original and public_search.search_bufs is search
 
 
 def test_an_apparently_successful_answer_with_the_wrong_audience_fails():
@@ -200,6 +199,7 @@ def test_failed_intake_still_produces_an_evaluation():
 	assert not rating['passed'] and rating['recovery'] == 'intake_failed'
 
 
+@pytest.mark.browser
 def test_scripted_agent_tries_again_after_an_empty_round(local_chrome, monkeypatch):  # noqa: F811
 	turns = []
 	goal = Goal(objective='Get room', checks=['Room?'], constraints=[], unknowns=[], plan=[])
@@ -229,7 +229,7 @@ def test_scripted_agent_tries_again_after_an_empty_round(local_chrome, monkeypat
 		turns.append(action.tool_name)
 		return ModelResponse(parts=[action])
 
-	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
 	with override_allow_model_requests(False):
 		report = asyncio.run(run_case('empty'))
 	assert score(report)['passed'] and score(report)['recovery'] == 'followed'

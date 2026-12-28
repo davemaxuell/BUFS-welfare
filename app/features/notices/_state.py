@@ -24,17 +24,20 @@ import time
 from collections import Counter
 from collections.abc import Callable, Collection, Iterator
 from contextlib import contextmanager
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import IO, Annotated, Concatenate, Literal, NamedTuple, NewType, ParamSpec, TypeVar
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError, field_validator
 
+from app import config
+from app.core.clock import KST
+
 P = ParamSpec('P')
 T = TypeVar('T')
 
-KST = timezone(timedelta(hours=9), 'KST')  # Korea keeps no daylight saving time
-HOME = Path(os.environ.get('NOTICES_HOME') or Path(__file__).resolve().parent.parent / 'data' / 'notices')
+
+HOME = Path(config.env('NOTICES_HOME') or config.DATA / 'notices')
 """The folder that holds state.json and writer.lock. On a cloud host, point NOTICES_HOME at a disk that outlives a deploy."""
 
 

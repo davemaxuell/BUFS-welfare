@@ -4,63 +4,23 @@ import asyncio
 import base64
 import json
 import os
-import socket
 import threading
 import time
-from contextlib import contextmanager
 
 import pytest
-import uvicorn
 from pydantic_ai.usage import RequestUsage
 
-import server
-import test_web_tools
-from evidence import CheckAssessment
-from goals import Goal
-from research_memory import Note, ResearchMemory, SearchAttempt, SourceRead
-from research_progress import UNCONFIRMED, ResearchAnswer
-from resources import RunLimits, RunMeter
+from app import main
+from app.features.notices import routes as notices_routes
+from app.research import run as research_run
+from app.research.agents.goals import Goal
+from app.research.agents.progress import UNCONFIRMED, ResearchAnswer
+from app.research.evidence.checks import CheckAssessment
+from app.research.limits import RunLimits, RunMeter
+from app.research.memory.notes import Note, ResearchMemory, SearchAttempt, SourceRead
+from tests.support.chat_page import local_chat, press_escape, submit, tap, wait_for
 
-chrome = test_web_tools.chrome
-
-
-@contextmanager
-def local_chat(database, driver, **options):
-	app = server.build_app(database=database, driver=driver, scope_check=False, **options)
-	app.state.keepers = ()
-	with serve_app(app) as base:
-		yield base
-
-
-@contextmanager
-def serve_app(app):
-	with socket.socket() as sock:
-		sock.bind(('127.0.0.1', 0))
-		sock.listen()
-		instance = uvicorn.Server(uvicorn.Config(app, log_level='error', log_config=None))
-		thread = threading.Thread(target=instance.run, kwargs={'sockets': [sock]}, daemon=True)
-		thread.start()
-		try:
-			yield f'http://127.0.0.1:{sock.getsockname()[1]}/'
-		finally:
-			instance.should_exit = True
-			thread.join(10)
-
-
-def submit(tab, text):
-	tab.js(f"""(() => {{
-		const input = document.querySelector('#ask-text');
-		input.value = {json.dumps(text)};
-		input.dispatchEvent(new Event('input', {{bubbles: true}}));
-		document.querySelector('#ask').requestSubmit();
-	}})()""")
-
-
-def wait_for(tab, condition):
-	deadline = time.monotonic() + 10
-	while not tab.js(condition):
-		assert time.monotonic() < deadline, (condition, tab.js('document.body.innerText.slice(-500)'))
-		time.sleep(0.05)
+pytestmark = pytest.mark.browser
 
 
 def process_hidden(tab, selector):
@@ -72,7 +32,7 @@ def process_hidden(tab, selector):
 
 
 def test_live_cost_is_developer_only_and_queue_rejection_keeps_the_draft(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	tab, _ = chrome
 	calls = []
 
@@ -98,7 +58,9 @@ def test_live_cost_is_developer_only_and_queue_rejection_keeps_the_draft(chrome,
 			wait_for(tab, usage)
 			assert '$0.0004/$0.5' in tab.js("document.querySelector('#work-detail').innerText")
 			assert '/' in tab.js("document.querySelector('#clock').innerText")
-			assert tab.js("document.documentElement.scrollWidth <= innerWidth && document.querySelector('#stop').getBoundingClientRect().right <= innerWidth")
+			assert tab.js(
+				"document.documentElement.scrollWidth <= innerWidth && document.querySelector('#stop').getBoundingClientRect().right <= innerWidth"
+			)
 			tab.goto(first + '?reload=1', usage)
 			assert calls == ['Original']
 			tab.goto(base, '!!document.querySelector("#ask-text")')
@@ -110,7 +72,12 @@ def test_live_cost_is_developer_only_and_queue_rejection_keeps_the_draft(chrome,
 			wait_for(tab, "document.querySelector('#message-status').innerText.includes('queue is full')")
 			assert tab.js("document.querySelector('#ask-text').value") == 'Preserve this draft'
 			assert calls == ['Original']
-			assert tab.js(f"fetch('/api/runs/{queued}/stop', {{method:'POST',headers:{{'content-type':'application/json'}},body:'{{}}'}}).then(r=>r.status)") == 204
+			assert (
+				tab.js(
+					f"fetch('/api/runs/{queued}/stop', {{method:'POST',headers:{{'content-type':'application/json'}},body:'{{}}'}}).then(r=>r.status)"
+				)
+				== 204
+			)
 			submit(tab, 'Preserve this draft')
 			wait_for(tab, "document.querySelector('#work-label').innerText.includes('Queue position 1')")
 			tab.js("document.querySelector('[data-lang=ko]').click()")
@@ -128,7 +95,7 @@ def test_live_cost_is_developer_only_and_queue_rejection_keeps_the_draft(chrome,
 
 
 def test_chat_delivery_stream_follow_up_and_reopen(chrome, tmp_path, monkeypatch, request):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	tab, _ = chrome
 	url = 'https://campus.test/bus/17'
 	release = threading.Event()
@@ -160,13 +127,14 @@ def test_chat_delivery_stream_follow_up_and_reopen(chrome, tmp_path, monkeypatch
 			answer, verdict, ids = 'Unchecked draft', 'supported', [99]
 		check = CheckAssessment(check_id=1, verdict=verdict, read_ids=ids, basis='Private assessment')
 		fields = ResearchAnswer(answer=answer, evidence=[check]).delivery(memory, True, question.language)
-		return {'type': 'done', 'status': 'completed', 'steps': 1, **server.stats(1.0, RequestUsage()), **fields}
+		return {'type': 'done', 'status': 'completed', 'steps': 1, **research_run.stats(1.0, RequestUsage()), **fields}
 
 	# The process assertions below look at developer mode, so the page starts there until the student pass.
 	tab.send('Page.enable')
 	pins = [
 		tab.send(
-			'Page.addScriptToEvaluateOnNewDocument', source="try { localStorage.setItem('playground.mode', 'developer'); } catch {}"
+			'Page.addScriptToEvaluateOnNewDocument',
+			source="try { localStorage.setItem('playground.mode', 'developer'); } catch {}",
 		)['identifier']
 	]
 
@@ -189,9 +157,14 @@ def test_chat_delivery_stream_follow_up_and_reopen(chrome, tmp_path, monkeypatch
 			assert process_hidden(tab, '.progress.live, .goal-brief, #wait .wait-hint')
 			assert tab.js("document.querySelector('#work-label').textContent") == 'Your question is sorted out'
 			assert tab.js("document.querySelector('#work-detail').textContent") == 'Working out where to look'
-			assert tab.js("!document.querySelector('#wait').hidden && !!document.querySelector('#stop') && !!document.querySelector('#clock')")
+			assert tab.js(
+				"!document.querySelector('#wait').hidden && !!document.querySelector('#stop') && !!document.querySelector('#clock')"
+			)
 			tab.js("document.querySelector('#developer-switch').click()")
-			wait_for(tab, "document.querySelector('.live-text')?.textContent === 'Checking the term' && getComputedStyle(document.querySelector('.progress.live')).display !== 'none'")
+			wait_for(
+				tab,
+				"document.querySelector('.live-text')?.textContent === 'Checking the term' && getComputedStyle(document.querySelector('.progress.live')).display !== 'none'",
+			)
 		finally:
 			release.set()
 		wait_for(tab, "document.querySelector('.answer .answer-status.asks')?.textContent.includes('A question for you')")
@@ -239,7 +212,7 @@ def test_chat_delivery_stream_follow_up_and_reopen(chrome, tmp_path, monkeypatch
 		tab.js("localStorage.removeItem('playground.mode')")
 		tab.goto(base)
 		tab.goto(thread, "document.querySelectorAll('.answer-body').length === 4")
-		assert tab.js("document.documentElement.dataset.mode") == 'student'
+		assert tab.js('document.documentElement.dataset.mode') == 'student'
 		assert tab.js("document.querySelector('#developer-switch').getAttribute('aria-checked')") == 'false'
 		assert tab.js("localStorage.getItem('playground.mode')") is None
 		for process in ('.goal-brief', '.steps', '.run-stats'):
@@ -252,7 +225,7 @@ def test_chat_delivery_stream_follow_up_and_reopen(chrome, tmp_path, monkeypatch
 		# A missing optional script must not leave a saved conversation blank.
 		tab.send('Network.enable')
 		tab.send('Network.setCacheDisabled', cacheDisabled=True)
-		tab.send('Network.setBlockedURLs', urls=['*/static/answer-view.js*'])
+		tab.send('Network.setBlockedURLs', urls=['*/static/features/chat/answer-view.js*'])
 		try:
 			tab.goto(base)
 			tab.goto(thread, "document.querySelectorAll('.answer-text').length === 4")
@@ -269,7 +242,10 @@ STREAM_ANSWER = '\n'.join(
 		f'The shuttle runs every weekday during the term. The stop is described in the [campus notice]({STREAM_URL}), '
 		'which students should read before their first ride, because the pick-up point moves during exam weeks.',
 		'',
-		*[f'- Route {n} leaves the main gate at {7 + n}:30 and reaches the station about twenty minutes later.' for n in range(1, 6)],
+		*[
+			f'- Route {n} leaves the main gate at {7 + n}:30 and reaches the station about twenty minutes later.'
+			for n in range(1, 6)
+		],
 		'',
 		'| Route | Departs | Arrives | Note |',
 		'|---|---|---|---|',
@@ -320,7 +296,7 @@ async def stream_driver(question, steps, emit):
 	memory.reads.append(read)
 	check = CheckAssessment(check_id=1, verdict='supported', read_ids=[1], basis='Private assessment')
 	fields = ResearchAnswer(answer=STREAM_ANSWER, evidence=[check]).delivery(memory, True, question.language)
-	return {'type': 'done', 'status': 'completed', 'steps': 1, **server.stats(1.0, RequestUsage()), **fields}
+	return {'type': 'done', 'status': 'completed', 'steps': 1, **research_run.stats(1.0, RequestUsage()), **fields}
 
 
 def snapshot(tab, name):
@@ -352,7 +328,9 @@ def last_answer_text(tab):
 
 
 def click_card(tab):
-	x, y = tab.js("(() => { const r = [...document.querySelectorAll('.answer')].at(-1).getBoundingClientRect(); return [r.left + 12, r.top + 12]; })()")
+	x, y = tab.js(
+		"(() => { const r = [...document.querySelectorAll('.answer')].at(-1).getBoundingClientRect(); return [r.left + 12, r.top + 12]; })()"
+	)
 	for kind in ('mousePressed', 'mouseReleased'):
 		tab.send('Input.dispatchMouseEvent', type=kind, x=x, y=y, button='left', clickCount=1)
 
@@ -365,7 +343,7 @@ def open_fresh_chat(tab, base, width, height):
 
 
 def test_live_answer_plays_in_and_history_reduced_motion_and_gestures_show_it_whole(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	tab, _ = chrome
 	assert 1300 < len(STREAM_ANSWER) < 1700
 	with local_chat(tmp_path / 'chat.sqlite', stream_driver) as base:
@@ -389,7 +367,9 @@ def test_live_answer_plays_in_and_history_reduced_motion_and_gestures_show_it_wh
 			thread = tab.js('location.href')
 			tab.goto(base)
 			tab.goto(thread, "document.querySelectorAll('.answer-body').length === 1")
-			assert tab.js("document.querySelectorAll('.answer[aria-busy], [data-pending]').length") == 0, 'a reopened chat is drawn whole at once'
+			assert tab.js("document.querySelectorAll('.answer[aria-busy], [data-pending]').length") == 0, (
+				'a reopened chat is drawn whole at once'
+			)
 			assert last_answer_text(tab) == live, 'the reopened answer reads the same as the one that played'
 			assert tab.js("document.querySelector('.answer-body a').getAttribute('href')") == STREAM_URL
 
@@ -403,7 +383,9 @@ def test_live_answer_plays_in_and_history_reduced_motion_and_gestures_show_it_wh
 
 			ask(tab, 3, 'A third time?')
 			wait_for(tab, STREAM_BUSY)
-			tab.js("(() => { const all = document.querySelectorAll('.answer-body'); getSelection().selectAllChildren(all[all.length - 1]); })()")
+			tab.js(
+				"(() => { const all = document.querySelectorAll('.answer-body'); getSelection().selectAllChildren(all[all.length - 1]); })()"
+			)
 			wait_for(tab, STREAM_DONE)
 			assert last_answer_text(tab) == live, 'a text selection shows the whole answer'
 			tab.js('window.__rec.stop = true; getSelection().removeAllRanges()')
@@ -411,7 +393,9 @@ def test_live_answer_plays_in_and_history_reduced_motion_and_gestures_show_it_wh
 			tab.send('Emulation.setEmulatedMedia', features=[{'name': 'prefers-reduced-motion', 'value': 'reduce'}])
 			ask(tab, 4, 'Reduced motion?')
 			wait_for(tab, 'window.__rec.arrivals.length === 1')
-			assert tab.js('window.__rec.arrivals') == [{'busy': False, 'pending': 0, 'len': len(live)}], 'the card is whole the moment it arrives'
+			assert tab.js('window.__rec.arrivals') == [{'busy': False, 'pending': 0, 'len': len(live)}], (
+				'the card is whole the moment it arrives'
+			)
 			assert last_answer_text(tab) == live
 		finally:
 			tab.send('Emulation.setEmulatedMedia', features=[])
@@ -419,7 +403,7 @@ def test_live_answer_plays_in_and_history_reduced_motion_and_gestures_show_it_wh
 
 
 def test_live_answer_scrolls_with_the_text_but_never_past_the_bar_and_stops_for_the_student(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', stream_driver) as base:
 		try:
@@ -437,7 +421,9 @@ def test_live_answer_scrolls_with_the_text_but_never_past_the_bar_and_stops_for_
 				grows_past = frames[-1]['bottom'] > limit and frames[0]['top'] < limit
 				assert not grows_past or frames[-1]['y'] > 0, f'{width}: the page followed the text down'
 				end = frames[-1]
-				assert end['bottom'] <= limit + 1 or end['top'] <= 73, f'{width}: it followed until the text met the dock or the card top met the page padding ({end})'
+				assert end['bottom'] <= limit + 1 or end['top'] <= 73, (
+					f'{width}: it followed until the text met the dock or the card top met the page padding ({end})'
+				)
 
 				open_fresh_chat(tab, base, width, height)
 				ask(tab, 1, 'Which shuttle?')
@@ -446,7 +432,9 @@ def test_live_answer_scrolls_with_the_text_but_never_past_the_bar_and_stops_for_
 				tab.send('Input.dispatchMouseEvent', type='mouseWheel', x=width / 2, y=height / 2, deltaX=0, deltaY=1)
 				frames = finished(tab)
 				marked = tab.js('window.__rec.mark')
-				assert frames[-1]['y'] - frames[marked]['y'] <= 2, f'{width}: after a wheel the page no longer follows ({frames[marked]["y"]} to {frames[-1]["y"]})'
+				assert frames[-1]['y'] - frames[marked]['y'] <= 2, (
+					f'{width}: after a wheel the page no longer follows ({frames[marked]["y"]} to {frames[-1]["y"]})'
+				)
 		finally:
 			tab.send('Emulation.clearDeviceMetricsOverride')
 
@@ -459,7 +447,13 @@ RAW_STEP = 'RAW-TOOL-STEP search_public record_research C:\\Users\\run\\browser'
 
 async def progress_driver(question, steps, emit):
 	"""Records a search, a page read, an image read and two findings through the research memory, pausing between them."""
-	goal = Goal(objective=question.text, checks=['Which office takes the appeal?', 'What is the deadline?'], constraints=[], unknowns=[], plan=[])
+	goal = Goal(
+		objective=question.text,
+		checks=['Which office takes the appeal?', 'What is the deadline?'],
+		constraints=[],
+		unknowns=[],
+		plan=[],
+	)
 	emit(goal)
 	memory = ResearchMemory(goal.checks)
 
@@ -468,22 +462,30 @@ async def progress_driver(question, steps, emit):
 		await asyncio.sleep(PROGRESS_PAUSE)
 
 	await asyncio.sleep(PROGRESS_PAUSE)
-	attempt = SearchAttempt(id=1, check_id=1, origin='tool', query='성적 이의신청', source='학사공지', page=1, outcome='results', hit_count=3)
+	attempt = SearchAttempt(
+		id=1, check_id=1, origin='tool', query='성적 이의신청', source='학사공지', page=1, outcome='results', hit_count=3
+	)
 	memory.save_search(attempt, emit)
 	await pause('search')
-	page = SourceRead(id=1, check_id=1, kind='page', outcome='read', source_url=PROGRESS_NOTICE, title='성적 이의신청 안내', detail='html')
+	page = SourceRead(
+		id=1, check_id=1, kind='page', outcome='read', source_url=PROGRESS_NOTICE, title='성적 이의신청 안내', detail='html'
+	)
 	memory.save_read(page, emit)
 	await pause('page')
-	image = SourceRead(id=2, check_id=2, kind='image', outcome='read', source_url=PROGRESS_POSTER, title='이의신청 포스터', detail='ocr')
+	image = SourceRead(
+		id=2, check_id=2, kind='image', outcome='read', source_url=PROGRESS_POSTER, title='이의신청 포스터', detail='ocr'
+	)
 	memory.save_read(image, emit)
 	await pause('image')
-	memory.record([Note(check_id=1, kind='finding', content='교무처 A307호에서 접수한다.', read_id=1, coverage='supported')], emit)
+	memory.record(
+		[Note(check_id=1, kind='finding', content='교무처 A307호에서 접수한다.', read_id=1, coverage='supported')], emit
+	)
 	await pause('first finding')
 	memory.record([Note(check_id=2, kind='finding', content='마감은 12월 30일이다.', read_id=2, coverage='supported')], emit)
 	await asyncio.sleep(PROGRESS_PAUSE * 1.5)
 	checks = [CheckAssessment(check_id=i, verdict='supported', read_ids=[i], basis='Private assessment') for i in (1, 2)]
 	fields = ResearchAnswer(answer='교무처 A307호, 12월 30일까지예요.', evidence=checks).delivery(memory, True, question.language)
-	return {'type': 'done', 'status': 'completed', 'steps': 1, **server.stats(1.0, RequestUsage()), **fields}
+	return {'type': 'done', 'status': 'completed', 'steps': 1, **research_run.stats(1.0, RequestUsage()), **fields}
 
 
 WAIT_RECORDER = """
@@ -524,7 +526,7 @@ def progress_snapshot(tab, name):
 
 @pytest.mark.parametrize(('width', 'height'), [(1440, 900), (390, 780)])
 def test_student_wait_card_moves_through_friendly_messages_while_the_run_researches(chrome, tmp_path, monkeypatch, width, height):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', progress_driver) as base:
 		try:
@@ -549,8 +551,11 @@ def test_student_wait_card_moves_through_friendly_messages_while_the_run_researc
 			assert tab.js("document.querySelector('#wait').getAttribute('role')") == 'status'
 			assert tab.js("document.querySelector('#work-detail').getAttribute('aria-live')") == 'off'
 			messages = [s for s in seen if '기다리' not in s['label']]
-			texts = ' '.join(f"{s['label']} {s['detail']}" for s in messages)
-			assert not any(word in texts for word in ('RAW-TOOL-STEP', 'search_public', 'record_research', 'C:', 'http', 'bufs.ac.kr', '브라우저에서'))
+			texts = ' '.join(f'{s["label"]} {s["detail"]}' for s in messages)
+			assert not any(
+				word in texts
+				for word in ('RAW-TOOL-STEP', 'search_public', 'record_research', 'C:', 'http', 'bufs.ac.kr', '브라우저에서')
+			)
 
 			shown = [(s['label'], s['detail']) for s in messages]
 			positions = [shown.index(expected) for expected in PROGRESS_EXPECTED if expected in shown]
@@ -561,32 +566,47 @@ def test_student_wait_card_moves_through_friendly_messages_while_the_run_researc
 
 			for current, following in zip(messages, [*messages[1:], {'t': ended}], strict=True):
 				held = (following['t'] - current['t']) / 1000
-				assert held >= 2.4, f"{current['label']} stayed {held:.2f} s"
+				assert held >= 2.4, f'{current["label"]} stayed {held:.2f} s'
 		finally:
 			tab.send('Emulation.clearDeviceMetricsOverride')
 
 
 def test_panel_notices_ride_with_the_next_question_and_stay_labelled(chrome, tmp_path, monkeypatch):
 	first = {
-		'key': 'www.notice_uni:7', 'url': 'https://www.bufs.ac.kr/notice/7', 'board': {'ko': '학사공지', 'en': 'Academic'},
-		'title': {'ko': '장학금 신청 안내', 'en': 'Scholarship applications'}, 'posted': '2026-12-10', 'deadline': None,
+		'key': 'www.notice_uni:7',
+		'url': 'https://www.bufs.ac.kr/notice/7',
+		'board': {'ko': '학사공지', 'en': 'Academic'},
+		'title': {'ko': '장학금 신청 안내', 'en': 'Scholarship applications'},
+		'posted': '2026-12-10',
+		'deadline': None,
 	}
 	second = {
-		'key': 'www.notice_uni:9', 'url': 'https://www.bufs.ac.kr/notice/9', 'board': {'ko': '학생지원', 'en': 'Student support'},
-		'title': {'ko': '기숙사 입사 신청', 'en': 'Dormitory applications'}, 'posted': '2026-12-12', 'deadline': None,
+		'key': 'www.notice_uni:9',
+		'url': 'https://www.bufs.ac.kr/notice/9',
+		'board': {'ko': '학생지원', 'en': 'Student support'},
+		'title': {'ko': '기숙사 입사 신청', 'en': 'Dormitory applications'},
+		'posted': '2026-12-12',
+		'deadline': None,
 	}
 	listed = {notice['key']: notice for notice in (first, second)}
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': list(listed.values()), 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': list(listed.values()), 'checking': False})
 
 	async def background(key):
 		notice = listed.get(key)
 		return notice and {
-			'key': key, 'title': notice['title']['ko'], 'title_en': notice['title']['en'], 'url': notice['url'],
-			'board': notice['board']['ko'], 'board_en': notice['board']['en'], 'posted': notice['posted'], 'deadline': None,
-			'text': f"{notice['title']['en']} details.", 'files': ['form.hwp'],
+			'key': key,
+			'title': notice['title']['ko'],
+			'title_en': notice['title']['en'],
+			'url': notice['url'],
+			'board': notice['board']['ko'],
+			'board_en': notice['board']['en'],
+			'posted': notice['posted'],
+			'deadline': None,
+			'text': f'{notice["title"]["en"]} details.',
+			'files': ['form.hwp'],
 		}
 
-	monkeypatch.setattr(server, 'notice_background', background)
+	monkeypatch.setattr(main, 'notice_background', background)
 	received = []
 
 	async def driver(question, steps, emit):
@@ -616,7 +636,10 @@ def test_panel_notices_ride_with_the_next_question_and_stay_labelled(chrome, tmp
 	with local_chat(tmp_path / 'chat.sqlite', driver) as base:
 		tab.goto(base, '!!document.querySelector("#ask-text")')
 		tab.js("document.querySelector('[data-lang=en]').click()")
-		wait_for(tab, "document.querySelectorAll('.notice-ask').length === 2 && document.querySelector('.notice-ask').textContent === 'Ask about this'")
+		wait_for(
+			tab,
+			"document.querySelectorAll('.notice-ask').length === 2 && document.querySelector('.notice-ask').textContent === 'Ask about this'",
+		)
 		assert tab.js("document.querySelector('#ask-notices').hasAttribute('data-empty')")
 
 		tab.js(attach(one))
@@ -627,7 +650,10 @@ def test_panel_notices_ride_with_the_next_question_and_stay_labelled(chrome, tmp
 		assert tab.js(pressed) == ['true', 'true']
 		assert tab.js(placeholder) == 'Ask anything about these notices'
 		assert not tab.js("document.querySelector('#ask-notices').hasAttribute('data-empty')")
-		assert tab.js(find(f'[data-remove-notice="{one}"]') + '.getAttribute("aria-label")') == 'Remove the notice: Scholarship applications'
+		assert (
+			tab.js(find(f'[data-remove-notice="{one}"]') + '.getAttribute("aria-label")')
+			== 'Remove the notice: Scholarship applications'
+		)
 
 		tab.js(detach(one))
 		wait_for(tab, f'{cards}.length === 1')
@@ -648,7 +674,10 @@ def test_panel_notices_ride_with_the_next_question_and_stay_labelled(chrome, tmp
 		submit(tab, 'Am I eligible?')
 		wait_for(tab, "document.querySelectorAll('.feed > .answer').length === 1")
 		assert [notice['key'] for notice in received[0].notices] == [two, one]
-		assert [notice['text'] for notice in received[0].notices] == ['Dormitory applications details.', 'Scholarship applications details.']
+		assert [notice['text'] for notice in received[0].notices] == [
+			'Dormitory applications details.',
+			'Scholarship applications details.',
+		]
 		wait_for(tab, f'{cards}.length === 0')
 		assert tab.js("document.querySelector('#ask-notices').hasAttribute('data-empty')")
 		assert tab.js(pressed) == ['false', 'false']
@@ -667,44 +696,30 @@ def test_panel_notices_ride_with_the_next_question_and_stay_labelled(chrome, tmp
 		assert tab.js("document.querySelectorAll('.turn-notice').length") == 2
 
 
-def tap(tab, selector):
-	"""A real pointer tap in the middle of the element, once the element is what sits there: a running view transition would take the tap."""
-	point = f"""(() => {{
-		const el = document.querySelector({json.dumps(selector)});
-		const r = el.getBoundingClientRect();
-		const x = r.left + r.width / 2, y = r.top + r.height / 2;
-		return el.contains(document.elementFromPoint(x, y)) ? [x, y] : null;
-	}})()"""
-	wait_for(tab, f'{point} !== null')
-	x, y = tab.js(point)
-	tab.send('Input.dispatchMouseEvent', type='mouseMoved', x=x, y=y)
-	for kind in ('mousePressed', 'mouseReleased'):
-		tab.send('Input.dispatchMouseEvent', type=kind, x=x, y=y, button='left', clickCount=1)
-
-
-def press_escape(tab):
-	for kind in ('keyDown', 'keyUp'):
-		tab.send('Input.dispatchKeyEvent', type=kind, key='Escape', code='Escape', windowsVirtualKeyCode=27)
-
-
 def answered_chat(tab, base, text, at_home):
 	if not at_home:
 		tab.js("document.querySelector('#new-question').click()")
 		# New chat loads the page afresh: until its scripts have run, a submit is the browser's own and reloads the page.
 		wait_for(tab, "location.pathname === '/' && document.readyState === 'complete' && !!document.querySelector('#ask-text')")
 	submit(tab, text)
-	wait_for(tab, "location.pathname.startsWith('/t/') && document.querySelectorAll('.feed > .answer').length === 1 && !document.querySelector('#wait:not([hidden])')")
+	wait_for(
+		tab,
+		"location.pathname.startsWith('/t/') && document.querySelectorAll('.feed > .answer').length === 1 && !document.querySelector('#wait:not([hidden])')",
+	)
 
 
 def recent_menu(tab, more):
 	"""Opens a chat's ⋯ menu with a real tap and waits until the menu has stopped moving, so the next tap lands on its item."""
 	tap(tab, more)
 	wait_for(tab, "document.querySelector('#recent-menu').matches(':popover-open')")
-	wait_for(tab, "document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect.getComputedTiming().iterations === Infinity)")
+	wait_for(
+		tab,
+		"document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect.getComputedTiming().iterations === Infinity)",
+	)
 
 
 def test_a_recent_chat_deletes_in_two_taps_and_its_neighbours_stay(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 
 	async def driver(question, steps, emit):
 		return {'type': 'done', 'answer': f'Answer to {question.text}.'}
@@ -727,9 +742,15 @@ def test_a_recent_chat_deletes_in_two_taps_and_its_neighbours_stay(chrome, tmp_p
 			answered_chat(tab, base, 'Second chat', at_home=False)
 			tab.js("document.querySelector('#recent-disclosure').open = true")
 			wait_for(tab, f'{rows}.length === 2')
-			wait_for(tab, "document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect.getComputedTiming().iterations === Infinity)")
+			wait_for(
+				tab,
+				"document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect.getComputedTiming().iterations === Infinity)",
+			)
 			assert tab.js(f"{rows}.map((li) => li.querySelector('.recent-text').textContent)") == ['Second chat', 'First chat']
-			assert tab.js(f"{rows}.map((li) => li.querySelector('.recent-more').getAttribute('aria-label'))") == ['Chat options · Second chat', 'Chat options · First chat']
+			assert tab.js(f"{rows}.map((li) => li.querySelector('.recent-more').getAttribute('aria-label'))") == [
+				'Chat options · Second chat',
+				'Chat options · First chat',
+			]
 			tab.js(f'window.kept = {rows}[0]; window.doomed = {rows}[1]; true')
 			doomed_link = tab.js("window.doomed.querySelector('a').getAttribute('href')")
 			kept_link = tab.js("window.kept.querySelector('a').getAttribute('href')")
@@ -737,21 +758,21 @@ def test_a_recent_chat_deletes_in_two_taps_and_its_neighbours_stay(chrome, tmp_p
 			recent_menu(tab, more)
 			tap(tab, delete)
 			assert tab.js(f"{find(delete)}.hasAttribute('data-armed')")
-			assert tab.js(f"{find(delete)}.innerText") == 'Delete this chat?'
-			assert tab.js(f"document.activeElement === {find(delete)}"), 'the armed item keeps the focus'
+			assert tab.js(f'{find(delete)}.innerText') == 'Delete this chat?'
+			assert tab.js(f'document.activeElement === {find(delete)}'), 'the armed item keeps the focus'
 			wait_for(tab, f"getComputedStyle({find(delete)}).backgroundColor === 'rgb(198, 40, 40)'")
-			assert tab.js(f"{rows}.length") == 2 and tab.js(titles) == ['Second chat', 'First chat'], 'one tap deletes nothing'
+			assert tab.js(f'{rows}.length') == 2 and tab.js(titles) == ['Second chat', 'First chat'], 'one tap deletes nothing'
 
 			press_escape(tab)
 			wait_for(tab, f"!{find('#recent-menu')}.matches(':popover-open')")
 			assert not tab.js(f"{find(delete)}.hasAttribute('data-armed')"), 'closing the menu disarms'
-			assert tab.js(f"{find(delete)}.innerText") == 'Delete'
+			assert tab.js(f'{find(delete)}.innerText') == 'Delete'
 			recent_menu(tab, more)
 			tap(tab, delete)
 			assert tab.js(f"{find(delete)}.hasAttribute('data-armed')")
 			tap(tab, '#recent-search')
 			wait_for(tab, f"!{find(delete)}.hasAttribute('data-armed')")
-			assert tab.js(f"{rows}.length") == 2, 'a tap elsewhere disarms and deletes nothing'
+			assert tab.js(f'{rows}.length') == 2, 'a tap elsewhere disarms and deletes nothing'
 
 			tab.js("""(() => {
 				const ul = document.querySelector('#recent-list ul');
@@ -769,26 +790,34 @@ def test_a_recent_chat_deletes_in_two_taps_and_its_neighbours_stay(chrome, tmp_p
 			heights = tab.js('window.heights')
 			remaining = tab.js('window.kept.getBoundingClientRect().height')
 			assert len(set(heights)) >= 4, f'the row folded away in steps: {heights}'
-			assert abs(heights[-1] - remaining) < 1 and abs(heights[-2] - heights[-1]) < 1 and min(heights) > remaining - 1, f'nothing jumped when the row left: {heights}'
-			assert tab.js(f"{rows}[0] === window.kept"), 'the other row is the same node'
+			assert abs(heights[-1] - remaining) < 1 and abs(heights[-2] - heights[-1]) < 1 and min(heights) > remaining - 1, (
+				f'nothing jumped when the row left: {heights}'
+			)
+			assert tab.js(f'{rows}[0] === window.kept'), 'the other row is the same node'
 			assert tab.js(titles) == ['Second chat']
 			assert tab.js(f"fetch('/api/messages/' + {json.dumps(doomed_link.rsplit('/', 1)[1])}).then((r) => r.status)") == 404
 			tab.goto(base + doomed_link[1:], "document.body.innerText.includes('isn’t available in this browser')")
 
 			tab.goto(base + kept_link[1:], "document.querySelectorAll('.feed > .answer').length === 1")
-			wait_for(tab, f"{find('#recent-list li a[aria-current]')} !== null")
-			wait_for(tab, "document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect.getComputedTiming().iterations === Infinity)")
+			wait_for(tab, f'{find("#recent-list li a[aria-current]")} !== null')
+			wait_for(
+				tab,
+				"document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect.getComputedTiming().iterations === Infinity)",
+			)
 			recent_menu(tab, '#recent-list li .recent-more')
 			tap(tab, delete)
 			tap(tab, delete)
-			wait_for(tab, "location.pathname === '/' && document.querySelector('#recent-list')?.textContent === 'No conversations yet.'")
+			wait_for(
+				tab,
+				"location.pathname === '/' && document.querySelector('#recent-list')?.textContent === 'No conversations yet.'",
+			)
 			assert tab.js(titles) == []
 		finally:
 			tab.send('Emulation.clearDeviceMetricsOverride')
 
 
 def test_a_failed_delete_puts_the_row_back_and_says_so(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 
 	async def driver(question, steps, emit):
 		return {'type': 'done', 'answer': 'Done.'}
@@ -803,7 +832,10 @@ def test_a_failed_delete_puts_the_row_back_and_says_so(chrome, tmp_path, monkeyp
 			answered_chat(tab, base, 'Keep me', at_home=True)
 			tab.js("document.querySelector('#recent-disclosure').open = true")
 			wait_for(tab, "document.querySelectorAll('#recent-list li').length === 1")
-			wait_for(tab, "document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect.getComputedTiming().iterations === Infinity)")
+			wait_for(
+				tab,
+				"document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect.getComputedTiming().iterations === Infinity)",
+			)
 			tab.js("""window.kept = document.querySelector('#recent-list li');
 				const real = window.fetch;
 				window.fetch = (url, init) => init?.method === 'DELETE' ? Promise.resolve(new Response(null, {status: 500})) : real(url, init);

@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
 if TYPE_CHECKING:
-	from research_memory import ResearchMemory
+	from app.research.memory.notes import ResearchMemory
 
 MAX_IMAGES = 6
 MAX_STAGED_BYTES = 48 * 1024 * 1024
@@ -60,7 +60,7 @@ def _public(raw: str) -> str | None:
 
 def _copies(data: bytes, choice: ImageChoice, source: str) -> AnswerImage | None:
 	"""Use the vision reader's upright, flattened frame. No hidden frames, EXIF, markup or original file contents."""
-	from vision_reader._tiles import decode
+	from app.tools.vision_reader.tiles import decode
 
 	pixels = decode(data)
 	pixels.info.clear()
@@ -74,7 +74,7 @@ def _copies(data: bytes, choice: ImageChoice, source: str) -> AnswerImage | None
 	pixels.save(full, 'JPEG', quality=92)
 	if full.tell() > MAX_IMAGE_BYTES:
 		return None
-	# The chat shows only the top of a very tall poster (TALLEST in answer-view.js). Cut it first so that part stays sharp.
+	# The chat shows only the top of a very tall poster (isTall in answer-view.js). Cut it first so that part stays sharp.
 	if height > width * 2:
 		pixels = pixels.crop((0, 0, width, width * 2))
 	pixels.thumbnail((800, 800))

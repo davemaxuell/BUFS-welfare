@@ -1,20 +1,17 @@
 """Exercise the actual reader against isolated, fictional documents. No BUFS traffic."""
 
 import asyncio
-from pathlib import Path
 
 import pytest
 
-from student_portal.records.bridge import PortalBridge, environment
-from student_portal.records.catalog import HOME, REPORTS, Access
-from student_portal.records.window import MENU as MENU_READER
-from student_portal.records.window import NAVIGATOR, BrowserPortal, on_portal
+from app.features.student_portal.bridge import PortalBridge, environment
+from app.features.student_portal.container.catalog import HOME, REPORTS, Access
+from app.features.student_portal.container.window import MENU as MENU_READER
+from app.features.student_portal.container.window import NAVIGATOR, BrowserPortal, on_portal
+from tests.support.portal_pages import ICON_LOGOUT, LOGIN, OFFLINE, PAGES, PRACTICE, ROOT, campus, connected, pick
 
-ROOT = 'https://m.bufs.ac.kr'
-# A redirect leaves Playwright's routing, so the browser itself must not be able to find any site.
-OFFLINE = ['--host-resolver-rules=MAP * ~NOTFOUND']
-PAGES = Path(__file__).parent / 'evaluation/fixtures/portal'
-LOGIN = 'https://login.bufs.ac.kr/fixture'
+pytestmark = pytest.mark.browser
+
 MENU = """
 <button>로그아웃</button>
 <nav>
@@ -40,7 +37,7 @@ REPORT = """
 <aside><table><tr><td>another-report-secret</td></tr></table></aside>
 """
 EXPECTED = {'state': 'review', 'rows': ['졸업기준학점 130 · 취득학점 108 · 부족학점 22']}
-ICON_LOGOUT = '<a href="#"><i class="material-icons">lock_open</i> 로그아웃</a>'
+
 ACCORDION = """
 <form id="form1" method="post"><div class="navbar-nav">
   <a href="#" data-toggle="collapse" data-target="#degree" aria-expanded="false">
@@ -298,25 +295,6 @@ async def test_recheck_keeps_the_original_logout_element_and_only_follows_the_as
 		await portal.close()
 
 
-async def connected(api, serve):
-	"""A reader with a confirmed fictional session. Every request goes to the given handler."""
-	portal = BrowserPortal()
-	portal.driver = await api.async_playwright().start()
-	portal.browser = await portal.driver.chromium.launch(channel='chrome', headless=True, chromium_sandbox=True, args=OFFLINE)
-	portal.context = await portal.browser.new_context(service_workers='block')
-	await portal.context.route('**/*', serve)
-	portal.page = await portal.context.new_page()
-	portal.page.on('framenavigated', portal._navigated)
-	await portal.page.goto(LOGIN)
-	return portal
-
-
-def pick(view, label):
-	"""The 1-based number of the one control with this label."""
-	(number,) = [i for i, item in enumerate(view['controls'], 1) if item['label'] == label]
-	return number
-
-
 def came(view, line):
 	"""Which reply brought this line: the one that opened the page, the latest one, or none that is known."""
 	born = view['born'][view['lines'].index(line)]
@@ -411,14 +389,10 @@ async def test_agent_walks_real_menus_rejects_changes_and_follows_links_inside_t
 		await portal.close()
 
 
-def campus(*links):
-	return ICON_LOGOUT + '<div class="navbar-nav">' + ''.join(f'<a href="{url}">{title}</a>' for url, title in links) + '</div>'
-
-
 async def explorer(api, key, log):
 	"""The fictional page behind a real catalog address, opened through its direct menu link."""
 	report = REPORTS[key]
-	body = (PAGES / 'explorer.html').read_text(encoding='utf-8')
+	body = (PRACTICE / 'explorer.html').read_text(encoding='utf-8')
 
 	async def serve(route):
 		request = route.request
@@ -636,9 +610,11 @@ async def test_recheck_in_the_same_portal_document_and_explicit_stop_conditions(
 
 	async def serve(route):
 		visits.append(route.request.url)
-		body = {HOME: (PAGES / 'redraw.html').read_text(encoding='utf-8'), LOGIN: '<p>Login</p>', ROOT + '/report.html': REPORT}[
-			route.request.url
-		]
+		body = {
+			HOME: (PRACTICE / 'redraw.html').read_text(encoding='utf-8'),
+			LOGIN: '<p>Login</p>',
+			ROOT + '/report.html': REPORT,
+		}[route.request.url]
 		await route.fulfill(status=200, content_type='text/html; charset=utf-8', body=body)
 
 	async with api.async_playwright() as driver:
@@ -762,7 +738,7 @@ async def test_a_printed_document_is_read_whole_or_not_at_all(broken):
 		if request.url == HOME:
 			body = campus((path, REPORTS[key].title))
 		elif request.url == ROOT + path:
-			body = (PAGES / ('printed.html' if request.method == 'POST' else 'inquiry.html')).read_text(encoding='utf-8')
+			body = (PRACTICE / ('printed.html' if request.method == 'POST' else 'inquiry.html')).read_text(encoding='utf-8')
 			if broken:
 				body = body.replace('next.onclick = () => show(second);', '')
 		else:

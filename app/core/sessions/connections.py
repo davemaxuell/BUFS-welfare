@@ -3,17 +3,25 @@
 import asyncio
 import secrets
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Coroutine
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Literal
-from uuid import uuid4
+from typing import Any, Protocol
+from uuid import UUID, uuid4
 
-from .access import Manual, Source, authorize_local
-from .timetable import Reader, Timetable
+from .failures import FAILURES
 
-if TYPE_CHECKING:
-	from .records.workflow import Records
-	from .visit import Visit
+
+class Expired(Exception):
+	pass
+
+
+class PortalFailure(Expired):
+	"""An invalidated private connection with a safe, fixed reason."""
+
+	def __init__(self, code):
+		self.code = code if code in FAILURES else 'expired'
+		super().__init__(self.code)
+
 
 PENDING_SECONDS = 180
 IDLE_SECONDS = 15 * 60
@@ -22,10 +30,6 @@ MAX_CONNECTIONS = 128
 MAX_TURNS = 60
 # With records there can be an unfinished form, which ends with the session. There the hour is the limit, and this only stops a script.
 MAX_RECORD_TURNS = 200
-
-
-class Expired(Exception):
-	pass
 
 
 class Conflict(Exception):
@@ -40,6 +44,34 @@ class Unavailable(Exception):
 	pass
 
 
+class Flow(Protocol):
+	"""What a sign-in card gives its session. `Visit` is the ready-made base for one."""
+
+	step: UUID
+	verified: bool
+	revoked: bool
+	login_deadline: float
+	bridge: Any
+
+	@property
+	def stage(self) -> str: ...
+
+	@property
+	def live(self) -> bool: ...
+
+	def revoke(self) -> Coroutine | None:
+		"""Forget everything at once. What is returned closes the browser and is awaited later."""
+
+	def login_expired(self) -> bool: ...
+
+	def current_progress(self) -> str: ...
+
+	def request_recheck(self, step: UUID): ...
+
+	async def check(self):
+		"""Raises Expired once the sign-in is gone."""
+
+
 @dataclass(slots=True, repr=False)
 class Job:
 	digest: bytes
@@ -49,13 +81,14 @@ class Job:
 
 @dataclass(slots=True, repr=False)
 class Connection:
-	source: Source | Literal['records']
+	# 'records' for a card with a sign-in of its own. Otherwise what the timetable card reads from.
+	source: str
 	started: float
 	deadline: float
 	proof: str = field(default_factory=lambda: secrets.token_urlsafe(32))
 	conversation_id: str = field(default_factory=lambda: str(uuid4()))
-	reader: Reader | None = None
-	records: 'Records | Visit | None' = None
+	reader: Any = None
+	records: Flow | None = None
 	jobs: dict[str, Job] = field(default_factory=dict)
 	retired: set[str] = field(default_factory=set)
 	context: str | None = None
@@ -82,14 +115,6 @@ class Lookup:
 	"""A delayed operation must recheck the original connection before using it."""
 
 	current: Callable[[], Connection]
-
-	async def read(self) -> Timetable:
-		reader = self.current().reader
-		if reader is None:
-			raise Expired
-		result = await reader.read_timetable()
-		self.current()
-		return result
 
 
 Operation = Callable[[Lookup], Awaitable[tuple[dict, str | None]]]
@@ -126,7 +151,7 @@ class Sessions:
 			if self.closing:
 				await asyncio.gather(*self.closing, return_exceptions=True)
 
-	def start(self, owner: str, source: Source | Literal['records']) -> Connection:
+	def start(self, owner: str, source: str) -> Connection:
 		self.reap()
 		self.clear(owner)
 		if len(self.active) >= MAX_CONNECTIONS:
@@ -149,11 +174,12 @@ class Sessions:
 		session.deadline = min(self.clock() + IDLE_SECONDS, session.started + MAX_SECONDS)
 		return session.deadline
 
-	def confirm(self, owner: str, proof: str, manual: Manual | None) -> Connection:
+	def confirm(self, owner: str, proof: str, authorize: Callable[[Any], Any]) -> Connection:
+		"""authorize gives the reader for the source that this session was started with, or raises ValueError."""
 		connection = self.check(owner, proof)
 		if connection.reader is not None or connection.source == 'records':
 			raise Conflict
-		connection.reader = authorize_local(connection.source, manual)
+		connection.reader = authorize(connection.source)
 		# A pending connection cannot be reused as an active session or replayed to confirm again.
 		connection.proof = secrets.token_urlsafe(32)
 		connection.deadline = self.clock() + IDLE_SECONDS

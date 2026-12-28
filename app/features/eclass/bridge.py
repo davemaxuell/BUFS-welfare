@@ -7,12 +7,11 @@ from typing import Protocol
 
 from pydantic import BaseModel, ValidationError
 
-import sources
-from student_portal.records.bridge import LivePortalBridge
-
-from .inside import Inside
-from .shapes import Details, Download, Lines, Posts, Snapshot
-from .site import Unreadable
+from app.core.browser.bridge import Container
+from app.core.browser.container.reads import Unreadable
+from app.features.eclass.container.inside import Inside
+from app.features.eclass.container.shapes import Details, Download, Lines, Posts, Snapshot
+from app.tools.public_sites import sources
 
 # An open sign-in ends for these reasons only. The card explains each of them.
 FATAL = ('unconfirmed', 'signed_out', 'browser_error')
@@ -76,10 +75,10 @@ def _batches(lines: Sequence[str]) -> Iterator[list[str]]:
 		yield held
 
 
-class LiveEclass(LivePortalBridge):
-	"""The same disposable container as for the student portal, with the e-Class reader inside."""
+class LiveEclass(Container):
+	"""A disposable container as for the other cards, with the e-Class reader inside."""
 
-	image = 'bufs-eclass:2'
+	image = 'bufs-eclass:3'
 	# One line holds the largest file as text, or every class with a few hundred lessons and the full text of the notices.
 	reply_bytes = 2**25
 	# A command that runs out of time closes the container. So each is longer than the slowest reading that still ends by

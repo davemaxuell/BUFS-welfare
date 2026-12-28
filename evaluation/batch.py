@@ -8,8 +8,9 @@ from uuid import uuid4
 
 from pydantic import UUID4, BaseModel, ConfigDict, Field, PositiveFloat, model_validator
 
-from conversations import Conversations
-from research_memory import PositiveID
+from app.core.database import connect
+from app.features.chat.conversations import Conversations
+from app.research.memory.notes import PositiveID
 
 from .metrics import usage
 from .recorder import commit, export, recover, write_json
@@ -48,7 +49,7 @@ def create(folder: Path, cases: list[EvaluationCase], config: Settings, budget: 
 		config=config, budget=budget, cases=tuple(cases), message_ids=tuple(uuid4() for case in cases for _ in case.messages)
 	)
 	folder.mkdir(parents=True, exist_ok=False)
-	Conversations(folder / DATABASE).close()
+	Conversations(connect(folder / DATABASE)).close()
 	write_json(folder / 'plan.json', plan.model_dump(mode='json'))
 	return plan
 
@@ -101,7 +102,7 @@ async def execute(
 			**usage(runs),
 		)
 
-	with closing(Conversations(folder / DATABASE)) as chat:
+	with closing(Conversations(connect(folder / DATABASE))) as chat:
 		# The exclusive SQLite connection serializes two concurrent resume attempts.
 		existing = {row[0] for row in chat.db.execute('SELECT message_id FROM turns WHERE owner=?', (OWNER,))}
 		if not existing.issubset({str(i) for i in plan.message_ids}):

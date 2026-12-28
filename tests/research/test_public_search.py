@@ -12,13 +12,14 @@ import pytest
 from browser_use import Tools
 from starlette.testclient import TestClient
 
-import library_site
-import public_search
-from conversations import Conversations
-from goals import Goal
-from leads import SearchOrder
-from research_memory import ResearchMemory, SearchAttempt
-from server import build_app
+from app.core.database import connect
+from app.features.chat.conversations import Conversations
+from app.main import build_app
+from app.research.agents.goals import Goal
+from app.research.memory.notes import ResearchMemory, SearchAttempt
+from app.research.search import public_search
+from app.research.search.leads import SearchOrder
+from app.tools.public_sites import library
 from web_tools.search import Hit, SearchError, SearchResults
 
 GOAL = Goal(
@@ -190,7 +191,7 @@ def test_searches_survive_restart_but_stay_private_and_out_of_followups(tmp_path
 		assert client.get(path + '/research').status_code == 401
 		client.get('/')
 		assert client.get(path + '/research').status_code == 404
-	store = Conversations(db)
+	store = Conversations(connect(db))
 	try:
 		store.save_search(
 			receipt['run_id'],
@@ -203,8 +204,8 @@ def test_searches_survive_restart_but_stay_private_and_out_of_followups(tmp_path
 
 
 def test_a_library_search_leads_to_the_results_page_without_a_request(offline, monkeypatch):
-	monkeypatch.setattr(library_site, 'results_url', lambda query: f'https://library.bufs.ac.kr/search?q={len(query)}')
-	assert library_site.SOURCE in SearchOrder.model_json_schema()['properties']['source']['enum']
-	assert library_site.SOURCE not in public_search.sources(), 'the browser and calendar agents cannot read its pages'
-	outcome, hits = asyncio.run(public_search.search('TOPIK', library_site.SOURCE))
+	monkeypatch.setattr(library, 'results_url', lambda query: f'https://library.bufs.ac.kr/search?q={len(query)}')
+	assert library.SOURCE in SearchOrder.model_json_schema()['properties']['source']['enum']
+	assert library.SOURCE not in public_search.sources(), 'the browser and calendar agents cannot read its pages'
+	outcome, hits = asyncio.run(public_search.search('TOPIK', library.SOURCE))
 	assert outcome == 'results' and [hit.url for hit in hits] == ['https://library.bufs.ac.kr/search?q=5'] and not offline

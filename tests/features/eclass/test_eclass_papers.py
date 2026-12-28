@@ -4,224 +4,54 @@ import asyncio
 import json
 import time
 from collections import Counter
-from datetime import date, datetime, timedelta
-from datetime import time as hour
+from datetime import date, timedelta
 from types import SimpleNamespace
 
 import pytest
 
-import sources
+from app.features.eclass import demo
+from app.features.eclass.assistant import Dated, Inquiry, judge_plans, notes, plan_days
+from app.features.eclass.board import Board
+from app.features.eclass.board import letters as letters_on_card
+from app.features.eclass.container.shapes import Details, Notice, Person, Post, Posts, Task, Terms, Writing
+from app.features.eclass.hiding import Names, hide
+from app.features.eclass.papers import FAILED, Papers, download
+from app.features.eclass.rooms import LINE, ROOMS, CoursePlan, Lead, Library, Place, Stock, pieces
+from app.tools.public_sites import sources
+from app.tools.public_sites.sources import SourceError
+from app.tools.public_sites.syllabus import Syllabus, Week
 from document_reader import DocumentError
 from document_reader._model import Document, Listing, Loc, Section, Visual
-from eclass import demo
-from eclass.assistant import Dated, Inquiry, judge_plans, notes, plan_days
-from eclass.board import KST, Board
-from eclass.board import letters as letters_on_card
-from eclass.hiding import Names, hide
-from eclass.papers import FAILED, Papers, download
-from eclass.rooms import LINE, ROOMS, CoursePlan, Lead, Library, Place, Stock, pieces
-from eclass.shapes import (
-	Average,
-	Course,
-	Details,
-	File,
-	Lesson,
-	Material,
-	Menu,
-	Notice,
-	Page,
-	Person,
-	Post,
-	Posts,
-	Rules,
-	Snapshot,
-	Stored,
-	Task,
-	Team,
-	Terms,
-	Weight,
-	Writing,
+from tests.support.documents import deck, pic, png, slide_xml
+from tests.support.eclass import (
+	BOOK,
+	CONTENT,
+	COURSES,
+	DETAILS,
+	FORM,
+	INBOX,
+	LISTING,
+	MARKED,
+	MATE,
+	ME,
+	NOTICES,
+	NOW,
+	PLAN_LINK,
+	POSTER,
+	PROFESSOR,
+	RANGE,
+	SCAN,
+	SEA,
+	SNAPSHOT,
+	TASKS,
+	WRITING,
+	Bridge,
+	on,
 )
-from sources import SourceError
-from syllabus_site import Syllabus, Week
-from test_document_reader import deck, pic, png, slide_xml
 
 pytestmark = pytest.mark.asyncio
-NOW = datetime(2026, 3, 10, 12, 0, tzinfo=KST)
-SEA, WRITING = 101, 102
-ME, MATE, PROFESSOR = '나학생', '마친구', '바교수'
-PLAN_LINK = 'http://sugang.bufs.ac.kr/MRD/EnrollTotalLectureSchedule_RD.aspx?year=2026&hakgi=1&gyogwamokCd=SEA101&bunban=01'
-CONTENT = 'abc123def'
 
-
-def on(month, day, hour=23, minute=59):
-	return datetime(2026, month, day, hour, minute, tzinfo=KST)
-
-
-RANGE = File(id=7001, name='시험범위.pdf')
-POSTER = File(id=7002, name='포스터.png', picture=True)
-FORM = File(id=7003, name='보고서 양식.hwp')
-BOOK = File(id=7004, name='교재.pdf')
-SCAN = File(id=7005, name='스캔.pdf')
-MARKED = File(id=7006, name='첨삭.pdf')
 FILES = {file.id: file for file in (RANGE, POSTER, FORM, BOOK, SCAN, MARKED)}
-
-COURSES = (
-	Course(
-		id=SEA,
-		name='바다와 문화',
-		term='연습 학기',
-		teachers=(PROFESSOR,),
-		about=Writing(text=f'수업계획서는 여기서 보세요. {PLAN_LINK}\n출석은 매주 확인합니다.', files=(BOOK,)),
-		total='87.5%',
-	),
-	Course(id=WRITING, name='생활 글쓰기', term='연습 학기', teachers=('사교수',), about=Writing(text='첫 주에 안내합니다.')),
-)
-TASKS = (
-	Task(
-		course=SEA,
-		id=501,
-		kind='assignment',
-		title='답사 보고서',
-		due=on(3, 13),
-		how=('online_upload',),
-		score='8 / 10',
-		sent=('답사 최종본.hwp',),
-		files=(FORM,),
-	),
-	Task(course=SEA, id=502, kind='quiz', title='1주차 퀴즈', due=on(3, 12), how=('online_quiz',)),
-	Task(
-		course=SEA, id=503, kind='video', title='바다의 역사', place='2주차 · 1차시', due=on(3, 15), attendance=True, minutes=25
-	),
-	Task(course=SEA, id=504, kind='file', title='2주차 읽기 자료', place='2주차 · 1차시', content=CONTENT),
-	Task(course=WRITING, id=601, kind='assignment', title='자기소개 글', due=on(3, 20), how=('online_text_entry',)),
-)
-NOTICES = (
-	Notice(
-		course=SEA,
-		id=901,
-		title='기말시험 안내',
-		text='기말시험은 3월 19일에 A동 201호에서 봅니다. 범위는 첨부 파일을 보세요.',
-		posted=on(3, 9, 10, 0),
-		files=(RANGE, POSTER),
-		embedded=1,
-	),
-)
-
-
-def lesson(week, number, day=None, begins=10, **facts):
-	hours = {'day': day, 'begins': hour(begins), 'ends': hour(begins + 1)} if day else {}
-	return Lesson(course=SEA, week=week, lesson=number, **hours, **facts)
-
-
-LESSONS = (
-	lesson(1, 1, date(2026, 3, 4), mark='attended'),
-	lesson(2, 1, date(2026, 3, 11)),
-	lesson(2, 2, date(2026, 3, 11), 11),
-	lesson(3, 1, date(2026, 3, 20), 18, planned=date(2026, 3, 18)),
-	lesson(3, 2, name='온라인 강좌 1'),
-)
-SNAPSHOT = Snapshot(taken=NOW, courses=COURSES, tasks=TASKS, notices=NOTICES, lessons=LESSONS)
-DETAILS = Details(
-	course=SEA,
-	menus=(Menu(label='강의콘텐츠', path='/courses/101/external_tools/1'),),
-	pages=(
-		Page(id=41, label='수업 규칙', path='/courses/101/pages/rules'),
-		Page(label='기말 정리', path='/courses/101/pages/summary'),
-	),
-	materials=(Material(name='1주차 강의안', about='PDF', content=CONTENT), Material(name='소개 영상')),
-	stored=(Stored(**RANGE.model_dump()), Stored(id=7007, name='영수증 양식.hwp', at=on(3, 6))),
-	posts=(
-		Post(kind='post', id=0, title='범위 질문', place='질문게시판', by=MATE, at=on(3, 8, 9, 0), text='5장도 시험에 나오나요?'),
-		Post(
-			kind='reply',
-			title='범위 질문',
-			place='질문게시판',
-			by=PROFESSOR,
-			staff=True,
-			at=on(3, 8, 15, 0),
-			text='5장은 나오지 않습니다.',
-		),
-		Post(
-			kind='discussion',
-			id=801,
-			title='바다와 나',
-			by=PROFESSOR,
-			staff=True,
-			at=on(3, 2, 9, 0),
-			text='바다에 얽힌 기억을 써 봅시다.',
-			replies=2,
-		),
-		Post(kind='event', title='현장 답사', at=on(3, 21, 10, 0), until=on(3, 21, 16, 0), text='부산항에 모입니다.'),
-	),
-	feedback=(
-		Post(
-			kind='feedback',
-			place='답사 보고서',
-			by=PROFESSOR,
-			staff=True,
-			at=on(3, 9, 9, 0),
-			score='8 / 10',
-			text='사진 설명이 좋습니다. 결론을 더 써 보세요.',
-			files=(MARKED,),
-		),
-	),
-	teams=(Team(name='3조', members=(ME, MATE)),),
-	weights=(Weight(name='과제', percent='30%'), Weight(name='기말시험', percent='40%')),
-	averages=(Average(task=501, mean='7.2', low='4', high='10'),),
-	quizzes=(Rules(title='1주차 퀴즈', minutes=20, attempts=1, questions=10, one_by_one=True, no_way_back=True),),
-)
-INBOX = Posts(
-	posts=(
-		Post(
-			kind='message',
-			id=31,
-			title='조별 발표 순서',
-			by=MATE,
-			at=on(3, 9, 20, 0),
-			text='우리 조는 두 번째래.',
-			cut=True,
-			replies=1,
-			course=SEA,
-		),
-		Post(
-			kind='message',
-			id=32,
-			title='휴강 안내',
-			by=PROFESSOR,
-			staff=True,
-			at=on(3, 7, 9, 0),
-			text='3월 16일은 휴강입니다.',
-			course=SEA,
-		),
-	)
-)
-THREAD = Posts(
-	posts=(
-		Post(kind='message', by=ME, at=on(3, 9, 19, 0), text='발표 순서 정해졌어?'),
-		Post(kind='message', by=MATE, at=on(3, 9, 20, 0), text='우리 조는 두 번째래. 발표는 3월 18일 2교시야.', files=(SCAN,)),
-	)
-)
-REPLIES = Posts(
-	posts=(
-		Post(kind='reply', by=MATE, at=on(3, 3, 9, 0), text='해운대에서 본 일출이 기억나요.'),
-		Post(kind='reply', by=ME, at=on(3, 4, 9, 0), text='저는 영도 다리요.'),
-	)
-)
-PAGE = Posts(
-	posts=(
-		Post(
-			kind='page',
-			title='수업 규칙',
-			by=PROFESSOR,
-			staff=True,
-			at=on(3, 2, 10, 0),
-			text='수업 시작 10분이 지나서 오면 지각입니다.',
-			files=(FORM,),
-			course=SEA,
-		),
-	)
-)
 
 
 def week(number, first, text, event=''):
@@ -288,7 +118,6 @@ HELD = {
 	),
 }
 
-
 READ_DATA = sources.read_data
 
 
@@ -298,59 +127,6 @@ async def read_data(data, url, label):
 	# Any other file fails for the reason it is named after. A text says nothing that the real reader knows.
 	reason = data.strip(b'\0').decode(errors='ignore')
 	raise DocumentError(reason if reason in FAILED else 'unsupported', 'made up')
-
-
-LISTING = b'<?xml version="1.0"?><content><content_playing_info><content_download_uri>/index.php?act=down&amp;content_id=abc123def</content_download_uri></content_playing_info></content>'
-
-
-class Bridge:
-	"""Answers like the container for the made-up student, whose own name it hides."""
-
-	def __init__(self, **how):
-		self.files = {RANGE.id: b'range', POSTER.id: b'poster', FORM.id: b'encrypted', BOOK.id: b'long', SCAN.id: b'scan'}
-		self.public_files = {'content.php': LISTING, 'index.php': b'slides'}
-		self.log, self.hidden = [], []
-		self.pages = {41: PAGE}
-		# The container gives no answer to these reads.
-		self.silent = ()
-		vars(self).update(how)
-
-	async def details(self, course):
-		self.log.append(('details', course))
-		return None if 'details' in self.silent else DETAILS if course == SEA else Details(course=course)
-
-	async def inbox(self, page):
-		self.log.append(('inbox', page))
-		return None if 'inbox' in self.silent else INBOX
-
-	async def thread(self, number):
-		self.log.append(('thread', number))
-		return None if 'thread' in self.silent else THREAD
-
-	async def replies(self, course, topic):
-		self.log.append(('replies', course, topic))
-		return REPLIES
-
-	async def page(self, course, number):
-		self.log.append(('page', course, number))
-		return self.pages.get(number)
-
-	async def file(self, number):
-		self.log.append(('file', number))
-		return self.files.get(number)
-
-	async def hide(self, lines):
-		self.hidden += lines
-		return None if 'hide' in self.silent else [line.replace(ME, '[본인]') for line in lines]
-
-	async def public(self, url):
-		self.log.append(('public', url))
-		for name, body in self.public_files.items():
-			if name in url:
-				if isinstance(body, Exception):
-					raise body
-				return body
-		raise SourceError('http', 'HTTP 404')
 
 
 class Model:
@@ -422,7 +198,7 @@ def readers(monkeypatch):
 		return PLAN
 
 	site = SimpleNamespace(find=lambda text: PLAN_LINK if PLAN_LINK in text else None, read=read, Unreadable=LookupError)
-	monkeypatch.setattr('eclass.papers.syllabus_site', site)
+	monkeypatch.setattr('app.features.eclass.papers.syllabus', site)
 
 
 def world(bridge=None, language='ko', snapshot=SNAPSHOT):
@@ -692,7 +468,7 @@ async def test_an_ordinary_file_is_not_called_partly_read(made, monkeypatch):
 
 
 async def test_a_question_that_is_running_late_starts_no_new_class_and_names_it(monkeypatch):
-	monkeypatch.setattr('eclass.papers.SUPPLY_SECONDS', -1)
+	monkeypatch.setattr('app.features.eclass.papers.SUPPLY_SECONDS', -1)
 	shelf = await room(0, 'files')
 	missing = '파일, 파일 메뉴, 게시판, 토론, 점수와 피드백'
 	assert shelf.unread == (f'바다와 문화 · {missing}', f'생활 글쓰기 · {missing}')
@@ -1183,7 +959,7 @@ async def test_a_summary_and_a_planned_day_name_people_again_that_gemini_never_r
 	plan = Dated(library.courses[0], PLAN.url, '바다와 문화\n5/9 답사, 오조교', '5/9 답사, 오조교', date(2026, 6, 30))
 	model, known = judged_plans(('2026-05-09', '', '답사, [이름 A]')), {}
 	with pytest.MonkeyPatch.context() as patch:
-		patch.setattr('eclass.assistant.dated', lambda library: [plan])
+		patch.setattr('app.features.eclass.assistant.dated', lambda library: [plan])
 		await judge_plans(model, library, known, reader)
 		assert plan_days(library, known)['days'][0]['what'] == '답사, 오조교'
 	assert '오조교' not in model.told()
@@ -1260,7 +1036,7 @@ async def test_a_plan_that_could_not_be_read_is_named(failure, monkeypatch):
 		async def read(get, url):
 			raise failure
 
-		monkeypatch.setattr('eclass.papers.syllabus_site.read', read)
+		monkeypatch.setattr('app.features.eclass.papers.syllabus.read', read)
 	shelf = await room(1, 'syllabus', bridge)
 	assert shelf.unread == ('바다와 문화 · 학교 수업계획서',)
 	assert shelf.rows[0].text == '바다와 문화 · 학교 수업계획서: 이번에 읽지 못했어요. 비어 있다는 뜻이 아니에요'

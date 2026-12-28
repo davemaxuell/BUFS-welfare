@@ -14,7 +14,7 @@ const ClosingSoon = (() => {
   const AHEAD = 14; // days
   const IN_SIGHT = 3; // days
   const ROWS = 3;
-  const UNDATED = 45; // days: how long a notice without a deadline counts as open, as in notices/_state.py
+  const UNDATED = 45; // days: how long a notice without a deadline counts as open, as in app/features/notices/_state.py
   const DISMISSED = 'playground.closingDismissed';
   const TEXT = {
     ko: {

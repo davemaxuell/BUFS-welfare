@@ -5,7 +5,7 @@ from collections.abc import Sequence
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from research_memory import PositiveID, ResearchMemory, Verdict
+from app.research.memory.notes import PositiveID, ResearchMemory, Verdict
 
 
 class CheckAssessment(BaseModel):

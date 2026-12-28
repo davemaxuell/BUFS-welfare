@@ -1,4 +1,4 @@
-"""library_site against small recorded answers, trimmed to the fields that matter. The only names are authors'; the
+"""app/tools/public_sites/library.py against small recorded answers, trimmed to the fields that matter. The only names are authors'; the
 password in them is invented."""
 
 import asyncio
@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, quote, urlsplit
 
 import pytest
 
-import library_site as lib
+from app.tools.public_sites import library as lib
 
 SITE = lib.SITE
 SECRET = 'invented-Xq7'

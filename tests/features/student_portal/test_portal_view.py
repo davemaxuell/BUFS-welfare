@@ -4,8 +4,17 @@ import time
 
 import pytest
 
-from student_portal.records.catalog import FORMS, REPORTS, Access
-from student_portal.records.view import MAX_CONTROLS, PART_CHARS, checked_view, compose, destination, mask, mask_lines, names_in
+from app.features.student_portal.container.catalog import FORMS, REPORTS, Access
+from app.features.student_portal.container.view import (
+	MAX_CONTROLS,
+	PART_CHARS,
+	checked_view,
+	compose,
+	destination,
+	mask,
+	mask_lines,
+	names_in,
+)
 
 OPEN = next(key for key, report in REPORTS.items() if report.access is Access.OPEN and not report.public and not report.tabs)
 FORM = next(key for key, report in REPORTS.items() if report.access is Access.FILL)

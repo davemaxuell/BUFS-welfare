@@ -4,8 +4,8 @@ from collections import Counter
 
 from pydantic import ValidationError
 
-from evidence import CheckAssessment, review
-from research_memory import ResearchMemory
+from app.research.evidence.checks import CheckAssessment, review
+from app.research.memory.notes import ResearchMemory
 
 from .schemas import EvaluationReview, EvaluationRun
 

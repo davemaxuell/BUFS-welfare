@@ -3,8 +3,8 @@
 import argparse
 import math
 
-from model import MODEL, estimate_cost
-from student_portal.language import GeminiInterpreter
+from app.core.ai.model import MODEL, estimate_cost
+from app.features.timetable.language import GeminiInterpreter
 
 
 class EvaluationStopped(Exception):

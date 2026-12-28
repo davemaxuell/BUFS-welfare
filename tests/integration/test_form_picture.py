@@ -9,13 +9,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from student_portal.records import live, viewer
-from student_portal.records.boundary import ROOM, valid_room
-from student_portal.records.bridge import LivePortalBridge
-from student_portal.records.screen import LARGEST
-from student_portal.records.window import BrowserPortal
-from student_portal.sessions import Expired
-from test_record_window import PAGES
+from app.core.browser import viewer
+from app.core.sessions.connections import Expired
+from app.features.student_portal.bridge import LivePortalBridge
+from app.features.student_portal.container import live
+from app.features.student_portal.container.boundary import ROOM, valid_room
+from app.features.student_portal.container.screen import LARGEST
+from app.features.student_portal.container.window import BrowserPortal
+from tests.support.portal_pages import PRACTICE
 
 
 @pytest.mark.parametrize(
@@ -207,8 +208,8 @@ def test_sign_in_keeps_its_own_size_and_other_words_end_the_connection():
 # Runs in the real container without a network. Only the pages are made up.
 INSIDE = """
 import asyncio, json
-from student_portal.records import live, screen
-from student_portal.records.catalog import HOME, REPORTS
+from app.features.student_portal.container import live, screen
+from app.features.student_portal.container.catalog import HOME, REPORTS
 KEY = 'course_evaluation'
 FORM = 'https://m.bufs.ac.kr' + REPORTS[KEY].address
 LOGIN = 'https://login.bufs.ac.kr/fixture'
@@ -287,6 +288,7 @@ asyncio.run(run())
 """
 
 
+@pytest.mark.docker
 @pytest.mark.parametrize('language,words', [('ko', '이 입력란을 작성하세요.'), ('en', 'Please fill out this field.')])
 def test_a_form_changes_its_size_in_the_real_container_and_loses_nothing(language, words):
 	image = LivePortalBridge.image
@@ -298,9 +300,9 @@ def test_a_form_changes_its_size_in_the_real_container_and_loses_nothing(languag
 	bridge = LivePortalBridge()
 	bridge.language = language
 	menu = '<button>로그아웃</button><div class="navbar-nav"><a href="{0.address}">{0.title}</a></div>'
-	from student_portal.records.catalog import REPORTS
+	from app.features.student_portal.container.catalog import REPORTS
 
-	evaluation = (PAGES / 'evaluation.html').read_text(encoding='utf-8')
+	evaluation = (PRACTICE / 'evaluation.html').read_text(encoding='utf-8')
 	data = f'MENU = {menu.format(REPORTS["course_evaluation"])!r}\nEVALUATION = {evaluation!r}\n'
 	args = [*bridge.container_args()[:-1], '--network=none', image, 'python', '-u', '-c', data + INSIDE]
 	try:

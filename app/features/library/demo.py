@@ -1,10 +1,9 @@
 """A made-up student with made-up books, in the shape the library itself answers. Dates move with today, so every state shows."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
-from .site import ADDRESSES
-
-KST = timezone(timedelta(hours=9))
+from app.core.clock import KST
+from app.features.library.container.site import ADDRESSES
 
 
 def _day(days: int, clock: str = '23:59:59') -> str:
@@ -35,9 +34,7 @@ def _time_line(*busy: tuple[int, int]) -> list[dict]:
 	return [
 		{
 			'hour': hour,
-			'minutes': [
-				{'class': 'reserved' if any(first <= hour < last for first, last in busy) else '', 'selectable': True}
-			]
+			'minutes': [{'class': 'reserved' if any(first <= hour < last for first, last in busy) else '', 'selectable': True}]
 			* 6,
 		}
 		for hour in range(26)

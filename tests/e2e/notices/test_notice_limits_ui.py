@@ -4,9 +4,15 @@ answer, and a failed send followed by a reload. Only the notice feed, the notice
 import json
 import time
 
-import server
-from test_answer_integration import chrome, local_chat, submit, tap, wait_for  # noqa: F401  (chrome is a fixture)
-from test_saved_notices_ui import notice, open_panel
+import pytest
+
+from app import main
+from app.features.chat import routes as chat_routes
+from app.features.notices import routes as notices_routes
+from tests.support.chat_page import local_chat, submit, tap, wait_for  # noqa: F401  (chrome is a fixture)
+from tests.support.notices import notice, open_panel
+
+pytestmark = pytest.mark.browser
 
 STATUS = "(document.querySelector('#message-status').hidden ? '' : document.querySelector('#message-status span').textContent)"
 CARDS = "[...document.querySelectorAll('#ask-notices .ask-notice:not([data-leaving])')].map((card) => card.dataset.cardKey)"
@@ -69,7 +75,7 @@ def recording(received):
 def test_a_sixth_notice_is_refused_with_the_reason_until_one_comes_off(chrome, tmp_path, monkeypatch):
 	listed = [notice(n, f'Notice {n}') for n in range(1, 7)]
 	keys = [item['key'] for item in listed]
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': listed, 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': listed, 'checking': False})
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', recording([])) as base:
 		open_panel(tab, base, 6)
@@ -101,8 +107,8 @@ def test_a_notice_the_site_removed_is_marked_and_the_rest_send_once_it_comes_off
 		notice(7, 'Scholarship applications'),
 		notice(9, 'Dormitory applications'),
 	)
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [kept, removed], 'checking': False})
-	monkeypatch.setattr(server, 'notice_background', found([kept]))
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [kept, removed], 'checking': False})
+	monkeypatch.setattr(main, 'notice_background', found([kept]))
 	received = []
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', recording(received)) as base:
@@ -131,8 +137,8 @@ def test_a_notice_the_site_removed_is_marked_and_the_rest_send_once_it_comes_off
 
 def test_every_removed_notice_is_marked_at_once_and_brought_into_sight(chrome, tmp_path, monkeypatch):
 	listed = [notice(n, f'Notice {n}') for n in range(1, 6)]
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': listed, 'checking': False})
-	monkeypatch.setattr(server, 'notice_background', found(listed[:3]))
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': listed, 'checking': False})
+	monkeypatch.setattr(main, 'notice_background', found(listed[:3]))
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', recording([])) as base:
 		tab.send(
@@ -179,12 +185,12 @@ def test_a_site_that_does_not_answer_says_to_try_again_and_keeps_the_cards(chrom
 		notice(7, 'Scholarship applications'),
 		notice(9, 'Dormitory applications'),
 	)
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [first, second], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [first, second], 'checking': False})
 
 	async def down(key):
-		raise server.NoticeUnreachable(key)
+		raise chat_routes.NoticeUnreachable(key)
 
-	monkeypatch.setattr(server, 'notice_background', down)
+	monkeypatch.setattr(main, 'notice_background', down)
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', recording([])) as base:
 		open_panel(tab, base, 2)
@@ -206,8 +212,8 @@ def test_the_cards_come_back_with_the_question_after_a_failed_send_and_a_reload(
 		notice(9, 'Dormitory applications'),
 	)
 	listed = [first, second]
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': listed, 'checking': False})
-	monkeypatch.setattr(server, 'notice_background', found(listed))
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': listed, 'checking': False})
+	monkeypatch.setattr(main, 'notice_background', found(listed))
 	received = []
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', recording(received)) as base:

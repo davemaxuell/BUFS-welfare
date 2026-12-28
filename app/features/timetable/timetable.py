@@ -1,10 +1,9 @@
 """Join a single student's registrations, weekly timetable and optional course listings."""
 
 from dataclasses import dataclass
-from datetime import datetime, time, timedelta, timezone
+from datetime import time
 from typing import Literal, Protocol
 
-KST = timezone(timedelta(hours=9), 'KST')
 Season = Literal['spring', 'summer', 'fall', 'winter']
 
 
@@ -100,7 +99,3 @@ def resolve(table: Timetable) -> Schedule:
 			online, room = next(iter(locations)) if len(locations) == 1 else (False, None)
 			classes.append(ClassTime(course, slot, None if online else room, online, via_listing))
 	return Schedule(table.term, tuple(sorted(classes, key=lambda c: c.slot)), tuple(unscheduled))
-
-
-def seoul_now() -> datetime:
-	return datetime.now(KST)

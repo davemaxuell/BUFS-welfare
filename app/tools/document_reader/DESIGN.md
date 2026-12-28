@@ -1,4 +1,6 @@
-# Document reader design (Block 2B.2)
+# Document reader design
+
+Formerly Block 2B.2.
 
 [README](README.md) · [Vision reader](../vision_reader/README.md) · [Web tools](../web_tools/README.md)
 
@@ -18,10 +20,9 @@ Constraints:
 - kordoc runs OCR by default and, on Windows, starts Hancom Office through COM for DRM and distribution documents. Both must stay off.
 - The agent reads through `print()` in browser-use's REPL worker, where every character costs tokens. `web_tools` already taught it
   `print(p)`, `p.read(i, j)`, `p.find(w)` and `p.tables[i]`.
-- `research_memory.Note.location` holds at most 160 characters. `vision_reader`'s `label` holds at most 80.
+- `Note.location` in `app/research/memory/notes.py` holds at most 160 characters. `vision_reader`'s `label` holds at most 80.
 - `http_get` returns `str` when a body decodes as UTF-8, else `bytes`.
-- Shared Python dependencies live in `browser-use/pyproject.toml`, which other blocks also edit. This block lists its own in
-  `requirements.txt` and leaves that change to be coordinated.
+- The Python packages, openpyxl and pypdfium2, are pinned in `pyproject.toml` of the project.
 
 ## Usage (caller's view)
 
@@ -88,13 +89,13 @@ document_reader/
   _xlsx.py          openpyxl: sheets with A1 coordinates, hidden flags, formats, merges, comments, links, pictures
   _pptx.py          standard library: slides in presentation order, shapes in reading order, tables, charts, notes, pictures
   node/             bridge.mjs, package.json, package-lock.json (kordoc 4.25.106 exactly)
-  requirements.txt  openpyxl, pypdfium2: the only list of this block's Python dependencies
-  fixtures/         real BUFS attachments and synthetic edge cases, with their sources in fixtures/README.md
 ```
+
+The tests are in `tests/tools/`. Real BUFS attachments stand in `tests/tools/fixtures/documents/`, with their sources in a README.
 
 **Data first.** Every engine returns the same `Extract`: blocks in reading order (`heading`, `text` or `table`), each with a `Loc`,
 plus tables, links, visuals, notes and a page count. `Document.build` is the only place that cuts sections, fills heading paths,
-renders tables and writes location strings, so those rules exist once (per model-the-domain). The agent's access patterns are all
+renders tables and writes location strings, so those rules exist once. The agent's access patterns are all
 derived from that list. A section is a slice of blocks, an XLSX sheet is a heading, and a visual is a numbered marker in the text.
 
 **A section has exactly one location.** A new section starts at every heading, at every page change, at every sheet, and when the
@@ -110,7 +111,7 @@ note says page numbers were not stored. DOCX never has pages. XLSX cites the she
 path loses its outer parts first. A visual's label is `p.4 of name`, `image 2 (p.1) of name` or `image 1 (sheet S, D4) of name`,
 at most 80 characters.
 
-**Format is sniffed from bytes before any parser runs** (per boundary-discipline). kordoc reads a plain ZIP as HWPX and an encrypted
+**Format is sniffed from bytes before any parser runs**. kordoc reads a plain ZIP as HWPX and an encrypted
 DOCX as an unknown OLE2 file, so `_sniff.detect` decides first, and a kordoc `fileType` that disagrees becomes `malformed`.
 
 - `%PDF-` in the first 1 KB is PDF.
@@ -166,7 +167,7 @@ function of measured page facts:
 A flagged page's text, if any, is still extracted. Smaller pictures on unflagged pages are counted per page in one note. A PDF where
 no page in the range has any character never starts Node. Pages render only when `save()` or `image_bytes()` asks, at 2,400 px on the
 long side, inside `vision_reader`'s 20 MB and 60 MP limits. `save()` names the file from the document's SHA-256 and the visual's
-position, so saving twice writes the same file (per make-operations-idempotent).
+position, so saving twice writes the same file.
 
 **XLSX goes through openpyxl,** never in read-only mode, because read-only mode loses merged ranges. Each sheet becomes a level-1
 heading block, titled with the sheet name plus `(hidden sheet)` when its state is `hidden` or `veryHidden`. The sheet's used range,
@@ -223,8 +224,8 @@ HWPX, DOCX and PDF text, openpyxl for XLSX, pypdfium2 for PDF page facts and ren
 document, and our own small model in the `web_tools` style. That agreement settled the engine question.
 
 The Opus sketch is the base. Its bridge is the only one that turned off `hancomFallback`, and it was the only sketch that measured the
-`Uint8Array` image problem, which was confirmed afterwards. Its model and caller surface needed the fewest changes. The cross-judge
-(Fable) preferred the Fable sketch for its private modules, single-location sections and Node-free mapping tests. Those three points
+`Uint8Array` image problem, which was confirmed afterwards. Its model and caller surface needed the fewest changes. The model
+that compared the four (Fable) preferred the Fable sketch for its private modules, single-location sections and Node-free mapping tests. Those three points
 were grafted in:
 
 - From Fable: underscore-private modules; one location per section, which removed `Document.page()` and page ranges in `Loc`; a PDF
@@ -264,7 +265,7 @@ python's XML stack already refused XXE and billion-laughs files in the survey.
 
 Accepted deviations from this design, each with its evidence from the implementation run on 2026-12-19.
 
-- **`pypdfium2==5.15.0`, not 5.15.2.** `browser-use/pyproject.toml` freezes uploads at `exclude-newer = 2026-11-09T09:48:30Z`, and 5.15.2 was published at 15:32 UTC that day. uv refuses it and resolves 5.15.0. All results in the README were measured on 5.15.0.
+- **`pypdfium2==5.15.0`, not 5.15.2.** `pyproject.toml` freezes uploads at `exclude-newer = 2026-11-09T09:48:30Z`, and 5.15.2 was published at 15:32 UTC that day. uv refuses it and resolves 5.15.0. All results in the README were measured on 5.15.0.
 - **kordoc keeps repeated header and footer lines.** The bridge passes `removeHeaderFooter: false`. kordoc's default removed every line of a generated three-page PDF whose pages each held one line at the same position (`HIDDEN_TEXT_FILTERED`, 3 elements). A footer can carry a date or a phone number, and dropping it breaks "preserve original information".
 - **`PICTURE_COVER` is 0.15, not 0.30.** The per-page facts of doc15 (README) show screenshot pages with 33 to 48 characters at cover 0.18 to 0.25 (pages 14, 38, 68, 70) that 0.30 missed, and real text pages at cover 0.05 or less. 0.15 sits in that gap.
 - **URL repair cuts only at `%29`.** The design also cut at the first non-ASCII character. The only measured failure is `%29` (doc20), and a non-ASCII cut would break a legitimate Korean path such as `https://x.kr/한글/파일.pdf`. When a link's text equals its target, the cut-off tail moves after the link as plain text.
@@ -287,7 +288,6 @@ Accepted deviations from this design, each with its evidence from the implementa
 - The classification thresholds (30 characters, 15% picture cover, 30% garbled) are set from doc14, doc15, doc18 and doc19. The README
   reports the per-page numbers so they can be tuned.
 - Who installs `node/node_modules` on a server? This block never installs anything. It fails with `engine` and prints the command.
-- The server owner decides when to add `AGENT_GUIDE` to the agent's system prompt and `requirements.txt` to `browser-use/pyproject.toml`.
 
 ## Status
 

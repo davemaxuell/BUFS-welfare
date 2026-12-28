@@ -5,18 +5,18 @@ import re
 
 import pytest
 
-import server
-import test_web_tools
-from test_answer_integration import local_chat, tap, wait_for
-from test_profile_ui import box, chip, choose, find, idle_driver, open_profile, press, settle, stored
+from app import config
+from app.features.notices import routes as notices_routes
+from tests.support.chat_page import idle_driver, local_chat, tap, wait_for
+from tests.support.profile import box, chip, choose, find, open_profile, press, settle, stored
 
-chrome = test_web_tools.chrome
+pytestmark = pytest.mark.browser
 
 
 @pytest.fixture
 def window(chrome, tmp_path, monkeypatch):
 	"""The profile window, open and in Korean."""
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
 		tab.goto(base, '!!document.querySelector("#ask-text")')
@@ -176,7 +176,7 @@ def test_the_pick_glides_between_the_years_and_sits_still_when_the_window_opens(
 
 
 def test_every_choice_is_offered_once_and_can_be_stored():
-	source = (server.HERE / 'static' / 'profile-choices.js').read_text('utf-8')
+	source = (config.FRONTEND / 'features/profile/profile-choices.js').read_text('utf-8')
 	choices = json.loads(re.search(r'PROFILE_CHOICES = (\{.*\});', source, re.S)[1])
 	majors = [major for college in choices['majors'] for major in college['majors']]
 	languages = choices['languages']['taught'] + choices['languages']['other']

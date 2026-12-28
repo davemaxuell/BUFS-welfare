@@ -1,23 +1,19 @@
-"""One web portal worker per connection. No browser debugging endpoint."""
+"""What the portal's private browser can be asked to do, in its container or as the made-up demo."""
 
 import asyncio
-import contextlib
-import json
 import os
 import shutil
 import subprocess
-from abc import ABC, abstractmethod
 from pathlib import Path
-from uuid import uuid4
 
-from .boundary import FAILURES, NAVIGATION, checked_reply, valid_action, valid_room
-from .catalog import REPORTS
-from .hatch import SOCKET
-from .window import WORKER_EXIT_SECONDS, confirm_marker
+from app import config
+from app.core.browser.bridge import Channel, Container, RemoteBrowser
+from app.features.student_portal.container.boundary import NAVIGATION, checked_reply, valid_action, valid_room
+from app.features.student_portal.container.catalog import REPORTS
+from app.features.student_portal.container.hatch import SOCKET
+from app.features.student_portal.container.window import WORKER_EXIT_SECONDS, confirm_marker
 
 HERE = Path(__file__).resolve().parent
-# One page of Korean text and its controls on a single line.
-REPLY_BYTES = 2**21
 # Opening a page can include reading every sheet of a printed document.
 # A new size can arrive just as the form is given back. It waits for that, because a command that runs out of time ends the session.
 COMMAND_SECONDS = {'open': 75, 'follow': 100, 'look': 100, 'use': 100, 'reclaim': 100, 'show': 60, 'fit': 130}
@@ -54,40 +50,16 @@ def environment():
 	}
 
 
-class PrivateBrowser(ABC):
-	"""No credentials, browser handles or arbitrary URLs cross this interface."""
+class PrivateBrowser(RemoteBrowser):
+	"""Every operation of the portal's browser. The base class says what may never cross it."""
 
-	failure = ''
+	moves = NAVIGATION
+	seconds = COMMAND_SECONDS
+	exit_seconds = WORKER_EXIT_SECONDS
 	rechecking = False
-	# The language of the browser itself: its message boxes, its calendar and the order of a date.
-	language = 'ko'
 
-	@abstractmethod
-	async def open(self): ...
-
-	@abstractmethod
-	async def close(self): ...
-
-	@abstractmethod
-	async def _run(self, op: str, key: str = '', **params) -> dict: ...
-
-	async def _command(self, op: str, key: str = '', **params) -> dict:
-		if self.failure:
-			return {'state': 'expired'}
-		reply = await self._run(op, key, **params)
-		state = reply['state']
-		if state in FAILURES:
-			self.failure = state
-			return {'state': 'expired'}
-		if state == 'expired' and not self.failure:
-			self.failure = 'restricted' if op in NAVIGATION else 'unconfirmed'
-		return reply
-
-	async def verify(self, *, refresh=False):
-		state = (await self._command('recheck' if refresh else 'verify'))['state']
-		if state not in ('verified', 'waiting'):
-			raise RuntimeError('Portal unavailable.')
-		return state == 'verified'
+	def checked(self, op: str, reply, key: str, filling: bool = False) -> dict:
+		return checked_reply(op, reply, key, filling)
 
 	async def valid(self):
 		async def probe():
@@ -144,17 +116,10 @@ class PrivateBrowser(ABC):
 		return {'state': 'expired'}
 
 
-class PortalBridge(PrivateBrowser):
-	"""A subprocess with a narrow, validated command channel. The base worker runs bundled fixtures."""
+class PortalBridge(PrivateBrowser, Channel):
+	"""The made-up portal in a browser of this computer. It never leaves its bundled pages."""
 
 	live = False
-	reply_bytes = REPLY_BYTES
-	seconds = COMMAND_SECONDS
-
-	def __init__(self):
-		self.process = None
-		self.lock = asyncio.Lock()
-		self.closed = False
 
 	async def _spawn(self):
 		binary = shutil.which('uv')
@@ -166,7 +131,7 @@ class PortalBridge(PrivateBrowser):
 			'--no-project',
 			'--offline',
 			'--with-requirements',
-			str(HERE / 'requirements.txt'),
+			str(HERE / 'container/requirements.txt'),
 			'python',
 			'-E',
 			'-s',
@@ -174,8 +139,8 @@ class PortalBridge(PrivateBrowser):
 			'-X',
 			'utf8',
 			'-m',
-			'student_portal.records.worker',
-			cwd=str(HERE.parents[1]),
+			'app.features.student_portal.container.worker',
+			cwd=str(config.ROOT),
 			env=environment(),
 			stdin=subprocess.PIPE,
 			stdout=subprocess.PIPE,
@@ -184,127 +149,15 @@ class PortalBridge(PrivateBrowser):
 			creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
 		)
 
-	async def open(self):
-		launch = asyncio.create_task(self._spawn())
-		try:
-			self.process = await asyncio.shield(launch)
-		except asyncio.CancelledError:
-			self.process = await launch
-			await self.close()
-			raise
-		if self.closed:
-			await self.close()
-			raise RuntimeError('Connection closed.')
-		if (await self._run('open'))['state'] != 'waiting':
-			await self.close()
-			raise RuntimeError('Portal unavailable.')
 
-	def checked(self, op: str, reply, key: str, filling: bool = False) -> dict:
-		return checked_reply(op, reply, key, filling)
-
-	async def _run(self, op: str, key: str = '', **params) -> dict:
-		try:
-			async with asyncio.timeout(self.seconds.get(op, 25)), self.lock:
-				process = self.process
-				if self.closed:
-					return {'state': 'expired'}
-				if not process or process.returncode is not None:
-					return {'state': 'browser_error'}
-				request = json.dumps({'op': op, 'report': key, **params}).encode('ascii') + b'\n'
-				process.stdin.write(request)
-				await process.stdin.drain()
-				reply = json.loads(await process.stdout.readline())
-				if not self.closed:
-					return self.checked(op, reply, key, params.get('filling', False))
-		except asyncio.CancelledError:
-			await self.close()
-			raise
-		except (TimeoutError, OSError, ValueError, RuntimeError):
-			pass
-		# A timed out command must never become the result of a later command.
-		await self.close()
-		return {'state': 'browser_error'}
-
-	async def close(self):
-		self.closed = True
-		process, self.process = self.process, None
-		if process and process.returncode is None:
-			with contextlib.suppress(BrokenPipeError, ConnectionError):
-				process.stdin.close()
-			try:
-				await asyncio.wait_for(process.wait(), WORKER_EXIT_SECONDS)
-			except TimeoutError:
-				with contextlib.suppress(ProcessLookupError):
-					process.terminate()
-				await process.wait()
-
-
-class LivePortalBridge(PortalBridge):
-	"""One disposable Chromium display. There are no published ports or host mounts."""
-
-	live = True
-	image = 'bufs-portal:11'
+class LivePortalBridge(PrivateBrowser, Container):
+	image = 'bufs-portal:12'
 
 	def __init__(self):
 		super().__init__()
-		self.name = 'bufs-signin-' + uuid4().hex
-		# The student's line for the picture and the one for their files, while there is one.
-		self.viewing = self.passing = None
-		self.view_finished = False
+		# The student's line for their files, while there is one.
+		self.passing = None
 		self.fitting = None
-		self.docker = shutil.which('docker')
-
-	def container_args(self):
-		return [
-			self.docker,
-			'run',
-			'--name',
-			self.name,
-			'--rm',
-			'--pull=never',
-			'--interactive',
-			'--init',
-			'--read-only',
-			'--tmpfs',
-			'/tmp:rw,noexec,nosuid,nodev,size=320m,mode=1777',
-			'--shm-size=256m',
-			'--memory=1g',
-			# No more than that in all, so nothing of the student is ever swapped out to a disk.
-			'--memory-swap=1g',
-			# Every thread counts. With a form on show there are about 190, and connecting its display starts some more.
-			'--pids-limit=400',
-			'--cap-drop=ALL',
-			# The Playwright seccomp profile permits chroot in Chromium's
-			# user namespace. The worker itself runs as the unprivileged portal user.
-			'--cap-add=SYS_CHROOT',
-			'--security-opt=no-new-privileges',
-			'--security-opt',
-			'seccomp=' + str(HERE / 'display/seccomp.json'),
-			'--log-driver=none',
-			'--ulimit',
-			'core=0',
-			'--env',
-			'LANGUAGE=' + self.language,
-			self.image,
-		]
-
-	async def _spawn(self):
-		if not self.docker or self.process or self.closed:
-			raise RuntimeError('Browser service unavailable')
-		return await asyncio.create_subprocess_exec(
-			*self.container_args(),
-			stdin=subprocess.PIPE,
-			stdout=subprocess.PIPE,
-			stderr=subprocess.DEVNULL,
-			limit=self.reply_bytes,
-			creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
-		)
-
-	async def verify(self, *, refresh=False):
-		verified = await super().verify(refresh=refresh)
-		if verified:
-			self.view_finished = True
-		return verified
 
 	async def present(self, key):
 		reply = await super().present(key)
@@ -333,32 +186,8 @@ class LivePortalBridge(PortalBridge):
 		self.view_finished = True
 		return await super().navigate(op, key, **step)
 
-	async def display(self):
-		if self.closed or not self.process or self.view_finished or not self.docker:
-			raise RuntimeError('Sign-in ended')
-		return await self._reach('TCP4:127.0.0.1:5900')
-
 	async def files(self):
 		"""The line for the student's own files. What may pass on it, the window in the container decides."""
 		if self.closed or not self.process or not self.docker:
 			raise RuntimeError('Session ended')
 		return await self._reach('UNIX-CONNECT:' + SOCKET)
-
-	async def _reach(self, place):
-		return await asyncio.create_subprocess_exec(
-			self.docker,
-			'exec',
-			'-i',
-			self.name,
-			'socat',
-			'STDIO',
-			place,
-			stdin=subprocess.PIPE,
-			stdout=subprocess.PIPE,
-			stderr=subprocess.DEVNULL,
-			creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
-		)
-
-	async def close(self):
-		self.view_finished = True
-		await super().close()

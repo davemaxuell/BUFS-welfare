@@ -169,7 +169,7 @@ class UniversityPortal(BrowserPortal):
 	async def _show_display(self, wanted):
 		# Its port is not published. Only the authenticated, tab-bound connection through docker exec can attach.
 		# A new line per student's turn, so ending it ends everything that could still type or show.
-		self.viewer = await start(sys.executable, '-m', 'student_portal.records.hands')
+		self.viewer = await start(sys.executable, '-m', 'app.features.student_portal.container.hands')
 		async with asyncio.timeout(6):
 			while True:
 				if self.viewer.returncode is not None or not wanted():

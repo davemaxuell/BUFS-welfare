@@ -1,4 +1,4 @@
-/*! noVNC 1.7.0 · MPL-2.0 · see /static/portal-display.LICENSE.txt */
+/*! noVNC 1.7.0 · MPL-2.0 · see /static/components/sign_in/portal-display.LICENSE.txt */
 // Private view of the browser, isolated from the chat composer and saved messages.
 // noVNC shows the picture and carries the keys and the pointer. No field of the page is replicated here.
 import RFB from '@novnc/novnc';

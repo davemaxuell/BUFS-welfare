@@ -9,170 +9,21 @@ import pytest
 from pydantic import ValidationError
 from pydantic_ai.models import override_allow_model_requests
 
-import server
-import test_private_api
-from conversations import Conversations, Question
-from goals import Goal, browser_task
-from student_portal.language import GeminiInterpreter
-from student_portal.records.bridge import PrivateBrowser
-from student_portal.records.catalog import REPORTS, public_question
-from student_portal.records.examples import SAMPLES
-from student_portal.records.reasoning import (
-	Access,
-	MenuChoice,
-	Purpose,
-	Reading,
-	Row,
-	Selection,
-	Verification,
-	grounded,
-)
-from student_portal.records.research import Effect, Step
-from student_portal.records.workflow import Command, Records
-from student_portal.sessions import Expired
-from test_goals import SHUTTLE, approved, fake_browser, reply
-from test_private_api import request_private
-
-client = test_private_api.client
-CREDITS = 'how many credits do I need to take more to graduate'
-
-
-class Local:
-	def __init__(self):
-		self.inputs = []
-		self.intent = 'Own'
-		self.source = 'credit_audit'
-		self.reading = Reading(evidence=[1], reply='The report shows 22 credits remaining.', result='Direct')
-		self.verdict = 'Supported'
-		self.purpose = Purpose(actor='Self', operation='Read')
-		self.offline = False
-		self.found = True
-
-	async def structured(self, messages, schema, **kwargs):
-		self.inputs.append((schema.__name__, json.loads(messages[-1]['content'])))
-		if self.offline:
-			return None
-		if schema is Access:
-			return Access(intent=self.intent)
-		if schema is Purpose:
-			return self.purpose
-		if schema is Verification:
-			return Verification(result=self.verdict)
-		if schema is Selection:
-			return Selection(source=self.source)
-		if schema is Reading:
-			return self.reading
-		if schema is Effect:
-			return Effect(effect='Search' if self.inputs[-1][1].get('button') == '조회' else 'Shows')
-		if issubclass(schema, Step):
-			lines = json.loads(messages[-1]['content']).get('lines', {})
-			return schema(seen='The report.', keep=[int(i) for i in lines], move='answer' if self.found else 'stop')
-		raise AssertionError(schema.__name__)
-
-
-def screen(key, *lines, controls=(), part=(1, 1), notices=(), inner=False, entry=0, turn=0, born=None):
-	"""A page as the reader reports it, without its cursor. Turn counts replies, and born says which one brought a line."""
-	return {
-		'page': key,
-		'inner': inner,
-		'entry': entry,
-		'turn': turn,
-		'lines': list(lines),
-		'born': [turn] * len(lines) if born is None else list(born),
-		'controls': list(controls),
-		'part': list(part),
-		'sought': '',
-		'notices': list(notices),
-	}
-
-
-class Window:
-	# Whether a student who has a form sent nothing at all from it.
-	nothing_sent = False
-
-	def __init__(self):
-		self.opened = 0
-		self.signed_in = False
-		self.closed = False
-		self.checks = 0
-		self.visits = []
-		self.targeted = True
-		self.rows = ['전체 부족학점 · 22', 'unreleased-canary · 772', '전공 부족학점 · 6']
-
-	async def open(self):
-		self.opened += 1
-
-	async def verify(self, *, refresh=False):
-		self.checks += 1
-		return self.signed_in
-
-	async def valid(self):
-		return self.signed_in and not self.closed
-
-	async def navigate(self, op, key, *, cursor=None, choice=None, option=None, text=None, filling=False, lookup=False):
-		assert self.signed_in
-		token = uuid4().hex
-		if op == 'survey':
-			self.pending_menu = False
-			return {'state': 'link', 'cursor': token, 'options': [REPORTS[key].title]}
-		assert op == 'follow' and cursor
-		reply = await self.explore(key, choice) if self.pending_menu else await self.read(key, navigate=True)
-		if reply['state'] == 'menu':
-			self.pending_menu = True
-			return {'state': 'branches', 'cursor': token, 'options': reply['options']}
-		return {'state': 'page', 'cursor': token, **screen(key, *reply.get('rows', []))}
-
-	async def read(self, key, navigate=False):
-		assert self.signed_in
-		self.visits.append((key, navigate))
-		return {'state': 'review', 'rows': list(self.rows), 'targeted': self.targeted} if self.rows else {'state': 'manual'}
-
-	async def unsent(self):
-		return self.nothing_sent
-
-	async def close(self):
-		self.closed = True
-
-
-class Browser:
-	def __init__(self, client, language='en'):
-		self.client = client
-		self.window = Window()
-		self.model = Local()
-		client.app.state.private_interpreter = self.model
-		client.app.state.portal_factory = lambda: self.window
-		start = request_private(client, 'start_records', language=language).json()
-		assert start['status'] == 'ready'
-		self.proof = start['proof']
-		self.step = start['step']
-
-	def payload(self, action, **kwargs):
-		return {'step': self.step, 'message_id': str(uuid4()), 'action': action, **kwargs}
-
-	def post(self, cmd):
-		return request_private(self.client, 'records', self.proof, **cmd)
-
-	def act(self, action, stage, **kwargs):
-		self.last = self.payload(action, **kwargs)
-		reply = self.post(self.last)
-		assert reply.status_code == 200, reply.text
-		result = reply.json()['result']
-		assert result['stage'] == stage, result
-		assert result['step'] != self.step
-		self.step = result['step']
-		return result
-
-	def connect(self, question=CREDITS):
-		offer = self.act('plan', 'consent', text=question)
-		assert not self.window.opened
-		assert offer['report']['id'] == self.model.source
-		self.act('connect', 'waiting')
-		assert not self.window.checks and self.window.opened == 1
-
-	def review(self):
-		self.connect()
-		self.window.signed_in = True
-		self.act('verify', 'review')
+from app.core.database import connect
+from app.core.sessions.connections import Expired
+from app.features.chat.conversations import Conversations
+from app.features.student_portal.bridge import PrivateBrowser
+from app.features.student_portal.container.catalog import REPORTS, public_question
+from app.features.student_portal.demo.examples import SAMPLES
+from app.features.student_portal.reasoning import MenuChoice, Purpose, Reading, Row, grounded
+from app.features.student_portal.workflow import Command, Records
+from app.features.timetable.language import GeminiInterpreter
+from app.research import run as research_run
+from app.research.agents.goals import Goal, browser_task
+from app.research.question import Question
+from tests.support.portal import CREDITS, Browser, Local, Window
+from tests.support.private import request_private
+from tests.support.research import SHUTTLE, approved, fake_browser, reply
 
 
 @pytest.mark.parametrize('mode', ['only', 'also'])
@@ -189,7 +40,7 @@ async def test_goal_offers_private_handoff_without_researching_personal_part(mon
 	browser = fake_browser(monkeypatch, respond, allow_chrome=mode != 'only')
 	question = Question(CREDITS, 'ko' if scope else 'en', history=[{'role': 'user', 'text': 'previous-canary'}])
 	with override_allow_model_requests(False):
-		result = await server.drive(question, 3, lambda _: None, scope_check=scope)
+		result = await research_run.drive(question, 3, lambda _: None, scope_check=scope)
 	assert len(seen) == 1
 	assert result.get('offer') == 'student_records' and 'My BUFS' not in result['answer']
 	if mode == 'only':
@@ -355,7 +206,7 @@ def test_one_report_grant_auto_answers_once_and_is_never_inherited(client):
 
 @pytest.mark.parametrize('issue', ['manual', 'uncertain', 'oversize', 'identifier'])
 def test_automatic_read_cannot_expand_to_unapproved_data(client, issue, monkeypatch):
-	monkeypatch.setattr('student_portal.records.workflow.MAX_EVIDENCE', 6000)
+	monkeypatch.setattr('app.features.student_portal.workflow.MAX_EVIDENCE', 6000)
 	b = Browser(client)
 	b.act('plan', 'consent', text=CREDITS)
 	b.act('lookup', 'waiting')
@@ -437,7 +288,7 @@ async def test_disconnect_during_menu_selection_stops_before_any_navigation():
 
 
 def test_abandoned_login_expires_without_reading(client, monkeypatch):
-	from student_portal.records import workflow
+	from app.features.student_portal import workflow
 
 	monkeypatch.setattr(workflow, 'SIGN_IN_SECONDS', 0.04)
 	b = Browser(client)
@@ -874,7 +725,7 @@ def test_missing_evidence_or_ungrounded_numbers_must_not_be_displayed(evidence, 
 
 
 def test_public_supplement_is_cited_standalone_and_bound_to_the_owner(tmp_path):
-	store = Conversations(tmp_path / 'records.db')
+	store = Conversations(connect(tmp_path / 'records.db'))
 	try:
 		text = public_question('credit_audit', 'en')
 		done = {

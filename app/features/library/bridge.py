@@ -6,14 +6,19 @@ from typing import Protocol
 
 from pydantic import ValidationError
 
-from student_portal.records.bridge import LivePortalBridge
-
-from .shapes import Rooms, Shelf
-from .site import Site
+from app.core.browser.bridge import Container
+from app.features.library.container.shapes import Rooms, Shelf
+from app.features.library.container.site import Site
 
 # An open sign-in ends for these reasons only. The card explains each of them.
 FATAL = ('unconfirmed', 'unfinished', 'signed_out', 'browser_error')
-PLAIN = {'open': ('waiting',), 'verify': ('waiting', 'verified'), 'recheck': ('waiting', 'verified'), 'shelf': ('unread',), 'rooms': ('unread',)}
+PLAIN = {
+	'open': ('waiting',),
+	'verify': ('waiting', 'verified'),
+	'recheck': ('waiting', 'verified'),
+	'shelf': ('unread',),
+	'rooms': ('unread',),
+}
 FACTS = {'shelf': Shelf, 'rooms': Rooms}
 
 
@@ -37,10 +42,10 @@ def _timed(reading):
 	return reading and reading.model_copy(update={'taken': datetime.now(timezone.utc)})
 
 
-class LiveLibrary(LivePortalBridge):
+class LiveLibrary(Container):
 	"""The same disposable container as for e-Class, with the library reader inside."""
 
-	image = 'bufs-library:2'
+	image = 'bufs-library:3'
 	# Opening starts a display and a browser and waits for a page that draws itself by script.
 	seconds = {'open': 75, 'verify': 40, 'recheck': 40, 'shelf': 40, 'rooms': 40}
 

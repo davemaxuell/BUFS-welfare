@@ -5,9 +5,10 @@ from contextlib import closing
 import pytest
 from pydantic_ai.models import override_allow_model_requests
 
-import evaluate
-import evaluate_search
-from conversations import Conversations
+from app.core.database import connect
+from app.features.chat.conversations import Conversations
+from app.research import run as research_run
+from evaluation import cli
 from evaluation.batch import DATABASE, Budget, create, execute, load_plan
 from evaluation.loader import load_cases, select_cases
 from evaluation.runner import OWNER, Settings
@@ -73,7 +74,7 @@ def test_limits_are_cumulative_across_resume(tmp_path, budget, reason):
 def test_abrupt_interruption_does_not_charge_twice_or_run_orphaned_followup(tmp_path):
 	folder = tmp_path / 'test'
 	plan = create(folder, CASES, CONFIG, Budget())
-	with closing(Conversations(folder / DATABASE)) as chat:
+	with closing(Conversations(connect(folder / DATABASE))) as chat:
 		first = chat.submit(OWNER, str(plan.message_ids[0]), None, CASES[0].student_message(1), CONFIG.steps)
 		chat.start(first.run_id)
 	calls = []
@@ -109,17 +110,17 @@ def test_cli_preview_and_real_entry_point_with_local_driver(tmp_path, monkeypatc
 			'steps': 1,
 		}
 
-	monkeypatch.setattr(evaluate_search.server, 'drive', offline)
+	monkeypatch.setattr(research_run, 'drive', offline)
 	flags = ['--run', 'baseline', '--output', str(tmp_path)]
 	request = ['run', *flags, '--case', CASES[0].id, '--steps', '7', '--max-turns', '1']
 	with override_allow_model_requests(False):
-		evaluate.main(request)
+		cli.main(request)
 		assert json.loads(capsys.readouterr().out)['preview'] and not calls and not list(tmp_path.iterdir())
-		evaluate.main([*request, '--live'])
+		cli.main([*request, '--live'])
 		assert json.loads(capsys.readouterr().out)['new_turns'] == 1
-		evaluate.main(['resume', *flags])
+		cli.main(['resume', *flags])
 		assert json.loads(capsys.readouterr().out)['preview'] and len(calls) == 1
-		evaluate.main(['resume', *flags, '--live'])
+		cli.main(['resume', *flags, '--live'])
 		assert json.loads(capsys.readouterr().out)['new_turns'] == 1
 	assert [c[1:] for c in calls] == [(7, False), (7, False)]
 	assert calls[1][0].history[-1]['text'] == 'Scripted'

@@ -1,0 +1,7 @@
+*
+!features/student_portal/container/*.py
+!features/student_portal/container/dom/*.js
+!features/student_portal/container/policy.json
+!features/student_portal/container/requirements.txt
+!core/sessions/failures.py
+!core/personal_data.py

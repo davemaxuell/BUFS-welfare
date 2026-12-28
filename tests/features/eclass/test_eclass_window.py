@@ -11,11 +11,15 @@ import pytest
 import pytest_asyncio
 from playwright.async_api import Error
 
-from eclass import demo, worker
-from eclass import window as window_module
-from eclass.bridge import LiveEclass
-from eclass.inside import Inside
-from eclass.window import HOME, SignIn, following
+from app.core.browser.container import window as window_module
+from app.features.eclass import demo
+from app.features.eclass.bridge import LiveEclass
+from app.features.eclass.container import window as container_window
+from app.features.eclass.container import worker
+from app.features.eclass.container.inside import Inside
+from app.features.eclass.container.window import HOME, SignIn, following
+
+pytestmark = pytest.mark.browser
 
 ECLASS = 'https://eclass.bufs.ac.kr'
 CANVAS = 'https://canvas.bufs.ac.kr'
@@ -340,7 +344,7 @@ async def test_a_student_who_types_slowly_is_not_out_of_time(window, monkeypatch
 	await window.open()
 	assert not await window.verify()
 	later = time.monotonic() + 10 * window_module.HANDOVER_SECONDS
-	monkeypatch.setattr(window_module, 'time', SimpleNamespace(monotonic=lambda: later))
+	monkeypatch.setattr(container_window, 'time', SimpleNamespace(monotonic=lambda: later))
 	await sign_in(window.page)
 	await window.page.wait_for_url(HOME)
 	await window.context.clear_cookies()
@@ -354,7 +358,7 @@ async def test_a_handover_that_does_not_finish_is_reported(window, campus, monke
 	await sign_in(window.page)
 	await window.page.wait_for_url(HOME)
 	assert not await window.verify() and not window.failure
-	monkeypatch.setattr(window_module, 'HANDOVER_SECONDS', 0)
+	monkeypatch.setattr(container_window, 'HANDOVER_SECONDS', 0)
 	assert not await window.verify()
 	assert window.failure == 'unconfirmed'
 

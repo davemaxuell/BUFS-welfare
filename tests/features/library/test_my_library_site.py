@@ -5,10 +5,10 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from my_library import demo
-from my_library.flow import page, room_page
-from my_library.shapes import Booking, Hold, Listed, Loan, Missed, Rooms, Shelf
-from my_library.site import ADDRESSES, SignedOut, Site, Unreadable
+from app.features.library import demo
+from app.features.library.container.shapes import Booking, Hold, Listed, Loan, Missed, Rooms, Shelf
+from app.features.library.container.site import ADDRESSES, SignedOut, Site, Unreadable
+from app.features.library.flow import page, room_page
 
 NONE = {'success': True, 'code': 'success.noRecord', 'message': '조회된 결과가 없습니다.'}
 SIGNED_OUT = {'success': False, 'code': 'error.authentication.needLogin', 'message': '로그인이 필요합니다.'}
@@ -320,8 +320,10 @@ def times(row):
 def at(clock, day=DAY):
 	"""A moment of that day in Korea."""
 	hours, minutes = map(int, clock.split(':'))
-	return datetime(day.year, day.month, day.day, hours - 9, minutes, tzinfo=timezone.utc) if hours >= 9 else datetime(
-		day.year, day.month, day.day - 1, hours + 15, minutes, tzinfo=timezone.utc
+	return (
+		datetime(day.year, day.month, day.day, hours - 9, minutes, tzinfo=timezone.utc)
+		if hours >= 9
+		else datetime(day.year, day.month, day.day - 1, hours + 15, minutes, tzinfo=timezone.utc)
 	)
 
 

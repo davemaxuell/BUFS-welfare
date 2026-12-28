@@ -26,18 +26,21 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app import config
+
 from .inspection import UnsupportedFile, load_file, load_live, sniff, to_json
 
 HERE = Path(__file__).resolve().parent
-PLAYGROUND = HERE.parent
-PROJECT = PLAYGROUND.parent
-DEFAULT_ROOTS = (PROJECT / 'tmp', PROJECT / 'output')
+# Written out here. An import from evaluation would load the key file into this process.
+RECORDINGS = config.ROOT / 'evaluation' / 'recordings'
+# New runs land in the first. The recorded runs come with the project, so that a fresh copy has something to show.
+DEFAULT_ROOTS = (config.ROOT / 'output', RECORDINGS)
 DEFAULT_CHAT = 'http://127.0.0.1:7861'
 COOKIE = 'bufs_browser'
 MAX_FILE_BYTES = 10 * 1024 * 1024
 UPSTREAM_SECONDS = 10
 LOOPBACK = ('127.0.0.1', 'localhost', '::1')
-# The chat page's own policy (server.PAGE_POLICY). A test compares the two strings.
+# The chat page's own policy (app.core.web_policy.PAGE_POLICY). A test compares the two strings.
 PAGE_POLICY = (
 	"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; "
 	"base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
@@ -48,16 +51,16 @@ HEADERS = {
 	'Referrer-Policy': 'no-referrer',
 	'Cross-Origin-Resource-Policy': 'same-origin',
 }
-# Served from playground/static by exact name, so the inspector shares the chat page's tokens, fonts and safe Markdown
+# Served from app/frontend/ by exact name, so the inspector shares the chat page's tokens, fonts and safe Markdown
 # renderer without copying them. Nothing else under that folder is reachable. Font files sit next to fonts.css here
 # because the stylesheet names them relative to itself.
 SHARED = {
-	'app.css': PLAYGROUND / 'static' / 'app.css',
-	'answer-view.js': PLAYGROUND / 'static' / 'answer-view.js',
-	'answer-view.css': PLAYGROUND / 'static' / 'answer-view.css',
-	'fonts.css': PLAYGROUND / 'static' / 'fonts' / 'fonts.css',
-	'NanumSquareRoundR.woff2': PLAYGROUND / 'static' / 'fonts' / 'NanumSquareRoundR.woff2',
-	'NanumSquareRoundB.woff2': PLAYGROUND / 'static' / 'fonts' / 'NanumSquareRoundB.woff2',
+	'app.css': config.FRONTEND / 'styles/app.css',
+	'answer-view.js': config.FRONTEND / 'features/chat/answer-view.js',
+	'answer-view.css': config.FRONTEND / 'features/chat/answer-view.css',
+	'fonts.css': config.FRONTEND / 'assets/fonts/fonts.css',
+	'NanumSquareRoundR.woff2': config.FRONTEND / 'assets/fonts/NanumSquareRoundR.woff2',
+	'NanumSquareRoundB.woff2': config.FRONTEND / 'assets/fonts/NanumSquareRoundB.woff2',
 }
 NO_COOKIE = (
 	'Open the assistant at http://127.0.0.1:7861 in this browser first. '

@@ -4,7 +4,9 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Literal
 
-from .timetable import KST, ClassTime, Schedule, Term
+from app.core.clock import KST
+
+from .timetable import ClassTime, Schedule, Term
 
 WEEK = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
 Action = Literal[

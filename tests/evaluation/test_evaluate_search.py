@@ -4,16 +4,18 @@ import asyncio
 from types import SimpleNamespace
 
 import pytest
+from browser_use import ChatGoogle
 from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart
 from pydantic_ai.models import override_allow_model_requests
 from pydantic_ai.models.function import FunctionModel
 
-import evaluate_search as evaluation
-import public_search
-import server
-from evidence import CheckAssessment
-from goals import Goal
-from research_memory import Note, ResearchBatch, SearchAttempt, SourceRead
+from app.research import limits
+from app.research import run as research_run
+from app.research.agents.goals import Goal
+from app.research.evidence.checks import CheckAssessment
+from app.research.memory.notes import Note, ResearchBatch, SearchAttempt, SourceRead
+from app.research.search import public_search
+from evaluation import search as evaluation
 
 
 def test_empty_round_suppresses_one_batch_then_restores_real_tools(monkeypatch):
@@ -57,7 +59,7 @@ def test_turn_deadline_cancels_blocked_intake_without_retry_or_browser(monkeypat
 		calls.append(True)
 		await asyncio.Event().wait()
 
-	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
 	monkeypatch.setattr(evaluation, 'Browser', lambda *a, **kw: pytest.fail('intake cannot start a browser'))
 	with override_allow_model_requests(False):
 		report = asyncio.run(evaluation.evaluate('dorm', timeout=2, record=True))
@@ -67,13 +69,13 @@ def test_turn_deadline_cancels_blocked_intake_without_retry_or_browser(monkeypat
 
 def test_runner_uses_development_settings_and_restores_driver(monkeypatch):
 	goal = Goal(objective='Meal menu', checks=['Official link?'], constraints=[], unknowns=[], plan=[])
-	original_agent, original_browser = server.Agent, server.Browser
+	original_agent, original_browser = research_run.Agent, research_run.Browser
 
 	def respond(messages, info):
 		assert info.model_request_parameters.output_object.name == 'Goal'
 		return ModelResponse(parts=[TextPart(goal.model_dump_json())])
 
-	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
 	monkeypatch.setattr(evaluation, 'Browser', lambda engine, headless: (engine, headless))
 
 	class OfflineAgent:
@@ -94,7 +96,7 @@ def test_runner_uses_development_settings_and_restores_driver(monkeypatch):
 				usage={},
 				steps=1,
 				messages=[ModelResponse(parts=[ToolCallPart('finish', {})])],
-				structured_output=server.ResearchAnswer(answer='Link', evidence=[entry]),
+				structured_output=research_run.ResearchAnswer(answer='Link', evidence=[entry]),
 				final_result=lambda: 'Link',
 			)
 
@@ -105,7 +107,7 @@ def test_runner_uses_development_settings_and_restores_driver(monkeypatch):
 	assert report['progress'] == [{'id': 1, 'state': 'supported'}]
 	assert report['result']['evidence'][0]['read_ids'] == [1]
 	assert report['actions_by_turn'] == [['finish']] and report['simulated_empty_queries'] == []
-	assert server.Agent is original_agent and server.Browser is original_browser
+	assert research_run.Agent is original_agent and research_run.Browser is original_browser
 
 
 def test_runner_distinguishes_a_read_from_a_saved_finding(monkeypatch):
@@ -118,7 +120,7 @@ def test_runner_distinguishes_a_read_from_a_saved_finding(monkeypatch):
 		capture(ResearchBatch(2, (Note(check_id=2, kind='finding', content='Manual', source_url=url, location='File 1'),)))
 		return {'type': 'done'}
 
-	monkeypatch.setattr(server, 'drive', drive)
+	monkeypatch.setattr(research_run, 'drive', drive)
 	report = asyncio.run(evaluation.evaluate('work', steps=8, timeout=210))
 	assert report['timeout_seconds'] == 210
 	assert report['reads'][0]['source_url'] == report['notes'][1]['source_url'] == 'https://www.bufs.ac.kr/notice'
@@ -131,7 +133,7 @@ def test_runner_distinguishes_a_read_from_a_saved_finding(monkeypatch):
 	]
 
 
-@pytest.mark.parametrize('steps', [0, server.STEPS_LIMIT + 1])
+@pytest.mark.parametrize('steps', [0, limits.STEPS_LIMIT + 1])
 def test_invalid_eval_budget_is_rejected_before_any_model_call(steps):
 	with override_allow_model_requests(False), pytest.raises(ValueError, match='Steps'):
 		asyncio.run(evaluation.evaluate('work', steps=steps))

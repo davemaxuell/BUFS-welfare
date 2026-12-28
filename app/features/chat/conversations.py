@@ -6,15 +6,16 @@ import sqlite3
 import time
 from collections import OrderedDict
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import lru_cache
-from pathlib import Path
-from typing import Literal, TypedDict
+from typing import TypedDict
 from uuid import uuid4
 
-from answer_images import MAX_IMAGES, AnswerImage, AnswerImages
-from profiles import Profile
-from research_memory import Note, ResearchBatch, ResearchMemory, SearchAttempt, SourceRead
+from app.features.profile.store import Profiles
+from app.research.agents.scope_replies import PRIVATE_OFFERS
+from app.research.evidence.answer_images import MAX_IMAGES, AnswerImage, AnswerImages
+from app.research.memory.notes import Note, ResearchBatch, ResearchMemory, SearchAttempt, SourceRead
+from app.research.question import Language, Question
 
 IMAGE_STORE_BYTES = 128 * 1024 * 1024
 CHATS_SHOWN = 50
@@ -52,9 +53,6 @@ class Receipt:
 	replaced_run: str | None = None
 
 
-Language = Literal['ko', 'en']
-
-
 class ChatChanges(TypedDict, total=False):
 	"""What a student changed about a chat. A key that is absent is left alone."""
 
@@ -62,50 +60,15 @@ class ChatChanges(TypedDict, total=False):
 	pinned: bool
 
 
-@dataclass(frozen=True)
-class Question:
-	"""Keep the actual student message separate from prior, potentially excluded requests."""
-
-	text: str
-	language: Language = 'en'
-	history: list[dict[str, str]] = field(default_factory=list)
-	approved_history: list[dict[str, str]] = field(default_factory=list)
-	# Server-only, never included in either model prompt.
-	image_transcripts: OrderedDict[str, bytes] | None = field(default=None, compare=False, repr=False)
-	# Snapshots of the notices the student attached to this message. Earlier turns carry theirs inside history.
-	notices: tuple[dict, ...] = ()
-	# The student asked this question again because the earlier answer did not help.
-	retry: bool = False
-	# Present for a live chat only. Never serialized in a prompt or an evaluation trace.
-	answer_images: AnswerImages | None = field(default=None, compare=False, repr=False)
-	# Kept out of prompt(): only intake reads it, and later stages see what intake put in the goal.
-	profile: Profile = Profile()
-
-	def prompt(self, *, for_browser: bool = False) -> str:
-		history = self.approved_history if for_browser else self.history
-		prompt: dict[str, object] = {'history': history}
-		if self.notices:
-			prompt['background_notices'] = self.notices
-		if self.retry:
-			prompt['retry'] = True
-		prompt['latest_user_message'] = self.text
-		return json.dumps(prompt, ensure_ascii=False)
-
-
 class Conversations:
-	def __init__(self, path: Path):
+	def __init__(self, db: sqlite3.Connection):
 		# Per store, scoped by the owner and server-generated conversation ID. No transcripts in SQLite.
 		self._transcripts = lru_cache(maxsize=8)(lambda owner, conversation_id: OrderedDict())
-		path.parent.mkdir(parents=True, exist_ok=True)
-		self.db = sqlite3.connect(path, timeout=1)
-		self.db.row_factory = sqlite3.Row
+		self.db = db
+		self.profiles = Profiles(db)
 		# One accepted prompt starts one run. A transport retry reuses that run.
 		# The owner is a digest of the browser credential, never part of a link.
-		# A second local server must not mark this worker's active jobs interrupted.
 		self.db.executescript("""
-			PRAGMA locking_mode = EXCLUSIVE;
-			PRAGMA journal_mode = WAL;
-			PRAGMA foreign_keys = ON;
 			CREATE TABLE IF NOT EXISTS turns (
 				position INTEGER PRIMARY KEY,
 				owner TEXT NOT NULL,
@@ -173,10 +136,6 @@ class Conversations:
 				pinned_at REAL,
 				PRIMARY KEY(owner, conversation_id)
 			);
-			CREATE TABLE IF NOT EXISTS profiles (
-				owner TEXT PRIMARY KEY,
-				profile TEXT NOT NULL
-			);
 		""")
 		# Leave earlier turns without fields that weren't collected at the time.
 		columns = {column['name'] for column in self.db.execute('PRAGMA table_info(turns)')}
@@ -196,20 +155,6 @@ class Conversations:
 	def close(self):
 		self._transcripts.cache_clear()
 		self.db.close()
-
-	def profile(self, owner: str) -> Profile:
-		row = self.db.execute('SELECT profile FROM profiles WHERE owner = ?', (owner,)).fetchone()
-		return Profile.model_validate_json(row['profile']) if row else Profile()
-
-	def save_profile(self, owner: str, profile: Profile):
-		with self.db:
-			if profile == Profile():
-				self.db.execute('DELETE FROM profiles WHERE owner = ?', (owner,))
-			else:
-				self.db.execute(
-					'INSERT INTO profiles VALUES (?, ?) ON CONFLICT(owner) DO UPDATE SET profile = excluded.profile',
-					(owner, profile.model_dump_json(exclude_none=True)),
-				)
 
 	def _message(self, owner: str, message_id: str) -> sqlite3.Row:
 		row = self.db.execute('SELECT * FROM turns WHERE owner = ? AND message_id = ?', (owner, message_id)).fetchone()
@@ -609,9 +554,15 @@ class Conversations:
 			raise Conflict('That answer is still being researched.')
 		return row['task'], stored_notices(row)
 
-	def said_before(self, owner: str, message_id: str) -> dict:
-		"""The student's own words up to a message, and what the chat understood by it. Answers are left out."""
-		turn = self._message(owner, message_id)
+	def said_before(self, owner: str, message_id: str) -> dict | None:
+		"""The student's own words up to a message, and what the chat understood by it. Answers are left out.
+
+		None for a message that this student does not have.
+		"""
+		try:
+			turn = self._message(owner, message_id)
+		except NotFound:
+			return None
 		earlier = self.db.execute(
 			'SELECT task FROM turns WHERE owner = ? AND conversation_id = ? AND position < ? ORDER BY position DESC LIMIT 6',
 			(owner, turn['conversation_id'], turn['position']),
@@ -662,7 +613,7 @@ class Conversations:
 		return {'conversation_id': conversation_id, 'message_id': message_id, 'turns': turns}
 
 	def question(self, owner: str, receipt: Receipt, task: str, language: Language) -> Question:
-		"""Intake can resolve references across turns. Only fully approved turns can be replayed to Chrome."""
+		"""Intake can resolve references across turns. Only fully approved turns are shown to the research again."""
 		rows = self.db.execute(
 			"""SELECT task, notice, goal, result FROM turns WHERE owner = ? AND conversation_id = ? AND position < (
 				SELECT position FROM turns WHERE run_id = ?
@@ -677,7 +628,7 @@ class Conversations:
 			if personal == 'also' and goal.get('objective'):
 				# Resolve follow-ups against the same public goal sent to research.
 				turn = [{'role': 'user', 'text': goal['objective']}]
-			elif result.get('offer') in ('my_bufs', 'student_records', 'eclass', 'library', 'study_rooms') or personal:
+			elif result.get('offer') in PRIVATE_OFFERS or personal:
 				continue
 			else:
 				turn = [
@@ -698,5 +649,5 @@ class Conversations:
 			notices=tuple(stored_notices(asked)),
 			retry=bool(asked['retry']),
 			answer_images=AnswerImages(),
-			profile=self.profile(owner),
+			profile=self.profiles.get(owner),
 		)

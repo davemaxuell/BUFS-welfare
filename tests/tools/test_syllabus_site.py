@@ -1,11 +1,11 @@
-"""syllabus_site against a made-up class in the form of the school's data. Every name and number is invented."""
+"""app/tools/public_sites/syllabus.py against a made-up class in the form of the school's data. Every name and number is invented."""
 
 import asyncio
 from datetime import date
 
 import pytest
 
-import syllabus_site
+from app.tools.public_sites import syllabus
 
 SITE = 'https://sugang.bufs.ac.kr/MRD'
 QUERY = 'year=2031&hakgi=1&gyogwamokCd=XYZT101&bunban=02&gyosuCd='
@@ -75,8 +75,8 @@ class School:
 		return self.answers[url]
 
 
-def read(school: School, url: str = PAGE) -> syllabus_site.Syllabus:
-	return asyncio.run(syllabus_site.read(school, url))
+def read(school: School, url: str = PAGE) -> syllabus.Syllabus:
+	return asyncio.run(syllabus.read(school, url))
 
 
 def test_a_plan_is_read_as_labelled_lines_key_facts_first_and_weeks_last():
@@ -180,7 +180,7 @@ def test_long_text_becomes_several_lines_that_repeat_the_label():
 	],
 )
 def test_what_is_not_a_plan_is_unreadable(school):
-	with pytest.raises(syllabus_site.Unreadable):
+	with pytest.raises(syllabus.Unreadable):
 		read(school)
 	assert set(school.asked) <= {PAGE, DATA}
 
@@ -199,7 +199,7 @@ def test_what_is_not_a_plan_is_unreadable(school):
 	],
 )
 def test_which_addresses_are_read(url, accepted):
-	assert syllabus_site.reads(url) is accepted
+	assert syllabus.reads(url) is accepted
 
 
 @pytest.mark.parametrize(
@@ -211,8 +211,8 @@ def test_which_addresses_are_read(url, accepted):
 	],
 )
 def test_the_address_is_found_in_a_text(text):
-	assert syllabus_site.find(text) == PAGE
+	assert syllabus.find(text) == PAGE
 
 
 def test_a_text_without_one_has_none():
-	assert syllabus_site.find('계획서는 https://sugang.bufs.ac.kr/ 에 있습니다.') is None
+	assert syllabus.find('계획서는 https://sugang.bufs.ac.kr/ 에 있습니다.') is None

@@ -17,9 +17,10 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from model import MODEL, estimate_cost
+from app.core.ai.model import chat_model, estimate_cost
+from app.core.clock import KST
 
-from ._state import HOME, KST, NoticeKey, Pick, load
+from ._state import HOME, NoticeKey, Pick, load
 
 logger = logging.getLogger('notices')
 
@@ -60,7 +61,6 @@ Label = Literal['group', 'interest']
 
 
 async def ask_gemini(facts: dict, picks: list[Pick], today: date) -> Chosen:
-	from browser_use import ChatGoogle
 	from pydantic_ai import Agent
 
 	rows = '\n'.join(f'{pick.post.key} | {pick.digest.audience} | {pick.post.title}' for pick in picks)
@@ -69,7 +69,7 @@ async def ask_gemini(facts: dict, picks: list[Pick], today: date) -> Chosen:
 		f'Notices (key | who it is for | title)\n{rows}'
 	)
 	agent = Agent(
-		ChatGoogle(MODEL).pydantic_model(),
+		chat_model(),
 		output_type=Chosen,
 		instructions=INSTRUCTIONS,
 		retries=1,

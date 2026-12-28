@@ -8,10 +8,12 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from student_portal.records.catalog import HOME, REPORTS
-from student_portal.records.window import NOT_TAKEN, BrowserPortal
-from test_portal_forms import HEAD
-from test_record_window import LOGIN, campus, pick
+from app.features.student_portal.container.catalog import HOME, REPORTS
+from app.features.student_portal.container.window import NOT_TAKEN, BrowserPortal
+from tests.support.portal_forms import HEAD
+from tests.support.portal_pages import LOGIN, campus, pick
+
+pytestmark = pytest.mark.browser
 
 KEY = 'leave'
 ADDRESS = REPORTS[KEY].address

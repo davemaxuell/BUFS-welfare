@@ -6,9 +6,9 @@ if /i "%~1"=="/?" goto help
 if not "%~1"=="" goto invalid
 if not "%BUFS_PORTAL_DEMO%"=="1" call :portal
 if defined BUFS_PUBLIC_ORIGIN (
-    uv run --project ..\browser-use python server.py
+    uv run python -m app.main
 ) else (
-    uv run --project ..\browser-use python server.py --open --no-scope-check
+    uv run python -m app.main --open --no-scope-check
 )
 exit /b %errorlevel%
 
@@ -16,11 +16,13 @@ exit /b %errorlevel%
 where docker.exe >nul 2>&1 || goto unavailable
 docker info --format "{{.OSType}}" 2>nul | findstr /i /x "linux" >nul || goto unavailable
 echo Preparing the private BUFS browser...
-docker build --quiet --tag bufs-portal:11 student_portal\records
+docker build --quiet --tag bufs-portal:12 --file infrastructure\docker\student_portal\Dockerfile app
 if errorlevel 1 goto unavailable
-docker build --quiet --tag bufs-eclass:2 eclass
+docker build --quiet --tag bufs-browser:1 --file infrastructure\docker\browser\Dockerfile app
 if errorlevel 1 goto unavailable
-docker build --quiet --tag bufs-library:2 my_library
+docker build --quiet --tag bufs-eclass:3 --file infrastructure\docker\eclass\Dockerfile app
+if errorlevel 1 goto unavailable
+docker build --quiet --tag bufs-library:3 --file infrastructure\docker\library\Dockerfile app
 if errorlevel 1 goto unavailable
 exit /b 0
 

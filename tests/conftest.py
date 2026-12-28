@@ -1,28 +1,38 @@
-"""Automated portal tests can use an in-memory Gemini transport, never a paid request. No test sees the saved calendar."""
+"""Every automated test runs without a key, a paid request or the saved data of the app."""
 
 import os
 import tempfile
+
+# The app reads these while it loads, so they come before every import of it.
+os.environ |= {
+	'GOOGLE_API_KEY': 'offline-test',
+	'GEMINI_API_KEY': 'offline-test',
+	'NAVER_CLIENT_ID': '',
+	'NAVER_CLIENT_SECRET': '',
+	'ANONYMIZED_TELEMETRY': 'false',
+	'CALENDAR_HOME': os.path.join(tempfile.gettempdir(), 'bufs-tests-have-no-calendar'),
+	'NOTICES_HOME': os.path.join(tempfile.gettempdir(), 'bufs-tests-have-no-notices'),
+}
 
 import httpx
 import pytest
 from pydantic_ai import models
 
-from student_portal.language import GeminiInterpreter
+pytest.register_assert_rewrite('tests.support')
 
-os.environ['CALENDAR_HOME'] = os.path.join(
-	tempfile.gettempdir(), 'bufs-tests-have-no-calendar'
-)  # read when academic_calendar loads
+from app.core.ai.private_gemini import PrivateGemini
+from tests.support.chrome import chrome  # noqa: F401  (a fixture)
 
 models.ALLOW_MODEL_REQUESTS = False  # opening the page with a saved profile asks Gemini which notices fit it
 
 
 @pytest.fixture(autouse=True)
 def offline_portal_inference(monkeypatch):
-	generate = GeminiInterpreter.generate
+	generate = PrivateGemini.generate
 
 	async def checked(model, body):
 		if not isinstance(model._transport, httpx.MockTransport):
 			pytest.fail('Use a fake interpreter or httpx.MockTransport in an automated portal test.')
 		return await generate(model, body)
 
-	monkeypatch.setattr(GeminiInterpreter, 'generate', checked)
+	monkeypatch.setattr(PrivateGemini, 'generate', checked)

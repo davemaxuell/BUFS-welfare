@@ -3,22 +3,18 @@
 import asyncio
 import json
 import re
-from collections.abc import Callable
 from contextlib import closing
 from email.message import Message
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
-from pathlib import Path
 from threading import Thread
 from urllib.error import HTTPError
-from uuid import uuid4
 from zipfile import ZipFile
 
 import httpx
 import pytest
-from browser_use import Agent, Browser, Tools
-from browser_use.browser.local import find_binary
+from browser_use import Agent, ChatGoogle, Tools
 from PIL import Image, ImageDraw, ImageFont
 from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolReturnPart, UserPromptPart
 from pydantic_ai.models import override_allow_model_requests
@@ -26,34 +22,33 @@ from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.usage import RequestUsage
 
 import document_reader as dr
-import public_search
-import server
-import vision_reader
 import web_tools as wt
-from conversations import Conversations, NotFound, Question
-from evaluate_search import CASES
-from goals import Goal
-from reader_events import JOURNAL, ReaderLog
-from research_memory import ResearchMemory, SourceRead
-from research_progress import checkpoint
-from resources import RunLimits
-from runs import Runs
-from test_vision_reader import Gemini, block, encode, page, poster
+from app.core.database import connect
+from app.features.chat.conversations import Conversations, NotFound
+from app.features.chat.runs import Runs
+from app.research import run as research_run
+from app.research.agents.goals import Goal
+from app.research.agents.progress import checkpoint
+from app.research.evidence.reader_log import ReaderLog
+from app.research.limits import RunLimits
+from app.research.memory.notes import ResearchMemory, SourceRead
+from app.research.question import Question
+from app.research.search import public_search
+from app.tools import vision_reader
+from evaluation.search import CASES
+from reader_events import JOURNAL
+from tests.support.browser_agent import plain_action
+from tests.support.chrome import FIXTURES
+from tests.support.pictures import Gemini, block, encode, page, poster
 
 ROUTE = 'Test portal / Work-study / Placement'
 NOTICE = 'https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804'
 FILE = 'https://www.bufs.ac.kr/bbs/download.php?no=1'
 
 
-def plain_action(tools: Tools, name: str) -> Callable:
-	tool = next(t for t in tools.functions if t.name == name)
-	assert not tool.takes_ctx
-	return tool.function
-
-
 def test_relevant_panel_gets_its_own_read_and_can_resolve_a_gap(tmp_path, monkeypatch):
-	from research_memory import Note
-	from test_evidence import deliver, entry
+	from app.research.memory.notes import Note
+	from tests.support.research import deliver, entry
 
 	mem = ResearchMemory(['When can I collect it?'])
 	monkeypatch.setenv('BU_MODEL_CODE', '1')
@@ -317,7 +312,7 @@ async def test_followup_reuses_the_transcript_but_creates_new_read_ids_and_citat
 		store.finish(receipt.run_id, {'type': 'done', 'answer': 'See notice.'})
 		return reader.cost_usd, memory.reads[-1].detail
 
-	with override_allow_model_requests(False), closing(Conversations(tmp_path / 'chat.db')) as store:
+	with override_allow_model_requests(False), closing(Conversations(connect(tmp_path / 'chat.db'))) as store:
 		cost, _ = await lookup(store, 'owner', 'first')
 		assert cost > 0 and len(model.calls) == 1
 		cost, detail = await lookup(store, 'owner', 'second', 'first')
@@ -325,7 +320,7 @@ async def test_followup_reuses_the_transcript_but_creates_new_read_ids_and_citat
 		await lookup(store, 'owner', 'unrelated')
 		await lookup(store, 'other', 'first')
 		assert len(model.calls) == 3
-	with override_allow_model_requests(False), closing(Conversations(tmp_path / 'chat.db')) as store:
+	with override_allow_model_requests(False), closing(Conversations(connect(tmp_path / 'chat.db'))) as store:
 		await lookup(store, 'owner', 'after-restart', 'second')
 		assert len(model.calls) == 4
 
@@ -388,7 +383,7 @@ def notice():
 			if self.path == '/notice':
 				content, mime = html.encode(), 'text/html; charset=utf-8'
 			elif self.path == '/panels':
-				content = (Path(__file__).parent / 'web_tools/fixtures/panels.html').read_bytes()
+				content = (FIXTURES / 'panels.html').read_bytes()
 				mime = 'text/html; charset=utf-8'
 			elif self.path == '/download.php?no=1':
 				content, mime = pdf.getvalue(), 'application/pdf'
@@ -414,32 +409,7 @@ def notice():
 			thread.join()
 
 
-@pytest.fixture
-def local_chrome(tmp_path, monkeypatch):
-	try:
-		find_binary()
-	except RuntimeError as exc:
-		pytest.skip(str(exc))
-	for key in ('BH_CONFIG_DIR', 'BROWSER_USE_CONFIG_DIR'):
-		monkeypatch.setenv(key, str(tmp_path / 'local'))
-	monkeypatch.setenv('BH_AUTH_PATH', str(tmp_path / 'no-auth.json'))
-	monkeypatch.setenv('BROWSER_USE_AUTO_LOGIN', '0')
-	monkeypatch.setenv('ANONYMIZED_TELEMETRY', 'false')
-	monkeypatch.setenv('BH_TAB_MARKER', '0')
-	monkeypatch.setenv('BU_NAME', f'bufs-test-{uuid4().hex[:8]}')
-	monkeypatch.delenv('PYTHONPATH', raising=False)
-	monkeypatch.setattr(public_search, 'credentials', lambda: None)
-
-	# Exercise the production browser configuration, including its window visibility.
-	def background(engine, **options):
-		assert options.get('headless') is True
-		return Browser(engine, **options)
-
-	monkeypatch.setattr(server, 'Browser', background)
-	# These local sites are private addresses, which only the browser agent may open.
-	monkeypatch.setattr(server, '_research', server._browse)
-
-
+@pytest.mark.browser
 def test_work_study_with_real_browser_and_scripted_model(tmp_path, monkeypatch, notice, local_chrome):
 	goal = Goal(
 		objective='Find the work-study application route.', checks=['Check the manual.'], constraints=[], unknowns=[], plan=[]
@@ -533,22 +503,23 @@ print('READY'+json.dumps(dict(path=v.save(),source_url=v.source_url,label=v.labe
 		return Agent(**kwargs)
 
 	monkeypatch.setattr(public_search, 'search_bufs', search)
-	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
-	monkeypatch.setattr(server, 'Agent', local_agent)
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
+	monkeypatch.setattr(research_run, 'Agent', local_agent)
 
 	async def run(store):
-		jobs = Runs(store, partial(server.drive, scope_check=False))
+		jobs = Runs(store, partial(research_run.drive, scope_check=False))
 		q = CASES['work']
 		receipt = jobs.submit('owner', 'question', None, q.text, 5, q.language)
 		try:
-			await asyncio.wait_for(jobs.jobs[receipt.run_id], timeout=120)
+			await asyncio.wait_for(jobs.queue.jobs[receipt.run_id], timeout=120)
 		finally:
 			await jobs.close()
+			jobs.store.close()
 		return receipt.run_id
 
 	with override_allow_model_requests(False):
-		run_id = asyncio.run(run(Conversations(tmp_path / 'test.db')))
-	with closing(Conversations(tmp_path / 'test.db')) as store:
+		run_id = asyncio.run(run(Conversations(connect(tmp_path / 'test.db'))))
+	with closing(Conversations(connect(tmp_path / 'test.db'))) as store:
 		turn = store.snapshot('owner', 'question')['turns'][0]
 		result = turn['result']
 		assert result.get('success'), (result, turns[-1:] or turn['steps'][-2:])
@@ -585,6 +556,7 @@ print('READY'+json.dumps(dict(path=v.save(),source_url=v.source_url,label=v.labe
 		assert report['notes'][0]['source_url'] == notice.replace('/notice', '/download.php?no=1')
 
 
+@pytest.mark.browser
 def test_goal_retry_then_lazy_panel_in_one_real_browser(local_chrome, monkeypatch, notice):
 	"""Local Chrome and the real worker, with a scripted student follow-up and no external requests."""
 	question = Question('What if it is cloudy?', history=[{'role': 'user', 'text': 'Night sessions?'}])
@@ -614,9 +586,9 @@ def test_goal_retry_then_lazy_panel_in_one_real_browser(local_chrome, monkeypatc
 		actions.append(call.tool_name)
 		return ModelResponse(parts=[call])
 
-	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
 	with override_allow_model_requests(False):
-		result = asyncio.run(server.drive(question, 3, events.append, scope_check=False))
+		result = asyncio.run(research_run.drive(question, 3, events.append, scope_check=False))
 	assert prompts == [question.prompt()] * 2 and result['goal_failures'] == ['timeout']
 	assert actions == ['python', 'python', 'finish']
 	assert result['success'] and result['evidence'][0]['read_ids'] == [2]
@@ -624,6 +596,7 @@ def test_goal_retry_then_lazy_panel_in_one_real_browser(local_chrome, monkeypatc
 	assert len(reads) == 2 and reads[0].panel_count == 5 and reads[1].title.startswith('Weather changes')
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_two_metered_browsers_keep_receipts_sources_and_stops_separate(local_chrome, monkeypatch, tmp_path):
 	"""Two real workers, local HTML and a deterministic provider. One stops, the other reserves delivery."""
@@ -662,14 +635,14 @@ print(wt.parse_page('<article>{name} fare</article>', 'https://example.org/{name
 
 		return FunctionModel(respond)
 
-	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', provider)
-	store = Conversations(tmp_path / 'concurrent.db')
-	driver = partial(server.drive, scope_check=False, limits=RunLimits(max_tokens=500))
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', provider)
+	store = Conversations(connect(tmp_path / 'concurrent.db'))
+	driver = partial(research_run.drive, scope_check=False, limits=RunLimits(max_tokens=500))
 	runs = Runs(store, driver, workers=2)
 	try:
 		with override_allow_model_requests(False):
 			jobs = {name: runs.submit(name, 'message', None, name, 8) for name in calls}
-			await asyncio.wait_for(asyncio.gather(*list(runs.jobs.values())), 100)
+			await asyncio.wait_for(asyncio.gather(*list(runs.queue.jobs.values())), 100)
 		for name, receipt in jobs.items():
 			turn = store.snapshot(name, 'message')['turns'][0]
 			report = store.research(name, receipt.run_id)
@@ -692,8 +665,10 @@ print(wt.parse_page('<article>{name} fare</article>', 'https://example.org/{name
 				assert calls[name] == ['python', 'python', 'finish']
 	finally:
 		await runs.close()
+		runs.store.close()
 
 
+@pytest.mark.browser
 def test_a_following_lookup_saves_the_first_answer_without_a_note_turn(local_chrome, monkeypatch):
 	question = Question('What does the shuttle cost and which ID can I show? Give me a table with links.')
 	goal = Goal(objective=question.text, checks=['Fare?', 'ID?'], constraints=[], unknowns=[], plan=[])
@@ -725,9 +700,9 @@ print(p.text)"""
 			assert turn == 2
 			assert 'Mobile ID accepted' in str(messages[-1].parts)
 			# The same research agent receives the writing guidance and delivers both answers in one call.
-			assert server.BROWSER_INSTRUCTIONS in info.instructions
+			assert research_run.BROWSER_INSTRUCTIONS in info.instructions
 			finish = next(t for t in info.output_tools if t.name == 'finish')
-			assert server.ResearchAnswer.model_fields['answer'].description in str(finish.parameters_json_schema)
+			assert research_run.ResearchAnswer.model_fields['answer'].description in str(finish.parameters_json_schema)
 			rows = json.loads(messages[-1].parts[-1].content.split('\n', 1)[1])
 			assert rows[0]['state'] == 'supported' and rows[0]['supporting_read_ids'] == [1]
 			assert rows[1]['state'] == 'open' and rows[1]['read_id'] == 2
@@ -741,9 +716,9 @@ print(p.text)"""
 		turns.append(call.tool_name)
 		return ModelResponse(parts=[call])
 
-	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
 	with override_allow_model_requests(False):
-		reply = asyncio.run(server.drive(question, 3, events.append, scope_check=False))
+		reply = asyncio.run(research_run.drive(question, 3, events.append, scope_check=False))
 	assert turns == ['python', 'python', 'finish']
 	assert reply['steps'] == 3 and reply['completion'] == 'complete'
 	assert reply['answer'] == answer
@@ -751,6 +726,7 @@ print(p.text)"""
 	assert [type(e).__name__ for e in events if not isinstance(e, str)] == ['Goal', 'SourceRead', 'ResearchBatch', 'SourceRead']
 
 
+@pytest.mark.browser
 @pytest.mark.parametrize('simple', [True, False], ids=['direct-link', 'unsuitable-manual'])
 def test_browser_uses_progress_in_the_next_existing_turn(local_chrome, monkeypatch, simple):
 	question = Question('Give me the notice link.' if simple else 'Find the student manual.')
@@ -797,14 +773,15 @@ print(p.title,p.url,p.text)"""
 		return ModelResponse(parts=[action])
 
 	monkeypatch.setattr(public_search, 'search_bufs', search)
-	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
 	with override_allow_model_requests(False):
-		result = asyncio.run(server.drive(question, 6, lambda event: None, scope_check=False))
+		result = asyncio.run(research_run.drive(question, 6, lambda event: None, scope_check=False))
 	assert result['type'] == 'done' and result['answer'] == answer
 	assert result['success'] == simple and result['completion'] == ('complete' if simple else 'partial')
 	assert calls == (['python', 'finish'] if simple else ['python', 'record_research', 'search_public', 'finish'])
 
 
+@pytest.mark.browser
 @pytest.mark.parametrize('steps', [3, 5])
 def test_source_change_is_repaired_inside_the_browser_budget(local_chrome, monkeypatch, steps):
 	goal = Goal(objective='Find the deadline', checks=['Deadline?'], constraints=[], unknowns=[], plan=[])
@@ -839,9 +816,9 @@ for title, day in [('This term', '19 June'), ('Past term', '10 May')]:
 		calls.append(call.tool_name)
 		return ModelResponse(parts=[call])
 
-	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
 	with override_allow_model_requests(False):
-		reply = asyncio.run(server.drive(Question('When is the deadline?'), steps, lambda _: None, scope_check=False))
+		reply = asyncio.run(research_run.drive(Question('When is the deadline?'), steps, lambda _: None, scope_check=False))
 	assert calls == ['python', 'record_research', 'finish'] + (['finish'] if steps == 5 else []), reply
 	assert '10 May' not in reply['answer']
 	if steps == 5:
@@ -851,6 +828,7 @@ for title, day in [('This term', '19 June'), ('Past term', '10 May')]:
 		assert reply['completion'] == 'partial' and reply['evidence'][0]['issue'] == 'changed_source'
 
 
+@pytest.mark.browser
 @pytest.mark.parametrize('steps,actions', [(1, ['finish']), (3, ['finish', 'python', 'finish']), (6, ['finish', 'finish'])])
 def test_premature_delivery_can_recover_once_inside_the_budget(local_chrome, monkeypatch, steps, actions):
 	goal = Goal(objective='Find the corrected notice', checks=['Deadline?'], constraints=[], unknowns=[], plan=[])
@@ -874,9 +852,9 @@ print(p.text)"""
 		calls.append(action)
 		return ModelResponse(parts=[call])
 
-	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
 	with override_allow_model_requests(False):
-		reply = asyncio.run(server.drive(Question('When does it close?'), steps, lambda _: None, scope_check=False))
+		reply = asyncio.run(research_run.drive(Question('When does it close?'), steps, lambda _: None, scope_check=False))
 	assert calls == actions and reply['type'] == 'done', reply
 	assert 'Unsupported guess' not in str(reply)
 	if 'python' in actions:

@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import UUID
 
-from conversations import Conversations, Receipt
+from app.features.chat.conversations import Conversations, Receipt
 
 from .runner import OWNER, Settings, failure
 from .schemas import EvaluationCase, EvaluationRun

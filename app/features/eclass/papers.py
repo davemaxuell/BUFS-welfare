@@ -16,18 +16,16 @@ from unicodedata import normalize
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
 
-import sources
-import syllabus_site
-from document_reader import Document, DocumentError, Visual
-from document_reader._pptx import HIDDEN, NOTHING_ELSE, UNTITLED
-from sources import SourceError
-from student_portal.records.files import IN_PICTURE, NAME_CHARS, Text, plain, read_lines
-from student_portal.records.reasoning import Choice, infer
+from app.core.ai.private_gemini import Choice, infer
+from app.features.eclass.container.shapes import Details, Posts
+from app.tools.document_lines import IN_PICTURE, NAME_CHARS, Text, plain, read_lines
+from app.tools.public_sites import sources, syllabus
+from app.tools.public_sites.sources import SourceError
+from document_reader import HIDDEN_SLIDE, NOTHING_ELSE, UNTITLED_SLIDE, Document, DocumentError, Visual
 
 from .board import ends_early
 from .hiding import Names, hide
 from .rooms import LINE, CoursePlan, Lead, Library, Paper, Place, Row, Sheet, pieces
-from .shapes import Details, Posts
 from .words import REASONS
 
 CONTENT = 'https://commons.bufs.ac.kr/viewer/ssplayer/uniplayer_support/content.php?content_id={}'
@@ -203,13 +201,13 @@ class Papers:
 		return found
 
 	async def _plan(self, course):
-		held, address = self.stock.plans.get(course.id), syllabus_site.find(course.about.text)
+		held, address = self.stock.plans.get(course.id), syllabus.find(course.about.text)
 		if (held and not held.lost and held.address == address) or time.monotonic() > self.until:
 			return
 		plan = None
 		if address:
-			with contextlib.suppress(syllabus_site.Unreadable, SourceError):
-				plan = await syllabus_site.read(self.bridge.public, address)
+			with contextlib.suppress(syllabus.Unreadable, SourceError):
+				plan = await syllabus.read(self.bridge.public, address)
 		# A page that was not read to its end may well hold the link.
 		lost = plan is None if address else course.about.cut or not course.described
 		self.stock.plans[course.id] = CoursePlan(address, plan, lost)
@@ -427,7 +425,11 @@ class Papers:
 		groups: dict[int, list[int]] = {}
 		for i, line in enumerate(lines):
 			# What stands in for a picture, or for the title and the text of a slide without them, is no text of the file.
-			if line.above and line.text.removesuffix(HIDDEN) not in (IN_PICTURE, NOTHING_ELSE, UNTITLED.format(line.page)):
+			if line.above and line.text.removesuffix(HIDDEN_SLIDE) not in (
+				IN_PICTURE,
+				NOTHING_ELSE,
+				UNTITLED_SLIDE.format(line.page),
+			):
 				groups.setdefault(line.above[0], []).append(i)
 		leaves = []
 		for heading, group in groups.items():

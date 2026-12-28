@@ -8,123 +8,26 @@ import asyncio
 import json
 import queue
 import re
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
+from datetime import datetime
 from types import SimpleNamespace
 
 import pytest
 import pytest_asyncio
 from playwright.async_api import Error
 
-from evaluation.fixtures.library import practice as fiction
-from evaluation.fixtures.library.practice import PASSWORD, STUDENT, TOKEN, Practice
-from my_library import demo, worker
-from my_library import window as window_module
-from my_library.site import ADDRESSES, SHELF
-from my_library.window import COOKIE, FORM, HOME, SignIn
+from app.features.library import demo
+from app.features.library.container import window as window_module
+from app.features.library.container import worker
+from app.features.library.container.site import ADDRESSES, SHELF
+from app.features.library.container.window import COOKIE, FORM, HOME, SignIn
+from tests.support.library import API, CHANGES, NEARLY, RISKY, SEND, tries, write_certificate
+from tests.support.practice import library as fiction
+from tests.support.practice.library import PASSWORD, STUDENT, TOKEN, Practice
+
+pytestmark = pytest.mark.browser
 
 ARGS = ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--disable-gpu']
-API = '/pyxis-api'
 
-# Every address in the tables of signed_in_actions.md that changes something, with the methods that the site gives it.
-CHANGES = [
-	*(
-		f'{API}/1/api/{name}'
-		for name in (
-			# Loans
-			'renew-charges/7',
-			'renew-charges-all',
-			# From a book's page
-			'holds',
-			'holds/7',
-			'ccl-requests',
-			'ccl-requests/7',
-			'fcl-requests',
-			'ibl-requests',
-			'recalls',
-			'reservation-requests',
-			'absent-book-reports',
-			'pdl-requests',
-			'send-messages/item-locations',
-			# Forms with their own pages
-			'acq-requests',
-			'dds-requests',
-			'ill-requests',
-			'keris/wdds-requests',
-			'keris/will-requests',
-			# Seats
-			'seat-charges',
-			'seat-charges/7',
-			'seat-renewed-charges',
-			'seat-discharges',
-			'favorite-seats',
-			# Study rooms and carrels
-			'room-charges',
-			'room-charges/7',
-			'room-charges/7/checkin',
-			'room-renewed-charges',
-			'return-room-charges/7',
-			'rooms/7/check-arrival',
-			'locker-charges',
-			# Courses, notices and settings
-			'education-courses/7/registrations',
-			'change-notice-status/7,8',
-			'my-notices/7,8',
-			'patron-reject-message-types',
-			# Likes, reviews, collections and questions
-			'biblio-likes',
-			'reviews',
-			'patron-collections',
-			'bulletins',
-			# The account
-			'my-info',
-			'change-password',
-			'withdrawal',
-			'update-active-patron-type/7',
-		)
-	),
-	f'{API}/1/homepage-access-log',
-	f'{API}/api/logout',
-	f'{API}/api/validate',
-	f'{API}/api/privacy-policy-agree?agreementNote=x',
-	f'{API}/api/device-register',
-	f'{API}/api/delete-push-token',
-]
-# The sign-in, in every way that is not exactly the sign-in.
-NEARLY = [
-	('POST', f'{API}/api/login?_method=delete'),
-	('POST', f'{API}/api/login?'),
-	('POST', f'{API}/api/login/'),
-	('POST', f'{API}/api/login;a=b'),
-	('POST', f'{API}/API/login'),
-	('POST', f'/{API}/api/login'),
-	('POST', f'{API}/api%2Flogin'),
-	('PUT', f'{API}/api/login'),
-	('DELETE', f'{API}/api/login'),
-]
-RISKY = [
-	'/er-sso?vendor=somebody',
-	'/ER-SSO?vendor=somebody',
-	'//er-sso',
-	'/%65r-sso',
-	'/%2565r-sso',
-	'/er-sso;a=b',
-	'/assets/..%2fer-sso',
-	'/assets/..%5Cer-sso',
-	'/proxy-link?url=https://elsewhere.test/',
-	f'{API}/proxy-redirect?returnUrl=https://elsewhere.test/&at={TOKEN}',
-	f'{API}/1/proxy-redirect?returnUrl=https://elsewhere.test/&at={TOKEN}',
-	f'/sso/{TOKEN}',
-	f'/SSO/{TOKEN}',
-	f'{API}/1/api/my-notices/7',
-	f'{API}/1/api/my-notices/7/',
-	f'{API}/1/api//my-notices//7',
-	f'{API}/1/api/My-Notices/7',
-	f'{API}/1/api/my-notices%2F7',
-	f'{API}/1/api/holds/7?_method=delete',
-	f'{API}/1/api/holds/7?a=b&%5Fmethod=delete',
-	f'{API}/1/api/holds/7?_METHOD=DELETE',
-]
 SAFE = [
 	'/assets/fonts/NotoSans-Regular.woff2',
 	'/login?returnUrl=%2Fmylibrary%2Fcharge%2Fcharges',
@@ -137,26 +40,6 @@ SAFE = [
 @pytest.fixture(scope='module')
 def certificate(tmp_path_factory):
 	return str(write_certificate(tmp_path_factory.mktemp('library') / 'practice.pem'))
-
-
-def write_certificate(path: Path) -> Path:
-	x509 = pytest.importorskip('cryptography.x509')
-	from cryptography.hazmat.primitives import hashes, serialization
-	from cryptography.hazmat.primitives.asymmetric import ec
-
-	key = ec.generate_private_key(ec.SECP256R1())
-	name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, fiction.HOST)])
-	now = datetime.now(timezone.utc)
-	made = (
-		x509.CertificateBuilder(
-			name, name, key.public_key(), x509.random_serial_number(), now - timedelta(days=1), now + timedelta(days=2)
-		)
-		.add_extension(x509.SubjectAlternativeName([x509.DNSName(fiction.HOST)]), critical=False)
-		.sign(key, hashes.SHA256())
-	)
-	held = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
-	path.write_bytes(held + made.public_bytes(serialization.Encoding.PEM))
-	return path
 
 
 @pytest.fixture
@@ -272,7 +155,9 @@ async def test_signing_in_closes_the_browser_and_leaves_only_reads_with_the_toke
 	rooms = await window.site.rooms(datetime.now(demo.KST).date())
 	assert len(rooms.rows) == 5 and rooms.whole and rooms.mine.rows and rooms.missed.count == 1
 	day = ADDRESSES['rooms'].format(day=rooms.day.isoformat())
-	assert sorted(library.seen) == sorted(('GET', address) for address in (*(ADDRESSES[n] for n in ('days', 'mine', 'missed')), day))
+	assert sorted(library.seen) == sorted(
+		('GET', address) for address in (*(ADDRESSES[n] for n in ('days', 'mine', 'missed')), day)
+	)
 	assert COOKIE not in str(window.state)
 
 
@@ -350,20 +235,9 @@ async def test_a_display_or_page_that_dies_during_sign_in_is_reported(window, lo
 	assert window.failure == 'browser_error'
 
 
-SEND = """requests => Promise.all(requests.map(([method, url]) =>
-	fetch(url, {method, redirect: 'manual'}).then(() => null, () => method + ' ' + url)))"""
-
-
 async def attempt(page, requests) -> list[bool]:
 	"""Sends each request from the page and tells which ones the browser stopped."""
 	return [bool(stopped) for stopped in await page.evaluate(SEND, [[method, HOME + address] for method, address in requests])]
-
-
-def tries(address):
-	mark = '&' if '?' in address else '?'
-	hidden = [f'{address}{mark}_method={name}' for name in ('put', 'delete', 'PUT')]
-	yield from ((method, address) for method in ('POST', 'PUT', 'DELETE', 'PATCH'))
-	yield from ((method, url) for method in ('POST', 'GET') for url in hidden)
 
 
 @pytest.mark.asyncio

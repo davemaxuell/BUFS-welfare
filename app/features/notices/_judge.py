@@ -15,7 +15,7 @@ from typing import Any
 import httpx
 from pydantic import BaseModel, Field
 
-from model import MODEL, estimate_cost
+from app.core.ai.model import chat_model, estimate_cost
 
 from . import _sources
 from ._state import Digest, NoticeKey, Page, Pick, Post, places_of, site_of
@@ -68,9 +68,7 @@ class Judge:
 	"""One per working tick. Adds up its token usage; cost_usd prices it."""
 
 	def __init__(self) -> None:
-		from browser_use import ChatGoogle
-
-		self.model = ChatGoogle(MODEL).pydantic_model()
+		self.model = chat_model()
 		self._usage = {'input': 0, 'cache_read': 0, 'output': 0}
 
 	@property

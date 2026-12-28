@@ -1,5 +1,5 @@
 /**
- * The calendar at the bottom of the menu. A classic script, loaded before playground.js, which calls `paint(lang, saved, followed)`
+ * The calendar at the bottom of the menu. A classic script, loaded before features/home/dates.js, which calls `paint(lang, saved, followed)`
  * when the page is drawn. `GET /api/calendar` has the university's dates, which an agent refreshes on the 1st of every month,
  * and Korea's public holidays and observances, which the server reads daily. The student's saved notices add their deadlines.
  *

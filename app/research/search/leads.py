@@ -7,17 +7,17 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-import library_site
-import public_search
-import source_directory
-from conversations import Question
-from research_memory import PositiveID, Query
+from app.research.memory.notes import PositiveID, Query
+from app.research.question import Question
+from app.tools.public_sites import library
+
+from . import public_search, source_directory
 
 ADDRESS = re.compile(r'https?://[^\s<>"\'()\[\]{}|\\]+')
 
 
 def _offer_sources(schema: dict) -> None:
-	schema['enum'] = [*public_search.sources(), library_site.SOURCE]
+	schema['enum'] = [*public_search.sources(), library.SOURCE]
 
 
 class SearchOrder(BaseModel):
@@ -26,11 +26,11 @@ class SearchOrder(BaseModel):
 	check_id: PositiveID
 	query: Query = Field(
 		description='1 to 3 words the page itself would use, usually Korean. BUFS and its boards return only pages with every word. '
-		f'For {library_site.SOURCE}, a title, an author or a subject, in any language.'
+		f'For {library.SOURCE}, a title, an author or a subject, in any language.'
 	)
 	source: Annotated[str, Field(json_schema_extra=_offer_sources)] = Field(
 		description='BUFS searches the whole university site. Board names search one notice board. Naver searches the wider web. '
-		f'{library_site.SOURCE} searches the university library’s catalogue of books and e-books, and shows whether a copy can '
+		f'{library.SOURCE} searches the university library’s catalogue of books and e-books, and shows whether a copy can '
 		'be borrowed now and on which floor.'
 	)
 

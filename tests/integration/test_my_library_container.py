@@ -13,14 +13,16 @@ from pathlib import Path
 
 import pytest
 
-import server
-from evaluation.fixtures.library import practice as fiction
-from my_library import demo
-from my_library.bridge import LiveLibrary
-from my_library.site import ADDRESSES
-from test_answer_integration import serve_app
-from test_my_library_window import CHANGES, NEARLY, RISKY, SEND, tries, write_certificate
-from test_private_ui import assert_absent_from_disk
+from app import main
+from app.features.library import demo
+from app.features.library.bridge import LiveLibrary
+from app.features.library.container.site import ADDRESSES
+from app.features.notices import routes as notices_routes
+from tests.support.chat_page import assert_absent_from_disk, serve_app
+from tests.support.library import CHANGES, NEARLY, RISKY, SEND, tries, write_certificate
+from tests.support.practice import library as fiction
+
+pytestmark = [pytest.mark.browser, pytest.mark.docker]
 
 REPORT = '/tmp/practice.json'
 # What the practice page asks for right after it has drawn the student's name.
@@ -28,7 +30,7 @@ DRAWN = ('/greeted', '?activity=')
 SCRIPT = """
 import asyncio
 from pathlib import Path
-from my_library import window, worker
+from app.features.library.container import window, worker
 Path('/tmp/practice.pem').write_text(CERTIFICATE)
 practice = Practice('/tmp/practice.pem', ANSWERS)
 practice.second = True
@@ -87,14 +89,14 @@ def test_a_student_signs_in_and_sees_their_loans(tmp_path, monkeypatch, offline)
 		not shutil.which('docker')
 		or subprocess.run(['docker', 'image', 'inspect', LiveLibrary.image], capture_output=True, timeout=20).returncode
 	):
-		pytest.skip('Build bufs-library:2 to run this offline check.')
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+		pytest.skip(f'Build {LiveLibrary.image} to run this offline check.')
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 
 	async def driver(question, steps, emit):
 		return {'type': 'done', 'success': True, 'offer': 'library', 'portal_only': True, 'answer': 'Library.'}
 
 	factory, opened, attempts = offline
-	app = server.build_app(database=tmp_path / 'web.db', driver=driver)
+	app = main.build_app(database=tmp_path / 'web.db', driver=driver)
 	app.state.keepers, app.state.library_factory = (), factory
 	with serve_app(app) as base, sync_playwright() as pw:
 		browser = pw.chromium.launch(channel='chrome', headless=True, chromium_sandbox=True)
@@ -150,7 +152,10 @@ def test_a_student_signs_in_and_sees_their_loans(tmp_path, monkeypatch, offline)
 	reads = [
 		address
 		for method, address in report['seen']
-		if method == 'GET' and address.startswith('/pyxis-api/') and '/api/' in address and not address.endswith(DRAWN)
+		if method == 'GET'
+		and address.startswith('/pyxis-api/')
+		and '/api/' in address
+		and not address.endswith(DRAWN)
 		# The addresses that the guard check inside the window tries.
 		and address not in {risky for _, risky in NEARLY} | set(RISKY)
 	]

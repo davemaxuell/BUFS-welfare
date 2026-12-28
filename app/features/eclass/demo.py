@@ -8,8 +8,10 @@ from functools import cache
 from urllib.parse import parse_qs, urlsplit
 from xml.sax.saxutils import escape
 
-from .board import CANVAS, KST
-from .site import ADDRESSES
+from app.core.clock import KST
+from app.features.eclass.container.site import ADDRESSES
+
+from .board import CANVAS
 
 TERM = {'name': '연습 학기', 'start_at': '2026-08-31T15:00:00Z'}
 SEA, WRITING, HARBOR, SAFETY = 101, 102, 103, 201
@@ -1035,6 +1037,6 @@ async def public(url: str) -> bytes:
 	if held and address == f'{COMMONS}/index.php':
 		return held
 	# The demonstration reaches no network.
-	from sources import SourceError
+	from app.tools.public_sites.sources import SourceError
 
 	raise SourceError('http', 'not part of the demonstration')

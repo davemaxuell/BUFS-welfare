@@ -12,14 +12,14 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Literal, TypedDict
 
-from student_portal.records.reasoning import Choice
-from student_portal.records.reasoning import infer as infer_once
+from app.core.ai.private_gemini import Choice
+from app.core.ai.private_gemini import infer as infer_once
+from app.features.eclass.container.shapes import Course, Notice
 
 from .board import CANVAS, clock
 from .dates import days_of, hours_of, loose, names
 from .papers import Reader
 from .rooms import LINE, Lead, Library, Place, Row, fitted
-from .shapes import Course, Notice
 
 QUESTION_SECONDS = 110
 # How many places the first look opens, and how many places and leads a later one.

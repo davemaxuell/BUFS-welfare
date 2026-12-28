@@ -3,6 +3,8 @@
 import re
 from urllib.parse import quote
 
+from app.core.sessions.failures import FAILURES
+
 from .catalog import REPORTS
 from .view import (
 	ADDED,
@@ -19,11 +21,6 @@ from .view import (
 )
 
 NAVIGATION = ('survey', 'follow', 'back', 'look', 'use', 'reclaim')
-
-# These codes are the entire diagnostic channel. Never forward page text,
-# exception strings, identities, URLs or a browser's idea of a session ID.
-# unfinished comes from the library only: a step that the student has to finish on the library's own site.
-FAILURES = ('unconfirmed', 'signed_out', 'browser_error', 'restricted', 'unfinished')
 
 # A sign-in response may carry a fixed status only. No free text, URL, or metadata.
 STATUS = {

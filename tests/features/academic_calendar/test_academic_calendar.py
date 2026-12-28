@@ -9,10 +9,10 @@ from pydantic_ai.exceptions import UnexpectedModelBehavior
 from pydantic_ai.messages import BinaryContent, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 
-import academic_calendar
-from academic_calendar import START, Entry, SchoolYear, State, due, load, restore, update, view
-from notices import KST
-from sources import Part, Source, SourceError, SourceLink
+from app.core.clock import KST
+from app.features.academic_calendar import academic
+from app.features.academic_calendar.academic import START, Entry, SchoolYear, State, due, load, restore, update, view
+from app.tools.public_sites.sources import Part, Source, SourceError, SourceLink
 
 NOW = datetime(2026, 12, 22, 10, tzinfo=KST)
 BOARD, PICTURE = START
@@ -73,7 +73,7 @@ def pages(monkeypatch):
 				raise SourceError('http', 'the site answered 404')
 			return (shown[url],)
 
-	monkeypatch.setattr(academic_calendar, 'Library', Pages)
+	monkeypatch.setattr(academic, 'Library', Pages)
 	shown['opened'] = opened
 	return shown
 
@@ -160,9 +160,9 @@ def test_the_agent_can_search_and_open_what_it_found_and_nothing_else(tmp_path, 
 	)
 
 	async def search(query, source):
-		return 'results', [academic_calendar.public_search.Hit('학사일정 변경', notice, '')]
+		return 'results', [academic.public_search.Hit('학사일정 변경', notice, '')]
 
-	monkeypatch.setattr(academic_calendar.public_search, 'search', search)
+	monkeypatch.setattr(academic.public_search, 'search', search)
 	_, seen = run(
 		tmp_path,
 		('open_page', {'url': notice}),
@@ -208,7 +208,7 @@ def test_a_date_that_a_notice_moved_is_checked_against_that_notice_every_time(tm
 	assert load(tmp_path).years == {}
 
 	saved = State(checked_at=NOW, years={2026: SchoolYear(**year(2026, PICTURE, EXTENDED))})
-	academic_calendar._save(tmp_path, saved)
+	academic._save(tmp_path, saved)
 	_, seen = run(tmp_path, extended)
 	assert '성적 확인 ~12/23 수까지' in text(seen[0][0])
 
@@ -223,7 +223,7 @@ def test_a_date_that_a_notice_moved_is_checked_against_that_notice_every_time(tm
 def test_a_moved_date_goes_back_only_after_the_agent_was_asked_about_its_notice(tmp_path, pages):
 	pages[NOTICE] = Source(NOTICE, '성적 확인 안내', (Part('page', '본문', NOTICE, '', '성적 확인 ~12/23 수까지'),))
 	saved = State(checked_at=NOW, years={2026: SchoolYear(**year(2026, PICTURE, BREAK, EXTENDED))})
-	academic_calendar._save(tmp_path, saved)
+	academic._save(tmp_path, saved)
 	outdated = answer(year(2026, PICTURE, GRADES), gone=['2026-12-14'])  # as the yearly calendar still says
 	_, seen = run(tmp_path, outdated, answer(year(2026, PICTURE, EXTENDED, BREAK)))
 	assert f'which follows the notice {NOTICE}' in text(seen[1][-1])
@@ -313,7 +313,7 @@ def test_a_restart_during_an_update_waits_before_paying_again(tmp_path, pages):
 
 def test_a_failed_update_does_not_undo_one_made_by_hand(tmp_path, pages):
 	def meanwhile(messages, info):
-		academic_calendar._save(tmp_path, State(checked_at=NOW, years={2026: SchoolYear(**year(2026, PICTURE, SESSION))}))
+		academic._save(tmp_path, State(checked_at=NOW, years={2026: SchoolYear(**year(2026, PICTURE, SESSION))}))
 		raise RuntimeError('Gemini is down')
 
 	with pytest.raises(RuntimeError):
@@ -358,17 +358,15 @@ def test_the_keeper_updates_once_and_survives_a_failure(tmp_path, monkeypatch):
 		calls.append(home)
 		if len(calls) == 1:
 			raise RuntimeError('BUFS is down')
-		academic_calendar._save(
-			home, State(checked_at=datetime.now(KST), years={2026: SchoolYear(**year(2026, PICTURE, SESSION))})
-		)
+		academic._save(home, State(checked_at=datetime.now(KST), years={2026: SchoolYear(**year(2026, PICTURE, SESSION))}))
 
 	async def nap(seconds):
 		naps.append(seconds)
 		if len(naps) == 4:
 			raise asyncio.CancelledError
 
-	monkeypatch.setattr(academic_calendar, 'update', failing)
-	monkeypatch.setattr(academic_calendar.asyncio, 'sleep', nap)
+	monkeypatch.setattr(academic, 'update', failing)
+	monkeypatch.setattr(academic.asyncio, 'sleep', nap)
 	with pytest.raises(asyncio.CancelledError):
-		asyncio.run(academic_calendar.keep(tmp_path))
+		asyncio.run(academic.keep(tmp_path))
 	assert calls == [tmp_path, tmp_path] and naps == [600] * 4

@@ -1,15 +1,15 @@
 /*
- * The design system. The shapes follow Linear (docs/grounding/linear-look.md):
+ * The design system. The shapes follow Linear:
  * flat surfaces told apart by hairlines, not shadows; tight type at weights 510
  * and 590; small corners; quick, quiet motion. The colours are BUFS's, made
  * pastel for a page students read at length: a cream canvas warmed by the gold,
  * white cards, warm charcoal text from the logo's grey, the student's words on
- * pale gold, and BUFS gold itself for the one action (docs/grounding/bufs-brand.md).
+ * pale gold, and BUFS gold itself for the one action.
  * The pilot opens in light mode on every device. Students may explicitly
  * choose a dark reading surface. Both use the original BUFS mark.
  *
  * Every rule below takes its colour, space, type size, corner and timing from
- * these tokens. test/web/tokens.test.ts checks the contrast of every pairing.
+ * these tokens.
  */
 :root {
   /* colour */
@@ -524,8 +524,8 @@ html:has(#recent-drawer[open]) { overflow: hidden; }
 #recent-drawer #recent-list a { padding-block: var(--s-2); }
 #recent-drawer .recent-text { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
-/* app.js moves the navigation out of the drawer only when there is space
- * for both it and the optional notices column. */
+/* The navigation stands beside the chat only when there is space for both it and the
+ * optional notices column. */
 @media screen {
   body:has(.chat-layout > .recent) { --history-width: 1120px; }
   body:has(.chat-layout > .recent):has(.notice-panel:not([hidden])) { --history-width: 1440px; }
@@ -840,7 +840,7 @@ main:not([data-task=""]) .dock:not([hidden]):has(.wait:not([hidden])) ~ .status 
   .wait-card::before { content: ""; position: absolute; inset: 0 auto auto 0; width: 32%; height: 2px; background: var(--accent); animation: sweep 1.8s var(--ease) infinite; }
   main[data-task=""] > .dock { animation-delay: 120ms; }
   .status { animation: surface var(--regular) var(--ease-enter) backwards; }
-  /* The notices panel slides in from its side while what it moves aside glides over to make room (app.js, makeRoom). */
+  /* The notices panel slides in from its side. */
   .notice-panel { animation: drop var(--enter) var(--ease-enter) 60ms backwards; }
   @media (min-width: 960px) { .notice-panel { animation-name: from-side; } }
   #recent-drawer[open] { animation: drawer-in var(--regular) var(--ease-enter); }

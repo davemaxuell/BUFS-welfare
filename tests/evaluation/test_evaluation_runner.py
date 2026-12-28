@@ -5,7 +5,8 @@ from uuid import uuid4
 
 import pytest
 
-from conversations import Conversations
+from app.core.database import connect
+from app.features.chat.conversations import Conversations
 from evaluation.loader import load_cases
 from evaluation.runner import OWNER, Settings, run_turn
 
@@ -35,7 +36,7 @@ def test_all_student_turns_use_real_history_and_isolated_ids(tmp_path):
 		)
 
 	async def run():
-		with closing(Conversations(tmp_path / 'test.sqlite')) as chat:
+		with closing(Conversations(connect(tmp_path / 'test.sqlite'))) as chat:
 			for case in load_cases():
 				parent = None
 				history = []
@@ -62,7 +63,7 @@ def test_failure_and_transport_retry_do_not_repeat_a_call(tmp_path):
 		calls.append((name, kwargs['question'].language, kwargs['simulate_empty']))
 		raise RuntimeError('sensitive provider text')
 
-	with closing(Conversations(tmp_path / 'test.sqlite')) as chat:
+	with closing(Conversations(connect(tmp_path / 'test.sqlite'))) as chat:
 		config = CONFIG.model_copy(update={'mixed_language': 'en'})
 		receipt = chat.submit(OWNER, 'message', None, case.student_message(1), config.steps)
 		result = asyncio.run(run_turn(chat, receipt, case, 1, config, fail))

@@ -7,8 +7,9 @@ import statistics
 import time
 from pathlib import Path
 
-from evaluation.portal_gemini import EvaluationStopped, evaluator, spending_options
-from student_portal.timetable import seoul_now
+from app.core.clock import seoul_now
+
+from .portal_gemini import EvaluationStopped, evaluator, spending_options
 
 
 async def evaluate(model, split: str) -> dict:
@@ -54,7 +55,7 @@ async def evaluate(model, split: str) -> dict:
 
 
 if __name__ == '__main__':
-	parser = argparse.ArgumentParser(description=__doc__)
+	parser = argparse.ArgumentParser(prog='python -m evaluation.timetable', description=__doc__)
 	parser.add_argument('--split', choices=('development', 'holdout', 'all'), default='all')
 	parser.add_argument('--output', type=Path)
 	spending_options(parser)

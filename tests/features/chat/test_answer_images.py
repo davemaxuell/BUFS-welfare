@@ -10,7 +10,7 @@ from io import BytesIO
 from uuid import uuid4
 
 import pytest
-from browser_use import Tools
+from browser_use import ChatGoogle, Tools
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolReturnPart
@@ -18,21 +18,23 @@ from pydantic_ai.models import override_allow_model_requests
 from pydantic_ai.models.function import FunctionModel
 from starlette.testclient import TestClient
 
-import answer_images
-import conversations
-import server
-import vision_reader
-from answer_images import AnswerImages, ImageChoice
-from conversations import Conversations, NotFound
-from goals import Goal
-from reader_events import ReaderLog
-from research_memory import ResearchMemory, SourceRead
-from research_progress import ResearchAnswer
-from runs import Runs
-from test_answer_integration import local_chat, submit, wait_for
-from test_reader_integration import local_chrome, plain_action  # noqa: F401
-from test_vision_reader import Gemini, block, encode, page, poster
-from test_web_tools import chrome  # noqa: F401
+from app import main
+from app.core.database import connect
+from app.features.chat import conversations
+from app.features.chat.conversations import Conversations, NotFound
+from app.features.chat.runs import Runs
+from app.features.notices import routes as notices_routes
+from app.research import run as research_run
+from app.research.agents.goals import Goal
+from app.research.agents.progress import ResearchAnswer
+from app.research.evidence import answer_images
+from app.research.evidence.answer_images import AnswerImages, ImageChoice
+from app.research.evidence.reader_log import ReaderLog
+from app.research.memory.notes import ResearchMemory, SourceRead
+from app.tools import vision_reader
+from tests.support.browser_agent import plain_action  # noqa: F401
+from tests.support.chat_page import local_chat, submit, wait_for
+from tests.support.pictures import Gemini, block, encode, page, poster
 
 SOURCE = 'https://www.bufs.ac.kr/poster.png'
 SCHEDULE = 'https://www.bufs.ac.kr/schedule.pdf'
@@ -196,7 +198,7 @@ def test_store_eviction_restart_stop_and_write_failure(tmp_path, monkeypatch):
 	images = AnswerImages()
 	result = example(images, fixture_assets())
 	monkeypatch.setattr(conversations, 'IMAGE_STORE_BYTES', sum(len(i.preview) + len(i.full) for i in images.selected))
-	with closing(Conversations(db)) as store:
+	with closing(Conversations(connect(db))) as store:
 
 		def start(name):
 			receipt = store.submit('owner', name, None, 'test', 10)
@@ -221,7 +223,7 @@ def test_store_eviction_restart_stop_and_write_failure(tmp_path, monkeypatch):
 
 		monkeypatch.setattr(store, '_save_images', fail)
 		assert store.finish(start('four'), result, images.selected)
-	with closing(Conversations(db)) as store:
+	with closing(Conversations(connect(db))) as store:
 		assert store.image('owner', two, 1, preview=False) == images.selected[0].full
 		assert store.db.execute('SELECT COUNT(*) FROM answer_images').fetchone()[0] == 2
 		assert store.snapshot('owner', 'four')['turns'][0]['result']['answer'] == TEXT
@@ -246,7 +248,7 @@ async def scripted(question, steps, emit):
 
 
 def test_http_metadata_only_and_private_image_routes(tmp_path):
-	app = server.build_app(database=tmp_path / 'test.db', driver=scripted)
+	app = main.build_app(database=tmp_path / 'test.db', driver=scripted)
 	app.state.keepers = ()
 	with TestClient(app, base_url='http://localhost') as client:
 		client.get('/')
@@ -267,6 +269,7 @@ def test_http_metadata_only_and_private_image_routes(tmp_path):
 		assert client.get(url + '?size=preview').status_code == 404
 
 
+@pytest.mark.browser
 def test_real_browser_agent_chooses_a_pair_in_one_answer(local_chrome, monkeypatch, tmp_path):  # noqa: F811
 	"""Actual worker, reader, vision tool, finish schema and chat persistence. No external service or model."""
 	goal = Goal(objective='Exchange details', checks=['Program and schedule?'], constraints=[], unknowns=[], plan=[])
@@ -308,28 +311,29 @@ print('FILES'+json.dumps(files)+'END')"""
 		reply = dict(answer=TEXT, evidence=evidence, images=choices(6, 4))
 		return ModelResponse(parts=[ToolCallPart('finish', dict(result=reply, success=True))])
 
-	agent = server.Agent
+	agent = research_run.Agent
 
 	def track_workspace(**kwargs):
 		workspace.append(kwargs['workspace'])
 		return agent(**kwargs)
 
-	monkeypatch.setattr(server, 'Agent', track_workspace)
-	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
+	monkeypatch.setattr(research_run, 'Agent', track_workspace)
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda self: FunctionModel(respond))
 	db = tmp_path / 'program.db'
 
 	async def run():
-		runs = Runs(Conversations(db), partial(server.drive, scope_check=False))
+		runs = Runs(Conversations(connect(db)), partial(research_run.drive, scope_check=False))
 		receipt = runs.submit('student', 'message', None, 'Tell me about exchange.', 6)
 		try:
-			await asyncio.wait_for(runs.jobs[receipt.run_id], timeout=120)
+			await asyncio.wait_for(runs.queue.jobs[receipt.run_id], timeout=120)
 			return receipt.run_id
 		finally:
 			await runs.close()
+			runs.store.close()
 
 	with override_allow_model_requests(False):
 		run_id = asyncio.run(run())
-	with closing(Conversations(db)) as store:
+	with closing(Conversations(connect(db))) as store:
 		turn = store.snapshot('student', 'message')['turns'][0]
 		assert turn['result'].get('answer') == TEXT, (turn['result'], turn['steps'][-3:])
 		assert len(workspace) == 1 and not workspace[0].exists()
@@ -340,9 +344,10 @@ print('FILES'+json.dumps(files)+'END')"""
 		assert store.image('student', run_id, 1, preview=False).startswith(b'\xff\xd8')
 
 
+@pytest.mark.browser
 def test_gallery_live_reopen_navigation_and_missing_preview(chrome, tmp_path, monkeypatch):  # noqa: F811
 	tab, _ = chrome
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	ready = """document.querySelectorAll('.visual-open img').length===2 &&
 		[...document.querySelectorAll('.visual-open img')].every(img=>img.naturalWidth>0) &&
 		!document.querySelector('.answer[aria-busy]')"""

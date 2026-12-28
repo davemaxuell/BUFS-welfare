@@ -1,0 +1,224 @@
+"""Builds the web app from its features and starts it. This is the only place where all of them meet.
+
+`uv run python -m app.main --help` lists the options.
+"""
+
+import argparse
+import asyncio
+import contextlib
+import logging
+import mimetypes
+import os
+import webbrowser
+from functools import partial
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import uvicorn
+from starlette.applications import Starlette
+from starlette.exceptions import HTTPException
+from starlette.middleware import Middleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.routing import Mount, Route, WebSocketRoute
+
+from app import config
+from app.core.browser.viewer import private_display, viewer_page
+from app.core.database import connect
+from app.core.queue import validate_capacity
+from app.core.sessions import api as private_api
+from app.core.web_policy import FreshStatic, error_response, index
+from app.features.academic_calendar import academic, holidays
+from app.features.academic_calendar.routes import calendar
+from app.features.chat.conversations import Conversations, NotFound
+from app.features.chat.routes import (
+	answer_image,
+	delete_conversation,
+	delete_conversations,
+	edit_conversation,
+	events,
+	recent,
+	research,
+	snapshot,
+	stop,
+	submit,
+)
+from app.features.chat.runs import DEFAULT_QUEUE_SIZE, DEFAULT_WORKERS, Driver, Runs
+from app.features.eclass import commands as eclass_commands
+from app.features.eclass.bridge import DemoEclass, LiveEclass
+from app.features.library import commands as library_commands
+from app.features.library.bridge import DemoLibrary, LiveLibrary
+from app.features.notices import Matcher
+from app.features.notices import background as notice_background
+from app.features.notices import keep as keep_notices
+from app.features.notices.routes import fitting_notices, notices
+from app.features.profile.routes import change_profile, read_profile
+from app.features.profile.store import Profiles
+from app.features.student_portal import commands as portal_commands
+from app.features.student_portal.bridge import LivePortalBridge, PortalBridge
+from app.features.student_portal.routes import private_files
+from app.features.timetable import commands as timetable_commands
+from app.features.timetable.language import GeminiInterpreter, Interpreter
+from app.research.limits import RunLimits
+from app.research.run import drive
+
+PRIVATE_COMMANDS = private_api.Commands(
+	private_api.COMMANDS,
+	timetable_commands.COMMANDS,
+	portal_commands.COMMANDS,
+	eclass_commands.COMMANDS,
+	library_commands.COMMANDS,
+)
+
+
+def build_app(
+	*,
+	public_origin: str | None = None,
+	portal_demo: bool = False,
+	database: Path = config.DATA / 'conversations.sqlite3',
+	driver: Driver | None = None,
+	private_interpreter: Interpreter | None = None,
+	scope_check: bool = True,
+	limits: RunLimits = RunLimits(),
+	workers: int = DEFAULT_WORKERS,
+	queue_size: int = DEFAULT_QUEUE_SIZE,
+) -> Starlette:
+	validate_capacity(workers, queue_size)
+	hosts = ['127.0.0.1', 'localhost']
+	if public_origin is not None:
+		site = urlsplit(public_origin)
+		if (
+			site.scheme != 'https'
+			or not site.hostname
+			or site.username is not None
+			or site.password is not None
+			or any(c not in 'abcdefghijklmnopqrstuvwxyz0123456789.-' for c in site.hostname)
+			or (not site.port and ':' in site.netloc)
+			or public_origin != f'https://{site.netloc}'
+		):
+			raise ValueError('Use an exact HTTPS origin, for example https://assistant.example.edu')
+		hosts = [site.hostname]
+		public_origin = f'https://{site.hostname}' + (f':{site.port}' if site.port not in (None, 443) else '')
+	# Windows takes these from the registry, where .js and .css are often text/plain, which a browser will not run or apply.
+	mimetypes.add_type('text/css', '.css')
+	mimetypes.add_type('text/javascript', '.js')
+	mimetypes.add_type('image/svg+xml', '.svg')
+	app = Starlette(
+		routes=[
+			Route('/', index),
+			Route('/t/{message_id:uuid}', index),
+			Route('/api/messages', submit, methods=['POST']),
+			Route('/api/portal', private_api.private_chat, methods=['POST']),
+			Route('/portal/sign-in', viewer_page),
+			WebSocketRoute('/api/portal/display', private_display),
+			WebSocketRoute('/api/portal/files', private_files),
+			Route('/api/messages/{message_id:uuid}', snapshot),
+			Route('/api/conversations', recent),
+			Route('/api/conversations', delete_conversations, methods=['DELETE']),
+			Route('/api/conversations/{conversation_id:uuid}', edit_conversation, methods=['PATCH']),
+			Route('/api/conversations/{conversation_id:uuid}', delete_conversation, methods=['DELETE']),
+			Route('/api/runs/{run_id:uuid}/research', research),
+			Route('/api/runs/{run_id:uuid}/images/{slot:int}', answer_image),
+			Route('/api/runs/{run_id:uuid}/events', events),
+			Route('/api/runs/{run_id:uuid}/stop', stop, methods=['POST']),
+			Route('/api/notices', notices),
+			Route('/api/notices/mine', fitting_notices),
+			Route('/api/calendar', calendar),
+			Route('/api/profile', read_profile),
+			Route('/api/profile', change_profile, methods=['PATCH']),
+			Mount('/static', FreshStatic(directory=config.FRONTEND)),
+		],
+		middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=hosts, www_redirect=False)],
+		exception_handlers={NotFound: error_response, HTTPException: error_response},
+		lifespan=lifespan,
+	)
+	# The client cannot switch transports. Only a server-side test option enables fixtures.
+	app.state.portal_factory = PortalBridge if portal_demo else LivePortalBridge
+	app.state.eclass_factory = DemoEclass if portal_demo else LiveEclass
+	app.state.library_factory = DemoLibrary if portal_demo else LiveLibrary
+	app.state.private_commands = PRIVATE_COMMANDS
+	app.state.public_origin = public_origin
+	app.state.database = database
+	app.state.private_interpreter = GeminiInterpreter() if private_interpreter is None else private_interpreter
+	app.state.driver = driver if driver is not None else partial(drive, scope_check=scope_check, limits=limits)
+	app.state.workers = workers
+	app.state.queue_size = queue_size
+	# The first two make paid requests and all three use the network, so tests put () here.
+	app.state.keepers = (keep_notices, academic.keep, holidays.keep)
+	app.state.notice_background = notice_background
+	app.state.matcher = Matcher()
+	return app
+
+
+@contextlib.asynccontextmanager
+async def lifespan(app: Starlette):
+	with contextlib.closing(connect(app.state.database)) as db:
+		app.state.profiles = Profiles(db)
+		app.state.runs = Runs(Conversations(db), app.state.driver, workers=app.state.workers, queue_size=app.state.queue_size)
+		for name in ('notices', 'calendar'):
+			log = logging.getLogger(name)
+			log.setLevel(logging.INFO)
+			if not log.handlers:
+				handler = logging.StreamHandler()
+				handler.setFormatter(logging.Formatter('%(asctime)s %(name)s: %(message)s', '%H:%M'))
+				log.addHandler(handler)
+		tasks = [asyncio.create_task(keep()) for keep in app.state.keepers]
+		try:
+			async with private_api.lifespan(app):
+				yield
+		finally:
+			for task in tasks:
+				task.cancel()
+			await asyncio.gather(*tasks, return_exceptions=True)
+			await app.state.runs.close()
+
+
+class DevelopmentServer(uvicorn.Server):
+	"""Open the web UI once the development listener is ready."""
+
+	async def startup(self, sockets=None):
+		await super().startup(sockets=sockets)
+		if self.started:
+			port = self.servers[0].sockets[0].getsockname()[1]
+			webbrowser.open(f'http://127.0.0.1:{port}/')
+
+
+def main():
+	parser = argparse.ArgumentParser(prog='python -m app.main', description='BUFS Student Assistant web server')
+	parser.add_argument('--port', type=int, default=os.getenv('PORT', '7861'))
+	parser.add_argument('--public-origin', default=os.getenv('BUFS_PUBLIC_ORIGIN'), help='External HTTPS origin behind a proxy.')
+	parser.add_argument(
+		'--portal-demo',
+		action='store_true',
+		default=os.getenv('BUFS_PORTAL_DEMO') == '1',
+		help='Offer the fictional student portal for web handoff testing. Gemini requests still use paid tokens.',
+	)
+	parser.add_argument('--open', action='store_true', help='Open the development site in your default browser.')
+	parser.add_argument('--no-scope-check', action='store_true', help='Local development: request only the research goal.')
+	parser.add_argument(
+		'--max-seconds', type=float, default=RunLimits().max_seconds, help='Active seconds per message (default 210).'
+	)
+	parser.add_argument('--max-tokens', type=int, help='Input plus output threshold per message.')
+	parser.add_argument('--max-usd', type=float, help='Estimated USD threshold per message, checked between model requests.')
+	parser.add_argument('--workers', type=int, default=DEFAULT_WORKERS, help='Concurrent chat browser slots in this process.')
+	parser.add_argument('--queue-size', type=int, default=DEFAULT_QUEUE_SIZE, help='Maximum waiting messages.')
+	args = parser.parse_args()
+	try:
+		limits = RunLimits(max_seconds=args.max_seconds, max_tokens=args.max_tokens, max_usd=args.max_usd)
+		app = build_app(
+			public_origin=args.public_origin,
+			portal_demo=args.portal_demo,
+			scope_check=not args.no_scope_check,
+			limits=limits,
+			workers=args.workers,
+			queue_size=args.queue_size,
+		)
+	except ValueError as error:
+		parser.error(str(error))
+	if args.open and not args.public_origin:
+		DevelopmentServer(uvicorn.Config(app, host='127.0.0.1', port=args.port, access_log=False)).run()
+	else:
+		uvicorn.run(app, host='0.0.0.0' if args.public_origin else '127.0.0.1', port=args.port, access_log=False)
+
+
+if __name__ == '__main__':
+	main()

@@ -1,12 +1,12 @@
 """The university's academic dates in the side menu, kept by a Gemini agent.
 
-	import academic_calendar
-	academic_calendar.view()          # what GET /api/calendar returns; reads one file
-	await academic_calendar.update()  # reads the official pages now and saves what they say
-	await academic_calendar.keep()    # updates on the 1st of every month, forever (the server's lifespan)
-	academic_calendar.restore(name)   # goes back to a calendar kept from before an update
+	from app.features.academic_calendar import academic
+	academic.view()          # what GET /api/calendar returns; reads one file
+	await academic.update()  # reads the official pages now and saves what they say
+	await academic.keep()    # updates on the 1st of every month, forever (the server's lifespan)
+	academic.restore(name)   # goes back to a calendar kept from before an update
 
-By hand, from playground/: `uv run --project ../browser-use python academic_calendar.py` updates now. It makes paid requests.
+By hand: `uv run python -m app.features.academic_calendar.academic` updates now. It makes paid requests.
 The same command followed by `previous-2027-01-01.json` goes back to the calendar from before the update of that day, for free.
 
 There is no timetable to miss. An update is due when none has succeeded since the 1st of this month, so a server that was
@@ -31,14 +31,15 @@ from pydantic_ai.messages import BinaryContent, UserContent
 from pydantic_ai.models import Model
 from pydantic_ai.usage import UsageLimits
 
-import public_search
-from model import MODEL, estimate_cost
-from notices import KST
-from sources import Library, SourceError
+from app import config
+from app.core.ai.model import chat_model, estimate_cost
+from app.core.clock import KST
+from app.research.search import public_search
+from app.tools.public_sites.sources import Library, SourceError
 
 logger = logging.getLogger('calendar')
 
-HOME = Path(os.environ.get('CALENDAR_HOME') or Path(__file__).resolve().parent / 'data' / 'calendar')
+HOME = Path(config.env('CALENDAR_HOME') or config.DATA / 'calendar')
 START = (  # where the agent begins; it searches for what these pages lack
 	'https://www.bufs.ac.kr/bbs/board.php?bo_table=gjb_schedule',  # always forwards to the newest calendar
 	'https://www.bufs.ac.kr/bbs/board.php?bo_table=china_board&wr_id=1402',  # school year 2026, as a picture
@@ -247,9 +248,7 @@ def lost(timeline: Timeline, saved: dict[int, SchoolYear]) -> dict[str, bool]:
 
 async def _read(state: State, now: datetime, model: Model | None) -> tuple[Timeline, float]:
 	if model is None:
-		from browser_use import ChatGoogle
-
-		model = ChatGoogle(MODEL).pydantic_model()
+		model = chat_model()
 	running = school_year(now)
 	current = {number: year for number, year in state.years.items() if number >= running}
 	library = Library()

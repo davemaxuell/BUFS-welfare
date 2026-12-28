@@ -10,43 +10,21 @@ from uuid import UUID, uuid4
 
 from pydantic import UUID4, Field, StringConstraints, model_validator
 
-from ..access import Input
-from ..sessions import Conflict, Expired
-from .boundary import FAILURES, excerpts, valid_menu, valid_rows
-from .bridge import PrivateBrowser
-from .catalog import FORMS, REPORTS, Access, describe, guides, public_question
-from .examples import SAMPLES
-from .overview import Tour, about
-from .reasoning import (
-	PURPOSE,
-	REPLY,
-	Purpose,
-	Reply,
-	Row,
-	Talk,
-	analyze,
-	choose_menu,
-	infer,
-	inquiry,
-	laid_out,
-	select,
-	understand,
-)
-from .research import (
-	FORM_LIMITS,
-	MAX_ENTRIES,
-	MAX_EVIDENCE,
-	MAX_REPORTS,
-	MESSAGE,
-	Given,
-	Investigation,
-	Limits,
-	Option,
-	wording,
-)
-from .view import MAX_LONG, MAX_OPTIONS, PART_LINES, mask, withhold
+from app.core.ai.private_gemini import infer
+from app.core.sessions.connections import Conflict, Expired, PortalFailure
+from app.core.sessions.failures import FAILURES
+from app.core.sessions.visit import SIGN_IN_SECONDS, close_window
+from app.core.sessions.wire import Input
+from app.features.student_portal.container.boundary import excerpts, valid_menu, valid_rows
+from app.features.student_portal.container.catalog import FORMS, REPORTS, Access, describe, guides, public_question
+from app.features.student_portal.container.view import MAX_LONG, MAX_OPTIONS, PART_LINES, mask, withhold
+from app.features.student_portal.demo.examples import SAMPLES
 
-SIGN_IN_SECONDS = 300
+from .bridge import PrivateBrowser
+from .overview import Tour, about
+from .reasoning import PURPOSE, REPLY, Purpose, Reply, Row, Talk, analyze, choose_menu, inquiry, laid_out, select, understand
+from .research import FORM_LIMITS, MAX_ENTRIES, MAX_EVIDENCE, MAX_REPORTS, MESSAGE, Given, Investigation, Limits, Option, wording
+
 MAX_SHARED = 2600
 MAX_MEANT = 600
 MAX_ASKED = 500
@@ -69,23 +47,13 @@ ASKABLE = (
 	'ended',
 	'overview',
 )
-# The student has a page of the portal to themselves here, a filled-in form or another one.
-THEIRS = ('submit', 'page')
+
 # From here the page in question can be opened for the student, who looks at it themselves.
 SHOWN_FROM = ('consent', 'answered', 'missing', 'blocked', 'manual')
 # A new message belongs to what was asked before it.
 FOLLOWED = ('consent', 'answered', 'missing', 'blocked', 'choose', 'submit', 'ended', 'overview', 'page')
 # Other BUFS sites with a sign-in and a card of their own.
 ELSEWHERE = {'Eclass': 'eclass', 'Library': 'library', 'StudyRooms': 'study_rooms'}
-
-
-class PortalFailure(Expired):
-	"""An invalidated private connection with a safe, fixed reason."""
-
-	def __init__(self, code):
-		self.code = code if code in FAILURES else 'expired'
-		super().__init__(self.code)
-
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_SHARED)]
 Said = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_REPLY)]
@@ -1057,8 +1025,3 @@ class Records:
 			self.alternate = ''
 			return self.view('review')
 		raise Conflict
-
-
-async def close_window(bridge):
-	with contextlib.suppress(Exception):
-		await bridge.close()

@@ -1,39 +1,14 @@
 import json
-from pathlib import Path
 
 import pytest
 
-import evaluate
+from evaluation import cli
 from evaluation.batch import Budget, stop_reason
+from evaluation.loader import RECORDINGS
 from evaluation.metrics import summarize
 from evaluation.reports import load_reports
-from evaluation.schemas import EvaluationReview, EvaluationRun
-
-
-def run_record(name, *, completion='complete', result=None, **fields):
-	return EvaluationRun.model_validate(
-		dict(
-			build='first',
-			case=name,
-			question='Student question',
-			model='offline',
-			run_id=name,
-			step_limit=5,
-			timeout_seconds=110,
-			result=result
-			or dict(
-				type='done',
-				status='completed',
-				answer='Reply',
-				completion=completion,
-				success=completion == 'complete',
-				seconds=2,
-				tokens=dict(input=200, cache_read=120, output=30),
-				cost_usd=0.02,
-			),
-			**fields,
-		)
-	)
+from evaluation.schemas import EvaluationReview
+from tests.support.evaluation import run_record
 
 
 def test_quality_is_reviewed_independently_and_missing_usage_is_visible():
@@ -103,7 +78,7 @@ def test_offline_replay_and_review_binding(tmp_path, capsys):
 	(folder / 'reviews').mkdir()
 	file = folder / 'reviews' / 'one.json'
 	file.write_text(EvaluationReview(run_id='a', outcome='pass', note='Checked').model_dump_json(), encoding='utf8')
-	evaluate.main(['replay', 'demo', '--output', str(tmp_path)])
+	cli.main(['replay', 'demo', '--output', str(tmp_path)])
 	assert json.loads(capsys.readouterr().out)['reviews'] == {'pass': 1}
 	file.write_text(EvaluationReview(run_id='nonexistent', outcome='pass', note='Checked').model_dump_json(), encoding='utf8')
 	with pytest.raises(ValueError, match='Unknown or duplicate'):
@@ -111,7 +86,7 @@ def test_offline_replay_and_review_binding(tmp_path, capsys):
 
 
 def test_recovery_archive_totals_match_original_without_a_model_call():
-	path = Path(__file__).resolve().parents[1] / 'output' / 'recovery-evaluation.json'
+	path = RECORDINGS / 'output/recovery-evaluation.json'
 	if not path.is_file():
 		pytest.skip('Recorded recovery archive unavailable')
 	original = json.loads(path.read_text(encoding='utf8'))['summary']

@@ -9,12 +9,12 @@ import pytest
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-import server
-import test_web_tools
-from test_answer_integration import serve_app, submit, wait_for
-from test_private_ui import click, visible
+from app import main
+from app.features.notices import routes as notices_routes
+from tests.support.chat_page import click, serve_app, submit, visible, wait_for
 
-chrome = test_web_tools.chrome
+pytestmark = pytest.mark.browser
+
 KST = timezone(timedelta(hours=9))
 QUESTION = {'ko': '내가 빌린 책 언제까지야?', 'en': 'When are my library books due?'}
 CHARGES = 'https://library.bufs.ac.kr/mylibrary/charge/charges'
@@ -145,7 +145,7 @@ class Library:
 @pytest.fixture
 def card(chrome, tmp_path, monkeypatch):
 	"""Asks on the chat page and stops where the card asks for consent."""
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 
 	offer = ['library']
 
@@ -154,7 +154,7 @@ def card(chrome, tmp_path, monkeypatch):
 
 	tab, _ = chrome
 	library = Library()
-	app = server.build_app(database=tmp_path / 'web.db', driver=driver, portal_demo=True)
+	app = main.build_app(database=tmp_path / 'web.db', driver=driver, portal_demo=True)
 	app.state.keepers = ()
 
 	async def scripted(request):
@@ -215,14 +215,24 @@ def loans(tab):
 	[
 		(
 			'ko',
-			['비밀번호는 저장하지 않고 AI에게도 보내지 않아요', '연장이나 예약은 대신 하지 않아요', 'AI에게 보내지 않아요', '닫으면 모두 잊어요'],
+			[
+				'비밀번호는 저장하지 않고 AI에게도 보내지 않아요',
+				'연장이나 예약은 대신 하지 않아요',
+				'AI에게 보내지 않아요',
+				'닫으면 모두 잊어요',
+			],
 			'도서관 로그인',
 			'빌린 책 3권 중 1권이 3일 늦었어요.',
 			'도서관에서 다시 확인',
 		),
 		(
 			'en',
-			['password is never saved or sent to the AI', 'don’t extend or reserve', 'sent to the AI', 'forgotten when you close'],
+			[
+				'password is never saved or sent to the AI',
+				'don’t extend or reserve',
+				'sent to the AI',
+				'forgotten when you close',
+			],
 			'Sign in to the library',
 			'1 of your 3 books is 3 days late.',
 			'Check the library',
@@ -264,13 +274,17 @@ def test_each_loan_says_its_date_its_state_and_whether_it_can_be_extended(card):
 	sign_in(tab)
 	none = {'facts': None, 'fixed': None, 'link': None}
 	assert loans(tab) == [
-		none | {'title': '늦은 책', 'left': '3일 늦음', 'icon': '#i-warning', 'due': f'반납일 {written(-3, "ko")}'}
+		none
+		| {'title': '늦은 책', 'left': '3일 늦음', 'icon': '#i-warning', 'due': f'반납일 {written(-3, "ko")}'}
 		| {'fixed': '연장할 수 없어요 (늦은 책)'},
-		none | {'title': '오늘 낼 책', 'left': '오늘까지', 'icon': '#i-warning', 'due': f'반납일 {written(0, "ko")}', 'link': CHARGES},
-		none | {'title': '내일 낼 책', 'left': '1일 남음', 'icon': '#i-calendar', 'due': f'반납일 {written(1, "ko")}'}
+		none
+		| {'title': '오늘 낼 책', 'left': '오늘까지', 'icon': '#i-warning', 'due': f'반납일 {written(0, "ko")}', 'link': CHARGES},
+		none
+		| {'title': '내일 낼 책', 'left': '1일 남음', 'icon': '#i-calendar', 'due': f'반납일 {written(1, "ko")}'}
 		| {'facts': '연장 1회 함 · 예약한 사람 2명', 'fixed': '연장할 수 없어요 (이미 연장함, 예약 있음)'},
 		# Nothing shows why this one is fixed, so no reason is made up.
-		none | {'title': '여유 있는 책', 'left': '9일 남음', 'icon': '#i-calendar', 'due': f'반납일 {written(9, "ko")}'}
+		none
+		| {'title': '여유 있는 책', 'left': '9일 남음', 'icon': '#i-calendar', 'due': f'반납일 {written(9, "ko")}'}
 		| {'fixed': '연장할 수 없어요'},
 		none | {'title': '모르는 책', 'left': None, 'icon': None, 'due': None},
 	]
@@ -286,7 +300,10 @@ def test_reservations_and_restrictions_are_listed_and_every_link_opens_the_libra
 	assert '연체' in text(tab, '#lib-blocks') and f'{written(-3, "ko")} – {written(6, "ko")}' in text(tab, '#lib-blocks')
 	assert text(tab, '.lib-quiet') is None
 	links = tab.js('[...document.querySelectorAll("#portal-session a")].map(a => [a.href, a.target, a.rel])')
-	assert {tuple(link) for link in links} == {(CHARGES, '_blank', 'noopener noreferrer'), (HOLDS, '_blank', 'noopener noreferrer')}
+	assert {tuple(link) for link in links} == {
+		(CHARGES, '_blank', 'noopener noreferrer'),
+		(HOLDS, '_blank', 'noopener noreferrer'),
+	}
 	assert tab.js('document.querySelector("#lib-holds a").href') == HOLDS
 	assert tab.js('document.querySelector("#lib-loans a").href') == CHARGES
 
@@ -444,7 +461,10 @@ def test_the_list_stays_still_while_it_is_checked_again(card):
 	click(tab, '#library-refresh')
 	wait_for(tab, '!!document.querySelector(".library-head .record-busy")')
 	# Long enough for the progress line to be asked for, which must not take the list away.
-	wait_for(tab, f'performance.getEntriesByType("resource").filter(e => e.name.endsWith("/api/portal")).length >= {len(library.asked)}')
+	wait_for(
+		tab,
+		f'performance.getEntriesByType("resource").filter(e => e.name.endsWith("/api/portal")).length >= {len(library.asked)}',
+	)
 	tab.js('new Promise(done => setTimeout(done, 900))')
 	assert 'progress' in library.asked
 	assert abs(tab.js(top) - before) < 1
@@ -456,7 +476,9 @@ def test_the_list_stays_still_while_it_is_checked_again(card):
 def test_the_home_screen_can_suggest_a_library_question(card):
 	tab, _ = card()
 	tab.goto(tab.js('location.origin') + '/', '!!document.querySelector("#ask-text")')
-	found = tab.js('EXAMPLES.myLibrary.ko.label + "|" + EXAMPLES.myLibrary.icon + "|" + !!document.getElementById(EXAMPLES.myLibrary.icon)')
+	found = tab.js(
+		'EXAMPLES.myLibrary.ko.label + "|" + EXAMPLES.myLibrary.icon + "|" + !!document.getElementById(EXAMPLES.myLibrary.icon)'
+	)
 	assert found == '빌린 책 반납일|i-site-library|true'
 
 
@@ -581,7 +603,9 @@ def test_people_and_length_narrow_what_was_read_without_a_request(card):
 
 
 def test_when_nothing_fits_the_nearest_thing_that_would_is_offered(card):
-	tab, library = rooms_card(card, rooms={0: study([room(2, ('14:00', '15:30'))]), 1: study([room(2, ('10:00', '13:00'))], day=1)})
+	tab, library = rooms_card(
+		card, rooms={0: study([room(2, ('14:00', '15:30'))]), 1: study([room(2, ('10:00', '13:00'))], day=1)}
+	)
 	click(tab, '.lib-hours [data-hours="3"]')
 	assert headline_of(tab).endswith('방이 없어요.')
 	assert text(tab, '.lib-instead') == '1시간으로 보기'

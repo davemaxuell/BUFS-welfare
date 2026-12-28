@@ -14,8 +14,8 @@ from pydantic import (
 	model_validator,
 )
 
-from goals import Goal, GoalFailure, Reason
-from research_memory import Coverage, Note, PositiveID, SearchAttempt, SourceRead, Verdict
+from app.research.agents.goals import Goal, GoalFailure, Reason
+from app.research.memory.notes import Coverage, Note, PositiveID, SearchAttempt, SourceRead, Verdict
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 StudentText = Annotated[Text, Field(max_length=4000)]

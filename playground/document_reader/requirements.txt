@@ -1,4 +1,0 @@
-# Standalone reader pins. The playground uses browser-use/pyproject.toml and uv.lock.
-# Node dependencies are in node/package.json.
-openpyxl==3.1.5
-pypdfium2==5.15.0

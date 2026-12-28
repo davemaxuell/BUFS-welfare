@@ -1,6 +1,6 @@
 # Fixtures
 
-Ten small files that `test_document_reader.py` reads. The tests generate every other input (scanned and text PDFs, workbooks, ZIPs, a ZIP bomb, truncated copies, a password-protected PDF) so no binary edge case is committed.
+Ten small files that `tests/tools/test_document_reader.py` reads. The tests generate every other input (scanned and text PDFs, workbooks, ZIPs, a ZIP bomb, truncated copies, a password-protected PDF) so no binary edge case is committed.
 
 ## Real BUFS attachments
 
@@ -30,4 +30,4 @@ kordoc 4.25.106 (MIT) reads these files at test time. It is not part of the fixt
 
 ## Not committed
 
-HWP files with a password, a distribution (배포용) document and an HWP 3 file were read once from probe samples whose provenance is unrecorded. They are not committed. The `encrypted` mapping for them is tested on hand-written kordoc JSON in `test_document_reader.py`.
+HWP files with a password, a distribution (배포용) document and an HWP 3 file were read once from probe samples whose provenance is unrecorded. They are not committed. The `encrypted` mapping for them is tested on hand-written kordoc JSON in the same test file.

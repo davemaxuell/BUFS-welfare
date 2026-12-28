@@ -7,11 +7,12 @@ import time
 from pathlib import Path
 from uuid import uuid4
 
-from evaluation.portal_gemini import EvaluationStopped, evaluator, spending_options
-from student_portal.records.examples import SAMPLES
-from student_portal.records.reasoning import numbers
-from student_portal.records.workflow import Command, Records
-from student_portal.timetable import seoul_now
+from app.core.clock import seoul_now
+from app.core.figures import numbers
+from app.features.student_portal.demo.examples import SAMPLES
+from app.features.student_portal.workflow import Command, Records
+
+from .portal_gemini import EvaluationStopped, evaluator, spending_options
 
 
 async def evaluate(model, split='development'):
@@ -85,7 +86,7 @@ async def evaluate(model, split='development'):
 
 
 if __name__ == '__main__':
-	parser = argparse.ArgumentParser(description=__doc__)
+	parser = argparse.ArgumentParser(prog='python -m evaluation.records', description=__doc__)
 	parser.add_argument('--split', choices=('development', 'holdout'), default='development')
 	parser.add_argument('--output', type=Path)
 	spending_options(parser)

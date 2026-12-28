@@ -6,8 +6,9 @@ from datetime import datetime, timezone
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from conversations import Conversations, Language, Receipt
-from research_memory import PositiveID
+from app.features.chat.conversations import Conversations, Receipt
+from app.research.memory.notes import PositiveID
+from app.research.question import Language
 
 from .schemas import EvaluationCase, EvaluationRun, Text
 

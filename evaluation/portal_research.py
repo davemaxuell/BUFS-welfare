@@ -8,11 +8,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 
-from evaluation.portal_gemini import EvaluationStopped, MeteredGemini, evaluator, spending_options
-from student_portal.records.reasoning import numbers
-from student_portal.records.simulation import FictionalPortal
-from student_portal.records.workflow import Command, Records
-from student_portal.timetable import seoul_now
+from app.core.clock import seoul_now
+from app.core.figures import numbers
+from app.features.student_portal.demo.simulation import FictionalPortal
+from app.features.student_portal.workflow import Command, Records
+
+from .portal_gemini import EvaluationStopped, MeteredGemini, evaluator, spending_options
 
 
 @dataclass(frozen=True)
@@ -133,7 +134,7 @@ async def evaluate(model):
 
 
 if __name__ == '__main__':
-	parser = argparse.ArgumentParser(description=__doc__)
+	parser = argparse.ArgumentParser(prog='python -m evaluation.portal_research', description=__doc__)
 	parser.add_argument('--output', type=Path)
 	spending_options(parser)
 	args = parser.parse_args()

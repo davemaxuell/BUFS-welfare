@@ -6,10 +6,13 @@ from uuid import uuid4
 import pytest
 from pydantic_ai.models import override_allow_model_requests
 
-import server
-from conversations import Conversations, Question
-from goals import Goal, browser_task
-from test_goals import SHUTTLE, approved, fake_browser, reply
+from app.core.database import connect
+from app.features.chat.conversations import Conversations
+from app.research import run as research_run
+from app.research.agents.goals import Goal, browser_task
+from app.research.agents.scope_replies import PRIVATE_OFFERS
+from app.research.question import Question
+from tests.support.research import SHUTTLE, approved, fake_browser, reply
 
 
 @pytest.mark.asyncio
@@ -26,7 +29,7 @@ async def test_existing_single_goal_call_can_invite_a_student_without_reading_re
 	browser = fake_browser(monkeypatch, respond, allow_chrome=mode != 'only')
 	question = Question('Original question', 'ko' if scope else 'en', history=[{'role': 'user', 'text': 'Earlier question'}])
 	with override_allow_model_requests(False):
-		result = await server.drive(question, 3, lambda _: None, scope_check=scope)
+		result = await research_run.drive(question, 3, lambda _: None, scope_check=scope)
 	assert len(requests) == 1
 	assert result.get('offer') == ('student_records' if mode else None)
 	assert 'My BUFS' not in result['answer']
@@ -52,7 +55,7 @@ async def test_a_goal_about_ones_own_classes_opens_the_eclass_card(monkeypatch, 
 
 	fake_browser(monkeypatch, respond, allow_chrome=False)
 	with override_allow_model_requests(False):
-		result = await server.drive(Question('What is due?', language), 3, lambda _: None, scope_check=False)
+		result = await research_run.drive(Question('What is due?', language), 3, lambda _: None, scope_check=False)
 	assert (result['offer'], result['portal_only']) == ('eclass', True)
 	assert said in result['answer']
 
@@ -68,9 +71,9 @@ async def test_the_portal_is_offered_only_when_the_web_left_something_open(monke
 
 	browser = fake_browser(monkeypatch, respond)
 	if not found:
-		monkeypatch.setattr(server.ResearchAnswer, 'delivery', partly(server.ResearchAnswer.delivery))
+		monkeypatch.setattr(research_run.ResearchAnswer, 'delivery', partly(research_run.ResearchAnswer.delivery))
 	with override_allow_model_requests(False):
-		result = await server.drive(Question('How do I register for courses?'), 3, lambda _: None)
+		result = await research_run.drive(Question('How do I register for courses?'), 3, lambda _: None)
 	assert len(browser) == 1 and 'portal_may_help' not in browser[0]['task']
 	assert result['completion'] == ('complete' if found else 'partial')
 	assert result.get('offer') == ('portal_guide' if helps and not found else None)
@@ -87,9 +90,9 @@ async def test_an_answer_about_applying_offers_to_do_the_form_together(monkeypat
 
 	browser = fake_browser(monkeypatch, respond)
 	if not found:
-		monkeypatch.setattr(server.ResearchAnswer, 'delivery', partly(server.ResearchAnswer.delivery))
+		monkeypatch.setattr(research_run.ResearchAnswer, 'delivery', partly(research_run.ResearchAnswer.delivery))
 	with override_allow_model_requests(False):
-		result = await server.drive(Question('How do I take a leave of absence?'), 3, lambda _: None)
+		result = await research_run.drive(Question('How do I take a leave of absence?'), 3, lambda _: None)
 	assert result['offer'] == 'portal_form' and 'Previous answer.' in result['answer']
 	assert len(browser) == 1 and 'form_may_help' not in browser[0]['task']
 
@@ -99,7 +102,7 @@ def partly(delivery):
 
 
 def test_an_answer_with_a_portal_offer_stays_in_the_conversation(tmp_path):
-	store = Conversations(tmp_path / 'messages.db')
+	store = Conversations(connect(tmp_path / 'messages.db'))
 	try:
 		first = store.submit('owner', str(uuid4()), None, 'How do I register for courses?', 2)
 		done = {'type': 'done', 'offer': 'portal_guide', 'completion': 'partial', 'decision': 'answer', 'answer': 'In February.'}
@@ -110,9 +113,9 @@ def test_an_answer_with_a_portal_offer_stays_in_the_conversation(tmp_path):
 		store.close()
 
 
-@pytest.mark.parametrize('offer', ['my_bufs', 'eclass'])
+@pytest.mark.parametrize('offer', sorted(PRIVATE_OFFERS))
 def test_offer_turn_is_saved_but_original_does_not_reenter_model_history(tmp_path, offer):
-	store = Conversations(tmp_path / 'messages.db')
+	store = Conversations(connect(tmp_path / 'messages.db'))
 	try:
 		first = store.submit('owner', str(uuid4()), None, 'Only in saved public chat', 2)
 		store.finish(first.run_id, {'type': 'done', 'offer': offer, 'decision': 'answer', 'answer': 'Open My BUFS.'})
@@ -127,7 +130,7 @@ def test_offer_turn_is_saved_but_original_does_not_reenter_model_history(tmp_pat
 
 @pytest.mark.parametrize('completed', [True, False])
 def test_followup_can_reuse_the_public_objective_of_a_mixed_request(tmp_path, completed):
-	store = Conversations(tmp_path / 'mixed.db')
+	store = Conversations(connect(tmp_path / 'mixed.db'))
 	try:
 		first = store.submit('owner', str(uuid4()), None, 'First my timetable, then the shuttle', 2)
 		store.save_goal(first.run_id, json.dumps({**SHUTTLE.model_dump(), 'timetable': 'also'}))

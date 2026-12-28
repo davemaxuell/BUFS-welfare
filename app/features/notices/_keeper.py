@@ -26,25 +26,12 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app.core.clock import KST
+
 from . import _sources
 from ._judge import Judge, JudgeDown, NoVerdict
 from ._sources import BOARDS, Board, Unreadable, Web, web
-from ._state import (
-	GONE,
-	HOME,
-	KST,
-	LOOKBACK,
-	RUN_LIMIT,
-	Lead,
-	Pick,
-	Post,
-	State,
-	StateUnreadable,
-	Writer,
-	backoff,
-	load,
-	writing,
-)
+from ._state import GONE, HOME, LOOKBACK, RUN_LIMIT, Lead, Pick, Post, State, StateUnreadable, Writer, backoff, load, writing
 
 logger = logging.getLogger('notices')
 

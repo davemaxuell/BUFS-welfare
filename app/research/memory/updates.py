@@ -9,7 +9,7 @@ from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models import ModelRequestParameters
 from pydantic_ai.tools import ToolDefinition
 
-from research_memory import Note, PositiveID, ResearchBatch, ResearchMemory, Verdict
+from .notes import Note, PositiveID, ResearchBatch, ResearchMemory, Verdict
 
 
 class CheckUpdate(BaseModel):

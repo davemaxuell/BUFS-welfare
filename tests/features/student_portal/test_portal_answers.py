@@ -4,15 +4,12 @@ from datetime import datetime
 
 import pytest
 
-import test_private_api
-from student_portal.records import reasoning
-from student_portal.records.handbook import BOOK
-from student_portal.records.reasoning import Reading, Row, Talk, Working, analyze, grounded
-from student_portal.records.view import NOT_FOUND, cells_under
-from student_portal.timetable import KST
-from test_portal_research import ANSWER, MISSING, STOP, Planner, ScriptedBrowser, control, link, page, press, start
-
-client = test_private_api.client
+from app.core.clock import KST
+from app.features.student_portal import reasoning
+from app.features.student_portal.container.handbook import BOOK
+from app.features.student_portal.container.view import NOT_FOUND, cells_under
+from app.features.student_portal.reasoning import Reading, Row, Talk, Working, analyze, grounded
+from tests.support.portal import ANSWER, MISSING, STOP, Planner, ScriptedBrowser, control, link, page, press, start
 
 NAMES = '과목명 | 이수구분 | 학점 | 성적'
 GRADES = ['과목명 영어회화 · 이수구분 전공필수 · 학점 3 · 성적 A+', '과목명 국제통상론 · 학점 3 · 성적 B0']

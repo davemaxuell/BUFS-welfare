@@ -18,13 +18,15 @@ if __name__ == '__main__':
 from browser_use import Agent, Browser
 from pydantic_ai.messages import ModelResponse, ToolCallPart
 
-import public_search
-import server
-from conversations import Question
-from goals import GOAL_INSTRUCTIONS, GOAL_ONLY_INSTRUCTIONS, Goal
-from research_memory import Note, ResearchBatch, ResearchMemory, SearchAttempt, SourceRead
-from research_team import LEAD_INSTRUCTIONS, READER_INSTRUCTIONS, SCOUT_INSTRUCTIONS
-from resources import RunLimits
+from app.core.ai import model as ai_model
+from app.research import limits as research_limits
+from app.research import run as research_run
+from app.research.agents.goals import GOAL_INSTRUCTIONS, GOAL_ONLY_INSTRUCTIONS, Goal
+from app.research.agents.team import LEAD_INSTRUCTIONS, READER_INSTRUCTIONS, SCOUT_INSTRUCTIONS
+from app.research.limits import RunLimits
+from app.research.memory.notes import Note, ResearchBatch, ResearchMemory, SearchAttempt, SourceRead
+from app.research.question import Question
+from app.research.search import public_search
 
 CASES = {
 	'winter': Question(
@@ -98,13 +100,13 @@ async def evaluate(
 ) -> dict:
 	question = question or CASES[name]
 	limit = steps if steps is not None else (4 if name == 'dorm' else 5)
-	if not 1 <= limit <= server.STEPS_LIMIT:
-		raise ValueError(f'Steps must be between 1 and {server.STEPS_LIMIT}.')
+	if not 1 <= limit <= research_limits.STEPS_LIMIT:
+		raise ValueError(f'Steps must be between 1 and {research_limits.STEPS_LIMIT}.')
 	if timeout <= 0:
 		raise ValueError('Timeout must be positive.')
 	report: dict = {
 		'case': name,
-		'model': server.MODEL,
+		'model': ai_model.MODEL,
 		'question': question.text,
 		'step_limit': limit,
 		'timeout_seconds': timeout,
@@ -191,9 +193,9 @@ async def evaluate(
 	# The team refuses private addresses, and the search experiments below change only the browser agent's instructions.
 	alone = campus or focused or simulate_empty or (simulate_empty is None and name == 'empty')
 	with (
-		patch.object(server, 'Browser', headless),
-		patch.object(server, 'Agent', instrument),
-		patch.object(server, '_research', server._browse if alone else server._research),
+		patch.object(research_run, 'Browser', headless),
+		patch.object(research_run, 'Agent', instrument),
+		patch.object(research_run, '_research', research_run._browse if alone else research_run._research),
 	):
 		if record:
 			report['prompts'] = {
@@ -205,7 +207,7 @@ async def evaluate(
 			# The driver ends the turn at its own deadline, shared by intake, research and delivery. This is the backstop.
 			async with asyncio.timeout(timeout + 5):
 				limits = RunLimits(max_seconds=timeout)  # as in chat, so the team knows when to stop and reply
-				result = await server.drive(question, limit, capture, scope_check=False, limits=limits)
+				result = await research_run.drive(question, limit, capture, scope_check=False, limits=limits)
 		except Exception as error:
 			if not record:
 				raise
@@ -231,15 +233,15 @@ async def evaluate(
 
 
 if __name__ == '__main__':
-	parser = argparse.ArgumentParser(description=__doc__)
+	parser = argparse.ArgumentParser(prog='python -m evaluation.search', description=__doc__)
 	parser.add_argument('--live', choices=CASES, help='Run one case. This consumes Gemini tokens.')
 	parser.add_argument('--steps', type=int, help='Override the evaluation step cap for a comparison run.')
 	parser.add_argument('--timeout', type=int, default=110, help='Browser time limit in seconds (default 110).')
 	parser.add_argument('--focused', action='store_true', help='Try the one-route instruction in this evaluation only.')
 	args = parser.parse_args()
 	if args.live:
-		if args.steps is not None and not 1 <= args.steps <= server.STEPS_LIMIT:
-			parser.error(f'--steps must be between 1 and {server.STEPS_LIMIT}')
+		if args.steps is not None and not 1 <= args.steps <= research_limits.STEPS_LIMIT:
+			parser.error(f'--steps must be between 1 and {research_limits.STEPS_LIMIT}')
 		if args.timeout <= 0:
 			parser.error('--timeout must be positive')
 		run = evaluate(args.live, focused=args.focused, steps=args.steps, timeout=args.timeout)

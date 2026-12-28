@@ -1,5 +1,5 @@
 /*
- * What the playground adds to app.css, which is BUFS's stylesheet unchanged.
+ * What the student's page adds to app.css, the general styles that came first.
  * Everything here uses app.css's tokens.
  */
 
@@ -202,7 +202,7 @@ html:has(main:not([data-task=""]) .dock > .wait:not([hidden])) { scroll-padding-
 .run-note { margin: 0 0 var(--s-1); white-space: pre-wrap; }
 .run-stats { margin: var(--s-3) 0 0; padding-top: var(--s-3); color: var(--ink-2); font-size: var(--t-small); letter-spacing: 0; }
 
-/* The campus scenes (static/art, inlined in the hero): playground.js shows one per visit. Two scenes add a colour of their own. */
+/* The campus scenes (docs/assets/art, inlined in the hero): features/home/home.js shows one per visit. Two scenes add a colour of their own. */
 svg.campus[hidden] { display: none; }
 .campus { --blossom: #f6cbd4; --clay: #d8937b; }
 :root[data-theme="dark"] .campus { --blossom: #c4939d; --clay: #9e6352; }
@@ -311,7 +311,7 @@ svg.campus[hidden] { display: none; }
  * The official sites are one row of icons. Each name shows centred above its icon on keyboard focus, and on hover
  * only where the device really hovers. A phone turns a tap into a hover that outlasts the tap, which would leave the
  * name stuck over the page. The label exists only while shown, so a hidden one never widens the page. Under a mouse
- * or keyboard focus the icons magnify. playground.js (magnifySites) sets each link's --zoom, which widens its slot and
+ * or keyboard focus the icons magnify. components/gestures.js (magnifySites) sets each link's --zoom, which widens its slot and
  * grows its icon inside the row's height.
  */
 .home-sites .sites, .dock .sites { --site: 40px; flex-wrap: nowrap; justify-content: center; gap: var(--s-1); line-height: 1; }
@@ -351,7 +351,7 @@ svg.campus[hidden] { display: none; }
 
 /*
  * Sending motion: a crisp tactile press on the Send button while its arrow lifts cleanly inside the pill;
- * the prompt bubble and composer travel on GPU-composited transforms (playground.js, flySent), and a landed
+ * the prompt bubble and composer travel on GPU-composited transforms (features/chat/send.js, flySent), and a landed
  * bubble catches a gentle one-shot highlight. Fallback arrivals and the answer card glide smoothly into place.
  */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
@@ -600,7 +600,7 @@ main:not([data-task=""]) .ask-notices[data-empty] { margin-top: 0; }
 @media (hover: hover) { .turn-notice:hover { color: var(--ink); } }
 
 /* On a wide screen the notices are a tray docked to the left edge, from under the bar to the bottom, and the chat keeps its reading width in the space right of it.
- * Folding swaps the grid column once and animates the panel with GPU transform while playground.js FLIP-glides `main`, avoiding per-frame grid reflow. */
+ * Folding swaps the grid column once and animates the panel with GPU transform while components/render.js FLIP-glides `main`, avoiding per-frame grid reflow. */
 @media (min-width: 960px) {
   .chat-layout:has(.notice-panel:not([hidden])) {
     --menu: clamp(300px, 25vw, 380px);
@@ -736,7 +736,7 @@ h2.todo::before { box-shadow: none; }
   .answer, .sheet, .posts { border: 0; }
 }
 
-/* With a mouse or touchpad the recent chats bounce at their ends themselves (playground.js, bounceAtEnds), so the browser's
+/* With a mouse or touchpad the recent chats bounce at their ends themselves (components/gestures.js, bounceAtEnds), so the browser's
    own overscroll stays out of the way, and a menu list keeps its wheel steps to itself. That list has a layer of its own,
    so moving it paints nothing again. The conversation and the notices do not bounce at all, at the user's request. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
@@ -745,7 +745,7 @@ h2.todo::before { box-shadow: none; }
 }
 
 /* ── Audience and settings ──
-   The page is the student's unless <html data-mode="developer"> is set (playground.js, paintFrame), so a missing or
+   The page is the student's unless <html data-mode="developer"> is set (components/render.js, paintFrame), so a missing or
    unknown mode is the student page. In a turn's feed students see answers, update notes and the portal. Anything
    else added there later is process and stays hidden without being listed. Outside the feed the process nodes are named.
    Put [data-dev] on anything else a student should not see. */
@@ -872,7 +872,7 @@ html:has(.profile[open]) { overflow: hidden; }
 /* 16px keeps iPhones from zooming in on focus. */
 .profile input { width: 100%; min-width: 0; height: 44px; padding: 0 var(--s-3); border: 1px solid var(--field-line); border-radius: var(--r-m); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
 .profile input:focus { border-color: var(--focus); }
-/* One choice of a few: a single dark pick that glides to the choice (playground.js, slidePick, says where it is). */
+/* One choice of a few: a single dark pick that glides to the choice (features/profile/profile.js, slidePick, says where it is). */
 .profile-chips { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 1px; border: 1px solid var(--field-line); border-radius: var(--r-m); background: var(--surface); }
 .profile-years { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .profile .profile-chips button { height: auto; min-width: 0; min-height: 40px; padding: 2px var(--s-1); border: 0; border-radius: var(--r-s); background: none; box-shadow: none; color: var(--ink); font-size: var(--t-regular); }
@@ -889,7 +889,7 @@ html:has(.profile[open]) { overflow: hidden; }
 @media (hover: hover) { .profile-many button[aria-pressed="true"]:hover:not(:disabled) { background: var(--ink); } }
 .profile textarea { box-sizing: border-box; display: block; width: 100%; min-height: 68px; padding: 10px var(--s-3); border: 1px solid var(--field-line); border-radius: var(--r-m); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.45; resize: none; field-sizing: content; }
 .profile textarea:focus { border-color: var(--focus); }
-/* Asked only of an international student (playground.js sets inert). Folded, it gives back the gap above it too. */
+/* Asked only of an international student (features/profile/profile.js sets inert). Folded, it gives back the gap above it too. */
 .profile-nationality { grid-column: 1 / -1; display: grid; grid-template-rows: 1fr; min-width: 0; }
 .profile-nationality[inert] > * { overflow: hidden; } /* only while folded, or it would cut off the list */
 .profile-nationality[inert] { grid-template-rows: 0fr; margin-top: calc(-1 * var(--s-4)); opacity: 0; visibility: hidden; }
@@ -904,7 +904,7 @@ html:has(.profile[open]) { overflow: hidden; }
   .profile-years { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .hero .intro { overflow-wrap: anywhere; }
-/* A chat's menu is a native popover that opens beside the row's ⋯ button (playground.js, openMenu sets where). */
+/* A chat's menu is a native popover that opens beside the row's ⋯ button (features/chat/recent-chats.js, openMenu sets where). */
 .recent-menu { position: fixed; inset: auto; margin: 0; width: max-content; min-width: 184px; max-width: calc(100vw - 16px); height: auto; padding: var(--s-1); border: 0; border-radius: var(--r-l); background: var(--panel); color: var(--ink); box-shadow: var(--menu-shadow); }
 .recent-menu button { display: flex; align-items: center; justify-content: flex-start; gap: var(--s-3); width: 100%; min-height: var(--control); padding: 0 var(--s-3); border: 0; border-radius: var(--r-m); background: none; box-shadow: none; color: var(--ink); font-size: var(--t-regular); text-align: start; }
 .recent-menu .icon { width: 17px; height: 17px; }

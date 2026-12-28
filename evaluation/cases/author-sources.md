@@ -10,7 +10,7 @@ Adapted from audit case A01, where the old service volunteered a 19-credit cap a
 
 A cart reserves no seat; the student must press 신청 during actual registration (2026-2 guide, registration procedures 1 and 6). 2023-and-later cohort: standard cap 18; ordinary scholarship consideration needs 12 earned credits (9 for seniors). 2027-1 schedule (marked 예정): 예비수강신청 (cart) 2027-01-27 to 02-02, 수강신청 2027-02-15 to 02-18.
 
-- https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1123 (2026-2 academic guide attachment, registration 1 and 6; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1123 (2026-2 academic guide attachment, registration 1 and 6; BUFS student audit, checked 2026-11-30)
 - https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1176 (notice image, section 3 수강신청 일정; notice image read 2026-12-20)
 
 ## ac-02
@@ -43,7 +43,7 @@ Adapted from audit case A13 (Korean original).
 
 Register or change the English name in the integrated information system. For a legal change, submit the academic-record amendment form and an original resident-registration extract (주민등록초본) to 학사지원팀 in person or by registered mail.
 
-- https://www.bufs.ac.kr/bbs/board.php?bo_table=university_rules&sca=%ED%95%99%EC%A0%81 (학적부 기재 변경, 개인정보의 정정 items 1-2; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://www.bufs.ac.kr/bbs/board.php?bo_table=university_rules&sca=%ED%95%99%EC%A0%81 (학적부 기재 변경, 개인정보의 정정 items 1-2; BUFS student audit, checked 2026-11-30)
 
 ## ac-06
 
@@ -51,7 +51,7 @@ Adapted from audit case D01, which the old service answered wrongly.
 
 Standard maximum 18 for the 2023 cohort. The Fall 2026 guide allows one extra credit for social service or service learning only, not an ordinary elective.
 
-- https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1123 (academic guide p.4, section 6 (2); BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1123 (academic guide p.4, section 6 (2); BUFS student audit, checked 2026-11-30)
 
 ## sc-01
 
@@ -85,7 +85,7 @@ Adapted from audit case D04 (Korean original).
 
 The 2026-2 registration FAQ gives one-sixth of tuition for up to three credits. In 2026-2, bills were issued after the correction period, from 10:00 on 2026-09-08.
 
-- https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1123 (registration FAQ p.4, extra-semester question; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1123 (registration FAQ p.4, extra-semester question; BUFS student audit, checked 2026-11-30)
 
 ## sc-05
 
@@ -109,8 +109,8 @@ Adapted from audit case C30.
 
 For 제1외성생활관: weekends and holidays still need an application; cancel by 22:30 on the application day; nights away do not reduce or refund fees.
 
-- https://www.bufs.ac.kr/bbs/board.php?bo_table=klce_board2&wr_id=15 (on-campus residence 15, paragraphs 1, 5 and 6; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
-- https://dorm.bufs.ac.kr/40/401 (first residence rules 18; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://www.bufs.ac.kr/bbs/board.php?bo_table=klce_board2&wr_id=15 (on-campus residence 15, paragraphs 1, 5 and 6; BUFS student audit, checked 2026-11-30)
+- https://dorm.bufs.ac.kr/40/401 (first residence rules 18; BUFS student audit, checked 2026-11-30)
 
 ## dc-02
 
@@ -118,7 +118,7 @@ Adapted from audit case C29.
 
 제1외성생활관 unmanned parcel locker on floor 1 of C2; open with the code sent to the resident's phone; after 48 hours 1,000원 per day up to 2,000원.
 
-- https://dorm.bufs.ac.kr/20/2040.do (무인택배기, location and items 1-2; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://dorm.bufs.ac.kr/20/2040.do (무인택배기, location and items 1-2; BUFS student audit, checked 2026-11-30)
 
 ## dc-03
 
@@ -142,7 +142,7 @@ Adapted from audit case C01, where the old service sent the student to Internati
 
 장애학생지원센터 lists enlarged-print papers, a scribe or an oral exam after consultation with the professor, and priority seating in classrooms and reading rooms.
 
-- https://www.bufs.ac.kr/bbs/board.php?bo_table=gkrtod_introduce&sca=%EA%B5%90%EC%9C%A1%EB%B3%B5%EC%A7%80%EC%A7%80%EC%9B%90+%EC%95%88%EB%82%B4 (교육복지지원 안내 2 다, items 2-3; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://www.bufs.ac.kr/bbs/board.php?bo_table=gkrtod_introduce&sca=%EA%B5%90%EC%9C%A1%EB%B3%B5%EC%A7%80%EC%A7%80%EC%9B%90+%EC%95%88%EB%82%B4 (교육복지지원 안내 2 다, items 2-3; BUFS student audit, checked 2026-11-30)
 
 ## dc-06
 
@@ -150,7 +150,7 @@ Adapted from audit case C05.
 
 학생상담센터 individual counseling: apply online or in person; usually one 50-minute session a week with a professional; in person or by Zoom.
 
-- https://www.bufs.ac.kr/bbs/board.php?bo_table=scc_info&sca=%EA%B0%9C%EC%9D%B8%EC%83%81%EB%8B%B4 (개인상담 이용안내; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://www.bufs.ac.kr/bbs/board.php?bo_table=scc_info&sca=%EA%B0%9C%EC%9D%B8%EC%83%81%EB%8B%B4 (개인상담 이용안내; BUFS student audit, checked 2026-11-30)
 
 ## tr-01
 
@@ -158,15 +158,15 @@ Adapted from audit case C14 (Chinese original).
 
 Routes 29, 51 and 80 stop at BUFS/순복음금정교회, about 12 minutes on foot; routes 49 and 131 stop at 남산동 럭키아파트, about 17 minutes.
 
-- https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide (버스 rows; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide (버스 rows; BUFS student audit, checked 2026-11-30)
 
 ## tr-02
 
-Adapted from audit case C13, where the old service confirmed the ID part from a passage that did not cover it. It is also the example question in design/architecture.md.
+Adapted from audit case C13, where the old service confirmed the ID part from a passage that did not cover it. It is also the example question in the build history (docs/archive/build-history.md).
 
 Free on regular-semester weekdays with the mobile student ID; fares apply on Saturdays, Sundays, public holidays and the summer and winter breaks.
 
-- https://oiaglobal.bufs.ac.kr/facilities (Transportation / Shuttle Bus, fare and ID paragraphs; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://oiaglobal.bufs.ac.kr/facilities (Transportation / Shuttle Bus, fare and ID paragraphs; BUFS student audit, checked 2026-11-30)
 
 ## tr-03
 
@@ -198,7 +198,7 @@ Adapted from audit case I33.
 
 Allowed with a passport while the ARC is pending; after issuance the account must be reopened, with a stated 6,000원 fee; the guide describes a reservation at the start of semester.
 
-- https://oiaglobal.bufs.ac.kr/bank (Required Documents note and Notes; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://oiaglobal.bufs.ac.kr/bank (Required Documents note and Notes; BUFS student audit, checked 2026-11-30)
 
 ## in-02
 
@@ -206,7 +206,7 @@ Adapted from audit case I10.
 
 Two semesters need 16,000,000원 (8,000,000원 per semester). Exchange tuition is paid at the home university.
 
-- https://oiaglobal.bufs.ac.kr/exchange_program (program description and document table item 3; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://oiaglobal.bufs.ac.kr/exchange_program (program description and document table item 3; BUFS student audit, checked 2026-11-30)
 
 ## in-03
 
@@ -214,7 +214,7 @@ Adapted from audit case I40.
 
 Residents of Dormitory 1 must buy meal vouchers; vouchers are valid during semesters; choosing semester-plus-vacation housing does not extend them. During this winter break only one cafeteria runs at lunch (see dc-04).
 
-- https://oiaglobal.bufs.ac.kr/oncampus (On-campus housing, meal-voucher note; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://oiaglobal.bufs.ac.kr/oncampus (On-campus housing, meal-voucher note; BUFS student audit, checked 2026-11-30)
 
 ## in-04
 
@@ -222,7 +222,7 @@ Adapted from audit case I08, where the old service missed the remaining-semester
 
 SAP: one completed semester before departure meets the transfer student's condition; the program also requires at least one semester remaining after the host credits and enrolled status during the program, so graduating straight after it fails.
 
-- https://oiaglobal.bufs.ac.kr/sap (1. 지원자격, items 가-다; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://oiaglobal.bufs.ac.kr/sap (1. 지원자격, items 가-다; BUFS student audit, checked 2026-11-30)
 
 ## in-05
 
@@ -230,7 +230,7 @@ Adapted from audit case I19, moved from 30 November to 20 December.
 
 Round 2 ran 2026-11-23 to 2026-12-04 17:00 KST, so it is closed on 2026-12-20. The author did not check for a later round.
 
-- https://oiaglobal.bufs.ac.kr/notice/382 (second application round; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://oiaglobal.bufs.ac.kr/notice/382 (second application round; BUFS student audit, checked 2026-11-30)
 
 ## in-06
 
@@ -238,7 +238,7 @@ Adapted from audit case C34 (turn 1); turn 2 is new.
 
 iPhone: open attend.bufs.ac.kr/app in Safari. Android: search Play Store for 부산외국어대학교 전자출결. Turn 2 not checked.
 
-- https://oiaglobal.bufs.ac.kr/it (Mobile Applications > E-attendance system; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://oiaglobal.bufs.ac.kr/it (Mobile Applications > E-attendance system; BUFS student audit, checked 2026-11-30)
 
 ## ge-01
 
@@ -246,7 +246,7 @@ Adapted from audit case A34, which the old service answered wrongly.
 
 The Portuguese department requires at least 70 in every subject, so 65 in translation fails.
 
-- https://www.bufs.ac.kr/bbs/board.php?bo_table=portu_board&wr_id=626 (통과기준; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://www.bufs.ac.kr/bbs/board.php?bo_table=portu_board&wr_id=626 (통과기준; BUFS student audit, checked 2026-11-30)
 
 ## ge-02
 
@@ -262,7 +262,7 @@ Adapted from audit case D06 (Chinese original).
 
 2024 cohort: Career Tree (1), career exploration (0.5) and career planning (0.5), three courses totalling 2 credits.
 
-- https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1123 (registration FAQ p.4, 2024 cohort question; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1123 (registration FAQ p.4, 2024 cohort question; BUFS student audit, checked 2026-11-30)
 
 ## ge-04
 
@@ -278,7 +278,7 @@ Adapted from audit case A30 (turn 2).
 
 For the English division's February 2027 graduation review, TOEIC 730 or nine credits (three 3-credit courses) from the other English track; submit the printed academic record with those courses highlighted.
 
-- https://www.bufs.ac.kr/bbs/board.php?bo_table=english_board&wr_id=2476 (졸업사정 방식 item 1; BUFS student audit (C:/Users/user/Desktop/BUFS/docs/student-audit), checked 2026-11-30)
+- https://www.bufs.ac.kr/bbs/board.php?bo_table=english_board&wr_id=2476 (졸업사정 방식 item 1; BUFS student audit, checked 2026-11-30)
 
 ## nt-01
 

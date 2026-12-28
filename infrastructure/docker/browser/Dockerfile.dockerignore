@@ -1,0 +1,3 @@
+*
+!core/browser/container/*.py
+!core/browser/container/requirements.txt

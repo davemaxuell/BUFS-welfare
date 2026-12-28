@@ -2,28 +2,26 @@
 
 import shutil
 import subprocess
-from pathlib import Path
+import time
 
 import pytest
 
-import test_private_ui
-from student_portal.records.bridge import LivePortalBridge
-from student_portal.records.catalog import REPORTS
-from student_portal.records.reasoning import Reading
-from test_answer_integration import serve_app
-from test_portal_forms import GOAL, OPEN_FORM, WORK, Helper, entry
-from test_portal_research import Planner, press
-from test_private_records import CREDITS
+from app.features.student_portal.bridge import LivePortalBridge
+from app.features.student_portal.container.catalog import REPORTS
+from app.features.student_portal.reasoning import Reading
+from tests.support.chat_page import serve_app
+from tests.support.portal import CREDITS, Planner, press
+from tests.support.portal_forms import GOAL, OPEN_FORM, WORK, Helper, entry
+from tests.support.portal_pages import PAGES, PRACTICE
 
-web_records = test_private_ui.web_records
-FIXTURES = Path(__file__).parent / 'evaluation/fixtures/portal'
+pytestmark = [pytest.mark.browser, pytest.mark.docker]
 
 # No real website is reachable in this test container. Neither the two-step
 # challenge nor the retry form uses credentials.
 SCRIPT = """
 import asyncio
-from student_portal.records import live,worker
-from student_portal.records.catalog import HOME
+from app.features.student_portal.container import live,worker
+from app.features.student_portal.container.catalog import HOME
 LOGIN = 'https://login.bufs.ac.kr/fixture'
 class Campus(live.UniversityPortal):
     async def prepare_context(self):
@@ -71,11 +69,11 @@ class OfflineBrowser(LivePortalBridge):
 	retry = False
 
 	def container_args(self):
-		body = (FIXTURES / 'home.html').read_text(encoding='utf-8')
+		body = (PAGES / 'home.html').read_text(encoding='utf-8')
 		body = body.replace('/report.html', '/GRAD/GRAD4010.ASPX?mc=1036')
-		inquiry = (FIXTURES / 'inquiry.html').read_text(encoding='utf-8')
-		report = (FIXTURES / 'sheets.html').read_text(encoding='utf-8')
-		evaluation = (FIXTURES / 'evaluation.html').read_text(encoding='utf-8')
+		inquiry = (PRACTICE / 'inquiry.html').read_text(encoding='utf-8')
+		report = (PRACTICE / 'sheets.html').read_text(encoding='utf-8')
+		evaluation = (PRACTICE / 'evaluation.html').read_text(encoding='utf-8')
 		form = REPORTS['course_evaluation']
 		body += f'<div class="navbar-nav"><a href="{form.address}">{form.title}</a></div>'
 		data = f'EVALUATION = {evaluation!r}\nFORM = {"https://m.bufs.ac.kr" + form.address!r}\n'
@@ -245,6 +243,11 @@ def test_the_student_sends_the_filled_form_on_the_real_page(web_records):
 			assert page.locator('#record-answer').inner_text() == 'The portal says it was saved.'
 			told = model.given('Offered')[-1]
 			assert '저장되었습니다.' in told['messages'] and any('평가여부 완료' in line for line in told['lines'].values())
+			# Closed together with its browser, the page can lose the goodbye that ends the session.
+			page.close()
+			deadline = time.monotonic() + 10
+			while app.state.private_sessions.active and time.monotonic() < deadline:
+				time.sleep(0.05)
 		finally:
 			browser.close()
 	assert not app.state.private_sessions.active

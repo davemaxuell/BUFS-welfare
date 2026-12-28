@@ -4,8 +4,9 @@ import asyncio
 import json
 import sys
 
+from app.core.browser.container.reads import SignedOut, Unreadable
+
 from .shapes import Lines
-from .site import SignedOut, Unreadable
 from .window import SignIn
 
 

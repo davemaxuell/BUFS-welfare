@@ -6,7 +6,7 @@ a key borrows a spare one, and the browser confirms that it knows the new map be
 
 Nothing that passes is kept, logged or told to anyone. It runs beside the worker, which never sees what is typed.
 
-	python -m student_portal.records.hands
+	python -m app.features.student_portal.container.hands
 """
 
 import contextlib

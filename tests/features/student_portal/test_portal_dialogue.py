@@ -1,72 +1,19 @@
 """What a student can say at any point: a question in between, another wish, stop, go on. Every record is fictional."""
 
-import json
 from hashlib import sha256
 from uuid import uuid4
 
 import pytest
 
-import test_private_api
-from conversations import Conversations, NotFound
-from profiles import Profile
-from server import COOKIE
-from student_portal.records.reasoning import Access, Reading, Reply
-from test_portal_forms import FORM, Helper
-from test_portal_research import notes
-from test_private_records import Browser, Window, screen
+from app.core.database import connect
+from app.core.web_policy import COOKIE
+from app.features.chat.conversations import Conversations
+from app.features.profile.profiles import Profile
+from app.features.student_portal.reasoning import Reading
+from tests.support.portal import notes
+from tests.support.portal_forms import ANSWER, FORM, HAND, Listener, card, same_step
 
-client = test_private_api.client
-
-HAND = {'move': 'hand', 'text': '확인하고 저장을 눌러 주세요.'}
 ASK = {'move': 'ask', 'text': '어떤 점이 좋았나요?'}
-ANSWER = {'move': 'answer', 'keep': [1]}
-
-
-class Listener(Helper):
-	"""Understands each message the way the test says."""
-
-	def __init__(self, *moves, access=(), replies=(), **more):
-		super().__init__(*moves, **more)
-		self.access, self.replies = list(access), list(replies)
-
-	async def structured(self, messages, schema, **kwargs):
-		data = json.loads(messages[-1]['content'])
-		if schema is Access and self.access:
-			self.inputs.append(('Access', data))
-			return Access(**self.access.pop(0))
-		if schema is Reply and self.replies:
-			self.inputs.append(('Reply', data))
-			return Reply(**self.replies.pop(0))
-		return await super().structured(messages, schema, **kwargs)
-
-
-class Portal(Window):
-	"""Any page of the portal with one line on it. It remembers what was done, and who had the form."""
-
-	def __init__(self):
-		super().__init__()
-		self.signed_in, self.log, self.filled = True, [], []
-		self.line = '평점평균 · 3.9'
-
-	async def navigate(self, op, key, *, cursor=None, choice=None, option=None, text=None, filling=False, lookup=False):
-		self.log.append(f'{op} {key}')
-		if op == 'survey':
-			return await super().navigate(op, key)
-		return {'state': 'page', 'cursor': '0' * 32, **screen(key, self.line)}
-
-	async def present(self, key):
-		self.log.append(f'present {key}')
-		return {'state': 'shown', 'filled': self.filled}
-
-
-def card(client, model, *, form=True):
-	b = Browser(client, 'ko')
-	b.window = Portal()
-	client.app.state.portal_factory = lambda: b.window
-	client.app.state.private_interpreter = b.model = model
-	model.intent, model.source = ('Fill', FORM) if form else ('Own', 'grades')
-	model.reading = Reading(result='Direct', evidence=[1], reply='화면에 그렇게 나와요.')
-	return b
 
 
 def handed(client, *moves, **more):
@@ -76,15 +23,6 @@ def handed(client, *moves, **more):
 	b.act('research', 'waiting')
 	b.act('resume', 'submit')
 	return b
-
-
-def same_step(b, action, **kwargs):
-	"""A message that leaves everything on screen as it is."""
-	reply = b.post(b.payload(action, **kwargs))
-	assert reply.status_code == 200, reply.text
-	result = reply.json()['result']
-	assert result['step'] == b.step
-	return result
 
 
 def test_a_public_question_in_between_leaves_the_open_form_alone(client):
@@ -263,7 +201,7 @@ def test_a_lost_session_starts_again_with_what_the_student_had_answered(client):
 
 
 def test_the_card_knows_the_conversation_it_was_opened_from(tmp_path):
-	conversations = Conversations(tmp_path / 'talk.sqlite3')
+	conversations = Conversations(connect(tmp_path / 'talk.sqlite3'))
 	try:
 
 		def ask(task, parent=None, **result):
@@ -279,8 +217,7 @@ def test_the_card_knows_the_conversation_it_was_opened_from(tmp_path):
 			'said': ['국가장학금 2차는 언제까지야?'],
 			'meaning': '국가장학금 2차 신청서 작성 도움',
 		}
-		with pytest.raises(NotFound):
-			conversations.said_before('someone else', last)
+		assert conversations.said_before('someone else', last) is None
 	finally:
 		conversations.close()
 
@@ -300,7 +237,7 @@ def test_a_card_opened_from_the_chat_is_told_what_was_said_there(client):
 			store.db.execute('DELETE FROM turns')
 
 	saved = Profile(name='홍길동', department='일본어융합학부', interests=('clubs_and_events',), note='비밀 메모')
-	client.portal.call(store.save_profile, owner, saved)
+	client.portal.call(client.app.state.profiles.save, owner, saved)
 	try:
 		last = ask(
 			'그거 신청 도와줘', ask('국가장학금은 언제까지야?'), offer='student_records', wish='국가장학금 신청서 작성 도움'

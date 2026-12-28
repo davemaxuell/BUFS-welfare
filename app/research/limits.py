@@ -15,7 +15,10 @@ from pydantic_ai.models.wrapper import WrapperModel
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import RequestUsage
 
-from model import estimate_cost
+from app.core.ai.model import estimate_cost
+
+DEFAULT_STEPS = 30
+STEPS_LIMIT = 100
 
 Stage = Literal['goal', 'research', 'vision']
 Limit = Literal['time', 'tokens', 'cost', 'usage_unknown', 'steps']

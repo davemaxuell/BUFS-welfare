@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from .schemas import EvaluationCase
 
 CASES = Path(__file__).parent / 'cases'
+RECORDINGS = Path(__file__).parent / 'recordings'  # reports of earlier paid runs, which tests score again for free
 
 
 def load_cases(path: Path = CASES) -> list[EvaluationCase]:

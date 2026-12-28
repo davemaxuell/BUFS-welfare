@@ -7,26 +7,27 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
+from browser_use import ChatGoogle
 from PIL import Image
 from pydantic_ai.messages import BinaryContent, ModelResponse, TextPart
 from pydantic_ai.models import override_allow_model_requests
 from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.usage import RequestUsage
 
-import library_site
-import public_search
-import research_team
-import server
-from answer_images import AnswerImages
-from conversations import Question
-from evidence import CheckAssessment
-from goals import Goal
-from leads import LinkBook
-from research_memory import Note, ResearchBatch, ResearchMemory, SearchAttempt, SourceRead
-from research_progress import LIMIT_NOTICE, ResearchAnswer, limited_delivery
-from research_team import quoted
-from resources import RunLimits
-from sources import Library, Part, Source, SourceError, SourceLink
+from app.research import run as research_run
+from app.research.agents import team
+from app.research.agents.goals import Goal
+from app.research.agents.progress import LIMIT_NOTICE, ResearchAnswer, limited_delivery
+from app.research.agents.team import quoted
+from app.research.evidence.answer_images import AnswerImages
+from app.research.evidence.checks import CheckAssessment
+from app.research.limits import RunLimits
+from app.research.memory.notes import Note, ResearchBatch, ResearchMemory, SearchAttempt, SourceRead
+from app.research.question import Question
+from app.research.search import public_search
+from app.research.search.leads import LinkBook
+from app.tools.public_sites import library
+from app.tools.public_sites.sources import Library, Part, Source, SourceError, SourceLink
 
 SITE = 'https://www.example.org/'
 
@@ -54,9 +55,9 @@ class World:
 		self.reader = lambda text: finding()
 		self.lead = lambda text, may_ask: answer(read_ids=[1])
 		self.delays = {}
-		monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda _: FunctionModel(self.respond))
-		monkeypatch.setattr(server, 'Library', lambda: self)
-		monkeypatch.setattr(server, 'Browser', lambda *a, **k: pytest.fail('Chrome was started'))
+		monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(self.respond))
+		monkeypatch.setattr(research_run, 'Library', lambda: self)
+		monkeypatch.setattr(research_run, 'Browser', lambda *a, **k: pytest.fail('Chrome was started'))
 		monkeypatch.setattr(public_search, 'search_bufs', self.search)
 		monkeypatch.setattr(public_search, 'credentials', lambda: None)
 
@@ -106,7 +107,7 @@ class World:
 	def drive(self, question='When is the deadline?', *, steps=8, limits=None, **options):
 		asked = question if isinstance(question, Question) else Question(question, **options)
 		with override_allow_model_requests(False):
-			return asyncio.run(server.drive(asked, steps, self.events.append, scope_check=False, limits=limits))
+			return asyncio.run(research_run.drive(asked, steps, self.events.append, scope_check=False, limits=limits))
 
 	def agents(self, name):
 		return [seen for seen in self.seen if seen.agent == name]
@@ -244,7 +245,7 @@ def test_one_notice_behind_two_addresses_gets_one_reader(monkeypatch, searching)
 
 
 def test_a_settled_answer_does_not_wait_for_a_slow_source(monkeypatch, searching):
-	monkeypatch.setattr(research_team, 'SETTLED_GRACE', 0.05)
+	monkeypatch.setattr(team, 'SETTLED_GRACE', 0.05)
 	pages = {'fast': page('fast', 'until 19 June'), 'slow': page('slow', 'until 19 June, slowly')}
 	world = World(monkeypatch, pages, start=searching, hits=['slow', 'fast'])
 	world.delays = {'slow': 2}
@@ -256,7 +257,7 @@ def test_a_settled_answer_does_not_wait_for_a_slow_source(monkeypatch, searching
 
 
 def test_a_reader_overtaken_by_the_reply_is_still_accounted_for(monkeypatch, searching):
-	monkeypatch.setattr(research_team, 'SETTLED_GRACE', 0.05)
+	monkeypatch.setattr(team, 'SETTLED_GRACE', 0.05)
 	pages = {
 		'fast': page('fast', 'until 19 June'),
 		'late': page('late', 'until 19 June, later', links=[SourceLink('x', SITE + 'x')]),
@@ -271,7 +272,7 @@ def test_a_reader_overtaken_by_the_reply_is_still_accounted_for(monkeypatch, sea
 			await asyncio.sleep(0.6)
 		return await respond(messages, info)
 
-	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda _: FunctionModel(slow_lead))
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(slow_lead))
 	world.lead = lambda text, may_ask: answer(read_ids=[r.id for r in world.reads() if r.title == 'fast'])
 	result = world.drive(limits=RunLimits())
 	assert result['success'] and result['tokens']['input'] == 400 and 'usage_incomplete' not in result
@@ -279,8 +280,8 @@ def test_a_reader_overtaken_by_the_reply_is_still_accounted_for(monkeypatch, sea
 
 
 def test_the_lead_does_not_queue_behind_readers_it_stopped_waiting_for(monkeypatch, searching):
-	monkeypatch.setattr(research_team, 'SETTLED_GRACE', 0.05)
-	monkeypatch.setattr(research_team, 'AGENTS', 2)
+	monkeypatch.setattr(team, 'SETTLED_GRACE', 0.05)
+	monkeypatch.setattr(team, 'AGENTS', 2)
 	pages = {'fast': page('fast', 'until 19 June'), 'b': page('b', 'slowly b'), 'c': page('c', 'slowly c')}
 	world = World(monkeypatch, pages, start=searching, hits=['fast', 'b', 'c'])
 	world.delays = {'b': 2, 'c': 2}
@@ -392,7 +393,7 @@ def test_a_hung_lead_still_leaves_the_student_the_confirmed_facts(monkeypatch, s
 			await asyncio.sleep(30)
 		return await respond(messages, info)
 
-	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda _: FunctionModel(hang))
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(hang))
 	result = world.drive(limits=RunLimits(max_seconds=2))
 	assert result['limit_reason'] == 'time' and result['check_states'] == ['supported']
 	assert 'Applications close on 19 June.' in result['answer'] and SITE + 'apply' in result['answer']
@@ -474,7 +475,7 @@ def test_a_repair_cannot_cost_the_student_a_finished_reply(monkeypatch, searchin
 			return replace(reply, usage=RequestUsage(input_tokens=300, output_tokens=10))
 		return await respond(messages, info)
 
-	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda _: FunctionModel(slow_repair))
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(slow_repair))
 	world.lead = lambda text, may_ask: answer(read_ids=[1], assumed=['Today is a weekday'])
 	result = world.drive(limits=limits)
 	assert result['answer'] == 'It closes on 19 June.' and result['success'] and asked[0] == 1
@@ -565,7 +566,7 @@ def test_the_browser_agent_takes_over_with_what_the_team_knows(monkeypatch, sear
 
 	errand = more(browser={'link': 1, 'need': 'Press the schedule tab.'})
 	world.lead = lambda text, may_ask: 'not json' if failed else errand
-	monkeypatch.setattr(server, '_browse', browse)
+	monkeypatch.setattr(research_run, '_browse', browse)
 	result = world.drive()
 	steps, handover = seen[0]
 	assert steps == 7 and 'Applications close on 19 June.' in handover and '"read_id":1' in handover
@@ -578,7 +579,7 @@ def test_stop_cancels_every_agent(monkeypatch, searching):
 	world.delays = dict.fromkeys('abc', 30)
 
 	async def run():
-		job = asyncio.create_task(server.drive(Question('When?'), 8, world.events.append, scope_check=False))
+		job = asyncio.create_task(research_run.drive(Question('When?'), 8, world.events.append, scope_check=False))
 		async with asyncio.timeout(5):
 			await world.three_at_once.wait()
 		job.cancel()
@@ -657,25 +658,25 @@ RESULTS = 'https://library.bufs.ac.kr/search/i-discovery?all=TOPIK'
 BOOK = 'https://library.bufs.ac.kr/search/detail/1479345'
 OTHER = 'https://library.bufs.ac.kr/search/detail/2000001'
 BOOKS = (
-	library_site.Entry('TOPIK I 완벽 대비', '3층 · 418.24 김12 · 대출중', OTHER),
-	library_site.Entry('TOPIK II 쓰기', '4층 · 418.24 박34 · 대출가능', BOOK),
+	library.Entry('TOPIK I 완벽 대비', '3층 · 418.24 김12 · 대출중', OTHER),
+	library.Entry('TOPIK II 쓰기', '4층 · 418.24 박34 · 대출가능', BOOK),
 )
 
 
 def shelves(monkeypatch, result=None, *, hits=()):
 	"""A world whose first search is the library's, read by the real page reader from a faked library."""
-	found = result or library_site.LibraryPage(RESULTS, '중앙도서관 검색', BOOKS)
+	found = result or library.LibraryPage(RESULTS, '중앙도서관 검색', BOOKS)
 
 	async def read(get, url):
 		if isinstance(found, Exception):
 			raise found
 		return found
 
-	searches = [look_for('TOPIK', library_site.SOURCE), *([look_for()] if hits else [])]
+	searches = [look_for('TOPIK', library.SOURCE), *([look_for()] if hits else [])]
 	world = World(monkeypatch, {}, start={'open': [], 'searches': searches}, hits=hits)
-	monkeypatch.setattr(library_site, 'reads', lambda url: url == RESULTS)
-	monkeypatch.setattr(library_site, 'read', read)
-	monkeypatch.setattr(library_site, 'results_url', lambda query: RESULTS)
+	monkeypatch.setattr(library, 'reads', lambda url: url == RESULTS)
+	monkeypatch.setattr(library, 'read', read)
+	monkeypatch.setattr(library, 'results_url', lambda query: RESULTS)
 	opened = world.opened
 
 	class Desk(Library):
@@ -685,7 +686,7 @@ def shelves(monkeypatch, result=None, *, hits=()):
 			opened.append(url)
 			return await super().open(url, label)
 
-	monkeypatch.setattr(server, 'Library', Desk)
+	monkeypatch.setattr(research_run, 'Library', Desk)
 	return world
 
 
@@ -729,18 +730,16 @@ def test_a_book_link_that_was_never_listed_is_removed(monkeypatch):
 )
 def test_an_address_is_listed_only_as_a_whole(written, unlisted):
 	listed = f'{{"url":"{BOOK}"}} https://www.bufs.ac.kr/ https://a.test/board.php?wr_id=1'
-	assert research_team._unlisted(written, listed) == unlisted
+	assert team._unlisted(written, listed) == unlisted
 
 
 def test_removing_a_short_address_leaves_the_longer_ones_whole():
 	written = 'Home https://a.test. Book [here](https://a.test/book?id=1) https://a.test/book'
-	assert research_team._without(written, ['https://a.test']) == (
-		'Home . Book [here](https://a.test/book?id=1) https://a.test/book'
-	)
+	assert team._without(written, ['https://a.test']) == ('Home . Book [here](https://a.test/book?id=1) https://a.test/book')
 
 
 def test_a_library_page_that_cannot_be_read_is_a_gap_not_an_empty_search(monkeypatch):
-	world = shelves(monkeypatch, library_site.Unreadable('not the page'))
+	world = shelves(monkeypatch, library.Unreadable('not the page'))
 	world.lead = lambda text, may_ask: answer('I could not read the library.', verdict='open')
 	result = world.drive()
 	lead = world.agents('Step')[0].text
@@ -770,11 +769,11 @@ def test_an_ordinary_page_still_links_its_files_and_pictures_by_the_page(monkeyp
 
 def test_the_scout_is_not_asked_when_every_search_had_one_result(monkeypatch):
 	world = shelves(monkeypatch)
-	orders = [look_for(f'TOPIK {i}', library_site.SOURCE) for i in range(4)]
+	orders = [look_for(f'TOPIK {i}', library.SOURCE) for i in range(4)]
 	world.start = {'open': [], 'searches': orders}
 	pages = {f'{RESULTS}&n={i}' for i in range(4)}
-	monkeypatch.setattr(library_site, 'reads', lambda url: url in pages)
-	monkeypatch.setattr(library_site, 'results_url', lambda query: f'{RESULTS}&n={query[-1]}')
+	monkeypatch.setattr(library, 'reads', lambda url: url in pages)
+	monkeypatch.setattr(library, 'results_url', lambda query: f'{RESULTS}&n={query[-1]}')
 	world.lead = lambda text, may_ask: answer(verdict='open')
 	world.drive()
 	assert not world.agents('Moves')

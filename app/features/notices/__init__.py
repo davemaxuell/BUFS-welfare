@@ -1,14 +1,14 @@
 """Keeps the notices that matter most to BUFS students, judged and ranked by Gemini.
 
-	import notices
+	from app.features import notices
 	notices.view()           # what GET /api/notices returns; reads one file, writes nothing
 	await notices.tick()     # does what is due, once; costs one file read when nothing is
 	await notices.keep()     # ticks every 10 minutes, forever (the server's lifespan, or a worker)
 	await matcher.labels(facts)  # the open notices meant for this student or close to their interests; asks Gemini about new ones
 
-By hand, from playground/: `uv run --project ../browser-use python -m notices` (what is due), `... -m notices --now`
-(everything now), `... -m notices keep` (a worker). Any mix of these is safe: one writer at a time, enforced by an OS lock.
-Where the state lives: NOTICES_HOME, else playground/data/notices.
+By hand: `uv run python -m app.features.notices` (what is due), `... -m app.features.notices --now` (everything now), `... -m app.features.notices keep`
+(a worker). Any mix of these is safe: one writer at a time, enforced by an OS lock.
+Where the state lives: NOTICES_HOME, else data/notices.
 """
 
 from __future__ import annotations
@@ -18,12 +18,15 @@ from pathlib import Path
 
 import httpx
 
+from app.core.clock import KST
+
 from . import _sources
 from ._keeper import Report, keep, tick
 from ._match import Matcher
-from ._state import GONE, HOME, KST, BoardId, Digest, Pick, load
+from ._sources import BOARDS, SITE, Gnuboard
+from ._state import GONE, HOME, BoardId, Digest, Pick, load
 
-__all__ = ['HOME', 'Matcher', 'Report', 'Unreachable', 'background', 'keep', 'tick', 'view']
+__all__ = ['BOARDS', 'HOME', 'SITE', 'Gnuboard', 'Matcher', 'Report', 'Unreachable', 'background', 'keep', 'tick', 'view']
 
 
 def view(home: Path = HOME, now: datetime | None = None) -> dict:

@@ -4,17 +4,12 @@ import json
 
 import pytest
 
-import test_private_api
-from student_portal.records.boundary import valid_action
-from student_portal.records.catalog import FORMS
-from student_portal.records.research import Belongs, Entry, Meaning, recorded
-from student_portal.records.worker import LINE_BYTES
-from test_portal_dialogue import HAND, Listener, Portal, card
-from test_portal_forms import entry, helping
-from test_portal_research import control, link, notes
-from test_private_records import screen
-
-client = test_private_api.client
+from app.features.student_portal.container.boundary import valid_action
+from app.features.student_portal.container.catalog import FORMS
+from app.features.student_portal.container.worker import LINE_BYTES
+from app.features.student_portal.research import Belongs, Entry, Meaning, recorded
+from tests.support.portal import control, link, notes, screen
+from tests.support.portal_forms import HAND, Listener, Portal, card, entry, helping
 
 ABSENCE, TIMETABLE = 'excused_absence', 'timetable'
 LINE = '영어회화 · ENG101 · 01분반 · 화 3-4교시 · 박마이클'

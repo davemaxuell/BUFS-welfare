@@ -20,7 +20,7 @@ print(c.tables[0].read(41, 80))                     # rows numbered as in the sh
 path = d.visuals[8].save()                          # 'downloads/visuals/3f9a1c22d0-p9.png'
 ```
 
-`fetch_document(http_get, url, name=None, *, check_id=None, referer=None, pages=None)` downloads and reads an attachment. A same-origin notice can supply the referrer. If the worker receives HTML, it checks whether the public notice sets a session cookie and retries the file once in that anonymous session. The retry follows no redirects, respects worker domain restrictions and discards cookies afterward. The playground records the HTML failure and any recovered file under the goal check.
+`fetch_document(http_get, url, name=None, *, check_id=None, referer=None, pages=None)` downloads and reads an attachment. A same-origin notice can supply the referrer. If the worker receives HTML, it checks whether the public notice sets a session cookie and retries the file once in that anonymous session. The retry follows no redirects, respects worker domain restrictions and discards cookies afterward. The server records the HTML failure and any recovered file under the goal check.
 
 `read_document(data, url, name=None, *, pages=None, check_id=None)` accepts bytes or a UTF-8 string already in hand. The name defaults to the last segment of the URL. The bytes determine the format. Use `pages=(first, last)` for a PDF range. A call reads up to 300 pages and reports any pages left.
 
@@ -40,7 +40,7 @@ A ZIP returns an `Archive`. `print(a)` lists its files, and `a.open(i)` reads on
 
 - A section has exactly one location. A new section starts at every heading, at every page change, at every sheet, and when the text passes 2,500 characters. A table that does not fit is cut by whole rows, and each part repeats the table's header.
 - A page appears in a location only when the file stores it. Every PDF page has one. An HWP or HWPX file has pages when Hancom saved its layout cache (`pageMode` is `layout`), and its sections are cited by heading otherwise, with a note. A DOCX has no pages. A PPTX page is the slide's number in the order of the presentation. An XLSX cites `sheet S, A18:O45`.
-- `location` is at most 160 characters, the limit of `research_memory.Note.location`. The file name is shortened in the middle and keeps its extension, and the heading path loses its outer parts first. A visual's `label` is at most 80 characters, the limit of `vision_reader`.
+- `location` is at most 160 characters, the limit of `Note.location` in `app/research/memory/notes.py`. The file name is shortened in the middle and keeps its extension, and the heading path loses its outer parts first. A visual's `label` is at most 80 characters, the limit of `vision_reader`.
 - A merged cell's text is repeated in every cell it covers. Printed views repeat it down a merge but not across it, which would only cost tokens. `cells` always holds the full grid.
 - XLSX rows and columns that are hidden are printed with `(hidden)` and never dropped. So are hidden sheets. A formula with no stored result shows its formula, with a note.
 - `str(d)`, `d.read(...)`, `str(table)`, `table.read(...)`, `d.find(...)` and `print(d.visuals)` are the printable views. Each is wrapped in `<document-content>`, and every `<` and `>` from the file is written `‹` and `›`, the convention of `vision_reader`. `d.text` is raw and for code.
@@ -83,16 +83,16 @@ kordoc runs with OCR, formula OCR and the Hancom Office fallback off, and `KORDO
 
 ## Let the agent read documents
 
-The launcher installs the Python dependencies from `browser-use/uv.lock`. The server makes the reader importable in the browser worker.
+`uv sync` installs the Python packages. The server makes the reader importable in the browser worker.
 
-1. **Install the Node package once per checkout.** Node.js 20 or later must be on `PATH`, then run this in `playground/document_reader/node`:
+1. **Install the Node package once per checkout.** Node.js 20 or later must be on `PATH`, then run this in `app/tools/document_reader/node`:
 
    ```
    npm ci --omit=optional --ignore-scripts
    ```
 
    `package-lock.json` pins kordoc 4.25.106 and its dependencies. The install is about 71 MB. If Node or the package is missing, `read_document` raises `engine` and prints this command.
-2. **Verify from playground.** Run the offline tests below. The Python project pins `openpyxl==3.1.5` and `pypdfium2==5.15.0`.
+2. **Check it.** Run the offline tests below. `pyproject.toml` pins `openpyxl==3.1.5` and `pypdfium2==5.15.0`.
 
 The agent's Python worker keeps `PATH`, so `node` is found. The Node child process gets only `PATH`, `SYSTEMROOT`, `TEMP`, `TMP`, `KORDOC_OFFLINE` and `KORDOC_NO_HANCOM`, so no key or token reaches it.
 
@@ -131,13 +131,11 @@ A limit reached before reading raises `limit`. A limit reached partway gives a n
 
 ## Test results
 
-Run the offline tests from `playground`:
-
 ```
-uv run --project ../browser-use --locked python -m pytest -q test_document_reader.py
+uv run pytest tests/tools/test_document_reader.py
 ```
 
-The tests use ten committed fixtures and generated files. They run offline and require Node and kordoc. The [Block 2B review](../../design/block-2b-review.md) records results across all three readers.
+The tests use ten committed fixtures and generated files. They run offline and require Node and kordoc. The [review of the three readers](../../../docs/archive/evaluation/block-2b-review.md) records results across all three readers.
 
 - Each real file's key content and location: HWP merges and layout pages, HWPX headings and the repaired link, PDF table merges and pages, the XLSX `C18:C45` merge repeated with sheet row numbers, a picture saved twice to one file, and cp949 ZIP names.
 - A scanned PDF becoming `no_text` visuals while `PATH` has no Node, a PDF with a picture page and a link annotation, `pages=`, and `str` input equal to `bytes` input.

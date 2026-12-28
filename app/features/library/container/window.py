@@ -10,10 +10,9 @@ import re
 import time
 from urllib.parse import unquote, urlsplit
 
-from playwright.async_api import Error, async_playwright
+from playwright.async_api import Error
 
-from eclass.window import HANDOVER_SECONDS, READ_MS, host
-from eclass.window import SignIn as Window
+from app.core.browser.container.window import HANDOVER_SECONDS, READ_MS, SignInWindow, host
 
 from .site import Site
 
@@ -48,22 +47,11 @@ def harmless(url: str) -> bool:
 	)
 
 
-class SignIn(Window):
+class SignIn(SignInWindow):
 	"""One student. The browser lasts until the sign-in is confirmed, then only GET requests with its token remain."""
 
 	async def open(self):
-		self.driver = await async_playwright().start()
-		await self.display.start()
-		self.browser = await self.launch(self.driver)
-		self.context = await self.browser.new_context(
-			accept_downloads=False, service_workers='block', locale='ko-KR', no_viewport=True
-		)
-		await self.context.route('**/*', self._guard)
-		await self.context.route_web_socket('**/*', lambda ws: ws.close())
-		self.page = await self.context.new_page()
-		self.context.on('page', lambda tab: tab.close())
-		self.page.on('framenavigated', self._navigated)
-		self.page.on('dialog', self._dialog)
+		await self.prepare()
 		await self.page.goto(FORM, wait_until='commit', timeout=20000)
 		# The page draws its form by script. Nothing is shown before the password field is there.
 		await self.page.wait_for_selector('input[type=password]', timeout=FORM_MS)

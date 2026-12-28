@@ -1,14 +1,17 @@
 """The "for you" label on the notice cards, in a real headless browser. The model is a stand-in."""
 
-import server
-import test_web_tools
-from notices import Matcher
-from notices._match import Chosen
-from test_answer_integration import serve_app, tap, wait_for
-from test_notice_match import keep, pick
-from test_profile_ui import chip, find, load, open_profile
+import pytest
 
-chrome = test_web_tools.chrome
+from app import main
+from app.features.notices import Matcher
+from app.features.notices import routes as notices_routes
+from app.features.notices._match import Chosen
+from tests.support.chat_page import serve_app, tap, wait_for
+from tests.support.notices import keep, pick
+from tests.support.profile import chip, find, load, open_profile
+
+pytestmark = pytest.mark.browser
+
 LABELLED = "[...document.querySelectorAll('#notice-list > li')].filter((c) => c.querySelector('.notice-mine').checkVisibility()).map((c) => c.dataset.noticeCard).join()"
 CARDS = "[...document.querySelectorAll('#notice-list > li')].map((c) => [c.dataset.noticeCard, c.offsetHeight]).join()"
 
@@ -29,7 +32,7 @@ def test_the_label_follows_the_profile_and_moves_nothing(chrome, tmp_path, monke
 		}
 		for n in (1, 2, 3)
 	]
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': items, 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': items, 'checking': False})
 	keep(tmp_path, pick(1, '전체 재학생'), pick(2, '3학년'), pick(3, '4학년'))
 	asked = []
 
@@ -41,7 +44,7 @@ def test_the_label_follows_the_profile_and_moves_nothing(chrome, tmp_path, monke
 	async def driver(question, steps, emit):
 		return {'type': 'done', 'answer': 'Done.'}
 
-	app = server.build_app(database=tmp_path / 'chat.sqlite', driver=driver, scope_check=False)
+	app = main.build_app(database=tmp_path / 'chat.sqlite', driver=driver, scope_check=False)
 	app.state.keepers = ()
 	app.state.matcher = Matcher(tmp_path, by_year)
 	tab, _ = chrome

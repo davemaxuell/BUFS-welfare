@@ -5,10 +5,9 @@ from uuid import uuid4
 
 import pytest
 
-import test_private_ui
-from test_answer_integration import serve_app
+from tests.support.chat_page import serve_app
 
-web_records = test_private_ui.web_records
+pytestmark = pytest.mark.browser
 
 # What matters of the real viewer: a picture, and a field that takes the focus and every key.
 VIEW = """<!doctype html><body style="margin: 0"><canvas width="758" height="608"></canvas><textarea id="typing"></textarea><script>

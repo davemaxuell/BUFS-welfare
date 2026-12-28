@@ -9,6 +9,8 @@ import os
 import re
 import shutil
 import socket
+import subprocess
+import sys
 import threading
 import time
 import uuid
@@ -22,26 +24,27 @@ import uvicorn
 from pydantic_ai.usage import RequestUsage
 from starlette.testclient import TestClient
 
-import conversations
-import server
-import test_web_tools
-from conversations import Conversations
-from evidence import CheckAssessment
-from goals import Goal
-from research_inspector import app as inspector_app
-from research_inspector import inspection
-from research_inspector.inspection import load_file, load_live, selectable_keys, to_json
-from research_memory import Note, ResearchBatch, ResearchMemory, SearchAttempt, SourceRead
-from research_progress import ResearchAnswer
+from app import main
+from app.core.database import connect
+from app.features.chat import conversations
+from app.features.chat.conversations import Conversations
+from app.features.notices import routes as notices_routes
+from app.research import run as research_run
+from app.research.agents.goals import Goal
+from app.research.agents.progress import ResearchAnswer
+from app.research.evidence.checks import CheckAssessment
+from app.research.memory.notes import Note, ResearchBatch, ResearchMemory, SearchAttempt, SourceRead
+from evaluation.loader import RECORDINGS
+from scripts.research_inspector import app as inspector_app
+from scripts.research_inspector import inspection
+from scripts.research_inspector.inspection import load_file, load_live, selectable_keys, to_json
 
-PLAYGROUND = Path(__file__).resolve().parents[1]
-REPO = PLAYGROUND.parent
 FIXTURES = sorted((Path(__file__).parent / 'fixtures').glob('*.json'))
 LIVE_FIXTURE = Path(__file__).parent / 'fixtures' / 'live' / 'conversation.json'
-SAVED = sorted([*REPO.glob('tmp/*.json'), *REPO.glob('output/*.json')])
+SAVED = sorted([*RECORDINGS.glob('tmp/*.json'), *RECORDINGS.glob('output/*.json')])
 FILES = [pytest.param(p, id=f'{p.parent.name}/{p.name}') for p in [*FIXTURES, *SAVED]]
-RECOVERY = REPO / 'output' / 'recovery-evaluation.json'
-REPORT = REPO / 'output' / 'research-evaluation.json'
+RECOVERY = RECORDINGS / 'output' / 'recovery-evaluation.json'
+REPORT = RECORDINGS / 'output' / 'research-evaluation.json'
 URL = 'https://campus.test/shuttle/9'
 
 
@@ -66,7 +69,9 @@ def assert_consistent(bundle, source):
 			assert origin in keys, f'{trace.key}: link source {origin} is not a record'
 			for link in links:
 				assert link.to in keys, f'{trace.key}: {origin} links to missing {link.to}'
-				assert any(back.to == origin for back in trace.links[link.to]), f'{trace.key}: {origin} -> {link.to} has no reverse'
+				assert any(back.to == origin for back in trace.links[link.to]), (
+					f'{trace.key}: {origin} -> {link.to} has no reverse'
+				)
 		for reason in trace.reasons:
 			assert reason.refs, f'{trace.key}: {reason.code} cites nothing'
 			assert set(reason.refs) <= keys, f'{trace.key}: {reason.code} cites {set(reason.refs) - keys}'
@@ -96,11 +101,15 @@ def test_replay_through_the_production_memory_reproduces_the_saved_progress(path
 	"""Our use of ResearchMemory is the evaluator's own: each saved check state and issue comes out of the saved records.
 	Only those two fields feed the inspector, so a field added to progress rows later does not break the comparison."""
 	for run in json.loads(path.read_text(encoding='utf-8'))['runs']:
-		memory = ResearchMemory(run['goal']['checks'], [Note.model_validate({k: v for k, v in n.items() if k != 'id'}) for n in run['notes']])
+		memory = ResearchMemory(
+			run['goal']['checks'], [Note.model_validate({k: v for k, v in n.items() if k != 'id'}) for n in run['notes']]
+		)
 		memory.searches = [SearchAttempt.model_validate(s) for s in run['searches']]
 		memory.reads = [SourceRead.model_validate(r) for r in run['reads']]
 		replayed = memory.progress(run['result'].get('check_states'))
-		assert [(r['state'], r.get('issue')) for r in replayed] == [(r['state'], r.get('issue')) for r in run['progress']], run['case']
+		assert [(r['state'], r.get('issue')) for r in replayed] == [(r['state'], r.get('issue')) for r in run['progress']], run[
+			'case'
+		]
 
 
 @pytest.mark.skipif(not RECOVERY.exists(), reason='saved recovery evaluation absent')
@@ -110,13 +119,15 @@ def test_timeline_events_sit_on_turns_whose_tools_can_produce_them():
 	search_tools = {'search_public', 'bufs_sources', 'record_search'}
 	read_tools = {'python', 'search_public', 'record_search', 'record_research'}
 	checked = 0
-	for path in [RECOVERY, *REPO.glob('tmp/recovery-*.json')]:
+	for path in [RECOVERY, *RECORDINGS.glob('tmp/recovery-*.json')]:
 		for run in json.loads(path.read_text(encoding='utf-8'))['runs']:
 			for event in run['timeline']:
 				assert 1 <= event['turn'] <= len(run['actions_by_turn']), f'{path.name} {run["case"]}: {event}'
 				tools = set(run['actions_by_turn'][event['turn'] - 1])
 				assert 'finish' not in tools, f'{path.name} {run["case"]}: {event} sits on the finish turn'
-				assert tools & (search_tools if 'search' in event else read_tools), f'{path.name} {run["case"]}: {event} on {tools}'
+				assert tools & (search_tools if 'search' in event else read_tools), (
+					f'{path.name} {run["case"]}: {event} on {tools}'
+				)
 				checked += 1
 	assert checked >= 122
 
@@ -185,7 +196,7 @@ class Chat:
 	def __init__(self, tmp_path, monkeypatch):
 		self.now = 1000.0
 		monkeypatch.setattr(conversations, 'time', SimpleNamespace(time=lambda: self.now))
-		self.store = Conversations(tmp_path / 'chat.sqlite')
+		self.store = Conversations(connect(tmp_path / 'chat.sqlite'))
 		self.parent = None
 		self.count = 0
 		self.last = None
@@ -224,16 +235,26 @@ def chat(tmp_path, monkeypatch):
 	return Chat(tmp_path, monkeypatch)
 
 
-GOAL = {'objective': 'Find the shuttle room.', 'checks': ['Which room?', 'Which notice?'], 'constraints': [], 'unknowns': [], 'plan': ['Search notices']}
+GOAL = {
+	'objective': 'Find the shuttle room.',
+	'checks': ['Which room?', 'Which notice?'],
+	'constraints': [],
+	'unknowns': [],
+	'plan': ['Search notices'],
+}
 TOKENS = {'tokens': {'input': 10000, 'cache_read': 2000, 'output': 800}, 'cost_usd': 0.01}
 
 
 def read(id, check=1, kind='page', outcome='read', url=URL, **extra):
-	return SourceRead.model_validate({'id': id, 'check_id': check, 'kind': kind, 'outcome': outcome, 'source_url': url, 'detail': 'html', **extra})
+	return SourceRead.model_validate(
+		{'id': id, 'check_id': check, 'kind': kind, 'outcome': outcome, 'source_url': url, 'detail': 'html', **extra}
+	)
 
 
 def search(id, check=1, outcome='results', hits=3, query='shuttle', page=1):
-	return SearchAttempt(id=id, check_id=check, origin='tool', query=query, source='notices', page=page, outcome=outcome, hit_count=hits)
+	return SearchAttempt(
+		id=id, check_id=check, origin='tool', query=query, source='notices', page=page, outcome=outcome, hit_count=hits
+	)
 
 
 def batch(first, *notes):
@@ -241,14 +262,24 @@ def batch(first, *notes):
 
 
 def finding(check=1, read_id=1, coverage='supported', url=URL, **extra):
-	return {'check_id': check, 'kind': 'finding', 'content': 'A fact.', 'source_url': url, 'read_id': read_id, 'coverage': coverage, **extra}
+	return {
+		'check_id': check,
+		'kind': 'finding',
+		'content': 'A fact.',
+		'source_url': url,
+		'read_id': read_id,
+		'coverage': coverage,
+		**extra,
+	}
 
 
 def delivered(goal, reads, notes, assessments, success=True):
 	"""The server's own delivery fields, produced by the production ResearchAnswer."""
 	memory = ResearchMemory(goal['checks'], [n for b in notes for n in b.notes])
 	memory.reads = list(reads)
-	fields = ResearchAnswer(answer='Draft answer.', evidence=[CheckAssessment(**a) for a in assessments]).delivery(memory, success, 'en')
+	fields = ResearchAnswer(answer='Draft answer.', evidence=[CheckAssessment(**a) for a in assessments]).delivery(
+		memory, success, 'en'
+	)
 	return {'type': 'done', 'status': 'completed', 'steps': 3, 'scope_checked': False, **fields, **TOKENS, 'seconds': 40.0}
 
 
@@ -258,7 +289,9 @@ def assess(check, verdict, read_ids=(), basis='Basis.'):
 
 def test_step_limit_stop_cause_and_queue_wait(chat):
 	receipt = chat.ask(max_steps=5)
-	chat.run(receipt, goal=GOAL, result={'type': 'done', 'status': 'max_steps', 'steps': 5, 'answer': '', 'success': False, **TOKENS})
+	chat.run(
+		receipt, goal=GOAL, result={'type': 'done', 'status': 'max_steps', 'steps': 5, 'answer': '', 'success': False, **TOKENS}
+	)
 	trace = chat.bundle().traces[0]
 	assert reason_of(trace, 'step_limit').refs == ('result',) and 'limit 5' in reason_of(trace, 'step_limit').text
 	assert trace.usage.queue_seconds == 2.0 and trace.usage.max_steps == 5 and trace.usage.steps_used == 5
@@ -266,15 +299,31 @@ def test_step_limit_stop_cause_and_queue_wait(chat):
 	assert trace.answer == '' and trace.usage.tokens.cache_read == 2000
 
 
-@pytest.mark.parametrize(('limit', 'code'), [
-	('time', 'time_limit'), ('tokens', 'token_limit'), ('cost', 'cost_limit'), ('steps', 'step_limit'), ('usage_unknown', 'usage_unknown'),
-])
+@pytest.mark.parametrize(
+	('limit', 'code'),
+	[
+		('time', 'time_limit'),
+		('tokens', 'token_limit'),
+		('cost', 'cost_limit'),
+		('steps', 'step_limit'),
+		('usage_unknown', 'usage_unknown'),
+	],
+)
 def test_budget_stops_are_distinct_from_scope_replies_and_ordinary_partial_answers(chat, limit, code):
 	receipt = chat.ask(max_steps=5)
-	chat.run(receipt, result={
-		'type': 'done', 'status': 'completed', 'steps': 0, 'completion': 'partial', 'success': False,
-		'answer': 'No confirmed answer', 'limit_reason': limit, **TOKENS,
-	})
+	chat.run(
+		receipt,
+		result={
+			'type': 'done',
+			'status': 'completed',
+			'steps': 0,
+			'completion': 'partial',
+			'success': False,
+			'answer': 'No confirmed answer',
+			'limit_reason': limit,
+			**TOKENS,
+		},
+	)
 	trace = chat.bundle().traces[0]
 	assert not trace.outcome.scope_reply and codes(trace) == [code]
 	assert reason_of(trace, code).refs == ('result',)
@@ -338,7 +387,18 @@ def test_follow_up_marks_the_earlier_unfinished_turn_superseded(chat):
 
 def test_scope_reply_is_not_research(chat):
 	receipt = chat.ask('Hello')
-	chat.run(receipt, result={'type': 'done', 'status': 'completed', 'success': True, 'steps': 0, 'answer': 'Hi!', 'scope_checked': True, **TOKENS})
+	chat.run(
+		receipt,
+		result={
+			'type': 'done',
+			'status': 'completed',
+			'success': True,
+			'steps': 0,
+			'answer': 'Hi!',
+			'scope_checked': True,
+			**TOKENS,
+		},
+	)
 	trace = chat.bundle().traces[0]
 	assert trace.outcome.scope_reply and codes(trace) == ['scope_reply']
 	assert trace.goal is None and trace.checks is None and trace.searches == () and trace.evidence is None
@@ -358,10 +418,14 @@ def test_visual_only_read_cited_as_support_explains_the_replaced_answer(chat):
 	assert reason_of(trace, 'evidence_issue').refs == ('evidence:1',)
 	assert set(reason_of(trace, 'cited_unusable_read').refs) == {'evidence:1', 'read:1'}
 	assert reason_of(trace, 'cited_unusable_read').derived
-	assert trace.checks[0].history == (inspection.StateChange(1, 'open', 'unverified_source'),), 'replay marks the unverifiable support'
+	assert trace.checks[0].history == (inspection.StateChange(1, 'open', 'unverified_source'),), (
+		'replay marks the unverifiable support'
+	)
 	assert trace.outcome.completion == 'partial' and reason_of(trace, 'partial_open').refs == ('check:1',)
 	assert {(link.to, link.rel) for link in trace.links['read:1']} == {
-		('check:1', 'about'), ('evidence:1', 'cited_by'), ('note:1', 'cited_by')
+		('check:1', 'about'),
+		('evidence:1', 'cited_by'),
+		('note:1', 'cited_by'),
 	}
 
 
@@ -420,7 +484,11 @@ def test_complete_run_with_logged_warnings_and_search_habits(chat):
 	receipt = chat.ask()
 	goal = {**GOAL, 'checks': ['Which room?']}
 	reads = [read(1)]
-	searches = [search(1, outcome='empty', hits=0, query='room'), search(2, outcome='useful', query='room change'), search(3, outcome='useful', query='room change')]
+	searches = [
+		search(1, outcome='empty', hits=0, query='room'),
+		search(2, outcome='useful', query='room change'),
+		search(3, outcome='useful', query='room change'),
+	]
 	notes = [batch(1, finding())]
 	steps = [
 		'Task: Which room? (workspace x)',
@@ -442,7 +510,11 @@ def test_complete_run_with_logged_warnings_and_search_habits(chat):
 	assert late.refs == ('search:3', 'note:1') and 'the first 10.0 s later' in late.text
 	assert trace.chronology.clock == 'seconds'
 	assert [(p.key, p.at) for p in trace.chronology.placed] == [
-		('read:1', 10.0), ('search:1', 20.0), ('search:2', 30.0), ('note:1', 40.0), ('search:3', 50.0)
+		('read:1', 10.0),
+		('search:1', 20.0),
+		('search:2', 30.0),
+		('note:1', 40.0),
+		('search:3', 50.0),
 	]
 	assert trace.chronology.unplaced[0].kind == 'step' and 'no times' in trace.chronology.unplaced[0].why
 
@@ -489,10 +561,24 @@ class FakeChat:
 		self.seen.append(request)
 		headers = {'set-cookie': 'bufs_browser=evil; HttpOnly'}
 		if request.headers.get('cookie') != f'bufs_browser={self.cookie}':
-			return httpx.Response(401, json={'message': 'Open the assistant in this browser with cookies enabled.'}, headers=headers)
+			return httpx.Response(
+				401, json={'message': 'Open the assistant in this browser with cookies enabled.'}, headers=headers
+			)
 		path = request.url.path
 		if path == '/api/conversations':
-			return httpx.Response(200, json=[{'conversation_id': 'c', 'message_id': MESSAGE_ID, 'status': 'done', 'title': LIVE['conversation']['turns'][0]['task'], **SECRET}], headers=headers)
+			return httpx.Response(
+				200,
+				json=[
+					{
+						'conversation_id': 'c',
+						'message_id': MESSAGE_ID,
+						'status': 'done',
+						'title': LIVE['conversation']['turns'][0]['task'],
+						**SECRET,
+					}
+				],
+				headers=headers,
+			)
 		if path == f'/api/messages/{MESSAGE_ID}':
 			return httpx.Response(200, json=LIVE['conversation'], headers=headers)
 		if match := re.fullmatch(r'/api/runs/([0-9a-f-]{36})/research', path):
@@ -529,19 +615,27 @@ def test_without_the_chat_cookie_nothing_reaches_the_chat_server(roots):
 	web.cookies.clear()
 	for path in ('/inspect/conversations', f'/inspect/live/{MESSAGE_ID}'):
 		answer = web.get(path)
-		assert answer.status_code == 401 and 'http://127.0.0.1:7861' in answer.json()['message'] and 'not localhost' in answer.json()['message']
+		assert (
+			answer.status_code == 401
+			and 'http://127.0.0.1:7861' in answer.json()['message']
+			and 'not localhost' in answer.json()['message']
+		)
 	assert chat.seen == [], 'the 401 comes before any upstream call'
 
 
 def test_relay_forwards_only_the_chat_cookie_and_never_keeps_or_returns_a_cookie(roots):
 	web, chat = inspector(roots)
 	rows = web.get('/inspect/conversations')
-	assert rows.status_code == 200 and rows.json() == [{'conversation_id': 'c', 'message_id': MESSAGE_ID, 'status': 'done', 'title': LIVE['conversation']['turns'][0]['task']}]
+	assert rows.status_code == 200 and rows.json() == [
+		{'conversation_id': 'c', 'message_id': MESSAGE_ID, 'status': 'done', 'title': LIVE['conversation']['turns'][0]['task']}
+	]
 	assert 'set-cookie' not in rows.headers
 	web.cookies.set('bufs_browser', 'other')
 	again = web.get('/inspect/conversations')
-	assert again.status_code == 401, 'another browser gets the chat server\'s own refusal'
-	assert [r.headers.get('cookie') for r in chat.seen] == ['bufs_browser=abc', 'bufs_browser=other'], 'the stored evil cookie was never sent'
+	assert again.status_code == 401, "another browser gets the chat server's own refusal"
+	assert [r.headers.get('cookie') for r in chat.seen] == ['bufs_browser=abc', 'bufs_browser=other'], (
+		'the stored evil cookie was never sent'
+	)
 	assert all(r.method == 'GET' and r.url.path == '/api/conversations' for r in chat.seen)
 	sent = {k for r in chat.seen for k in r.headers}
 	assert not sent & {'authorization', 'referer', 'origin', 'sec-fetch-site', 'x-forwarded-for'}
@@ -580,7 +674,14 @@ def test_unreachable_chat_server_is_a_502_with_its_address(roots, failure):
 
 def test_nothing_but_get_is_accepted(roots):
 	web, chat = inspector(roots)
-	for path in ('/', '/inspect/files', '/inspect/files/tmp/recovery.json', '/inspect/conversations', f'/inspect/live/{MESSAGE_ID}', '/shared/app.css'):
+	for path in (
+		'/',
+		'/inspect/files',
+		'/inspect/files/tmp/recovery.json',
+		'/inspect/conversations',
+		f'/inspect/live/{MESSAGE_ID}',
+		'/shared/app.css',
+	):
 		for method in ('post', 'put', 'delete', 'patch'):
 			assert getattr(web, method)(path).status_code == 405, f'{method} {path}'
 	assert chat.seen == []
@@ -591,14 +692,28 @@ def test_saved_files_are_listed_and_opened_by_key_only(roots, tmp_path):
 	listed = web.get('/inspect/files').json()
 	keys = {row['key'] for row in listed}
 	assert 'tmp/recovery.json' in keys and 'tmp/odd.json' not in keys, 'a JSON object in no known format is not listed'
-	assert not keys & {'tmp/notes.txt', 'tmp/nested/deep.json', 'tmp/deep.json', 'tmp/broken.json'}, 'only JSON objects of a format the inspector reads are listed'
+	assert not keys & {'tmp/notes.txt', 'tmp/nested/deep.json', 'tmp/deep.json', 'tmp/broken.json'}, (
+		'only JSON objects of a format the inspector reads are listed'
+	)
 	assert {'folder', 'name', 'bytes', 'modified'} <= set(listed[0])
 	bundle = web.get('/inspect/files/tmp/recovery.json').json()
-	assert bundle['source'] == 'tmp/recovery.json' and len(bundle['traces']) == 2 and bundle['traces'][0]['key'] == 'tmp/recovery.json#0'
+	assert (
+		bundle['source'] == 'tmp/recovery.json'
+		and len(bundle['traces']) == 2
+		and bundle['traces'][0]['key'] == 'tmp/recovery.json#0'
+	)
 	odd = web.get('/inspect/files/tmp/odd.json')
 	assert odd.status_code == 422 and 'alpha, beta' in odd.json()['message']
 	assert web.get('/inspect/files/tmp/broken.json').status_code == 422
-	for hostile in ('tmp/nope.json', 'tmp/../secret.json', '..%2Fsecret.json', 'tmp/%2e%2e/secret.json', '%2e%2e%5Csecret.json', str(tmp_path / 'secret.json'), 'output'):
+	for hostile in (
+		'tmp/nope.json',
+		'tmp/../secret.json',
+		'..%2Fsecret.json',
+		'tmp/%2e%2e/secret.json',
+		'%2e%2e%5Csecret.json',
+		str(tmp_path / 'secret.json'),
+		'output',
+	):
 		answer = web.get(f'/inspect/files/{hostile}')
 		assert answer.status_code == 404 and SECRET['owner'] not in answer.text, hostile
 
@@ -615,17 +730,33 @@ def test_nested_evaluation_runs_are_listed_and_open_while_batch_files_are_not(ro
 	listed = {row['key']: row for row in web.get('/inspect/files').json()}
 	run = 'tmp/evaluations/pilot/runs/one.json'
 	assert run in listed and listed[run]['folder'] == 'tmp/evaluations/pilot/runs' and listed[run]['name'] == 'one.json'
-	assert not {k for k in listed if k.endswith(('plan.json', 'summary.json')) or '/reviews/' in k}, 'batch files that are not runs stay out'
+	assert not {k for k in listed if k.endswith(('plan.json', 'summary.json')) or '/reviews/' in k}, (
+		'batch files that are not runs stay out'
+	)
 	assert web.get(f'/inspect/files/{run}').status_code == 200
 	assert web.get('/inspect/files/tmp/evaluations/../../secret.json').status_code == 404
 	assert web.get('/inspect/files/tmp/evaluations/pilot/%2e%2e/%2e%2e/%2e%2e/secret.json').status_code == 404
+
+
+def test_a_fresh_copy_has_recorded_runs_to_show():
+	catalog = inspector_app.Catalog(inspector_app.DEFAULT_ROOTS)
+	recorded = [row['key'] for row in catalog.listing() if row['key'].startswith('recordings/')]
+	assert recorded
+	for key in recorded:
+		inspector_app.load_file(catalog.paths()[key].read_bytes(), key)  # raises for a file the page cannot show
+
+
+def test_the_inspector_never_loads_the_key_file():
+	code = 'import sys, scripts.research_inspector.app; sys.exit("app.core.ai.model" in sys.modules)'
+	env = {**os.environ, 'PYTHONPATH': os.pathsep.join(path for path in sys.path if path)}
+	assert subprocess.run([sys.executable, '-c', code], env=env, timeout=60).returncode == 0
 
 
 def test_shared_files_are_an_exact_allowlist(roots):
 	web, _ = inspector(roots)
 	assert web.get('/shared/app.css').headers['content-type'].startswith('text/css')
 	assert web.get('/shared/answer-view.js').status_code == 200 and web.get('/shared/NanumSquareRoundR.woff2').status_code == 200
-	for name in ('server.py', '..%2Fserver.py', '../server.py', 'playground.js', 'fonts/fonts.css', 'conversations.py'):
+	for name in ('student-page.css', '..%2Fstart.js', '../start.js', 'start.js', 'fonts/fonts.css', 'conversations.py'):
 		assert web.get(f'/shared/{name}').status_code == 404, name
 
 
@@ -633,39 +764,71 @@ def test_rebound_host_and_cross_site_requests_are_refused(roots):
 	web, chat = inspector(roots)
 	assert web.get('/inspect/files', headers={'host': 'evil.test'}).status_code == 400
 	for site in ('cross-site', 'same-site', 'none'):
-		for path in ('/inspect/files', '/inspect/conversations', f'/inspect/live/{MESSAGE_ID}', '/inspect/files/tmp/recovery.json'):
+		for path in (
+			'/inspect/files',
+			'/inspect/conversations',
+			f'/inspect/live/{MESSAGE_ID}',
+			'/inspect/files/tmp/recovery.json',
+		):
 			assert web.get(path, headers={'sec-fetch-site': site}).status_code == 403, (site, path)
 	assert web.get('/inspect/files', headers={'sec-fetch-site': 'same-origin'}).status_code == 200
 	assert chat.seen == []
 
 
 def test_every_response_carries_the_protective_headers_and_the_page_has_the_chat_policy(roots):
-	import server
+	from app.core import web_policy
 
-	assert inspector_app.PAGE_POLICY == server.PAGE_POLICY
+	assert inspector_app.PAGE_POLICY == web_policy.PAGE_POLICY
 	web, _ = inspector(roots)
 	responses = [
-		web.get('/'), web.get('/static/inspector.js'), web.get('/shared/app.css'), web.get('/inspect/files'), web.get('/inspect/nope'),
-		web.post('/inspect/files'), web.get('/inspect/files', headers={'host': 'evil.test'}), web.get('/inspect/files/tmp/odd.json'),
+		web.get('/'),
+		web.get('/static/inspector.js'),
+		web.get('/shared/app.css'),
+		web.get('/inspect/files'),
+		web.get('/inspect/nope'),
+		web.post('/inspect/files'),
+		web.get('/inspect/files', headers={'host': 'evil.test'}),
+		web.get('/inspect/files/tmp/odd.json'),
 		web.get('/inspect/files', headers={'sec-fetch-site': 'cross-site'}),
 	]
 	for answer in responses:
 		assert {k: answer.headers.get(k) for k in inspector_app.HEADERS} == inspector_app.HEADERS, answer.request.url
 		assert not [h for h in answer.headers if h.startswith('access-control-')]
-	assert responses[0].headers['content-security-policy'] == server.PAGE_POLICY
+	assert responses[0].headers['content-security-policy'] == web_policy.PAGE_POLICY
 	assert 'content-security-policy' not in responses[3].headers
 
 
-@pytest.mark.parametrize('chat', ['http://example.com:7861', 'https://127.0.0.1:7861', 'http://user@127.0.0.1:7861', 'ftp://127.0.0.1', '127.0.0.1:7861'])
+@pytest.mark.parametrize(
+	'chat',
+	['http://example.com:7861', 'https://127.0.0.1:7861', 'http://user@127.0.0.1:7861', 'ftp://127.0.0.1', '127.0.0.1:7861'],
+)
 def test_a_chat_server_off_this_machine_is_rejected_at_build_time(chat, roots):
 	with pytest.raises(ValueError, match='plain http URL'):
 		inspector_app.build_app(chat=chat, roots=roots)
 
 
-chrome = test_web_tools.chrome
-LIVE_GOAL = {'objective': 'Find the shuttle stop.', 'checks': ['Which stop?', 'Which notice?'], 'constraints': [], 'unknowns': [], 'plan': ['Search']}
-LIVE_READS = [read(1, check=1), read(2, check=2, kind='image', outcome='partial', url='https://campus.test/shuttle/poster.png', limitation='visual_only')]
-LIVE_NOTES = batch(1, {'check_id': 2, 'kind': 'lead', 'content': 'The poster may name the stop.', 'source_url': LIVE_READS[1].source_url, 'read_id': 2}, finding(check=1, read_id=1))
+LIVE_GOAL = {
+	'objective': 'Find the shuttle stop.',
+	'checks': ['Which stop?', 'Which notice?'],
+	'constraints': [],
+	'unknowns': [],
+	'plan': ['Search'],
+}
+LIVE_READS = [
+	read(1, check=1),
+	read(2, check=2, kind='image', outcome='partial', url='https://campus.test/shuttle/poster.png', limitation='visual_only'),
+]
+LIVE_NOTES = batch(
+	1,
+	{
+		'check_id': 2,
+		'kind': 'lead',
+		'content': 'The poster may name the stop.',
+		'source_url': LIVE_READS[1].source_url,
+		'read_id': 2,
+	},
+	finding(check=1, read_id=1),
+)
 
 
 async def scripted(question, steps, emit):
@@ -681,9 +844,18 @@ async def scripted(question, steps, emit):
 	emit(LIVE_NOTES)
 	memory = ResearchMemory(goal.checks, list(LIVE_NOTES.notes))
 	memory.reads = list(LIVE_READS)
-	answer = ResearchAnswer(answer='**Stop 9**', evidence=[CheckAssessment(**assess(1, 'supported', [1])), CheckAssessment(**assess(2, 'supported', [2]))])
+	answer = ResearchAnswer(
+		answer='**Stop 9**',
+		evidence=[CheckAssessment(**assess(1, 'supported', [1])), CheckAssessment(**assess(2, 'supported', [2]))],
+	)
 	usage = RequestUsage(input_tokens=1000, cache_read_tokens=200, output_tokens=100)
-	result = {'type': 'done', 'status': 'completed', 'steps': 3, **server.stats(4.0, usage), **answer.delivery(memory, True, question.language)}
+	result = {
+		'type': 'done',
+		'status': 'completed',
+		'steps': 3,
+		**research_run.stats(4.0, usage),
+		**answer.delivery(memory, True, question.language),
+	}
 	if question.text.endswith('(retry)'):
 		result.update(goal_failures=['timeout'], usage_incomplete=True)
 	return result
@@ -716,7 +888,7 @@ class Live:
 def live(tmp_path_factory):
 	work = tmp_path_factory.mktemp('inspector')
 	patch = pytest.MonkeyPatch()
-	patch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	patch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	saved, output = work / 'tmp', work / 'output'
 	saved.mkdir()
 	output.mkdir()
@@ -724,7 +896,7 @@ def live(tmp_path_factory):
 		shutil.copy(fixture, saved / fixture.name)
 	if RECOVERY.exists():
 		shutil.copy(RECOVERY, output / RECOVERY.name)
-	chat_app = server.build_app(database=work / 'chat.sqlite', driver=scripted, scope_check=False)
+	chat_app = main.build_app(database=work / 'chat.sqlite', driver=scripted, scope_check=False)
 	chat_app.state.keepers = ()
 	try:
 		with serve(chat_app) as chat:
@@ -754,24 +926,37 @@ def test_a_run_through_the_real_chat_server_is_inspected_with_only_its_owner_coo
 	message_id = str(uuid.uuid4())
 	body = {'task': 'Which shuttle stop?', 'max_steps': 6, 'message_id': message_id}
 	assert mine.post(live.chat + '/api/messages', json=body).status_code == 201
-	until(lambda: mine.get(f'{live.chat}/api/messages/{message_id}').json()['turns'][-1]['status'] == 'done', 'the scripted run finished')
+	until(
+		lambda: mine.get(f'{live.chat}/api/messages/{message_id}').json()['turns'][-1]['status'] == 'done',
+		'the scripted run finished',
+	)
 	cookie = {'Cookie': f'bufs_browser={mine.cookies["bufs_browser"]}'}
 
 	response = httpx.get(f'{live.inspector}/inspect/live/{message_id}', headers=cookie)
 	assert response.status_code == 200, f'the default client must not use a proxy: {response.text}'
 	trace = response.json()['traces'][0]
-	assert [s['id'] for s in trace['searches']] == [1, 2] and trace['searches'][0]['hit_count'] == 4, 'a search saved twice is one record holding the later values'
+	assert [s['id'] for s in trace['searches']] == [1, 2] and trace['searches'][0]['hit_count'] == 4, (
+		'a search saved twice is one record holding the later values'
+	)
 	assert [(r['id'], r['usable'], r['unusable_because']) for r in trace['reads']] == [(1, True, None), (2, False, 'visual_only')]
 	assert [(n['id'], n['kind'], n['closed_by']) for n in trace['notes']] == [(1, 'lead', None), (2, 'finding', None)]
 	assert trace['usage']['tokens'] == {'input': 1000, 'cache_read': 200, 'output': 100} and trace['usage']['steps_used'] == 3
 	assert [s['text'] for s in trace['steps']][:1] == ['Searching the notices']
-	assert any(r['code'] == 'cited_unusable_read' and 'read:2' in r['refs'] for r in trace['reasons']), 'the replaced answer is explained by the unusable read'
-	assert 'Stop 9' not in trace['answer'] and trace['answer_replaced'] is True, 'the unchecked draft never reaches the student, and the inspector says it was replaced'
+	assert any(r['code'] == 'cited_unusable_read' and 'read:2' in r['refs'] for r in trace['reasons']), (
+		'the replaced answer is explained by the unusable read'
+	)
+	assert 'Stop 9' not in trace['answer'] and trace['answer_replaced'] is True, (
+		'the unchecked draft never reaches the student, and the inspector says it was replaced'
+	)
 	listing = httpx.get(f'{live.inspector}/inspect/conversations', headers=cookie).json()
-	assert [item['message_id'] for item in listing] == [message_id], 'the default client reached the chat server although every proxy variable names a dead address'
+	assert [item['message_id'] for item in listing] == [message_id], (
+		'the default client reached the chat server although every proxy variable names a dead address'
+	)
 
 	foreign = {'Cookie': f'bufs_browser={other.cookies["bufs_browser"]}'}
-	assert httpx.get(f'{live.inspector}/inspect/live/{message_id}', headers=foreign).status_code == 404, 'another browser cannot read this conversation'
+	assert httpx.get(f'{live.inspector}/inspect/live/{message_id}', headers=foreign).status_code == 404, (
+		'another browser cannot read this conversation'
+	)
 	assert httpx.get(f'{live.inspector}/inspect/live/{message_id}').status_code == 401
 	assert httpx.get(f'{live.inspector}/inspect/conversations').status_code == 401
 
@@ -793,6 +978,7 @@ def shoot(tab, directory, name, width):
 	(directory / f'{name}-{width}.png').write_bytes(base64.b64decode(data))
 
 
+@pytest.mark.browser
 def test_chrome_walks_a_live_chat_and_a_saved_suite(chrome, live):
 	tab, _ = chrome
 	tab.send('Page.enable')
@@ -803,11 +989,19 @@ def test_chrome_walks_a_live_chat_and_a_saved_suite(chrome, live):
 	try:
 		tab.goto(live.chat + '/', '!!document.querySelector("#ask-text")')
 		message_id = str(uuid.uuid4())
-		tab.js(f"fetch('/api/messages', {{method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify({{task: 'Which shuttle stop? (retry)', max_steps: 6, message_id: {json.dumps(message_id)}}})}}).then((r) => r.status)")
-		until(lambda: tab.js(f"fetch('/api/messages/{message_id}').then((r) => r.json()).then((j) => j.turns.at(-1).status)") == 'done', 'chat run finished')
+		tab.js(
+			f"fetch('/api/messages', {{method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify({{task: 'Which shuttle stop? (retry)', max_steps: 6, message_id: {json.dumps(message_id)}}})}}).then((r) => r.status)"
+		)
+		until(
+			lambda: tab.js(f"fetch('/api/messages/{message_id}').then((r) => r.json()).then((j) => j.turns.at(-1).status)")
+			== 'done',
+			'chat run finished',
+		)
 
 		tab.goto(live.inspector + '/', '!!document.querySelector("#rail-list .rail-item")')
-		assert tab.js("document.querySelectorAll('#rail-list .rail-item').length") == 1, 'the Live list holds this browser\'s one chat'
+		assert tab.js("document.querySelectorAll('#rail-list .rail-item').length") == 1, (
+			"the Live list holds this browser's one chat"
+		)
 		tab.js("document.querySelector('#rail-list .rail-item').click()")
 		until(lambda: tab.js("!!document.querySelector('.trace-head')"), 'the trace opens')
 		assert 'Which shuttle stop?' in tab.js("document.querySelector('.trace-head').innerText")
@@ -816,15 +1010,19 @@ def test_chrome_walks_a_live_chat_and_a_saved_suite(chrome, live):
 		assert tab.js("document.querySelectorAll('.why .why-item').length") >= 3, 'Overview lists the reasons'
 		assert tab.js("document.querySelectorAll('#main .sec-tabs [role=tab]').length") == 6
 
-		tab.js("document.querySelector('.why .ref[data-ref=\"read:2\"]').click()")
-		until(lambda: tab.js("document.querySelector('#drawer h2')?.textContent") == 'source 2', 'the drawer shows the cited source')
+		tab.js('document.querySelector(\'.why .ref[data-ref="read:2"]\').click()')
+		until(
+			lambda: tab.js("document.querySelector('#drawer h2')?.textContent") == 'source 2', 'the drawer shows the cited source'
+		)
 		assert tab.js("document.querySelector('.why .ref[data-ref=\"read:2\"]').classList.contains('is-selected')")
 		assert 'evidence 2' in tab.js("document.querySelector('#drawer').innerText"), 'the drawer lists the records linked to it'
 		assert 'visual_only' in tab.js("document.querySelector('#drawer').innerText")
 		assert 'sel=read:2' in tab.js('decodeURIComponent(location.hash)')
 
 		tab.send('Page.reload')
-		until(lambda: tab.js("document.querySelector('#drawer h2')?.textContent") == 'source 2', 'the selection survives a reload')
+		until(
+			lambda: tab.js("document.querySelector('#drawer h2')?.textContent") == 'source 2', 'the selection survives a reload'
+		)
 		assert tab.js("!!document.querySelector('.is-selected')")
 
 		if shots:
@@ -841,7 +1039,9 @@ def test_chrome_walks_a_live_chat_and_a_saved_suite(chrome, live):
 		until(lambda: tab.js("!!document.querySelector('.tl .mark')"), 'the timeline draws its marks')
 		marks = tab.js("document.querySelectorAll('.tl .mark').length")
 		assert marks == 6, 'two searches, two sources and two notes are placed on the timeline'
-		assert tab.js("[...document.querySelectorAll('.tl .mark')].every((m) => m.tagName === 'BUTTON' && m.getAttribute('aria-label'))")
+		assert tab.js(
+			"[...document.querySelectorAll('.tl .mark')].every((m) => m.tagName === 'BUTTON' && m.getAttribute('aria-label'))"
+		)
 		tab.js("document.querySelector('.tl .mark').click()")
 		until(lambda: tab.js("!!document.querySelector('#drawer h2')?.textContent"), 'a mark opens the drawer')
 		tab.js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))")
@@ -856,8 +1056,15 @@ def test_chrome_walks_a_live_chat_and_a_saved_suite(chrome, live):
 					shoot(tab, shots, f'live-overview-{theme}', width)
 
 		tab.js("document.querySelector('#tab-files').click()")
-		until(lambda: tab.js("[...document.querySelectorAll('#rail-list .rail-item')].some((b) => b.innerText.includes('recovery.json'))"), 'the Files list names the saved file')
-		tab.js("[...document.querySelectorAll('#rail-list .rail-item')].find((b) => b.innerText.includes('recovery.json')).click()")
+		until(
+			lambda: tab.js(
+				"[...document.querySelectorAll('#rail-list .rail-item')].some((b) => b.innerText.includes('recovery.json'))"
+			),
+			'the Files list names the saved file',
+		)
+		tab.js(
+			"[...document.querySelectorAll('#rail-list .rail-item')].find((b) => b.innerText.includes('recovery.json')).click()"
+		)
 		until(lambda: tab.js("document.querySelectorAll('.suite tbody tr').length") == 2, 'the suite table lists both runs')
 		text = tab.js("document.querySelector('.suite').innerText")
 		assert 'Sum of the 2 runs' in text and "The file's own totals" in text
@@ -870,18 +1077,22 @@ def test_chrome_walks_a_live_chat_and_a_saved_suite(chrome, live):
 				if tab.js('document.documentElement.dataset.theme') != theme:
 					tab.js("document.querySelector('#theme-toggle').click()")
 				for width in (1440, 1024):
-					tab.js(f"location.hash = {json.dumps(recovery)}")
+					tab.js(f'location.hash = {json.dumps(recovery)}')
 					until(lambda: tab.js("!!document.querySelector('.suite')"), 'the suite opens')
 					tab.js("document.querySelector('.suite')?.setAttribute('open', '')")
 					shoot(tab, shots, f'recovery-suite-{theme}', width)
-					tab.js(f"location.hash = {json.dumps(recovery + '&run=5')}")
+					tab.js(f'location.hash = {json.dumps(recovery + "&run=5")}')
 					until(lambda: tab.js("!!document.querySelector('.trace-head')"), 'the recovery run opens')
 					shoot(tab, shots, f'recovery-trace-{theme}', width)
 
 		tab.js("document.querySelector('#theme-toggle').click()")
 		theme = tab.js('document.documentElement.dataset.theme')
 		tab.send('Page.reload')
-		until(lambda: tab.js('document.documentElement.dataset.theme') == theme and tab.js("!!document.querySelector('.trace-head')"), 'the theme survives a reload')
+		until(
+			lambda: tab.js('document.documentElement.dataset.theme') == theme
+			and tab.js("!!document.querySelector('.trace-head')"),
+			'the theme survives a reload',
+		)
 
 		assert tab.js('window.__problems') == [], 'no script error, CSP violation or console error'
 		hosts = tab.js("[...new Set(performance.getEntriesByType('resource').map((e) => new URL(e.name).host))]")

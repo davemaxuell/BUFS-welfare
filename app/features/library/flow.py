@@ -7,15 +7,14 @@ from typing import Literal
 
 from pydantic import UUID4, Field, model_validator
 
-from student_portal.access import Input
-from student_portal.records.workflow import SIGN_IN_SECONDS
-from student_portal.sessions import Conflict
-from student_portal.visit import Visit
+from app.core.clock import KST
+from app.core.sessions.connections import Conflict
+from app.core.sessions.visit import SIGN_IN_SECONDS, Visit
+from app.core.sessions.wire import Input
+from app.features.library.container.shapes import Rooms, Shelf
 
 from .bridge import LibraryBrowser
-from .shapes import Rooms, Shelf
 
-KST = timezone(timedelta(hours=9))
 UNTITLED = {'ko': '제목 없는 자료', 'en': 'Untitled item'}
 
 

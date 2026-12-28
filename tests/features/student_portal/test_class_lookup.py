@@ -6,56 +6,30 @@ from dataclasses import replace
 
 import pytest
 
-import test_private_api
-from evaluation import portal_classes
-from evaluation.portal_classes import CLASSES, EMAIL, PHONE, PRINT_SERVICE, reply
-from student_portal.records.boundary import checked_reply, valid_action
-from student_portal.records.catalog import HOME, REPORTS
-from student_portal.records.reasoning import Access, Purpose, Reading, Reply
-from student_portal.records.research import MAX_ASKS, MAX_OFFERED, Meant, named
-from student_portal.records.view import MAX_CONTROLS, UNCHANGED, UNREAD_PRINT, compose, destination, mask, matching
-from test_portal_research import ANSWER, MISSING, STOP, Planner, ScriptedBrowser, control, link, notes, page, press
-from test_private_records import Browser
-from test_record_window import ROOT, campus, connected, pick
-
-client = test_private_api.client
-
-KEY = 'syllabus'
-VAGUE = "What's Professor Michael's English speaking class like?"
-LINES = [
-	'과목코드 GCE107 · 분반 01 · 과목명 College English: Speaking A2 · 강의시간 월1,2 · 담당교수 마이클',
-	'과목코드 GCE107 · 분반 02 · 과목명 College English: Speaking A2 · 강의시간 화1,2 · 담당교수 마이클',
-]
-LABELS = ['College English: Speaking A2 · 분반 01 · 월1,2 · 마이클', 'College English: Speaking A2 · 분반 02 · 화1,2 · 마이클']
-WHICH = 'Which of these classes do you mean?'
-ASK = {'move': 'ask', 'text': WHICH, 'choices': [1, 2], 'labels': LABELS}
-PLAN = '교과목 개요 · Students hold weekly debates.'
-
-
-def syllabus_page(*lines, **extra):
-	return page(*lines, key=KEY, **extra)
-
-
-class Talker(Planner):
-	"""Also says what kind of request each message is."""
-
-	def __init__(self, *moves, kinds=(), meant=(), intent='Class', **extra):
-		super().__init__(*moves, **extra)
-		self.meant = list(meant)
-		self.source, self.kinds, self.intent = KEY, list(kinds), intent
-		self.reading = Reading(result='Direct', evidence=[1], reply='The class holds weekly debates.')
-
-	async def structured(self, messages, schema, **kwargs):
-		if schema is Reply:
-			self.inputs.append(('Reply', json.loads(messages[-1]['content'])))
-			return Reply(kind=self.kinds.pop(0))
-		if schema is Meant:
-			self.inputs.append(('Meant', json.loads(messages[-1]['content'])))
-			return Meant(meant=self.meant.pop(0))
-		if schema is Access and self.intent:
-			self.inputs.append(('Access', json.loads(messages[-1]['content'])))
-			return Access(intent=self.intent)
-		return await super().structured(messages, schema, **kwargs)
+from app.features.student_portal.container.boundary import checked_reply, valid_action
+from app.features.student_portal.container.catalog import HOME, REPORTS
+from app.features.student_portal.container.view import MAX_CONTROLS, UNCHANGED, UNREAD_PRINT, compose, destination, mask, matching
+from app.features.student_portal.reasoning import Purpose, Reading
+from app.features.student_portal.research import MAX_ASKS, MAX_OFFERED, named
+from tests.support import portal_classes
+from tests.support.portal import ANSWER, MISSING, STOP, Browser, ScriptedBrowser, control, link, notes, press
+from tests.support.portal_classes import (
+	ASK,
+	CLASSES,
+	EMAIL,
+	KEY,
+	LABELS,
+	LINES,
+	PHONE,
+	PLAN,
+	PRINT_SERVICE,
+	VAGUE,
+	WHICH,
+	Talker,
+	reply,
+	syllabus_page,
+)
+from tests.support.portal_pages import ROOT, campus, connected, pick
 
 
 def begin(client, model, *views, question=VAGUE):
@@ -567,6 +541,7 @@ def control_of(view, kind):
 	return next(i for i, item in enumerate(view['controls'], 1) if item['kind'] == kind)
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_a_class_is_found_by_professor_and_its_syllabus_is_read_whole():
 	api, log = pytest.importorskip('playwright.async_api'), []
@@ -591,6 +566,7 @@ async def test_a_class_is_found_by_professor_and_its_syllabus_is_read_whole():
 		await portal.close()
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_a_lookup_on_the_page_clears_what_was_being_found():
 	api, log = pytest.importorskip('playwright.async_api'), []
@@ -605,6 +581,7 @@ async def test_a_lookup_on_the_page_clears_what_was_being_found():
 		await portal.close()
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_a_professor_is_never_taken_for_the_student(monkeypatch):
 	"""The syllabus may caption its teacher as 성명, and staff type their contacts in their own way."""

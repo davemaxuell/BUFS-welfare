@@ -11,17 +11,17 @@ from uuid import uuid4
 import pytest
 from starlette.testclient import TestClient
 
-from answer_images import AnswerImage
-from conversations import Conflict, Conversations, NotFound, Question
-from goals import RETRY_NOTE, Goal, browser_task
-from research_memory import ResearchBatch, SearchAttempt
-from runs import QueueFull, Runs
-from server import COOKIE, build_app
-from test_research_memory import FARE, GOAL, READ
-
-
-def question(text='장학금 찾아줘', parent=None):
-	return {'message_id': str(uuid4()), 'task': text, 'parent_id': parent}
+from app.core.database import connect
+from app.core.queue import QueueFull
+from app.core.web_policy import COOKIE
+from app.features.chat.conversations import Conflict, Conversations, NotFound
+from app.features.chat.runs import Runs
+from app.main import build_app
+from app.research.agents.goals import RETRY_NOTE, Goal, browser_task
+from app.research.evidence.answer_images import AnswerImage
+from app.research.memory.notes import ResearchBatch, SearchAttempt
+from app.research.question import Question
+from tests.support.research import FARE, GOAL, READ, question
 
 
 @contextmanager
@@ -108,7 +108,7 @@ async def test_disconnect_update_and_stop(tmp_path):
 		ready.set()
 		await asyncio.Event().wait()
 
-	store = Conversations(tmp_path / 'runs.db')
+	store = Conversations(connect(tmp_path / 'runs.db'))
 	runs = Runs(store, driver)
 	try:
 		first = runs.submit('owner', 'm1', None, 'scholarships', 30)
@@ -133,16 +133,17 @@ async def test_disconnect_update_and_stop(tmp_path):
 		assert [e['type'] for e in events] == ['step', 'stopped']
 	finally:
 		await runs.close()
+		runs.store.close()
 
 
 def test_crash_does_not_repeat_work(tmp_path):
 	path = tmp_path / 'tasks.db'
-	store = Conversations(path)
+	store = Conversations(connect(path))
 	first = store.submit('owner', 'm1', None, 'example', 30)
 	store.start(first.run_id)
 	store.step(first.run_id, 1, 'Saved before restart')
 	store.close()
-	store = Conversations(path)
+	store = Conversations(connect(path))
 	try:
 		assert store.run('owner', first.run_id)['status'] == 'interrupted'
 		assert not store.submit('owner', 'm1', None, 'example', 30).created
@@ -153,12 +154,12 @@ def test_crash_does_not_repeat_work(tmp_path):
 
 def test_starting_a_second_worker_does_not_interrupt_live_work(tmp_path):
 	path = tmp_path / 'tasks.db'
-	store = Conversations(path)
+	store = Conversations(connect(path))
 	try:
 		first = store.submit('owner', 'm1', None, 'example', 30)
 		store.start(first.run_id)
 		with pytest.raises(sqlite3.OperationalError, match='locked'):
-			Conversations(path)
+			Conversations(connect(path))
 		assert store.run('owner', first.run_id)['status'] == 'running'
 	finally:
 		store.close()
@@ -177,7 +178,7 @@ async def test_two_readers_can_replay_and_resume_without_a_second_run(tmp_path):
 		emit('second')
 		return {'type': 'done', 'answer': 'found'}
 
-	runs = Runs(Conversations(tmp_path / 'replay.db'), driver)
+	runs = Runs(Conversations(connect(tmp_path / 'replay.db')), driver)
 	try:
 		first = runs.submit('owner', 'm1', None, 'question', 30)
 		await asyncio.wait_for(ready.wait(), 2)
@@ -196,6 +197,7 @@ async def test_two_readers_can_replay_and_resume_without_a_second_run(tmp_path):
 		assert replay[1:] == tail and calls == [Question('question')]
 	finally:
 		await runs.close()
+		runs.store.close()
 
 
 NOTICE = {
@@ -235,7 +237,7 @@ OTHER_LABEL = {
 
 
 def test_notices_ride_with_their_turn_and_into_later_history(tmp_path):
-	store = Conversations(tmp_path / 'notice.db')
+	store = Conversations(connect(tmp_path / 'notice.db'))
 	try:
 		first = store.submit('o', 'm1', None, '언제까지야?', 10, notices=BOTH)
 		edited = [{**NOTICE, 'text': 'edited'}, OTHER_NOTICE]
@@ -269,7 +271,7 @@ def test_notices_ride_with_their_turn_and_into_later_history(tmp_path):
 
 
 def test_a_row_saved_with_one_notice_reads_back_as_a_list(tmp_path):
-	store = Conversations(tmp_path / 'single.db')
+	store = Conversations(connect(tmp_path / 'single.db'))
 	try:
 		first = store.submit('o', 'm1', None, '언제까지야?', 10)
 		with store.db:
@@ -287,11 +289,11 @@ def test_a_row_saved_with_one_notice_reads_back_as_a_list(tmp_path):
 
 def test_a_database_from_before_notices_still_opens(tmp_path):
 	path = tmp_path / 'legacy.db'
-	store = Conversations(path)
+	store = Conversations(connect(path))
 	receipt = store.submit('o', 'm1', None, 'old', 10)
 	store.db.execute('ALTER TABLE turns DROP COLUMN notice')
 	store.close()
-	store = Conversations(path)
+	store = Conversations(connect(path))
 	try:
 		assert store.question('o', receipt, 'old', 'en') == Question('old')
 		assert store.snapshot('o', 'm1')['turns'][0]['notices'] == []
@@ -354,14 +356,14 @@ def test_the_server_attaches_known_notices_in_order_and_rejects_the_rest(tmp_pat
 
 def test_the_page_files_are_checked_for_a_newer_copy_on_every_load(tmp_path):
 	with assistant(tmp_path, []) as client:
-		first = client.get('/static/playground.js')
-		again = client.get('/static/playground.js', headers={'If-None-Match': first.headers['etag']})
+		first = client.get('/static/start.js')
+		again = client.get('/static/start.js', headers={'If-None-Match': first.headers['etag']})
 	assert first.status_code == 200 and first.headers['cache-control'] == 'no-cache'
 	assert again.status_code == 304 and again.headers['cache-control'] == 'no-cache', 'an unchanged file is not sent twice'
 
 
 def test_a_notice_that_cannot_ride_along_is_named_with_its_reason(tmp_path):
-	from notices import Unreachable
+	from app.features.notices import Unreachable
 
 	calls = []
 
@@ -425,7 +427,7 @@ def worked_turn(store, owner, message_id, parent=None):
 
 
 def test_deleting_a_conversation_removes_everything_saved_for_it_and_nothing_else(tmp_path):
-	store = Conversations(tmp_path / 'delete.db')
+	store = Conversations(connect(tmp_path / 'delete.db'))
 	try:
 		first = worked_turn(store, 'o', 'a1')
 		second = worked_turn(store, 'o', 'a2', 'a1')
@@ -468,7 +470,7 @@ def test_deleting_a_conversation_removes_everything_saved_for_it_and_nothing_els
 
 
 def test_a_job_that_finishes_after_its_chat_was_deleted_changes_nothing(tmp_path):
-	store = Conversations(tmp_path / 'late.db')
+	store = Conversations(connect(tmp_path / 'late.db'))
 	try:
 		receipt = worked_turn(store, 'o', 'm1')
 		followup = store.submit('o', 'm2', 'm1', 'still running', 10)
@@ -574,12 +576,12 @@ async def test_deleting_a_running_chat_cancels_the_driver_and_ends_open_streams(
 			stopped.append(question.text)
 			emit('too late')
 
-	store = Conversations(tmp_path / 'stream.db')
+	store = Conversations(connect(tmp_path / 'stream.db'))
 	runs = Runs(store, driver)
 	try:
 		first = runs.submit('o', 'm1', None, 'scholarships', 30)
 		await asyncio.wait_for(ready.wait(), 2)
-		job = runs.jobs[first.run_id]
+		job = runs.queue.jobs[first.run_id]
 		stream = runs.events('o', first.run_id, 0)
 		assert json.loads(await anext(stream))['type'] == 'running'
 
@@ -594,7 +596,7 @@ async def test_deleting_a_running_chat_cancels_the_driver_and_ends_open_streams(
 		tail = await asyncio.wait_for(reader, 2)
 		assert not {'done', 'stopped', 'interrupted', 'error'} & {event['type'] for event in tail}
 		assert stopped == ['scholarships'] and job.done() and job.exception() is None
-		assert not runs.jobs and not runs.active
+		assert not runs.queue.jobs and not runs.queue.active
 		with pytest.raises(NotFound):
 			store.snapshot('o', 'm1')
 		with pytest.raises(NotFound):
@@ -604,9 +606,10 @@ async def test_deleting_a_running_chat_cancels_the_driver_and_ends_open_streams(
 		runs.submit('o', 'm2', None, 'next', 30)
 		await asyncio.wait_for(ready.wait(), 2)
 		await runs.delete('o', first.conversation_id)
-		assert store.run('o', next(iter(runs.jobs)))['status'] == 'running'
+		assert store.run('o', next(iter(runs.queue.jobs)))['status'] == 'running'
 	finally:
 		await runs.close()
+		runs.store.close()
 
 
 @pytest.mark.asyncio
@@ -617,7 +620,7 @@ async def test_deleting_a_queued_chat_frees_its_place_and_it_never_starts(tmp_pa
 		await started.put(question.text)
 		await asyncio.Event().wait()
 
-	store = Conversations(tmp_path / 'queue.db')
+	store = Conversations(connect(tmp_path / 'queue.db'))
 	runs = Runs(store, driver, workers=1, queue_size=1)
 	try:
 		busy = runs.submit('A', 'm', None, 'a', 3)
@@ -625,10 +628,10 @@ async def test_deleting_a_queued_chat_frees_its_place_and_it_never_starts(tmp_pa
 		assert await asyncio.wait_for(started.get(), 2) == 'a'
 		with pytest.raises(QueueFull):
 			runs.submit('C', 'm', None, 'c', 3)
-		assert runs.position(waiting.run_id) == 1
+		assert runs.queue.position(waiting.run_id) == 1
 
 		await runs.delete('B', waiting.conversation_id)
-		assert runs.position(waiting.run_id) is None
+		assert runs.queue.position(waiting.run_id) is None
 		with pytest.raises(NotFound):
 			store.run('B', waiting.run_id)
 		runs.submit('C', 'm', None, 'c', 3)
@@ -637,11 +640,12 @@ async def test_deleting_a_queued_chat_frees_its_place_and_it_never_starts(tmp_pa
 		assert started.empty()
 	finally:
 		await runs.close()
+		runs.store.close()
 
 
 @pytest.mark.asyncio
 async def test_a_browser_that_ignores_the_cancel_cannot_hang_the_delete_or_break_when_it_ends(tmp_path, monkeypatch):
-	monkeypatch.setattr('runs.SETTLE_SECONDS', 0.05)
+	monkeypatch.setattr('app.features.chat.runs.SETTLE_SECONDS', 0.05)
 	ready, release = asyncio.Event(), asyncio.Event()
 
 	async def driver(question, steps, emit):
@@ -653,12 +657,12 @@ async def test_a_browser_that_ignores_the_cancel_cannot_hang_the_delete_or_break
 			emit('late step')
 			return {'type': 'done', 'status': 'completed', 'answer': 'too late'}
 
-	store = Conversations(tmp_path / 'stubborn.db')
+	store = Conversations(connect(tmp_path / 'stubborn.db'))
 	runs = Runs(store, driver)
 	try:
 		first = runs.submit('o', 'm1', None, 'question', 30)
 		await asyncio.wait_for(ready.wait(), 2)
-		job = runs.jobs[first.run_id]
+		job = runs.queue.jobs[first.run_id]
 		await asyncio.wait_for(runs.delete('o', first.conversation_id), 2)
 		assert not job.done()
 		release.set()
@@ -668,6 +672,7 @@ async def test_a_browser_that_ignores_the_cancel_cannot_hang_the_delete_or_break
 		assert store.recent('o') == []
 	finally:
 		await runs.close()
+		runs.store.close()
 
 
 JSON = {'Content-Type': 'application/json'}
@@ -824,7 +829,7 @@ def test_pinned_chats_come_first_the_newest_pin_first_then_the_rest_by_latest_ac
 
 
 def test_the_list_orders_by_the_latest_turns_time_and_reports_it(tmp_path):
-	store = Conversations(tmp_path / 'order.db')
+	store = Conversations(connect(tmp_path / 'order.db'))
 	try:
 		old = make_chat(store, 'o', 'x' * 200)
 		new = make_chat(store, 'o', 'new question')
@@ -846,7 +851,7 @@ def test_the_list_orders_by_the_latest_turns_time_and_reports_it(tmp_path):
 
 
 def test_the_list_keeps_every_pinned_chat_and_the_latest_fifty_others(tmp_path):
-	store = Conversations(tmp_path / 'fifty.db')
+	store = Conversations(connect(tmp_path / 'fifty.db'))
 	try:
 		made = [make_chat(store, 'o', f'question {n}') for n in range(60)]
 		for receipt in made[:2]:
@@ -860,7 +865,7 @@ def test_the_list_keeps_every_pinned_chat_and_the_latest_fifty_others(tmp_path):
 
 
 def test_search_looks_in_titles_and_every_question_ignoring_case_and_taking_wildcards_literally(tmp_path):
-	store = Conversations(tmp_path / 'search.db')
+	store = Conversations(connect(tmp_path / 'search.db'))
 	try:
 		dorm = make_chat(store, 'o', 'Dormitory fees?', 'And the SCHOLARSHIP deadline?')
 		bus = make_chat(store, 'o', 'Shuttle bus times')
@@ -900,7 +905,7 @@ def test_search_looks_in_titles_and_every_question_ignoring_case_and_taking_wild
 
 
 def test_a_search_shows_the_pinned_matches_first_and_at_most_fifty_chats(tmp_path):
-	store = Conversations(tmp_path / 'found.db')
+	store = Conversations(connect(tmp_path / 'found.db'))
 	try:
 		made = [make_chat(store, 'o', f'match {n}') for n in range(60)]
 		bystander = make_chat(store, 'o', 'something else')
@@ -934,7 +939,7 @@ def test_the_list_route_takes_a_trimmed_search_of_up_to_a_hundred_characters(tmp
 
 
 def test_deleting_chats_removes_their_names_and_pins_too(tmp_path):
-	store = Conversations(tmp_path / 'names.db')
+	store = Conversations(connect(tmp_path / 'names.db'))
 	try:
 		first, second, theirs = make_chat(store, 'o', 'a'), make_chat(store, 'o', 'b'), make_chat(store, 'x', 'c')
 		for owner, receipt in (('o', first), ('o', second), ('x', theirs)):
@@ -958,7 +963,7 @@ def test_deleting_chats_removes_their_names_and_pins_too(tmp_path):
 
 
 def test_deleting_every_chat_removes_all_that_was_saved_for_this_owner_only(tmp_path):
-	store = Conversations(tmp_path / 'everything.db')
+	store = Conversations(connect(tmp_path / 'everything.db'))
 	try:
 		first = worked_turn(store, 'o', 'a1')
 		second = worked_turn(store, 'o', 'a2', 'a1')
@@ -1033,12 +1038,12 @@ def test_deleting_every_chat_stops_running_and_queued_work_and_leaves_other_stud
 
 def test_a_database_from_before_chat_names_and_retries_still_opens(tmp_path):
 	path = tmp_path / 'old.db'
-	store = Conversations(path)
+	store = Conversations(connect(path))
 	receipt = make_chat(store, 'o', 'old')
 	store.db.execute('ALTER TABLE turns DROP COLUMN retry')
 	store.db.execute('DROP TABLE chats')
 	store.close()
-	store = Conversations(path)
+	store = Conversations(connect(path))
 	try:
 		assert [(item['title'], item['renamed'], item['pinned']) for item in store.recent('o')] == [('old', False, False)]
 		assert store.snapshot('o', receipt.message_id)['turns'][0]['retry'] is False

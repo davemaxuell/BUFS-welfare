@@ -8,7 +8,6 @@ import struct
 import subprocess
 import threading
 import unicodedata
-from pathlib import Path
 
 import pytest
 import uvicorn
@@ -17,10 +16,12 @@ from starlette.responses import FileResponse, HTMLResponse
 from starlette.routing import Mount, Route, WebSocketRoute
 from starlette.staticfiles import StaticFiles
 
-from student_portal.records.bridge import LivePortalBridge
+from app import config
+from app.features.student_portal.bridge import LivePortalBridge
 
-ROOT = Path(__file__).parent
-RECORDS = ROOT / 'student_portal/records'
+pytestmark = pytest.mark.browser
+
+APP = config.ROOT / 'app'
 BACKSPACE, TAB, ENTER, SHIFT, CONTROL, LEFT = 0xFF08, 0xFF09, 0xFF0D, 0xFFE1, 0xFFE3, 0xFF51
 OTHERS = {TAB: '\t', ENTER: '\n', LEFT: '<'}
 # The display makes the left button of every one, so a long press may come as any.
@@ -32,9 +33,10 @@ addEventListener('message', event => { if (event.data === 'bufs-display-ready') 
 # The same viewer in the real window.
 WINDOW = """<!doctype html><html lang="ko" data-theme="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/playground.css">
-<link rel="stylesheet" href="/static/portal.css"><link rel="stylesheet" href="/static/form-window.css">
-<body><section id="portal-session"></section><script src="/static/form-window.js"></script><script>
+<link rel="stylesheet" href="/static/styles/app.css"><link rel="stylesheet" href="/static/styles/student-page.css">
+<link rel="stylesheet" href="/static/components/sign_in/portal.css"><link rel="stylesheet" href="/static/features/student_portal/student-records.css">
+<link rel="stylesheet" href="/static/features/student_portal/form-window.css">
+<body><section id="portal-session"></section><script src="/static/features/student_portal/form-window.js"></script><script>
 addEventListener('message', event => { if (event.data === 'bufs-display-ready') event.source.postMessage(
   {type: 'attach', step: '1', form: true, proof: 'p', language: 'ko'}, location.origin) });
 const h = (tag, props, ...kids) => {
@@ -149,8 +151,8 @@ def site():
 		routes=[
 			Route('/', lambda request: HTMLResponse(PARENT.replace('FORM', shown['form']))),
 			Route('/window', lambda request: HTMLResponse(WINDOW)),
-			Route('/portal/sign-in', lambda request: FileResponse(RECORDS / 'display/index.html')),
-			Mount('/static', StaticFiles(directory=ROOT / 'static')),
+			Route('/portal/sign-in', lambda request: FileResponse(APP / 'core/browser/display/index.html')),
+			Mount('/static', StaticFiles(directory=config.FRONTEND)),
 			WebSocketRoute('/api/portal/display', lambda line: shown['display'].serve(line)),
 		]
 	)
@@ -445,7 +447,7 @@ def test_a_password_on_a_phone_is_masked_and_never_kept(viewer):
 INSIDE = r'''
 import asyncio, json, random, socket, struct
 from playwright.async_api import Error, async_playwright
-from student_portal.records.live import UniversityPortal
+from app.features.student_portal.container.live import UniversityPortal
 
 random.seed(1)
 SYLLABLES = [chr(code) for code in range(0xAC00, 0xD7A4)]
@@ -516,6 +518,7 @@ asyncio.run(main())
 '''
 
 
+@pytest.mark.docker
 def test_chromium_gets_every_syllable_on_the_private_display():
 	if (
 		not shutil.which('docker')
@@ -524,7 +527,9 @@ def test_chromium_gets_every_syllable_on_the_private_display():
 		pytest.skip('Build the isolated display image to run this offline check.')
 	bridge = LivePortalBridge()
 	*arguments, image = bridge.container_args()
-	mount = ['-v', f'{RECORDS}:/app/student_portal/records:ro', '--network=none']
+	mount = ['--network=none']
+	for part in ('features/student_portal/container', 'core/sessions/failures.py', 'core/personal_data.py'):
+		mount += ['-v', f'{APP / part}:/srv/app/{part}:ro']
 	try:
 		run = subprocess.run(
 			[*arguments, *mount, image, 'timeout', '75', 'python', '-c', INSIDE],

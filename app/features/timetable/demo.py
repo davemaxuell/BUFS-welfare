@@ -3,7 +3,9 @@
 from datetime import datetime, time
 from typing import Literal
 
-from .timetable import KST, Meeting, Registration, Section, Slot, Term, Timetable
+from app.core.clock import KST
+
+from .timetable import Meeting, Registration, Section, Slot, Term, Timetable
 
 Profile = Literal['pine', 'sea']
 DEMO_NOW = datetime(2026, 9, 15, 9, 15, tzinfo=KST)

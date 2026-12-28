@@ -1,28 +1,25 @@
-"""A separate, no-store channel for private lookups. It never calls the public chat submit path."""
+"""POST /api/portal, a separate, no-store channel for private lookups. It never calls the public chat submit path.
+
+Each card brings a table from its commands to the functions that carry them out. `app.main` joins the tables. What is
+true for every command stands here: who may ask, how a body is read, and how an error is told.
+"""
 
 import asyncio
+from collections.abc import Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from hashlib import sha256
-from typing import Annotated, Literal, get_args
+from typing import Annotated, Any, Literal, Union
 
-from pydantic import UUID4, Field, StringConstraints, TypeAdapter, model_validator
+from pydantic import UUID4, Field, TypeAdapter
+from starlette.datastructures import State
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from conversations import NotFound
-from eclass.flow import Eclass, EclassCommand, EclassNotes, StartEclass
-from my_library.flow import Library, LibraryCommand, StartLibrary
+from app.core.web_policy import owner
 
-from .access import Input, Manual, Source
-from .answers import WEEK, Action, answer
-from .calendars import REVIEWED, public_question
-from .demo import DEMO_NOW
-from .language import Interpreter
-from .records.reasoning import Talk
-from .records.view import withhold
-from .records.workflow import Command, PortalFailure, Records, StartRecords
-from .sessions import MAX_SECONDS, Busy, Conflict, Expired, Lookup, Sessions, Unavailable
-from .timetable import resolve, seoul_now
+from .connections import MAX_SECONDS, Busy, Conflict, Connection, Expired, Flow, Lookup, PortalFailure, Sessions, Unavailable
+from .wire import Input
 
 # Several paragraphs for a form fit in one command.
 MAX_BODY = 65536
@@ -33,64 +30,32 @@ HEADERS = {
 }
 
 
-class Start(Input):
-	op: Literal['start']
-	source: Source
+@dataclass(frozen=True, slots=True, repr=False)
+class Call:
+	"""Who asks. The proof is a secret of the student's tab."""
+
+	state: State
+	sessions: Sessions
+	owner: str
+	proof: str
+
+	def session(self) -> Connection:
+		return self.sessions.check(self.owner, self.proof)
 
 
-class Confirm(Input):
-	op: Literal['confirm']
-	manual: Manual | None = None
+Handler = Callable[[Call, Any], Awaitable[JSONResponse]]
 
 
-class Status(Input):
-	op: Literal['status', 'progress', 'disconnect']
+class Commands:
+	"""All commands of the address. Two with the same `op` stop the server while it starts."""
 
+	def __init__(self, *tables: Mapping[type[Input], Handler]):
+		self.handlers = {command: handler for table in tables for command, handler in table.items()}
+		self.request = TypeAdapter(Annotated[Union[tuple(self.handlers)], Field(discriminator='op')])
 
-class CheckLogin(Input):
-	op: Literal['check_login']
-	step: UUID4
-
-
-class Ask(Input):
-	op: Literal['ask']
-	message_id: UUID4
-	replaces: UUID4 | None = None
-	action: Action | None = None
-	text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)] | None = None
-
-	@model_validator(mode='after')
-	def one_request(self):
-		if (self.action is None) == (self.text is None):
-			raise ValueError('Choose a control or ask a question.')
-		if self.replaces and (self.text or self.replaces == self.message_id):
-			raise ValueError('Only a new direct selection can replace a pending question.')
-		return self
-
-
-REQUEST = TypeAdapter(
-	Annotated[
-		Start
-		| Confirm
-		| Status
-		| CheckLogin
-		| Ask
-		| StartRecords
-		| Command
-		| StartEclass
-		| EclassCommand
-		| EclassNotes
-		| StartLibrary
-		| LibraryCommand,
-		Field(discriminator='op'),
-	]
-)
-
-# Each card takes only its own commands.
-CARDS = {Command: Records, EclassCommand: Eclass, LibraryCommand: Library}
-
-# What a record or a form can depend on. Interests and the student's own note stay with the chat.
-PROFILE = ('department', 'entry_year', 'year_of_study', 'student_group', 'nationality')
+	async def carry_out(self, call: Call, body: bytes | bytearray) -> JSONResponse:
+		command = self.request.validate_json(body)
+		return await self.handlers[type(command)](call, command)
 
 
 @asynccontextmanager
@@ -104,103 +69,104 @@ async def lifespan(app):
 		await asyncio.gather(cleanup, return_exceptions=True)
 
 
-async def ask(sessions: Sessions, owner: str, proof: str, command: Ask, interpreter: Interpreter | None):
-	async def lookup(access: Lookup):
-		session = access.current()
-		if session.records is not None:
-			raise Conflict
-		context = session.context
-		# A slow first inference must not move "next" past the start of a class.
-		now = seoul_now() if session.source == 'manual' else DEMO_NOW
-		action = command.action
-		if command.text:
-			decision = await interpreter.decide(command.text, context) if interpreter is not None else None
-			if decision == 'repeat':
-				previous = access.current().last_answer
-				if previous is not None:
-					return previous, context
-				decision = 'clarify'
-			action = decision
-			if action not in get_args(Action):
-				status = action if action in ('guide', 'exam', 'clarify', 'unsupported') else 'unavailable'
-				return {'status': status, 'classes': []}, context
-		table = await access.read()
-		dates = None if action in (*WEEK, 'week') else REVIEWED.get(table.term)
-		result = answer(resolve(table), action, now, dates)
-		if result['status'] == 'unverified':
-			result['public_questions'] = {lang: public_question(table.term, lang == 'ko') for lang in ('en', 'ko')}
-		return result, action
+def response(data: dict, status: int = 200):
+	return JSONResponse(data, status_code=status, headers=HEADERS)
 
-	digest = sha256(command.model_dump_json().encode()).digest()
-	receipt = await sessions.execute(
-		owner,
-		proof,
-		str(command.message_id),
-		digest,
-		lookup,
-		replaces=str(command.replaces) if command.replaces else None,
+
+def described(call: Call, connection: Connection, **new) -> JSONResponse:
+	"""The state of a session. `new` is what only the page that opened it learns."""
+	return response(
+		{
+			'status': 'ready' if connection.reader or connection.records else 'waiting',
+			**new,
+			'source': connection.source,
+			'expires_in': max(0, int(connection.deadline - call.sessions.clock())),
+			# Whether the hour is up then. Any other end moves on when the student does something.
+			'last': connection.deadline >= connection.started + MAX_SECONDS,
+		}
 	)
-	return response({**receipt, 'expires_in': int(sessions.check(owner, proof).deadline - sessions.clock())})
 
 
-async def records(request: Request, owner: str, proof: str, command: Command | EclassCommand | LibraryCommand):
-	state = request.app.state
-	sessions: Sessions = state.private_sessions
-	flow = sessions.check(owner, proof).records
-	if not isinstance(flow, CARDS[type(command)]):
+def open_card(call: Call, flow: Flow) -> JSONResponse:
+	"""Start a session for one card. It replaces the session this browser had."""
+	connection = call.sessions.start(call.owner, 'records')
+	connection.records = flow
+	return described(call, connection, step=str(flow.step), proof=connection.proof)
+
+
+async def turn(call: Call, command, card: type, advance: Callable[[Any], Awaitable[dict]]) -> JSONResponse:
+	"""Take a card one step further. The same message sent again gets the same answer."""
+	sessions = call.sessions
+	flow = call.session().records
+	# Each card takes only its own commands.
+	if not isinstance(flow, card):
 		raise Conflict
 
-	def lookup_public(message_id: str, question: str):
-		runs = getattr(state, 'runs', None)
-		return runs.store.record_guidance(owner, message_id, question) if runs else ''
-
-	def talk(message_id: str, text: str) -> Talk | None:
-		"""What the student said in the chat before they opened this card. Their name stays out of it."""
-		runs = getattr(state, 'runs', None)
-		try:
-			known = runs.store.said_before(owner, message_id) if runs else None
-		except NotFound:
-			known = None
-		if not known:
-			return None
-		facts = runs.store.profile(owner).facts()
-		return Talk(
-			said=tuple(map(withhold, known['said'])),
-			meaning=withhold(known['meaning']) if text == known['task'] else '',
-			profile={name: facts[name] for name in PROFILE if name in facts},
-		)
-
-	async def advance(access: Lookup):
+	async def step(access: Lookup):
 		access.current()
-		if isinstance(flow, Eclass):
-			return await flow.advance(command, state.private_interpreter), None
-		if isinstance(flow, Library):
-			return await flow.advance(command), None
-		result = await flow.advance(command, state.private_interpreter, state.portal_factory, lookup_public, talk)
-		return result, None
+		return await advance(flow), None
 
 	digest = sha256(command.model_dump_json().encode()).digest()
 	try:
-		receipt = await sessions.execute(owner, proof, str(command.message_id), digest, advance)
+		receipt = await sessions.execute(call.owner, call.proof, str(command.message_id), digest, step)
 		# Recheck after model work and on transport retries, including closure of the university window.
 		await flow.check()
-		connection = sessions.check(owner, proof)
+		connection = call.session()
 		if receipt['result']['step'] != str(flow.step):
 			raise Conflict
 		return response({**receipt, 'expires_in': max(0, int(connection.deadline - sessions.clock()))})
 	except (Expired, Unavailable):
 		# A delayed request from one tab must never close its replacement.
-		if getattr(sessions.active.get(owner), 'records', None) is flow:
-			sessions.clear(owner)
+		if getattr(sessions.active.get(call.owner), 'records', None) is flow:
+			sessions.clear(call.owner)
 		raise
 
 
-def response(data: dict, status: int = 200):
-	return JSONResponse(data, status_code=status, headers=HEADERS)
+class Status(Input):
+	op: Literal['status', 'progress', 'disconnect']
 
 
-async def handle(request: Request, owner: str):
+class CheckLogin(Input):
+	op: Literal['check_login']
+	step: UUID4
+
+
+async def status(call: Call, command: Status) -> JSONResponse:
+	sessions, connection = call.sessions, call.session()
+	if command.op == 'progress':
+		# Observe only the current phase. Do not touch the browser, issue a
+		# command, refresh the lease, or reveal any report content here.
+		if not connection.records:
+			raise Conflict
+		return response({'progress': connection.records.current_progress()})
+	if command.op == 'disconnect':
+		sessions.clear(call.owner)
+		return response({'status': 'closed'})
+	if connection.records:
+		try:
+			await connection.records.check()
+		except Expired:
+			if sessions.active.get(call.owner) is connection:
+				sessions.clear(call.owner)
+			raise
+		call.session()
+	return described(call, connection)
+
+
+async def check_login(call: Call, command: CheckLogin) -> JSONResponse:
+	flow = call.session().records
+	if not flow:
+		raise Conflict
+	flow.request_recheck(command.step)
+	return response({'status': 'checking'})
+
+
+COMMANDS = {Status: status, CheckLogin: check_login}
+
+
+async def private_chat(request: Request) -> JSONResponse:
 	"""Reject untrusted origins and avoid echoing inputs in exceptions or validation errors."""
+	who = owner(request)
 	if (
 		request.headers.get('origin') != (request.app.state.public_origin or str(request.base_url).rstrip('/'))
 		or request.headers.get('sec-fetch-site', 'same-origin') != 'same-origin'
@@ -218,73 +184,7 @@ async def handle(request: Request, owner: str):
 		body.extend(chunk)
 	sessions: Sessions = request.app.state.private_sessions
 	try:
-		command = REQUEST.validate_json(body)
-		if isinstance(command, Start):
-			connection = sessions.start(owner, command.source)
-		elif isinstance(command, StartRecords):
-			connection = sessions.start(owner, 'records')
-			factory = request.app.state.portal_factory
-			live = getattr(factory, 'live', False) is True
-			connection.records = Records(command.language, live=live, demo=factory is not None and not live)
-		elif isinstance(command, StartEclass):
-			connection = sessions.start(owner, 'records')
-			connection.records = Eclass(command.language, request.app.state.eclass_factory)
-		elif isinstance(command, StartLibrary):
-			connection = sessions.start(owner, 'records')
-			connection.records = Library(command.language, request.app.state.library_factory, tab=command.first)
-		elif isinstance(command, Command | EclassCommand | LibraryCommand):
-			return await records(request, owner, proof, command)
-		elif isinstance(command, EclassNotes):
-			flow = sessions.check(owner, proof).records
-			if not isinstance(flow, Eclass):
-				raise Conflict
-			notes = await flow.notes()
-			sessions.check(owner, proof)
-			return response(notes)
-		elif isinstance(command, CheckLogin):
-			flow = sessions.check(owner, proof).records
-			if not flow:
-				raise Conflict
-			flow.request_recheck(command.step)
-			return response({'status': 'checking'})
-		elif isinstance(command, Confirm):
-			connection = sessions.confirm(owner, proof, command.manual)
-		elif isinstance(command, Ask):
-			return await ask(sessions, owner, proof, command, request.app.state.private_interpreter)
-		else:
-			connection = sessions.check(owner, proof)
-			if command.op == 'progress':
-				# Observe only the current phase. Do not touch the browser, issue a
-				# command, refresh the lease, or reveal any report content here.
-				if not connection.records:
-					raise Conflict
-				return response({'progress': connection.records.current_progress()})
-			if command.op == 'disconnect':
-				sessions.clear(owner)
-				return response({'status': 'closed'})
-			if connection.records:
-				try:
-					await connection.records.check()
-				except Expired:
-					if sessions.active.get(owner) is connection:
-						sessions.clear(owner)
-					raise
-				sessions.check(owner, proof)
-		return response(
-			{
-				'status': 'ready' if connection.reader or connection.records else 'waiting',
-				**(
-					{'step': str(connection.records.step)}
-					if isinstance(command, StartRecords | StartEclass | StartLibrary)
-					else {}
-				),
-				**({'proof': connection.proof} if not isinstance(command, Status) else {}),
-				'source': connection.source,
-				'expires_in': max(0, int(connection.deadline - sessions.clock())),
-				# Whether the hour is up then. Any other end moves on when the student does something.
-				'last': connection.deadline >= connection.started + MAX_SECONDS,
-			}
-		)
+		return await request.app.state.private_commands.carry_out(Call(request.app.state, sessions, who, proof), body)
 	except ValueError:
 		return response({'error': 'input'}, 400)
 	except Conflict:

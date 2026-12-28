@@ -6,23 +6,23 @@ import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
-from pathlib import Path
 from uuid import uuid4
 
 import pytest
 from pydantic_ai.models import override_allow_model_requests
 
-import server
-import test_eclass_flow
-import test_private_api
-from conversations import Conversations, Question
-from my_library import demo
-from my_library.bridge import DemoLibrary, LiveLibrary
-from my_library.site import ADDRESSES, Site
-from test_goals import SHUTTLE, fake_browser, reply
-from test_private_api import request_private
+from app import config, main
+from app.core.database import connect
+from app.features.chat.conversations import Conversations
+from app.features.library import demo
+from app.features.library.bridge import DemoLibrary, LiveLibrary
+from app.features.library.container.site import ADDRESSES, Site
+from app.research import run as research_run
+from app.research.question import Question
+from tests.support import eclass
+from tests.support.private import request_private
+from tests.support.research import SHUTTLE, fake_browser, reply
 
-client = test_private_api.client
 SHELF = {'taken', 'loans', 'holds', 'blocks'}
 
 
@@ -192,7 +192,7 @@ def test_a_browser_that_does_not_open_says_so_without_an_address(client):
 
 
 def test_a_sign_in_that_is_never_confirmed_ends(client, monkeypatch):
-	monkeypatch.setattr('my_library.flow.SIGN_IN_SECONDS', 0.3)
+	monkeypatch.setattr('app.features.library.flow.SIGN_IN_SECONDS', 0.3)
 	visit = Visit(client, signed_in=[])
 	result = visit.signed_in()
 	assert (result['stage'], result['issue']) == ('consent', 'login') and visit.browser.closed.is_set()
@@ -221,7 +221,7 @@ def test_each_card_takes_only_its_own_commands(client):
 	assert request_private(client, 'eclass', visit.proof, **foreign).status_code == 409
 	assert request_private(client, 'eclass_notes', visit.proof).status_code == 409
 	assert not visit.browsers
-	other = test_eclass_flow.Visit(client)
+	other = eclass.Visit(client)
 	assert request_private(client, 'library', other.proof, **{**foreign, 'step': other.step}).status_code == 409
 	assert not other.browsers and not visit.browsers
 
@@ -237,7 +237,7 @@ def test_nothing_is_written_to_the_saved_chats(client):
 
 def test_the_demo_goes_from_the_first_step_to_the_loans(client, tmp_path):
 	assert client.app.state.library_factory is LiveLibrary
-	assert server.build_app(database=tmp_path / 'demo.db', portal_demo=True).state.library_factory is DemoLibrary
+	assert main.build_app(database=tmp_path / 'demo.db', portal_demo=True).state.library_factory is DemoLibrary
 	client.app.state.library_factory, client.app.state.private_interpreter = DemoLibrary, Silent()
 	started = request_private(client, 'start_library', language='en').json()
 	step = started['step']
@@ -258,12 +258,12 @@ async def test_a_goal_about_ones_own_loans_opens_the_library_card(monkeypatch, l
 
 	fake_browser(monkeypatch, respond, allow_chrome=False)
 	with override_allow_model_requests(False):
-		result = await server.drive(Question('When is my book due?', language), 3, lambda _: None, scope_check=False)
+		result = await research_run.drive(Question('When is my book due?', language), 3, lambda _: None, scope_check=False)
 	assert (result['offer'], result['portal_only']) == ('library', True) and said in result['answer']
 
 
 def test_a_question_about_ones_loans_does_not_reach_later_public_research(tmp_path):
-	store = Conversations(tmp_path / 'messages.db')
+	store = Conversations(connect(tmp_path / 'messages.db'))
 	try:
 		first = store.submit('owner', str(uuid4()), None, 'PRIVATE-LOANS', 2)
 		store.finish(first.run_id, {'type': 'done', 'offer': 'library', 'decision': 'answer', 'answer': 'Open the card.'})
@@ -357,12 +357,16 @@ def test_the_rooms_have_no_command_that_books(client, wrong):
 
 def test_the_library_cards_code_holds_no_address_that_books_changes_or_cancels():
 	"""Every library address in it is in the fixed table, but for the sign-in that the guard lets through."""
-	here = Path(__file__).parent
 	found = set()
-	for path in [*(here / 'my_library').glob('*.py'), here / 'static/my-library.js', here / 'static/private-card.js']:
+	card = config.FRONTEND / 'features/library/my-library.js'
+	for path in [
+		*(config.ROOT / 'app/features/library').rglob('*.py'),
+		card,
+		config.FRONTEND / 'components/sign_in/private-card.js',
+	]:
 		found.update(re.findall(r'/pyxis-api/[^\s\'"`{}]*(?:\{day\})?', path.read_text(encoding='utf-8')))
 	assert found - {'/pyxis-api/api/login'} == set(ADDRESSES.values())
-	page_links = re.findall(r'https://library\.bufs\.ac\.kr[^\s\'"`]*', (here / 'static/my-library.js').read_text(encoding='utf-8'))
+	page_links = re.findall(r'https://library\.bufs\.ac\.kr[^\s\'"`]*', card.read_text(encoding='utf-8'))
 	assert {link.removeprefix('https://library.bufs.ac.kr') for link in page_links} == {
 		'/mylibrary/charge/charges',
 		'/mylibrary/charge/holds',
@@ -394,12 +398,14 @@ async def test_a_goal_about_free_study_rooms_opens_the_card_on_the_rooms(monkeyp
 
 	fake_browser(monkeypatch, respond, allow_chrome=False)
 	with override_allow_model_requests(False):
-		result = await server.drive(Question('Is a study room free tomorrow?', language), 3, lambda _: None, scope_check=False)
+		result = await research_run.drive(
+			Question('Is a study room free tomorrow?', language), 3, lambda _: None, scope_check=False
+		)
 	assert (result['offer'], result['portal_only']) == ('study_rooms', True) and said in result['answer']
 
 
 class Container:
-	"""Stands in for the container's process and answers like my_library/worker.py, over the made-up student."""
+	"""Stands in for the container's process and answers like app/features/library/container/worker.py, over the made-up student."""
 
 	returncode = None
 

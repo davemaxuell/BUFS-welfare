@@ -1,10 +1,10 @@
 import json
-from pathlib import Path
 
 import pytest
 
-import evaluate
+from evaluation import cli
 from evaluation.compare import compare
+from evaluation.loader import RECORDINGS
 from evaluation.schemas import EvaluationReview, EvaluationRun
 
 
@@ -88,10 +88,10 @@ def test_evidence_can_improve_while_the_answer_stays_correct():
 
 
 def test_cli_compare_saved_trials(capsys):
-	path = Path(__file__).resolve().parents[1] / 'output' / 'recovery-evaluation.json'
+	path = RECORDINGS / 'output/recovery-evaluation.json'
 	if not path.is_file():
 		pytest.skip('Recorded recovery archive unavailable')
-	evaluate.main(['compare', str(path), str(path), '--before-variant', 'baseline', '--after-variant', 'stopping_trial'])
+	cli.main(['compare', str(path), str(path), '--before-variant', 'baseline', '--after-variant', 'stopping_trial'])
 	data = json.loads(capsys.readouterr().out)
 	assert data['matched'] == 2 and len(data['skipped']) == 6
 	assert data['quality'] == {'unchanged': 2}

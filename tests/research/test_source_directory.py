@@ -7,8 +7,8 @@ import pytest
 from browser_use import Tools
 from pydantic import HttpUrl
 
-from goals import BROWSER_INSTRUCTIONS
-from source_directory import CATALOG, PAGE_SIZE, bufs_sources
+from app.research.agents.goals import BROWSER_INSTRUCTIONS
+from app.research.search.source_directory import CATALOG, PAGE_SIZE, bufs_sources
 
 DATA = json.loads(CATALOG.read_text(encoding='utf-8'))
 

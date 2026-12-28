@@ -6,51 +6,24 @@ import json
 import time
 from datetime import datetime, timedelta
 
+import pytest
 from starlette.testclient import TestClient
 
-import academic_calendar
-import korean_holidays
-import server
-import test_web_tools
-from notices import KST
-from test_answer_integration import local_chat, tap, wait_for
-from test_closing_soon_ui import freeze, open_home
-from test_saved_notices_ui import notice
+from app import main
+from app.core.clock import KST
+from app.features.academic_calendar import academic, holidays
+from app.features.notices import routes as notices_routes
+from tests.support.calendar import AFTER, FIRST, LAST, SOURCE, TODAY, event, feed
+from tests.support.chat_page import idle_driver, local_chat, open_home, tap, wait_for
+from tests.support.notices import freeze, notice
 
-chrome = test_web_tools.chrome
+pytestmark = pytest.mark.browser
 
-TODAY = datetime.now(KST).date()
-FIRST = TODAY.replace(day=1)
-LAST = TODAY.replace(day=calendar.monthrange(TODAY.year, TODAY.month)[1])
-AFTER = LAST + timedelta(days=1)
-SOURCE = 'https://www.bufs.ac.kr/bbs/board.php?bo_table=gjb_schedule&wr_id=2'
 ROWS = "[...document.querySelectorAll('#calendar-events li')].map((li) => li.textContent)"
-
-
-def event(title, first, last, day_off=False, kind='class'):
-	return {
-		'title': {'ko': f'{title} (ko)', 'en': title},
-		'first': first.isoformat(),
-		'last': last.isoformat(),
-		'day_off': day_off,
-		'kind': kind,
-	}
 
 
 def holiday(title, day, off=True):
 	return {'day': day.isoformat(), 'title': {'ko': f'{title} (ko)', 'en': title}, 'off': off}
-
-
-def feed(*events):
-	years = [
-		{'year': year, 'source': SOURCE, 'events': list(events) if year == TODAY.year else []}
-		for year in (TODAY.year - 1, TODAY.year)
-	]
-	return {'checked_at': datetime.now(KST).isoformat(), 'years': years}
-
-
-async def idle_driver(question, steps, emit):
-	return {'type': 'done', 'answer': 'Done.'}
 
 
 def day(value):
@@ -68,13 +41,13 @@ def open_menu(tab, base):
 
 
 def test_a_month_shows_its_dates_and_a_day_narrows_the_list(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	shown = feed(
 		event('Whole month', FIRST, LAST),
 		event('<b>Holiday</b>', LAST, LAST, day_off=True, kind='holiday'),
 		event('Next month', AFTER, AFTER + timedelta(days=2)),
 	)
-	monkeypatch.setattr(academic_calendar, 'view', lambda: shown)
+	monkeypatch.setattr(academic, 'view', lambda: shown)
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
 		open_menu(tab, base)
@@ -119,8 +92,8 @@ def test_a_month_shows_its_dates_and_a_day_narrows_the_list(chrome, tmp_path, mo
 
 
 def test_today_is_the_day_in_korea(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-	monkeypatch.setattr(academic_calendar, 'view', lambda: feed(event('Whole month', FIRST, LAST)))
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(academic, 'view', lambda: feed(event('Whole month', FIRST, LAST)))
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
 		for zone in ('Pacific/Kiritimati', 'Pacific/Pago_Pago'):  # at any moment one of them has another date than Korea
@@ -150,9 +123,9 @@ def test_the_menu_scrolls_as_one_and_the_calendar_ends_it(chrome, tmp_path, monk
 		}
 		for i, title in enumerate(titles)
 	]
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': notices, 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': notices, 'checking': False})
 	monkeypatch.setattr(
-		academic_calendar,
+		academic,
 		'view',
 		lambda: feed(*(event(f'Event {i}', FIRST, LAST) for i in range(4)), event('Later', AFTER, AFTER)),
 	)
@@ -205,8 +178,8 @@ def test_the_menu_scrolls_as_one_and_the_calendar_ends_it(chrome, tmp_path, monk
 
 
 def test_the_chat_list_hands_the_wheel_to_the_menu_and_springs_when_there_is_nowhere_to_go(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-	monkeypatch.setattr(academic_calendar, 'view', lambda: feed(*(event(f'Event {i}', FIRST, LAST) for i in range(12))))
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(academic, 'view', lambda: feed(*(event(f'Event {i}', FIRST, LAST) for i in range(12))))
 	body, panel = "document.querySelector('#recent-disclosure .notice-body')", "document.querySelector('#notice-panel')"
 	tab, _ = chrome
 
@@ -241,7 +214,7 @@ def test_the_chat_list_hands_the_wheel_to_the_menu_and_springs_when_there_is_now
 
 
 def test_each_kind_has_its_colour_and_a_public_holiday_appears_once(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	kinds = ('class', 'exam', 'registration', 'break', 'ceremony')
 	days = [FIRST + timedelta(days=i) for i in range(10)]
 	own = [event(kind, day, day, kind=kind) for kind, day in zip(kinds, days)]
@@ -251,9 +224,9 @@ def test_each_kind_has_its_colour_and_a_public_holiday_appears_once(chrome, tmp_
 		event('Semester begins, holiday', days[6], days[6], day_off=True, kind='class'),
 		event('From an older server', days[9], days[9], kind=None),
 	]
-	monkeypatch.setattr(academic_calendar, 'view', lambda: feed(*own))
+	monkeypatch.setattr(academic, 'view', lambda: feed(*own))
 	national = [holiday('National', days[5]), holiday('Substitute', days[6]), holiday('Teachers', days[8], off=False)]
-	monkeypatch.setattr(korean_holidays, 'view', lambda: national)
+	monkeypatch.setattr(holidays, 'view', lambda: national)
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
 		open_menu(tab, base)
@@ -280,8 +253,8 @@ def test_each_kind_has_its_colour_and_a_public_holiday_appears_once(chrome, tmp_
 
 
 def test_the_disc_glides_between_days_and_keeps_the_page_still(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-	monkeypatch.setattr(academic_calendar, 'view', lambda: feed(event('Whole month', FIRST, LAST)))
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(academic, 'view', lambda: feed(event('Whole month', FIRST, LAST)))
 	middle = '(node) => { const box = node.getBoundingClientRect(); return [box.left + box.width / 2, box.top]; }'
 	pick = f"({middle})(document.querySelector('#calendar-pick'))"
 	tab, _ = chrome
@@ -310,8 +283,8 @@ def test_the_disc_glides_between_days_and_keeps_the_page_still(chrome, tmp_path,
 
 
 def test_a_reload_draws_the_last_dates_before_the_server_answers(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-	monkeypatch.setattr(academic_calendar, 'view', lambda: feed(event('Whole month', FIRST, LAST)))
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(academic, 'view', lambda: feed(event('Whole month', FIRST, LAST)))
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
 		open_menu(tab, base)
@@ -342,10 +315,10 @@ def test_a_reload_draws_the_last_dates_before_the_server_answers(chrome, tmp_pat
 
 
 def test_the_month_is_there_without_academic_dates(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-	monkeypatch.setattr(academic_calendar, 'view', lambda: {'checked_at': None, 'years': []})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(academic, 'view', lambda: {'checked_at': None, 'years': []})
 	monkeypatch.setattr(
-		korean_holidays,
+		holidays,
 		'view',
 		lambda: [holiday('Holiday', TODAY), holiday('Teachers', AFTER.replace(year=AFTER.year + 1), False)],
 	)
@@ -365,8 +338,8 @@ def test_the_month_is_there_without_academic_dates(chrome, tmp_path, monkeypatch
 
 
 def test_a_page_left_open_follows_the_month(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-	monkeypatch.setattr(academic_calendar, 'view', lambda: feed(event('Whole month', FIRST, LAST), event('Later', AFTER, AFTER)))
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(academic, 'view', lambda: feed(event('Whole month', FIRST, LAST), event('Later', AFTER, AFTER)))
 	month = "document.querySelector('#calendar-month').textContent"
 	clock = "window.Real ??= Date; window.Date = class extends Real {{ constructor(...given) {{ given.length ? super(...given) : super(Real.now() + {}); }} }}; document.dispatchEvent(new Event('visibilitychange'))"
 	tab, _ = chrome
@@ -388,8 +361,8 @@ def closes(day):
 
 def test_a_saved_notice_puts_its_deadline_on_its_day_even_when_the_day_is_full(chrome, tmp_path, monkeypatch):
 	item = notice(1, 'National scholarship', deadline=LAST.isoformat())
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [item], 'checking': False})
-	monkeypatch.setattr(academic_calendar, 'view', lambda: feed(*(event(f'Range {i}', FIRST, LAST) for i in range(4))))
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [item], 'checking': False})
+	monkeypatch.setattr(academic, 'view', lambda: feed(*(event(f'Range {i}', FIRST, LAST) for i in range(4))))
 	due = f"document.querySelector('{day(LAST)}').parentElement.querySelectorAll('.calendar-due').length"
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
@@ -420,8 +393,8 @@ def test_a_next_step_is_on_its_day_and_a_passed_hour_is_closed(chrome, tmp_path,
 	later = TODAY + timedelta(days=2)
 	step = {'day': later.isoformat(), 'closes_at': '13:00', 'what': {'ko': '등록', 'en': 'Register'}}
 	saved = [{**notice(1, 'Study room draw', deadline=TODAY.isoformat()), 'closes_at': '10:00', 'next_steps': [step]}]
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-	monkeypatch.setattr(academic_calendar, 'view', lambda: feed())
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(academic, 'view', lambda: feed())
 	mine = "[...document.querySelectorAll('#calendar-events li')].filter((li) => li.querySelector('a')).map((li) => [...li.children].slice(1).map((part) => part.textContent))"
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
@@ -436,15 +409,19 @@ def test_a_next_step_is_on_its_day_and_a_passed_hour_is_closed(chrome, tmp_path,
 		assert tag == 'Closed' and tab.js("document.querySelector('#calendar-events li').hasAttribute('data-past')")
 		tab.js(f"AcademicCalendar.show('{later.isoformat()}')")
 		((when, what, tag),) = tab.js(mine)
-		assert when.endswith(' 13:00') and what.startswith('If you applied: Register · Study room draw') and tag == 'Closes in 2 days'
+		assert (
+			when.endswith(' 13:00')
+			and what.startswith('If you applied: Register · Study room draw')
+			and tag == 'Closes in 2 days'
+		)
 		assert tab.js(f"document.querySelector('{day(later)}').parentElement.querySelectorAll('.calendar-due').length") == 1
 
 
 def test_the_calendar_reaches_every_saved_deadline_and_says_which_are_not_rechecked(chrome, tmp_path, monkeypatch):
 	past, far = TODAY - timedelta(days=1), AFTER + timedelta(days=70)
 	saved = [notice(1, 'Over', deadline=past.isoformat()), notice(2, 'Far away', deadline=far.isoformat())]
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-	monkeypatch.setattr(academic_calendar, 'view', lambda: feed(event('Whole month', FIRST, LAST)))
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(academic, 'view', lambda: feed(event('Whole month', FIRST, LAST)))
 	last = "[...document.querySelectorAll('#calendar-events li')].find((li) => li.querySelector('a'))?.lastChild.textContent"
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
@@ -461,8 +438,8 @@ def test_the_calendar_reaches_every_saved_deadline_and_says_which_are_not_rechec
 
 def test_a_change_to_the_saved_notices_keeps_the_place_in_the_list(chrome, tmp_path, monkeypatch):
 	saved = [notice(i, f'Notice {i}', deadline=LAST.isoformat()) for i in range(8)]
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-	monkeypatch.setattr(academic_calendar, 'view', lambda: feed(event('Whole month', FIRST, LAST)))
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(academic, 'view', lambda: feed(event('Whole month', FIRST, LAST)))
 	links = "[...document.querySelectorAll('#calendar-events a')]"
 	height = "document.querySelector('#calendar').offsetHeight"
 	tab, _ = chrome
@@ -480,8 +457,8 @@ def test_a_change_to_the_saved_notices_keeps_the_place_in_the_list(chrome, tmp_p
 
 
 def test_a_folded_calendar_stays_folded(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-	monkeypatch.setattr(academic_calendar, 'view', lambda: feed(event('Whole month', FIRST, LAST)))
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(academic, 'view', lambda: feed(event('Whole month', FIRST, LAST)))
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
 		open_menu(tab, base)
@@ -504,8 +481,8 @@ def test_the_keepers_start_with_the_server_and_stop_with_it(tmp_path):
 		finally:
 			log.append('stopped')
 
-	app = server.build_app(database=tmp_path / 'chat.sqlite', driver=idle_driver)
-	assert academic_calendar.keep in app.state.keepers
+	app = main.build_app(database=tmp_path / 'chat.sqlite', driver=idle_driver)
+	assert academic.keep in app.state.keepers
 	app.state.keepers = (keep, keep)
 	with TestClient(app, base_url='http://127.0.0.1'):
 		pass

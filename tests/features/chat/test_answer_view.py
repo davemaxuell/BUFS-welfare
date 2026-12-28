@@ -21,15 +21,16 @@ def run_node(*args: str, timeout: int) -> None:
 
 @needs_node
 def test_answer_view_node_tests():
-	run_node('--test', 'answer_view_tests/answer-view.test.cjs', timeout=120)
+	run_node('--test', 'answer_view/answer-view.test.cjs', timeout=120)
 
 
 @needs_node
 def test_wait_progress_node_tests():
-	run_node('--test', 'answer_view_tests/wait-progress.test.cjs', timeout=120)
+	run_node('--test', 'answer_view/wait-progress.test.cjs', timeout=120)
 
 
+@pytest.mark.browser
 @needs_node
 @pytest.mark.skipif(not CHROME.exists(), reason='Chrome is not installed')
 def test_answer_view_in_local_chrome(tmp_path):
-	run_node('answer_view_tests/browser-check.mjs', '--shots', str(tmp_path), timeout=300)
+	run_node('answer_view/browser-check.mjs', '--shots', str(tmp_path), timeout=300)

@@ -1,5 +1,5 @@
-/* The answer body. Its own file so playground.css, which other work is editing, stays untouched.
- * Tokens only: both themes come from app.css. Load it after playground.css. */
+/* The answer body. Its own file, apart from styles/student-page.css.
+ * Tokens only: both themes come from app.css. Load it after student-page.css. */
 
 /* Korean wraps at word boundaries; a long URL still breaks where it must. */
 .answer-body { font-size: var(--t-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
@@ -32,7 +32,7 @@
 .answer-body a.cite { white-space: nowrap; }
 /* A citation like [1] is a marker; its new-tab cue stays in the spoken label only. */
 .answer-body a.cite .icon { display: none; }
-/* playground.css clears every focus outline; the answer's links and table scrollers get the keyboard ring back. */
+/* student-page.css clears every focus outline; the answer's links and table scrollers get the keyboard ring back. */
 :root:not([data-pointer]) .answer-body :is(a, .answer-table):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
 
 /* Keep the absolutely positioned screen-reader labels of offscreen links inside the table scroller. */

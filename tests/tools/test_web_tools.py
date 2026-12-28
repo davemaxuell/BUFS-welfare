@@ -4,40 +4,24 @@ No test reaches the internet or a paid API.
 """
 
 import asyncio
-import json
-import os
 import re
-import shutil
-import subprocess
-import tempfile
-import threading
 import time
 import urllib.error
 import urllib.request
 from email.message import Message
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 
 import httpx
 import pytest
 
 import web_tools as wt
+from tests.support.chrome import cp949_notice, fixture
 from web_tools import search as search_module
 from web_tools.search import SearchError, naver_search
 from web_tools.text import split_sections
 
-FIXTURES = Path(__file__).parent / 'web_tools' / 'fixtures'
 VIEW_URL = 'https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1170'
 LIST_URL = 'https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca'
 EGOV_URL = 'https://stu.bufs.ac.kr/cop/bbs/selectBoardList.do?bbsId=BBSMSTR_000000000011'
-
-
-def fixture(name: str) -> str:
-	return (FIXTURES / name).read_text(encoding='utf-8')
-
-
-def cp949_notice() -> bytes:
-	return fixture('notice_view.html').encode('cp949')
 
 
 def serves(body):
@@ -771,113 +755,7 @@ def test_panel_preview_is_bounded_and_selection_is_by_original_index():
 	assert 'Desk 104' in p.panel(104).read()
 
 
-# Local pages in headless Chrome (no network: every page comes from a server on this machine)
-
-
-class Fixtures(SimpleHTTPRequestHandler):
-	def __init__(self, *args, **kwargs):
-		super().__init__(*args, directory=str(FIXTURES), **kwargs)
-
-	def do_GET(self):
-		if self.path == '/poster?id=4':
-			return self.reply(b'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="80"></svg>', 'image/svg+xml')
-		if self.path == '/notice_cp949.html':
-			return self.reply(cp949_notice(), 'text/html; charset=euc-kr')
-		if self.path == '/frames.html':
-			other = f'http://localhost:{self.server.server_address[1]}'
-			return self.reply(fixture('frames.html').replace('{{OTHER_ORIGIN}}', other).encode(), 'text/html; charset=utf-8')
-		return super().do_GET()
-
-	def reply(self, body: bytes, content_type: str):
-		self.send_response(200)
-		self.send_header('Content-Type', content_type)
-		self.send_header('Content-Length', str(len(body)))
-		self.end_headers()
-		self.wfile.write(body)
-
-	def log_message(self, *args):
-		pass
-
-
-class Tab:
-	"""The smallest CDP client: Runtime.evaluate the way browser-harness's js() calls it."""
-
-	def __init__(self, ws_url: str):
-		from websockets.sync.client import connect
-
-		self.ws = connect(ws_url, max_size=None)
-		self.sent = 0
-
-	def send(self, method: str, **params):
-		self.sent += 1
-		self.ws.send(json.dumps({'id': self.sent, 'method': method, 'params': params}))
-		while True:
-			message = json.loads(self.ws.recv(timeout=30))
-			if message.get('id') == self.sent:
-				if 'error' in message:
-					raise RuntimeError(message['error'])
-				return message['result']
-
-	def js(self, expression: str):
-		result = self.send('Runtime.evaluate', expression=expression, returnByValue=True, awaitPromise=True)
-		if 'exceptionDetails' in result:
-			raise RuntimeError(result['exceptionDetails'])
-		return result['result'].get('value')
-
-	def goto(self, url: str, ready: str = 'true'):
-		self.send('Page.navigate', url=url)
-		deadline = time.monotonic() + 30  # a fresh profile's first load can be slow under virus scanning
-		check = f'location.href === {json.dumps(url)} && document.readyState === "complete" && ({ready})'
-		while not self.js(check):
-			assert time.monotonic() < deadline, f'{url} did not finish loading'
-			time.sleep(0.05)
-
-
-@pytest.fixture(scope='module')
-def chrome():
-	from browser_use.browser.local import find_binary
-
-	try:
-		binary = find_binary()
-	except Exception as e:
-		pytest.skip(f'no Chrome to run local pages in: {e}')
-	server = ThreadingHTTPServer(('127.0.0.1', 0), Fixtures)
-	threading.Thread(target=server.serve_forever, daemon=True).start()
-	profile = tempfile.mkdtemp(prefix='web-tools-chrome-')
-	flags = ['--headless=new', '--remote-debugging-port=0', f'--user-data-dir={profile}', '--window-size=1280,800']
-	flags += ['--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update']
-	process = subprocess.Popen([binary, *flags, 'about:blank'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-	try:
-		port_file = Path(profile) / 'DevToolsActivePort'
-		deadline = time.monotonic() + 20
-		while True:
-			try:
-				lines = port_file.read_text().splitlines()
-			except (FileNotFoundError, PermissionError):
-				# Chrome can briefly hold an exclusive lock while publishing the port on Windows.
-				lines = []
-			if len(lines) >= 2 and lines[0].isdigit() and lines[1].strip():
-				port = lines[0]
-				break
-			assert time.monotonic() < deadline, 'Chrome did not open its DevTools port'
-			time.sleep(0.1)
-		with urllib.request.urlopen(f'http://127.0.0.1:{port}/json/list', timeout=5) as listing:
-			target = next(t for t in json.load(listing) if t['type'] == 'page')
-		tab = Tab(target['webSocketDebuggerUrl'])
-		yield tab, f'http://127.0.0.1:{server.server_address[1]}'
-		tab.ws.close()
-	finally:
-		# Only this Chrome's tree. On Windows its main process reports its exit about 10 s after it is killed (even after
-		# Browser.close), so the wait runs in the background instead of holding up the tests.
-		if os.name == 'nt':
-			subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'], capture_output=True)
-		else:
-			process.kill()
-		threading.Thread(target=process.wait, daemon=True).start()
-		server.shutdown()
-		shutil.rmtree(profile, ignore_errors=True)
-
-
+@pytest.mark.browser
 def test_chrome_reads_rendered_content_frames_and_popups(chrome):
 	tab, origin = chrome
 	tab.goto(f'{origin}/frames.html', ready='!!document.querySelector("#late h2")')
@@ -900,6 +778,7 @@ def test_chrome_reads_rendered_content_frames_and_popups(chrome):
 	assert set(popup.controls) >= {'오늘 하루 열지 않기', '닫기'}
 
 
+@pytest.mark.browser
 def test_chrome_uses_the_actual_picture_source_in_the_snapshot(chrome):
 	tab, origin = chrome
 	tab.goto(f'{origin}/notice_cp949.html')
@@ -912,6 +791,7 @@ def test_chrome_uses_the_actual_picture_source_in_the_snapshot(chrome):
 	assert tab.js("document.querySelector('img').getAttribute('src')") == '/fallback.png'
 
 
+@pytest.mark.browser
 def test_chrome_reports_the_page_character_set_and_http_status(chrome):
 	tab, origin = chrome
 	tab.goto(f'{origin}/notice_cp949.html')
@@ -928,6 +808,7 @@ def test_chrome_reports_the_page_character_set_and_http_status(chrome):
 	assert raised.value.kind == 'empty'
 
 
+@pytest.mark.browser
 def test_fixture_pages_parse_identically_from_chrome_and_from_http(chrome):
 	tab, origin = chrome
 	tab.goto(f'{origin}/board_list.html')
@@ -938,6 +819,7 @@ def test_fixture_pages_parse_identically_from_chrome_and_from_http(chrome):
 	assert in_chrome.pager.next == over_http.pager.next == f'{origin}/board.php?bo_table=notice_aca&page=2'
 
 
+@pytest.mark.browser
 def test_only_an_explicitly_selected_lazy_panel_can_click_in_the_current_browser_page(chrome):
 	tab, origin = chrome
 	tab.goto(f'{origin}/panels.html')
@@ -957,6 +839,7 @@ def test_only_an_explicitly_selected_lazy_panel_can_click_in_the_current_browser
 	assert tab.js('clicks') == 1
 
 
+@pytest.mark.browser
 def test_css_only_visibility_on_old_style_switches(chrome):
 	tab, origin = chrome
 	tab.goto(f'{origin}/panels.html')
@@ -968,6 +851,7 @@ def test_css_only_visibility_on_old_style_switches(chrome):
 	assert tab.js("!document.getElementById('dark').hidden")
 
 
+@pytest.mark.browser
 def test_missing_panel_never_clicks_submit_or_ambiguous_controls(chrome):
 	tab, origin = chrome
 	tab.goto(f'{origin}/panels.html')

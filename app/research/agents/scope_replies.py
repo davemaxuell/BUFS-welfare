@@ -1,7 +1,30 @@
 """Server-owned copy. No student text or free-form model output goes into a scope notice."""
 
-from conversations import Language
-from goals import Assessment, Reason
+from app.research.question import Language
+
+from .goals import Assessment, Reason
+
+# What the chat says when only a private lookup can answer. The card below it does the lookup.
+PRIVATE_LOOKUP = {
+	'student_records': {
+		'ko': '학생포털에서 도와드릴게요.',
+		'en': 'I can help you with this in the student portal.',
+	},
+	'eclass': {
+		'ko': '내 e-Class를 확인해야 답할 수 있어요.',
+		'en': 'I need to check your e-Class to answer this.',
+	},
+	'library': {
+		'ko': '내 도서관 대출 현황을 확인해야 답할 수 있어요.',
+		'en': 'I need to check your library account to answer this.',
+	},
+	'study_rooms': {
+		'ko': '빈 스터디룸은 도서관에 로그인해야 볼 수 있어요.',
+		'en': 'Free study rooms can be seen only after a library sign-in.',
+	},
+}
+# What a saved answer can carry when a private card opened below it. The oldest chats say my_bufs for the student portal.
+PRIVATE_OFFERS = frozenset({*PRIVATE_LOOKUP, 'my_bufs'})
 
 GREETING = {
 	'ko': '안녕하세요! 부산외대 학교생활에 필요한 정보를 찾아 드려요. 학생포털 기록을 확인하고 신청서를 함께 채우는 일도 도와드려요. 무엇을 도와드릴까요?',

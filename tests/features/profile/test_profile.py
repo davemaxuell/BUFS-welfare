@@ -1,17 +1,23 @@
 """The saved profile: its API and storage, and the one place it reaches a model. No Chrome and no paid requests."""
 
 import json
-from contextlib import contextmanager
 
 import pytest
 from pydantic_ai.models.function import FunctionModel
-from starlette.testclient import TestClient
 
-import server
-from conversations import Conversations, Question
-from goals import browser_task, understand_goal
-from profiles import Profile
-from test_goals import SHUTTLE, approved, offline, reply  # noqa: F401  (offline is a fixture)
+from app.core import web_policy
+from app.core.database import connect
+from app.features.chat.conversations import Conversations
+from app.features.profile.profiles import Profile
+from app.research.agents.goals import browser_task, understand_goal
+from app.research.question import Question
+from tests.support.profile import assistant
+from tests.support.research import (
+	SHUTTLE,
+	approved,
+	offline,  # noqa: F401  (a fixture for every test here)
+	reply,
+)
 
 BLANK = {
 	**dict.fromkeys(('name', 'department', 'entry_year', 'year_of_study', 'student_group', 'nationality', 'note')),
@@ -31,22 +37,10 @@ FILLED = {
 }
 
 
-@contextmanager
-def assistant(database, driver=None):
-	async def idle(question, steps, emit):
-		return {'type': 'done', 'answer': 'Done.'}
-
-	app = server.build_app(database=database, driver=driver or idle)
-	app.state.keepers = ()
-	with TestClient(app, base_url='http://127.0.0.1') as client:
-		assert client.get('/').status_code == 200
-		yield client
-
-
 def test_a_profile_is_private_to_its_browser_and_survives_a_restart_until_cleared(tmp_path):
 	database = tmp_path / 'chat.sqlite3'
 	with assistant(database) as client:
-		token = client.cookies[server.COOKIE]
+		token = client.cookies[web_policy.COOKIE]
 		assert client.get('/api/profile').json() == BLANK
 		saved = client.patch('/api/profile', json=FILLED)
 		assert saved.status_code == 200 and saved.json() == FILLED and saved.headers['cache-control'] == 'no-store'
@@ -58,13 +52,13 @@ def test_a_profile_is_private_to_its_browser_and_survives_a_restart_until_cleare
 
 	with assistant(database) as client:
 		client.cookies.clear()
-		client.cookies.set(server.COOKIE, token)
+		client.cookies.set(web_policy.COOKIE, token)
 		assert client.get('/api/profile').json() == FILLED
 		assert client.request('DELETE', '/api/conversations', headers={'content-type': 'application/json'}).status_code == 204
 		assert client.get('/api/profile').json() == FILLED, 'deleting chats keeps the profile'
 		assert client.patch('/api/profile', json=BLANK).json() == BLANK
 
-	store = Conversations(database)
+	store = Conversations(connect(database))
 	assert store.db.execute('SELECT COUNT(*) FROM profiles').fetchone()[0] == 0
 	store.close()
 
@@ -187,7 +181,7 @@ def test_a_profile_saved_before_the_newer_details_still_opens(tmp_path):
 	database = tmp_path / 'chat.sqlite3'
 	with assistant(database) as client:
 		client.patch('/api/profile', json={'name': '하늘'})
-	store = Conversations(database)
+	store = Conversations(connect(database))
 	old = {
 		**dict.fromkeys(('entry_year', 'year_of_study', 'student_group', 'nationality')),
 		'name': '하늘',

@@ -5,14 +5,14 @@ from datetime import datetime
 
 import pytest
 
-from eclass.assistant import Inquiry
-from eclass.assistant import notes as judge
-from eclass.board import KST, Board
-from eclass.hiding import Names
-from eclass.papers import Papers
-from eclass.rooms import Library, Place
-from eclass.shapes import Course, File, Gap, Notice, Snapshot, Task
-from test_eclass_papers import Bridge
+from app.features.eclass.assistant import Inquiry
+from app.features.eclass.assistant import notes as judge
+from app.features.eclass.board import KST, Board
+from app.features.eclass.container.shapes import Course, File, Gap, Notice, Snapshot, Task
+from app.features.eclass.hiding import Names
+from app.features.eclass.papers import Papers
+from app.features.eclass.rooms import Library, Place
+from tests.support.eclass import Bridge
 
 pytestmark = pytest.mark.asyncio
 NOW = datetime(2026, 3, 10, 12, 0, tzinfo=KST)

@@ -8,12 +8,13 @@ submit or play anything.
 import asyncio
 import contextlib
 import re
-import unicodedata
 from collections.abc import Awaitable, Callable, Iterable, Iterator
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import NamedTuple, get_args
 from urllib.parse import quote
+
+from app.core.browser.container.reads import SignedOut, Unreadable, visible
 
 from .markup import PICTURES, Linked, plain, unkeyed, verifier
 from .own import Own
@@ -95,27 +96,12 @@ class Answer(NamedTuple):
 # One GET. It returns an Answer, or its first two fields, or raises OSError when e-Class cannot be reached.
 Get = Callable[[str], Awaitable[tuple]]
 
-
 # What an answer in a shape nobody expected raises. Pydantic's errors are ValueErrors.
 ODD = (KeyError, TypeError, ValueError, AttributeError)
 
 
-class SignedOut(Exception):
-	pass
-
-
-class Unreadable(Exception):
-	pass
-
-
 class Refused(Unreadable):
 	"""e-Class does not show this to the student."""
-
-
-def visible(text: str) -> str:
-	"""The text as it looks. A Mac stores 한 as three letters, and an invisible character can sit inside a name."""
-	text = ''.join(char for char in text if char.isprintable() or char.isspace())
-	return unicodedata.normalize('NFC', re.sub(r'[^\S\n]', ' ', text))
 
 
 def identity(me: dict) -> Own:

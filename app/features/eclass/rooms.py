@@ -8,7 +8,22 @@ from typing import Literal, NamedTuple
 
 from pydantic import BaseModel, ConfigDict
 
-from syllabus_site import Syllabus, Week
+from app.features.eclass.container.shapes import (
+	Course,
+	Depth,
+	Details,
+	Kind,
+	Lesson,
+	Notice,
+	Part,
+	Post,
+	Posts,
+	Rules,
+	Snapshot,
+	Task,
+	Writing,
+)
+from app.tools.public_sites.syllabus import Syllabus, Week
 
 from .board import (
 	AHEAD_DAYS,
@@ -27,7 +42,6 @@ from .board import (
 	until,
 )
 from .hiding import parted
-from .shapes import Course, Depth, Details, Kind, Lesson, Notice, Part, Post, Posts, Rules, Snapshot, Task, Writing
 from .words import HOW, WORDS
 
 Room = Literal[

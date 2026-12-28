@@ -1,9 +1,9 @@
 /**
- * What a student reads on the wait card while the assistant researches. A classic script, loaded before playground.js:
+ * What a student reads on the wait card while the assistant researches. A classic script, loaded before features/chat/composer.js:
  *
- *   <link rel="stylesheet" href="/static/wait-progress.css">   (index.html, after trace.css)
- *   <script src="/static/wait-progress.js"></script>            (index.html, before playground.js)
- *   WaitProgress.watch({ onChange }).view(turn, lang)           (playground.js, paintWait)
+ *   <link rel="stylesheet" href="/static/features/chat/wait-progress.css">   (index.html, after trace.css)
+ *   <script src="/static/features/chat/wait-progress.js"></script>            (index.html, before features/chat/composer.js)
+ *   WaitProgress.watch({ onChange }).view(turn, lang)           (features/chat/composer.js, paintWait)
  *
  * The data shape is `GET /api/runs/{id}/research -> Research -> View`. `describe` is the pure step from a payload to
  * words. `watch` keeps one payload fresh while a run is open and decides when a new message may replace the old one.

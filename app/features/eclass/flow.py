@@ -9,10 +9,10 @@ from typing import Annotated, Literal
 
 from pydantic import UUID4, StringConstraints, model_validator
 
-from student_portal.access import Input
-from student_portal.records.workflow import SIGN_IN_SECONDS
-from student_portal.sessions import Conflict, Expired
-from student_portal.visit import Visit
+from app.core.sessions.connections import Conflict, Expired
+from app.core.sessions.visit import SIGN_IN_SECONDS, Visit
+from app.core.sessions.wire import Input
+from app.features.eclass.container.shapes import Snapshot
 
 from .assistant import Inquiry, PlannedFor, Reply, Verdict, judge_plans, notes, plan_days
 from .board import Board, letters, page
@@ -20,7 +20,6 @@ from .bridge import EclassBrowser
 from .hiding import Names
 from .papers import Papers
 from .rooms import Library, Place, Stock
-from .shapes import Snapshot
 
 # How much of the talk a follow-up can refer to.
 REMEMBERED = 3

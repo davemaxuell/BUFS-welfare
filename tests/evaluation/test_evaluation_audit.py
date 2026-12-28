@@ -4,10 +4,10 @@ import json
 
 from pydantic_ai.models import override_allow_model_requests
 
-import evaluate
+from evaluation import cli
 from evaluation.audit import audit_evidence
 from evaluation.schemas import EvaluationReview
-from test_evaluation_metrics import run_record
+from tests.support.evaluation import run_record
 
 
 def recorded(name, **overrides):
@@ -35,7 +35,7 @@ def test_audit_on_disk_preserves_reviews_and_recordings(tmp_path, capsys):
 	(folder / 'reviews' / 'one.json').write_text(review.model_dump_json(), encoding='utf8')
 	before = {p: p.read_bytes() for p in folder.rglob('*.json')}
 	with override_allow_model_requests(False):
-		evaluate.main(['audit-evidence', 'demo', '--output', str(tmp_path)])
+		cli.main(['audit-evidence', 'demo', '--output', str(tmp_path)])
 	result = json.loads(capsys.readouterr().out)
 	assert result['checked'] == 3 and result['skipped'] == []
 	assert result['flagged'] == 1 and result['flagged_by_original_review'] == {'fail': 1}

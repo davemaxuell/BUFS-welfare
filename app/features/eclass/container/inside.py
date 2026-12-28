@@ -13,6 +13,8 @@ from itertools import chain
 from typing import get_args
 from urllib.parse import quote, unquote
 
+from app.core.browser.container.reads import SignedOut, Unreadable, visible
+
 from .markup import plain
 from .shapes import (
 	MAX_FILE,
@@ -32,7 +34,7 @@ from .shapes import (
 	Team,
 	Weight,
 )
-from .site import LIST_SECONDS, ODD, Get, Refused, SignedOut, Site, Unreadable, _plain_name, document, listed, score, visible
+from .site import LIST_SECONDS, ODD, Get, Refused, Site, _plain_name, document, listed, score
 
 # One part of a class that has not arrived by then is unread.
 PART_SECONDS = 20

@@ -12,10 +12,10 @@ import openpyxl
 import pytest
 from PIL import Image, ImageDraw
 
-import library_site
-import sources
-from sources import Library, SourceError
-from vision_reader._tiles import VisionError
+from app.tools.public_sites import library as public_sites_library
+from app.tools.public_sites import sources
+from app.tools.public_sites.sources import Library, SourceError
+from app.tools.vision_reader.tiles import VisionError
 
 SITE = 'https://school.test'
 NOTICE = f'{SITE}/bbs/board.php?wr_id=1'
@@ -397,14 +397,16 @@ def library(monkeypatch, result, *, accepts=('/library-guide', '/search', '/myli
 
 	monkeypatch.setitem(ADDRESSES, 'library.bufs.ac.kr', '93.184.216.36')
 	monkeypatch.setitem(ADDRESSES, 'pufs.dcollection.net', '93.184.216.37')
-	monkeypatch.setattr(library_site, 'reads', lambda url: url.removeprefix(LIBRARY).startswith(accepts))
-	monkeypatch.setattr(library_site, 'read', read)
+	monkeypatch.setattr(public_sites_library, 'reads', lambda url: url.removeprefix(LIBRARY).startswith(accepts))
+	monkeypatch.setattr(public_sites_library, 'read', read)
 
 
 @run
 async def test_each_library_entry_is_a_part_of_its_own_and_twenty_fit_one_share(monkeypatch):
-	entries = tuple(library_site.Entry(f'책 {i}', '3층 418.24 대출가능 ' * 30, f'{LIBRARY}/search/detail/{i}') for i in range(20))
-	library(monkeypatch, library_site.LibraryPage(f'{LIBRARY}/search', '검색', entries))
+	entries = tuple(
+		public_sites_library.Entry(f'책 {i}', '3층 418.24 대출가능 ' * 30, f'{LIBRARY}/search/detail/{i}') for i in range(20)
+	)
+	library(monkeypatch, public_sites_library.LibraryPage(f'{LIBRARY}/search', '검색', entries))
 	(share,) = await Site({}).library.open(f'{LIBRARY}/search')
 	assert [(p.label, p.url, p.text) for p in share.parts] == [(e.label, e.url, e.text) for e in entries]
 	assert [link.url for link in share.links] == [e.url for e in entries] and not share.unseen
@@ -412,8 +414,8 @@ async def test_each_library_entry_is_a_part_of_its_own_and_twenty_fit_one_share(
 
 @run
 async def test_entries_over_the_budget_of_all_shares_are_named(monkeypatch):
-	entries = tuple(library_site.Entry(f'책 {i}', 'x' * 9_000, f'{LIBRARY}/search/detail/{i}') for i in range(8))
-	library(monkeypatch, library_site.LibraryPage(f'{LIBRARY}/search', '검색', entries))
+	entries = tuple(public_sites_library.Entry(f'책 {i}', 'x' * 9_000, f'{LIBRARY}/search/detail/{i}') for i in range(8))
+	library(monkeypatch, public_sites_library.LibraryPage(f'{LIBRARY}/search', '검색', entries))
 	shares = await Site({}).library.open(f'{LIBRARY}/search')
 	assert [len(share.parts) for share in shares] == [2, 2, 2] and '책 6, 책 7' in shares[0].unseen[-1]
 
@@ -422,7 +424,7 @@ async def test_entries_over_the_budget_of_all_shares_are_named(monkeypatch):
 async def test_a_library_guide_is_read_like_a_page_with_its_pictures_and_files(monkeypatch):
 	url = f'{LIBRARY}/library-guide/floor'
 	markup = '<p>3층은 인문과학 자료실입니다.</p><img src="/pyxis-api/floor.png"><a href="/pyxis-api/form.xlsx">form.xlsx</a>'
-	library(monkeypatch, library_site.LibraryPage(url, '층별 안내', html=markup))
+	library(monkeypatch, public_sites_library.LibraryPage(url, '층별 안내', html=markup))
 	site = Site({'/pyxis-api/floor.png': png(), '/pyxis-api/form.xlsx': xlsx('신청서')})
 	(share,) = await site.library.open(url)
 	assert [p.kind for p in share.parts] == ['page', 'document', 'image'] and share.title == '층별 안내'
@@ -433,8 +435,8 @@ async def test_a_library_guide_is_read_like_a_page_with_its_pictures_and_files(m
 @run
 async def test_the_librarys_data_is_fetched_with_the_same_checks(monkeypatch):
 	async def read(get, url):
-		return library_site.LibraryPage(
-			url, '검색', (library_site.Entry('책', (await get(f'{LIBRARY}/pyxis-api/1')).decode(), url),)
+		return public_sites_library.LibraryPage(
+			url, '검색', (public_sites_library.Entry('책', (await get(f'{LIBRARY}/pyxis-api/1')).decode(), url),)
 		)
 
 	library(monkeypatch, read)
@@ -444,7 +446,7 @@ async def test_the_librarys_data_is_fetched_with_the_same_checks(monkeypatch):
 		with pytest.raises(SourceError) as failed:
 			await Site({'/pyxis-api/1': body}).library.open(f'{LIBRARY}/search')
 		assert failed.value.kind == kind
-	library(monkeypatch, library_site.Unreadable('no'))
+	library(monkeypatch, public_sites_library.Unreadable('no'))
 	with pytest.raises(SourceError) as failed:
 		await Site({}).library.open(f'{LIBRARY}/search')
 	assert failed.value.kind == 'unreadable'

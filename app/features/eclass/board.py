@@ -2,12 +2,12 @@
 
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta
 from enum import StrEnum
 
-from .shapes import Course, Lesson, Notice, Posts, Snapshot, Task
+from app.core.clock import KST
+from app.features.eclass.container.shapes import Course, Lesson, Notice, Posts, Snapshot, Task
 
-KST = timezone(timedelta(hours=9))
 CANVAS = 'https://canvas.bufs.ac.kr'
 # A programme from years ago can still be open or unfinished. After this long it is folded away, not left out.
 RECENT_DAYS = 30

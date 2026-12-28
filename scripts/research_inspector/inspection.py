@@ -1,7 +1,7 @@
 """The inspector's one data model. Every source (a live conversation, four saved-file formats) becomes a Bundle of Traces.
 
 Pure: no I/O, no network. The production rules for read usability and check-state replay are imported from
-research_memory, never copied. Nothing here imports model.py, which loads the Gemini key into the environment.
+app.research.memory.notes, never copied. Nothing here imports app.core.ai.model, which loads the Gemini key into the environment.
 
 A collection a source did not record is None. A collection the source recorded and found empty is ().
 """
@@ -14,8 +14,8 @@ from typing import Any, Literal
 
 from pydantic import ValidationError
 
-from research_memory import Note as StoredNote
-from research_memory import ResearchMemory, SourceRead
+from app.research.memory.notes import Note as StoredNote
+from app.research.memory.notes import ResearchMemory, SourceRead
 
 Format = Literal['live', 'search_eval', 'recovery_eval', 'research_report', 'search_baseline']
 Clock = Literal['seconds', 'turn', 'none']
@@ -40,8 +40,18 @@ SCORE_LISTS = ('missing', 'distractors', 'incorrect', 'unread')
 SCORE_SKIPPED = {'case', 'variant', 'outcome', 'passed', 'checks', 'review', 'tokens', *SCORE_LISTS}
 TOTALS = ('runs', 'passed', 'review', 'failed', 'tokens', 'seconds', 'estimated_usd')
 META = (
-	'date_kst', 'started_kst', 'model', 'environment', 'limits', 'stopping_trial_instruction', 'scope_check', 'model_judge',
-	'focused', 'run_id', 'build', 'schema_version',
+	'date_kst',
+	'started_kst',
+	'model',
+	'environment',
+	'limits',
+	'stopping_trial_instruction',
+	'scope_check',
+	'model_judge',
+	'focused',
+	'run_id',
+	'build',
+	'schema_version',
 )
 
 
@@ -316,7 +326,9 @@ def load_file(raw: bytes, name: str) -> Bundle:
 	format = detect(data)
 	if format is None:
 		raise UnsupportedFile(f'{name} has no format the inspector reads. Top-level keys: {", ".join(sorted(data)) or "none"}.')
-	return {'recovery_eval': _recovery, 'research_report': _report, 'search_baseline': _baseline, 'search_eval': _search_eval}[format](data, name)
+	return {'recovery_eval': _recovery, 'research_report': _report, 'search_baseline': _baseline, 'search_eval': _search_eval}[
+		format
+	](data, name)
 
 
 def sniff(raw: bytes) -> Format | None:
@@ -353,7 +365,9 @@ def _recovery(data: Mapping, name: str) -> Bundle:
 	runs, cases = data['runs'], data['summary']['cases']
 	if len(runs) != len(cases):
 		raise UnsupportedFile(f'{name} lists {len(runs)} runs but {len(cases)} scored cases.')
-	traces = tuple(_file_trace(run, name, i, 'recovery_eval', score=_score(case, run)) for i, (run, case) in enumerate(zip(runs, cases)))
+	traces = tuple(
+		_file_trace(run, name, i, 'recovery_eval', score=_score(case, run)) for i, (run, case) in enumerate(zip(runs, cases))
+	)
 	totals = {k: v for k, v in data['summary'].items() if k in TOTALS}
 	return Bundle(name, 'recovery_eval', name, _meta(data), totals, traces)
 
@@ -421,7 +435,11 @@ def _file_trace(run: Mapping, name: str, index: int, format: Format, *, score: S
 	if variant := run.get('variant'):
 		label = f'{label} / {variant}'
 	if timeline is not None:
-		why = {'search': 'the timeline did not list these', 'read': 'the timeline did not list these', 'note': 'notes are saved without a turn'}
+		why = {
+			'search': 'the timeline did not list these',
+			'read': 'the timeline did not list these',
+			'note': 'notes are saved without a turn',
+		}
 	else:
 		why = dict.fromkeys(KIND_ORDER, UNTIMED)
 	return _trace(
@@ -431,7 +449,12 @@ def _file_trace(run: Mapping, name: str, index: int, format: Format, *, score: S
 		question=run.get('question'),
 		goal=goal,
 		outcome=Outcome(
-			'recorded', result.get('status'), result.get('completion'), result.get('success'), False, result.get('message'),
+			'recorded',
+			result.get('status'),
+			result.get('completion'),
+			result.get('success'),
+			False,
+			result.get('message'),
 			result.get('limit_reason'),
 		),
 		usage=Usage(
@@ -511,9 +534,7 @@ def _baseline_trace(run: Mapping, name: str, index: int) -> Trace:
 		label=f'{run.get("case", name)} / focused' if run.get('focused') else run.get('case', name),
 		question=run.get('question'),
 		goal=None,
-		outcome=Outcome(
-			'recorded', None, review if review in ('complete', 'partial', 'clarify') else None, None, False, None
-		),
+		outcome=Outcome('recorded', None, review if review in ('complete', 'partial', 'clarify') else None, None, False, None),
 		usage=Usage(
 			_tokens(run.get('tokens')), None, run.get('estimated_usd'), None, None, run.get('steps'), run.get('step_limit'), None
 		),
@@ -570,8 +591,10 @@ def _live_trace(turn: Mapping, research: Mapping | None) -> Trace:
 	records = {'search': research.get('searches'), 'read': research.get('reads'), 'note': research.get('notes')}
 	stamps = [r['recorded_at'] for items in records.values() for r in items or () if 'recorded_at' in r]
 	origin = started if started is not None else min(stamps, default=None)
-	when = {kind: {r['id']: round(r['recorded_at'] - origin, 3) for r in items or () if 'recorded_at' in r and origin is not None}
-		for kind, items in records.items()}
+	when = {
+		kind: {r['id']: round(r['recorded_at'] - origin, 3) for r in items or () if 'recorded_at' in r and origin is not None}
+		for kind, items in records.items()
+	}
 	why = {'step': 'step lines have sequence numbers and no times'}
 	if started is None and stamps:
 		why['clock'] = 'this turn has no start time, so seconds count from its first record'
@@ -579,7 +602,11 @@ def _live_trace(turn: Mapping, research: Mapping | None) -> Trace:
 	meter = research.get('usage') or turn.get('usage') or {}
 	steps_used = result.get('steps', research.get('steps_used', meter.get('steps')))
 	scope_reply = (
-		status == 'done' and steps_used == 0 and goal is None and result.get('status') == 'completed' and not result.get('limit_reason')
+		status == 'done'
+		and steps_used == 0
+		and goal is None
+		and result.get('status') == 'completed'
+		and not result.get('limit_reason')
 	)
 	return _trace(
 		key=f'live:{turn.get("run_id")}',
@@ -679,7 +706,9 @@ def _trace(
 			_check_ids(items, what)
 	stored_reads = _validated(reads, SourceRead)
 	stored_notes = _validated(notes, StoredNote)
-	read_rows = tuple(_read(r, stored_reads[i] if stored_reads else None) for i, r in enumerate(reads, 0)) if reads is not None else None
+	read_rows = (
+		tuple(_read(r, stored_reads[i] if stored_reads else None) for i, r in enumerate(reads, 0)) if reads is not None else None
+	)
 	closers: dict[int, int] = {}
 	for n in notes or ():
 		if isinstance(n.get('lead_id'), int):
@@ -689,8 +718,16 @@ def _trace(
 	evidence_rows = tuple(_evidence(e) for e in evidence) if evidence else None
 	history = _history(goal, stored_notes, stored_reads)
 	checks = _checks(
-		goal.checks if goal else check_texts, final_states, progress, evidence_rows, history, search_rows, read_rows, note_rows,
-		stored_notes, summary,
+		goal.checks if goal else check_texts,
+		final_states,
+		progress,
+		evidence_rows,
+		history,
+		search_rows,
+		read_rows,
+		note_rows,
+		stored_notes,
+		summary,
 	)
 	step_rows = tuple(parse_step(i, text) for i, text in enumerate(steps, 1)) if steps is not None else None
 	turn_rows = tuple(ModelTurn(i, tuple(actions)) for i, actions in enumerate(turns, 1)) if turns is not None else None
@@ -735,8 +772,16 @@ def _validated(records: Sequence[Mapping] | None, model: type) -> list | None:
 
 def _search(record: Mapping) -> Search:
 	return Search(
-		record['id'], record.get('check_id'), record.get('origin'), record.get('query'), record.get('source'), record.get('page'),
-		record.get('outcome'), record.get('hit_count'), record.get('observation'), record.get('recorded_at'),
+		record['id'],
+		record.get('check_id'),
+		record.get('origin'),
+		record.get('query'),
+		record.get('source'),
+		record.get('page'),
+		record.get('outcome'),
+		record.get('hit_count'),
+		record.get('observation'),
+		record.get('recorded_at'),
 	)
 
 
@@ -751,22 +796,44 @@ def _read(record: Mapping, validated: SourceRead | None) -> Read:
 		else:
 			because = 'no URL'
 	return Read(
-		record['id'], record.get('check_id'), record.get('kind'), record.get('outcome'), record.get('source_url'), record.get('title'),
-		record.get('detail'), record.get('limitation'), usable, because, record.get('recorded_at'),
+		record['id'],
+		record.get('check_id'),
+		record.get('kind'),
+		record.get('outcome'),
+		record.get('source_url'),
+		record.get('title'),
+		record.get('detail'),
+		record.get('limitation'),
+		usable,
+		because,
+		record.get('recorded_at'),
 	)
 
 
 def _note(record: Mapping, closers: Mapping[int, int]) -> Note:
 	return Note(
-		record['id'], record.get('check_id'), record.get('kind'), record.get('content'), record.get('source_url'), record.get('title'),
-		record.get('location'), record.get('lead_id'), closers.get(record['id']), record.get('coverage'), record.get('read_id'),
+		record['id'],
+		record.get('check_id'),
+		record.get('kind'),
+		record.get('content'),
+		record.get('source_url'),
+		record.get('title'),
+		record.get('location'),
+		record.get('lead_id'),
+		closers.get(record['id']),
+		record.get('coverage'),
+		record.get('read_id'),
 		record.get('recorded_at'),
 	)
 
 
 def _evidence(record: Mapping) -> Evidence:
 	return Evidence(
-		record['check_id'], record.get('verdict'), tuple(record.get('read_ids', ())), record.get('basis'), record.get('issue'),
+		record['check_id'],
+		record.get('verdict'),
+		tuple(record.get('read_ids', ())),
+		record.get('basis'),
+		record.get('issue'),
 		record.get('replacement_reason'),
 	)
 
@@ -835,7 +902,9 @@ def _checks(
 				reads=tuple(r.id for r in reads if r.check_id == i) if reads is not None else None,
 				notes=tuple(n.id for n in mine) if notes is not None else None,
 				has_finding=has_finding,
-				open_leads=tuple(n.id for n in mine if n.id in open_leads) if open_leads is not None and notes is not None else None,
+				open_leads=tuple(n.id for n in mine if n.id in open_leads)
+				if open_leads is not None and notes is not None
+				else None,
 			)
 		)
 	return tuple(rows)

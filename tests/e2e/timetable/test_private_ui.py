@@ -3,24 +3,22 @@
 import asyncio
 import json
 import threading
-from pathlib import Path
 
 import pytest
 
-import server
-import test_web_tools
-from student_portal.calendars import public_question
-from student_portal.timetable import Term
-from test_answer_integration import local_chat, serve_app, submit, wait_for
-from test_private_api import Decisions
-from test_private_records import Local
+from app.features.notices import routes as notices_routes
+from app.features.timetable.calendars import public_question
+from app.features.timetable.timetable import Term
+from tests.support.chat_page import assert_absent_from_disk, click, local_chat, serve_app, submit, visible, wait_for
+from tests.support.portal import Local
+from tests.support.private import Decisions
 
-chrome = test_web_tools.chrome
+pytestmark = pytest.mark.browser
 
 
 @pytest.fixture
 def private_page(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	tab, _ = chrome
 	public = []
 
@@ -43,24 +41,6 @@ def private_page(chrome, tmp_path, monkeypatch):
 		tab.goto('about:blank')
 		tab.send('Emulation.clearDeviceMetricsOverride')
 	assert_absent_from_disk(tmp_path, b'course-canary', b'room-canary', b'private-turn-canary')
-
-
-def assert_absent_from_disk(folder: Path, *signals: bytes):
-	for path in folder.rglob('*'):
-		if path.is_file():
-			data = path.read_bytes()
-			assert all(value not in data for value in signals), path.name
-
-
-def click(tab, selector):
-	tab.js(f'document.querySelector({json.dumps(selector)}).click()')
-
-
-def visible(tab, text):
-	wait_for(
-		tab,
-		f'document.querySelector("#portal-session").checkVisibility() && document.querySelector("#portal-session").innerText.includes({json.dumps(text)})',
-	)
 
 
 def schedule(tab, *, sample=True):
@@ -87,19 +67,6 @@ def manual(tab, year=2029):
 		field('start').value = '10:37';
 	}})()""")
 	click(tab, '#my-confirm')
-
-
-@pytest.fixture
-def web_records(tmp_path, monkeypatch):
-	# Exercise the single web application, including its actual message and
-	# history APIs. Only model responses and notice polling are replaced.
-	async def driver(question, steps, emit):
-		return {'type': 'done', 'success': True, 'offer': 'student_records', 'portal_only': True, 'answer': 'Report.'}
-
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
-	app = server.build_app(database=tmp_path / 'web.db', driver=driver, private_interpreter=Local())
-	app.state.keepers = ()
-	return app
 
 
 def test_gemini_can_be_skipped_without_any_second_lookup(chrome, web_records):

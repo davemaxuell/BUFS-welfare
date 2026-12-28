@@ -10,11 +10,11 @@ from pydantic_ai.messages import ModelMessage, ModelRequest, ModelResponse, Tool
 from pydantic_ai.models import Model, ModelRequestParameters
 from pydantic_ai.settings import ModelSettings, ToolOrOutput
 
-from answer_images import MAX_IMAGES, ImageChoice
-from evidence import CheckAssessment, review
-from research_memory import ResearchBatch, ResearchMemory
-from research_updates import ResearchUpdates
-from resources import Limit, LimitReached, MeteredModel, RunMeter
+from app.research.evidence.answer_images import MAX_IMAGES, ImageChoice
+from app.research.evidence.checks import CheckAssessment, review
+from app.research.limits import Limit, LimitReached, MeteredModel, RunMeter
+from app.research.memory.notes import ResearchBatch, ResearchMemory
+from app.research.memory.updates import ResearchUpdates
 
 UNCONFIRMED = {
 	'en': 'Sorry, I couldn’t confirm everything you asked from the sources I found.',

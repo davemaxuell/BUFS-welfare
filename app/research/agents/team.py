@@ -37,16 +37,17 @@ from pydantic_ai.models import Model, ModelRequestParameters
 from pydantic_ai.output import OutputObjectDefinition
 from pydantic_ai.usage import RequestUsage
 
-import public_search
-from conversations import Question
-from evidence import CheckAssessment, review
-from goals import ANSWER_INSTRUCTIONS, Assessment, Goal, browser_task
-from leads import ADDRESS, LinkBook, Moves
-from research_memory import Note, PositiveID, ResearchMemory, SearchAttempt, SourceRead
-from research_progress import ResearchAnswer
-from resources import LimitReached, MeteredModel, RunMeter, counts
-from runs import Progress
-from sources import SHARE_TILES, Library, Part, Source, SourceError
+from app.research.events import Progress
+from app.research.evidence.checks import CheckAssessment, review
+from app.research.limits import LimitReached, MeteredModel, RunMeter, counts
+from app.research.memory.notes import Note, PositiveID, ResearchMemory, SearchAttempt, SourceRead
+from app.research.question import Question
+from app.research.search import public_search
+from app.research.search.leads import ADDRESS, LinkBook, Moves
+from app.tools.public_sites.sources import SHARE_TILES, Library, Part, Source, SourceError
+
+from .goals import ANSWER_INSTRUCTIONS, Assessment, Goal, browser_task
+from .progress import ResearchAnswer
 
 HOPS = 3  # search result, then the notice it lists, then a page that notice points to
 WAVE_SOURCES = 8  # sources opened between two turns of the lead

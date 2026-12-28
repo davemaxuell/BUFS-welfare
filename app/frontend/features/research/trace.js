@@ -1,11 +1,11 @@
 'use strict';
 /**
  * The developer's trace of one run: what the server recorded about it, drawn under the turn it belongs to. A classic
- * script, loaded before playground.js:
+ * script, loaded before features/chat/turns.js:
  *
- *   <link rel="stylesheet" href="/static/trace.css">     (index.html, after answer-view.css)
- *   <script src="/static/trace.js"></script>             (index.html, before playground.js)
- *   TraceView.mount({ runId, running, startedAt, createdAt, result, labels, open, onToggle })   (playground.js, paintTurn)
+ *   <link rel="stylesheet" href="/static/features/research/trace.css">     (index.html, after answer-view.css)
+ *   <script src="/static/features/research/trace.js"></script>             (index.html, before features/chat/turns.js)
+ *   TraceView.mount({ runId, running, startedAt, createdAt, result, labels, open, onToggle })   (features/chat/turns.js, paintTurn)
  *
  * The page never learns the wire shape of GET /api/runs/<id>/research: `parse` is the only place that names its fields,
  * and `draw` turns the parsed trace into DOM with textContent only, so nothing a page or the model said becomes markup.

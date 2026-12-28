@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-import evaluate
+from evaluation import cli
 from evaluation.loader import describe, load_cases, select_cases
 
 
@@ -46,7 +46,7 @@ def test_validation_collects_errors_before_applying_filters(tmp_path):
 
 
 def test_cli_preview_only_includes_metadata(capsys):
-	evaluate.main(['validate', '--case', 'ac-01'])
+	cli.main(['validate', '--case', 'ac-01'])
 	data = json.loads(capsys.readouterr().out)
 	assert data['ids'] == ['ac-01']
 	assert 'messages' in data and data['messages'] == 1 and 'evaluation_intent' not in data

@@ -68,7 +68,7 @@ class Practice:
 
 async def run():
 	"""The container's own program, with this portal in place of the network."""
-	from student_portal.records import live, worker
+	from app.features.student_portal.container import live, worker
 
 	practice = Practice()
 

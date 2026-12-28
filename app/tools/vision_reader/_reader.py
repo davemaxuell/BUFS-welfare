@@ -18,10 +18,10 @@ from typing import TYPE_CHECKING, Literal
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
-from model import MODEL, estimate_cost
+from app.core.ai.model import MODEL, chat_model, estimate_cost
 
-from . import _tiles
-from ._tiles import Box, TilePlan, VisionError
+from . import tiles as vision_reader_tiles
+from .tiles import Box, TilePlan, VisionError
 
 if TYPE_CHECKING:
 	from PIL import Image
@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 __all__ = ['Block', 'Box', 'Gap', 'ImageSource', 'Reading', 'VisionError', 'VisionReader']
 
 CALL_TIMEOUT_S = 180
-MAX_LOCATION = 160  # research_memory.Note.location
+MAX_LOCATION = 160  # research.memory.Note.location
 NARROW = 0.6  # a box narrower than this share of the image gets its columns in its location
 CLOSER_PAD = 16  # rows added above and below a block when a closer look is suggested
 
@@ -184,7 +184,9 @@ under is the heading path above a block, outermost first, joined by ' > '."""
 def _pipeline_id(model_name: str) -> str:
 	"""Changes with anything that changes what a stored answer means, so an old cache entry stops matching on its own."""
 	material = json.dumps(
-		[model_name, INSTRUCTIONS, _Page.model_json_schema(), list(_tiles.CONSTANTS)], sort_keys=True, ensure_ascii=False
+		[model_name, INSTRUCTIONS, _Page.model_json_schema(), list(vision_reader_tiles.CONSTANTS)],
+		sort_keys=True,
+		ensure_ascii=False,
 	)
 	return hashlib.sha256(material.encode()).hexdigest()[:16]
 
@@ -281,8 +283,7 @@ class VisionReader:
 	def __init__(
 		self, cache_dir: Path, model: Model | None = None, *, transcripts: OrderedDict[str, bytes] | None = None
 	) -> None:
-		"""`model` is a pydantic-ai model. None builds ChatGoogle(MODEL).pydantic_model() on first use, so constructing
-		never needs a key."""
+		"""`model` is a pydantic-ai model. None takes chat_model() on first use, so constructing never needs a key."""
 		self._dir = cache_dir
 		self._transcripts = transcripts
 		self._model = model
@@ -348,15 +349,13 @@ class VisionReader:
 		)
 
 	async def _ask(self, zoom: bool, tiles: list[Box], parts: list[tuple[bytes, str]], height: int) -> _Page:
-		"""The only place that talks to Gemini. Failure mapping as in notices/_judge.py."""
+		"""The only place that talks to Gemini. Failure mapping as in app/features/notices/_judge.py."""
 		from pydantic_ai import Agent, BinaryContent, ModelRetry
 		from pydantic_ai.exceptions import ModelHTTPError, UnexpectedModelBehavior
 		from pydantic_ai.usage import RunUsage
 
 		if self._model is None:
-			from browser_use import ChatGoogle
-
-			self._model = ChatGoogle(MODEL).pydantic_model()
+			self._model = chat_model()
 		count = len(parts)
 		level = 'MEDIA_RESOLUTION_ULTRA_HIGH' if zoom else 'MEDIA_RESOLUTION_HIGH'
 		prompt: list[str | BinaryContent] = ['The image parts below are horizontal cuts of one image, top to bottom.']
@@ -406,7 +405,7 @@ class VisionReader:
 
 def _prepare(image: bytes, region: Box | None) -> tuple[TilePlan, list[Box], list[tuple[bytes, str]], int, int]:
 	"""The CPU work, off the event loop: decode, plan, drop blank tiles (they cost a full part each) and cut the rest."""
-	img: Image.Image = _tiles.decode(image)
-	plan = _tiles.plan(img, region)
-	tiles = [box for box in plan.tiles if not _tiles.blank(img, box)]
-	return plan, tiles, _tiles.cut(img, tiles), img.width, img.height
+	img: Image.Image = vision_reader_tiles.decode(image)
+	plan = vision_reader_tiles.plan(img, region)
+	tiles = [box for box in plan.tiles if not vision_reader_tiles.blank(img, box)]
+	return plan, tiles, vision_reader_tiles.cut(img, tiles), img.width, img.height

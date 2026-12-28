@@ -12,16 +12,10 @@ import openpyxl
 import pytest
 from PIL import Image, ImageDraw
 
-from document_reader import Document, Loc, Table
-from document_reader._model import Block, Extract
-from sources import Library, SourceError
-from student_portal.records import research
-from student_portal.records.boundary import checked_reply
-from student_portal.records.catalog import HOME, REPORTS, Access
-from student_portal.records.files import OpenFile, Shelf, Text, heading_rows, read_lines
-from student_portal.records.reasoning import Reading
-from student_portal.records.research import Investigation
-from student_portal.records.view import (
+from app.features.student_portal import research
+from app.features.student_portal.container.boundary import checked_reply
+from app.features.student_portal.container.catalog import HOME, REPORTS, Access
+from app.features.student_portal.container.view import (
 	BACK,
 	FIND,
 	GOTO,
@@ -36,10 +30,17 @@ from student_portal.records.view import (
 	compose,
 	file_at,
 )
-from student_portal.records.workflow import Records
-from test_document_reader import box, deck, slide_xml
-from test_portal_research import Planner, ScriptedBrowser, control, link, notes, page, press
-from test_record_window import ROOT, campus, connected, pick
+from app.features.student_portal.files import OpenFile, Shelf
+from app.features.student_portal.reasoning import Reading
+from app.features.student_portal.research import Investigation
+from app.features.student_portal.workflow import Records
+from app.tools.document_lines import Text, heading_rows, read_lines
+from app.tools.public_sites.sources import Library, SourceError
+from document_reader import Document, Loc, Table
+from document_reader._model import Block, Extract
+from tests.support.documents import box, deck, slide_xml
+from tests.support.portal import Planner, ScriptedBrowser, control, link, notes, page, press
+from tests.support.portal_pages import ROOT, campus, connected, pick
 
 GUIDE = 'curriculum_guide'
 PRIVATE_PAGE = next(k for k, r in REPORTS.items() if r.access is Access.OPEN and not r.public and not r.tabs)
@@ -526,6 +527,7 @@ BODY = f"""<div id="content"><h3>2022교육과정<a href="{ADDRESS}">다운로�
 <script>setInterval(() => document.querySelector('b').textContent = Date.now(), 20)</script>" style="width:600px;height:400px"></iframe></div>"""
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 @pytest.mark.parametrize('label', ['다운로드 (2022학년도교육과정.pdf)', '새 창으로 보기', '바로 보기'])
 async def test_the_browser_names_the_file_and_neither_loads_it_nor_leaves_the_page(label):

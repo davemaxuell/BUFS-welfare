@@ -1,4 +1,4 @@
-/* What the e-Class card and the library card look alike in. The frame, sign-in view and buttons are the student portal's (portal.css). */
+/* What the e-Class card and the library card look alike in. The frame, the sign-in view and the buttons are in portal.css. */
 #portal-session .private-card h3 { color: var(--ink); font-size: var(--t-large); font-weight: var(--w-semibold); line-height: 1.4; letter-spacing: 0; }
 #portal-session .private-card h4 { margin: 0; color: var(--ink); font-size: var(--t-regular); font-weight: var(--w-semibold); line-height: 1.4; }
 #portal-session .private-card .my-note { font-size: var(--t-small); }

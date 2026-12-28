@@ -9,16 +9,12 @@ from typing import Literal
 
 from pydantic import ConfigDict, Field
 
-from sources import SourceError
-
-from ..sessions import Expired
-from .boundary import checked_reply
-from .bridge import PrivateBrowser
-from .catalog import REPORTS, Access
-from .files import SHELF, OpenFile
-from .handbook import reading_guide
-from .reasoning import Choice, Row, Talk, analyze, choose_menu, infer, inquiry, now, opened_from, plain
-from .view import (
+from app.core.ai.private_gemini import Choice, infer
+from app.core.sessions.connections import Expired
+from app.features.student_portal.container.boundary import checked_reply
+from app.features.student_portal.container.catalog import REPORTS, Access
+from app.features.student_portal.container.handbook import reading_guide
+from app.features.student_portal.container.view import (
 	BACK,
 	ELSEWHERE,
 	FIND,
@@ -41,7 +37,12 @@ from .view import (
 	personal,
 	writable,
 )
-from .window import HELD, LOADING, NOT_TAKEN, SAME, SENDS, SHORTENED, UNSENT
+from app.features.student_portal.container.window import HELD, LOADING, NOT_TAKEN, SAME, SENDS, SHORTENED, UNSENT
+from app.tools.public_sites.sources import SourceError
+
+from .bridge import PrivateBrowser
+from .files import SHELF, OpenFile
+from .reasoning import Row, Talk, analyze, choose_menu, inquiry, now, opened_from, plain
 
 # Room for a whole table, such as every grade of eight semesters.
 MAX_EVIDENCE = 12_000

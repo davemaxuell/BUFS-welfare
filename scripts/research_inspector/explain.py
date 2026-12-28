@@ -28,16 +28,32 @@ REASONS: dict[str, tuple[Tone, bool, str]] = {
 	'scope_reply': ('neutral', False, 'The scope check answered with a fixed reply. No research ran.'),
 	'clarify': ('warning', True, 'Check {checks} needs input only the student can give, so the reply asks for it.'),
 	'partial_open': ('warning', True, 'Check {checks} still open at the end, so the answer is partial.'),
-	'partial_self_reported': ('warning', True, 'Every check is settled but the agent reported success=false, so the answer is partial.'),
-	'partial_recorded': ('warning', False, 'The run is recorded as partial. This source did not record each check\'s final state.'),
+	'partial_self_reported': (
+		'warning',
+		True,
+		'Every check is settled but the agent reported success=false, so the answer is partial.',
+	),
+	'partial_recorded': (
+		'warning',
+		False,
+		"The run is recorded as partial. This source did not record each check's final state.",
+	),
 	'complete': ('good', True, 'Every check ended supported{by}, so the answer is complete.'),
-	'complete_recorded': ('good', False, 'The run is recorded as complete. This source did not record each check\'s final state.'),
-	'answer_replaced': ('warning', True, 'The server rejected the assessment of check {checks}, so it replaced the answer with the supported bases.'),
+	'complete_recorded': ('good', False, "The run is recorded as complete. This source did not record each check's final state."),
+	'answer_replaced': (
+		'warning',
+		True,
+		'The server rejected the assessment of check {checks}, so it replaced the answer with the supported bases.',
+	),
 	'evidence_issue': ('critical', False, 'Check {check}: the server rejected the assessment ({issue}).'),
 	'agent_assessment': ('neutral', False, 'Check {check}: the agent assessed it as {verdict}, citing {reads}.'),
 	'cited_no_read': ('critical', True, 'Check {check} was marked supported without citing any read.'),
 	'cited_unusable_read': ('critical', True, 'Check {check} cites read {read}, which is unusable: {why}.'),
-	'disputed_by_note': ('warning', True, 'Check {check}: note {note} marked {url} as {coverage}, and the assessment cites that source.'),
+	'disputed_by_note': (
+		'warning',
+		True,
+		'Check {check}: note {note} marked {url} as {coverage}, and the assessment cites that source.',
+	),
 	'never_searched': ('warning', False, 'Check {check} has no search and no read.'),
 	'searches_missed': ('warning', False, 'All {count} searches for check {check} came back {outcomes}.'),
 	'results_unread': ('warning', True, 'Check {check}: {searches} returned {hits}, and no read for the check follows {them}.'),
@@ -45,9 +61,17 @@ REASONS: dict[str, tuple[Tone, bool, str]] = {
 	'no_finding': ('warning', False, 'Check {check} has no saved finding.'),
 	'lead_open': ('neutral', False, 'Lead note {note} on check {check} was never followed up.'),
 	'reopened': ('warning', True, 'Check {check} was supported, then note {note} reopened it ({issue}).'),
-	'retried_after_miss': ('neutral', False, 'Check {check}: searches {misses} came back {outcomes}, and the agent searched again (search {last}).'),
+	'retried_after_miss': (
+		'neutral',
+		False,
+		'Check {check}: searches {misses} came back {outcomes}, and the agent searched again (search {last}).',
+	),
 	'exact_repeat': ('warning', False, 'Search {search} repeats search {first} exactly.'),
-	'searched_after_supported': ('warning', True, 'Check {check}: searches {searches} ran after note {note} supported it, the first {delay} s later.'),
+	'searched_after_supported': (
+		'warning',
+		True,
+		'Check {check}: searches {searches} ran after note {note} supported it, the first {delay} s later.',
+	),
 	'log_warning': ('warning', False, 'The step log holds {count} warning(s). First: {first}'),
 	'score': ('neutral', False, 'Evaluator: {verdict}.{failed}'),
 	'score_missing': ('critical', False, 'Expected values missing from the answer: {values}.'),
@@ -66,7 +90,11 @@ ISSUES = {
 }
 MISSES = ('empty', 'irrelevant', 'blocked', 'error')
 LIMIT_CODES = {
-	'time': 'time_limit', 'tokens': 'token_limit', 'cost': 'cost_limit', 'steps': 'step_limit', 'usage_unknown': 'usage_unknown',
+	'time': 'time_limit',
+	'tokens': 'token_limit',
+	'cost': 'cost_limit',
+	'steps': 'step_limit',
+	'usage_unknown': 'usage_unknown',
 }
 SCORE_TONES: dict[str, Tone] = {'pass': 'good', 'review': 'warning', 'fail': 'critical'}
 Rule = Callable[[Trace], Iterable[Reason]]
@@ -161,7 +189,8 @@ def completion_cause(trace: Trace) -> Iterable[Reason]:
 			yield reason('complete_recorded', ['result'])
 		elif all(c.state == 'supported' for c in checks):
 			usable = trace.reads is not None and all(
-				c.evidence is not None and c.evidence.read_ids and all(_usable(trace, i) for i in c.evidence.read_ids) for c in checks
+				c.evidence is not None and c.evidence.read_ids and all(_usable(trace, i) for i in c.evidence.read_ids)
+				for c in checks
 			)
 			yield reason('complete', [key('check', c.id) for c in checks], by=' by usable reads' if usable else '')
 	if trace.answer_replaced:
@@ -211,8 +240,13 @@ def _evidence_causes(trace: Trace, check: Check) -> Iterable[Reason]:
 	if row.issue is None:
 		cited = f'read {numbers(row.read_ids)}' if len(row.read_ids) == 1 else f'reads {numbers(row.read_ids)}'
 		cited = cited if row.read_ids else 'no read'
-		yield reason('agent_assessment', [evidence_ref, *(key('read', i) for i in row.read_ids if _exists(trace, i))],
-			check=check.id, verdict=row.verdict, reads=cited)
+		yield reason(
+			'agent_assessment',
+			[evidence_ref, *(key('read', i) for i in row.read_ids if _exists(trace, i))],
+			check=check.id,
+			verdict=row.verdict,
+			reads=cited,
+		)
 		return
 	yield reason('evidence_issue', [evidence_ref], check=check.id, issue=ISSUES.get(row.issue, row.issue))
 	if row.issue == 'unverified_source':
@@ -221,7 +255,9 @@ def _evidence_causes(trace: Trace, check: Check) -> Iterable[Reason]:
 		for read_id in row.read_ids:
 			read = next((r for r in trace.reads or () if r.id == read_id), None)
 			if read and read.usable is False:
-				yield reason('cited_unusable_read', [evidence_ref, key('read', read_id)], check=check.id, read=read_id, why=_why(read))
+				yield reason(
+					'cited_unusable_read', [evidence_ref, key('read', read_id)], check=check.id, read=read_id, why=_why(read)
+				)
 	elif row.issue == 'disputed_source':
 		yield from _disputing_notes(trace, check, row)
 
@@ -235,9 +271,16 @@ def _disputing_notes(trace: Trace, check: Check, row: Evidence) -> Iterable[Reas
 	# It never produces a verdict; the issue itself is the server's.
 	cited = {_bare(r.source_url): r.id for r in trace.reads or () if r.id in row.read_ids and r.source_url}
 	for note in trace.notes or ():
-		if note.check_id == check.id and note.coverage in ('mismatch', 'conflict') and note.source_url and _bare(note.source_url) in cited:
+		if (
+			note.check_id == check.id
+			and note.coverage in ('mismatch', 'conflict')
+			and note.source_url
+			and _bare(note.source_url) in cited
+		):
 			refs = [key('evidence', row.check_id), key('note', note.id), key('read', cited[_bare(note.source_url)])]
-			yield reason('disputed_by_note', refs, check=check.id, note=note.id, url=_bare(note.source_url), coverage=note.coverage)
+			yield reason(
+				'disputed_by_note', refs, check=check.id, note=note.id, url=_bare(note.source_url), coverage=note.coverage
+			)
 
 
 def _bare(url: str) -> str:
@@ -265,7 +308,14 @@ def _search_causes(trace: Trace, check: Check) -> Iterable[Reason]:
 		else:
 			phrase = f'hits {numbers(counts)}'
 		refs = [key('search', s.id) for s in hits] + [key('check', check.id)]
-		yield reason('results_unread', refs, check=check.id, searches=f'search {hits[0].id}' if len(hits) == 1 else f'searches {numbers([s.id for s in hits])}', hits=phrase, them='it' if len(hits) == 1 else 'them')
+		yield reason(
+			'results_unread',
+			refs,
+			check=check.id,
+			searches=f'search {hits[0].id}' if len(hits) == 1 else f'searches {numbers([s.id for s in hits])}',
+			hits=phrase,
+			them='it' if len(hits) == 1 else 'them',
+		)
 
 
 def _unread(check: Check, search_id: int, times: dict[str, float]) -> bool:
@@ -281,7 +331,13 @@ def _reopened(check: Check) -> Iterable[Reason]:
 	previous = None
 	for change in check.history or ():
 		if previous == 'supported' and change.state == 'open' and change.issue:
-			yield reason('reopened', [key('note', change.note_id), key('check', check.id)], check=check.id, note=change.note_id, issue=change.issue)
+			yield reason(
+				'reopened',
+				[key('note', change.note_id), key('check', check.id)],
+				check=check.id,
+				note=change.note_id,
+				issue=change.issue,
+			)
 		previous = change.state
 
 
@@ -294,12 +350,21 @@ def search_behaviour(trace: Trace) -> Iterable[Reason]:
 		if missed:
 			outcomes = numbers(list(dict.fromkeys(s.outcome for s in missed)))
 			refs = [key('search', s.id) for s in missed] + [key('search', mine[-1].id)]
-			yield reason('retried_after_miss', refs, check=check.id, misses=numbers([s.id for s in missed]), outcomes=outcomes, last=mine[-1].id)
+			yield reason(
+				'retried_after_miss',
+				refs,
+				check=check.id,
+				misses=numbers([s.id for s in missed]),
+				outcomes=outcomes,
+				last=mine[-1].id,
+			)
 	seen: dict[tuple, int] = {}
 	for s in searches:
 		signature = (s.query, s.source, s.page)
 		if signature in seen:
-			yield reason('exact_repeat', [key('search', s.id), key('search', seen[signature])], search=s.id, first=seen[signature])
+			yield reason(
+				'exact_repeat', [key('search', s.id), key('search', seen[signature])], search=s.id, first=seen[signature]
+			)
 		else:
 			seen[signature] = s.id
 	if trace.chronology.clock != 'seconds':
@@ -316,7 +381,14 @@ def search_behaviour(trace: Trace) -> Iterable[Reason]:
 		if late:
 			delay = round(times[key('search', late[0].id)] - stamp, 1)
 			refs = [key('search', s.id) for s in late] + [key('note', first.note_id)]
-			yield reason('searched_after_supported', refs, check=check.id, searches=numbers([s.id for s in late]), note=first.note_id, delay=delay)
+			yield reason(
+				'searched_after_supported',
+				refs,
+				check=check.id,
+				searches=numbers([s.id for s in late]),
+				note=first.note_id,
+				delay=delay,
+			)
 
 
 def log_warnings(trace: Trace) -> Iterable[Reason]:
@@ -341,7 +413,12 @@ def evaluator_verdict(trace: Trace) -> Iterable[Reason]:
 		failed = [k for k, ok in (score.criteria or {}).items() if not ok]
 		text = f' Failed criteria: {", ".join(failed)}.' if failed else ''
 		yield reason('score', ['score'], tone=SCORE_TONES.get(verdict, 'neutral'), verdict=verdict, failed=text)
-	for code, name in (('score_missing', 'missing'), ('score_incorrect', 'incorrect'), ('score_distractor', 'distractors'), ('score_unread', 'unread')):
+	for code, name in (
+		('score_missing', 'missing'),
+		('score_incorrect', 'incorrect'),
+		('score_distractor', 'distractors'),
+		('score_unread', 'unread'),
+	):
 		if score.lists.get(name):
 			yield reason(code, ['score'], values=', '.join(score.lists[name]))
 	if score.review is not None:

@@ -14,7 +14,7 @@ from datetime import date
 from urllib.parse import parse_qs, urljoin, urlsplit
 from xml.etree import ElementTree
 
-from student_portal.records.view import PRIVATE, STAFF, split
+from app.core.personal_data import PRIVATE, STAFF, split
 
 HOST = 'sugang.bufs.ac.kr'
 PAGE = '/MRD/EnrollTotalLectureSchedule_RD.aspx'

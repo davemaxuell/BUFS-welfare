@@ -2,35 +2,19 @@
 
 import asyncio
 import json
-from datetime import date, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 from starlette.testclient import TestClient
 
-import server
-from notices import Matcher
-from notices._match import Chosen, ask_gemini
-from notices._state import KST, Digest, Pick, Post, State, writing
+from app import main
+from app.features.notices import Matcher
+from app.features.notices._match import Chosen, ask_gemini
+from tests.support.notices import NOW, keep, pick
 
-NOW = datetime(2026, 12, 22, 12, tzinfo=KST)
 SENIOR = {'year_of_study': '4', 'student_group': 'domestic'}
-
-
-def pick(n, audience, *, title=None, deadline=None):
-	return Pick(
-		post=Post(key=f'fake.a:{n}', board='fake.a', native_id=str(n), title=title or f'공지 {n}', posted=date(2026, 12, 20)),
-		digest=Digest(for_students=True, importance=5, audience=audience, title_en=f'Notice {n}', deadline=deadline),
-		fingerprint='f',
-		seen_at=NOW,
-		placed=True,
-	)
-
-
-def keep(home, *picks):
-	with writing(home) as writer:
-		writer.apply(lambda state: State(lineup=list(picks)))
 
 
 class Model:
@@ -163,7 +147,7 @@ def test_the_route_answers_from_this_browsers_profile_without_the_name(tmp_path)
 	home = tmp_path / 'notices'
 	keep(home, pick(1, '4학년'))
 	model = Model('fake.a:1')
-	app = server.build_app(database=tmp_path / 'chat.sqlite', driver=driver)
+	app = main.build_app(database=tmp_path / 'chat.sqlite', driver=driver)
 	app.state.keepers = ()
 	app.state.matcher = Matcher(home, model)
 	with TestClient(app, base_url='http://127.0.0.1') as client:

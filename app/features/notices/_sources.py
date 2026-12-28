@@ -5,7 +5,7 @@ that knows the site's markup or JSON. Readers return domain types (Post, Page or
 else; no regex, URL shape or httpx type leaves this module.
 
 Adding a board on a known site is one line in BOARDS. Adding a site is one reader class here (for example a JSON reader
-for dorm.bufs.ac.kr, see the survey in design/notices.md) and its lines in BOARDS.
+for dorm.bufs.ac.kr, see the survey in docs/features/notices.md) and its lines in BOARDS.
 """
 
 from __future__ import annotations

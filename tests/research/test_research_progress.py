@@ -10,18 +10,10 @@ from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.settings import ToolOrOutput
 from pydantic_ai.tools import ToolDefinition
 
-from research_memory import Note, ResearchMemory
-from research_progress import ResearchModel, checkpoint, next_step
-from research_updates import ResearchUpdates
-from test_evidence import entry, read
-
-
-def update(check=1, source=1, coverage='supported', fact='Current fare in table 1'):
-	return dict(check_id=check, read_id=source, coverage=coverage, content=fact)
-
-
-def action(*updates):
-	return ToolCallPart('python', {'code': 'print(p)', 'check_updates': list(updates)})
+from app.research.agents.progress import ResearchModel, checkpoint, next_step
+from app.research.memory.notes import Note, ResearchMemory
+from app.research.memory.updates import ResearchUpdates
+from tests.support.research import action, entry, read, update
 
 
 @pytest.mark.asyncio

@@ -2,47 +2,20 @@
 
 import json
 
+import pytest
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-import server
-import test_web_tools
-from test_answer_integration import local_chat, serve_app, submit, tap, wait_for
+from app import main
+from app.features.notices import routes as notices_routes
+from tests.support.chat_page import idle_driver, local_chat, serve_app, submit, tap, wait_for
+from tests.support.profile import box, chip, choose, find, load, open_profile, settle, stored, tap_profile
 
-FIELDS = '#profile-fields'
-chrome = test_web_tools.chrome
-
-
-def find(selector):
-	return f'document.querySelector({json.dumps(selector)})'
+pytestmark = pytest.mark.browser
 
 
 def field(name):
 	return f'[data-profile="{name}"]'
-
-
-def box(name):
-	return f'#profile [data-pick="{name}"] input'
-
-
-def press(tab, key, code):
-	for kind in ('keyDown', 'keyUp'):
-		tab.send('Input.dispatchKeyEvent', type=kind, key=key, code=key, windowsVirtualKeyCode=code)
-
-
-def choose(tab, selector, text):
-	"""Searches in a picker and takes the first match."""
-	tab.js(f'{find(selector)}.focus(), {find(selector)}.select()')
-	tab.send('Input.insertText', text=text)
-	press(tab, 'Enter', 13)
-
-
-def chip(name, value):
-	return f'[data-chip="{name}"][value="{value}"]'
-
-
-def stored(tab):
-	return tab.js("fetch('/api/profile', {cache: 'no-store'}).then((r) => r.json())")
 
 
 def type_into(tab, selector, value):
@@ -55,37 +28,8 @@ def type_into(tab, selector, value):
 	}})()""")
 
 
-def settle(tab):
-	wait_for(
-		tab,
-		"document.getAnimations().every((a) => a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity)",
-	)
-
-
-def tap_profile(tab):
-	"""In the side menu on a wide screen, in the bar on a narrow one."""
-	tap(tab, '#menu-profile' if tab.js('innerWidth >= 960') else '#profile-toggle')
-
-
-def open_profile(tab):
-	tap_profile(tab)
-	wait_for(tab, f'{find("#profile")}.open && !{find(FIELDS)}.disabled')
-	settle(tab)
-
-
-def load(tab, base):
-	tab.goto(base, '!!document.querySelector("#ask-text")')
-	tab.js("document.querySelector('[data-lang=en]').click()")
-	wait_for(tab, "document.documentElement.lang === 'en'")
-	settle(tab)
-
-
-async def idle_driver(question, steps, emit):
-	return {'type': 'done', 'answer': 'Done.'}
-
-
 def test_a_profile_saves_itself_greets_by_name_and_rides_with_the_next_question(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	asked = []
 
 	async def driver(question, steps, emit):
@@ -153,7 +97,7 @@ def test_a_profile_saves_itself_greets_by_name_and_rides_with_the_next_question(
 
 
 def test_nationality_is_asked_only_of_an_international_student(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	tab, _ = chrome
 	shown = f'{find(box("nationality"))}.checkVisibility({{visibilityProperty: true}})'
 	saved = "fetch('/api/profile', {cache: 'no-store'}).then((r) => r.json()).then((p) => p.student_group === %s && p.nationality === %s)"
@@ -177,7 +121,7 @@ def test_nationality_is_asked_only_of_an_international_student(chrome, tmp_path,
 
 
 def test_clearing_takes_two_taps(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
 		load(tab, base)
@@ -201,7 +145,7 @@ def test_clearing_takes_two_taps(chrome, tmp_path, monkeypatch):
 
 
 def test_a_page_open_for_long_leaves_what_another_one_saved(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	other = {'department': '경영전공', 'interests': ['careers'], 'languages_spoken': ['Korean'], 'note': 'TOPIK 4'}
 	elsewhere = f"fetch('/api/profile', {{method: 'PATCH', headers: {{'content-type': 'application/json'}}, body: {json.dumps(json.dumps(other))}}}).then((r) => r.status)"
 	tab, _ = chrome
@@ -225,12 +169,12 @@ def test_a_page_open_for_long_leaves_what_another_one_saved(chrome, tmp_path, mo
 
 
 def test_the_page_opens_on_a_server_that_does_not_know_the_newer_fields(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 
 	async def older(request):
 		return JSONResponse({'name': 'Haneul', 'department': '영어학부', 'entry_year': 2024})
 
-	app = server.build_app(database=tmp_path / 'chat.sqlite', driver=idle_driver, scope_check=False)
+	app = main.build_app(database=tmp_path / 'chat.sqlite', driver=idle_driver, scope_check=False)
 	app.state.keepers = ()
 	app.router.routes.insert(0, Route('/api/profile', older))
 	tab, _ = chrome
@@ -243,7 +187,7 @@ def test_the_page_opens_on_a_server_that_does_not_know_the_newer_fields(chrome, 
 
 
 def test_a_failed_load_disables_the_fields_and_sends_nothing(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	writes = []
 
 	async def refuse(request):
@@ -251,7 +195,7 @@ def test_a_failed_load_disables_the_fields_and_sends_nothing(chrome, tmp_path, m
 			writes.append(await request.body())
 		return JSONResponse({}, status_code=500)
 
-	app = server.build_app(database=tmp_path / 'chat.sqlite', driver=idle_driver, scope_check=False)
+	app = main.build_app(database=tmp_path / 'chat.sqlite', driver=idle_driver, scope_check=False)
 	app.state.keepers = ()
 	app.router.routes.insert(0, Route('/api/profile', refuse, methods=['GET', 'PATCH']))
 	tab, _ = chrome
@@ -267,7 +211,7 @@ def test_a_failed_load_disables_the_fields_and_sends_nothing(chrome, tmp_path, m
 
 
 def test_a_failed_save_keeps_what_was_typed_and_the_next_close_sends_it(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
 		load(tab, base)
@@ -287,7 +231,7 @@ def test_a_failed_save_keeps_what_was_typed_and_the_next_close_sends_it(chrome, 
 
 
 def test_the_window_fits_narrow_and_short_windows(chrome, tmp_path, monkeypatch):
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
 		try:

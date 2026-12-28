@@ -8,9 +8,9 @@ from urllib.parse import urljoin
 import httpx
 from pydantic import Field
 
-import library_site
-from notices._sources import BOARDS, SITE, Gnuboard
-from research_memory import Observation, PositiveID, Query, ResearchMemory, SearchAttempt, SearchOutcome
+from app.features.notices import BOARDS, SITE, Gnuboard
+from app.research.memory.notes import Observation, PositiveID, Query, ResearchMemory, SearchAttempt, SearchOutcome
+from app.tools.public_sites import library
 from web_tools import PageError, parse_page
 from web_tools.search import MAX_PAGE, Hit, SearchError, credentials, naver_search
 
@@ -57,9 +57,9 @@ def sources() -> list[str]:
 
 async def search(query: str, source: str, page: int = 1) -> tuple[Literal['results', 'empty', 'blocked', 'error'], list[Hit]]:
 	"""A failed search is an outcome to report, never an exception. The library is a source for the research team only."""
-	if source == library_site.SOURCE:
+	if source == library.SOURCE:
 		# The catalogue is searched when its results page is read, so this asks nothing.
-		return 'results', [Hit(f'{source}: {query}', library_site.results_url(query), '')]
+		return 'results', [Hit(f'{source}: {query}', library.results_url(query), '')]
 	try:
 		if source == 'Naver':
 			hits = list((await asyncio.to_thread(naver_search, query, page)).hits)

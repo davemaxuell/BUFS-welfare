@@ -11,16 +11,18 @@ from functools import partial
 from pathlib import Path
 from uuid import uuid4
 
-from evaluation.audit import audit_evidence
-from evaluation.batch import Budget, create, execute, load_plan
-from evaluation.compare import compare
-from evaluation.loader import CASES, describe, load_cases, select_cases
-from evaluation.metrics import summarize
-from evaluation.reports import load_reports
-from evaluation.runner import Settings
-from evaluation.schemas import EvaluationRun
+from app.config import ROOT
 
-OUTPUT = Path(__file__).resolve().parents[1] / 'output' / 'evaluations'
+from .audit import audit_evidence
+from .batch import Budget, create, execute, load_plan
+from .compare import compare
+from .loader import CASES, describe, load_cases, select_cases
+from .metrics import summarize
+from .reports import load_reports
+from .runner import Settings
+from .schemas import EvaluationRun
+
+OUTPUT = ROOT / 'output' / 'evaluations'
 
 
 def positive(value):
@@ -92,9 +94,11 @@ def run_batch(args):
 		)
 	os.environ['ANONYMIZED_TELEMETRY'] = 'false'
 	os.environ['BROWSER_USE_AUTO_LOGIN'] = '0'
-	import evaluate_search
+	from app.core.ai import model as ai_model
 
-	model = evaluate_search.server.MODEL
+	from . import search
+
+	model = ai_model.MODEL
 	if plan:
 		if plan.config.model != model:
 			raise ValueError('Configured model changed. Start a new batch.')
@@ -109,9 +113,7 @@ def run_batch(args):
 		create(folder, cases, config, budget)
 	print(f'Saving evaluation {name} in {folder}', file=sys.stderr, flush=True)
 	return asyncio.run(
-		execute(
-			folder, partial(evaluate_search.evaluate, record=True), max_turns=args.max_turns, budget=budget, on_record=progress
-		)
+		execute(folder, partial(search.evaluate, record=True), max_turns=args.max_turns, budget=budget, on_record=progress)
 	)
 
 
@@ -134,7 +136,7 @@ def selected(args):
 
 
 def main(argv=None):
-	parser = argparse.ArgumentParser(description=__doc__)
+	parser = argparse.ArgumentParser(prog='python -m evaluation', description=__doc__)
 	commands = parser.add_subparsers(dest='command', required=True)
 	selection(commands.add_parser('validate', help='Validate all cases and preview the selection.'))
 	run = commands.add_parser('run', allow_abbrev=False, help='Preview or start a batch.')
@@ -178,7 +180,3 @@ def main(argv=None):
 		parser.error(str(error))
 	except KeyboardInterrupt:
 		parser.exit(130, 'Evaluation interrupted. Resume the named batch to keep completed turns.\n')
-
-
-if __name__ == '__main__':
-	main()

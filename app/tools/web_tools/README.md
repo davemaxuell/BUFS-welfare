@@ -1,12 +1,12 @@
 # web_tools
 
-`web_tools` is the page reader for Block 2B.1. It turns a page into a short outline, sections, images, links, attachment hints, tables, search forms, pagination, frames and popups. The playground uses the separate `search_public` action to track search attempts.
+`web_tools` is the page reader. It turns a page into a short outline, sections, images, links, attachment hints, tables, search forms, pagination, frames and popups. The server has its own `search_public` action, which also keeps track of the searches.
 
 It reads public pages only and never writes. It knows no sites, topics or keywords. Every decision comes from page structure.
 
 ## Interface for the agent
 
-The agent imports the package in a Python cell. The worker supplies `js` and `http_get`. All three readers accept `check_id` to associate the attempt with a goal check in the playground.
+The agent imports the package in a Python cell. The worker supplies `js` and `http_get`. All three readers accept `check_id` to associate the attempt with a goal check of the research.
 
 ```python
 import web_tools as wt
@@ -81,26 +81,26 @@ web_search(query: str (1 to 200 chars), page: int (1 to 100) = 1) -> str
 
 It calls the Naver web search API (`openapi.naver.com/v1/search/webkr.json`) from the server process, 10 results a page, and returns plain text: title, URL and snippet per hit. Failures come back as text the model can act on, such as `Web search failed (rate_limited): ...`. The function returns `False` and registers nothing when `NAVER_CLIENT_ID` and `NAVER_CLIENT_SECRET` are not set. Error messages never repeat the keys.
 
-The keys are not in the REPL worker's environment, because the worker inherits only an allowlist of variables. The worker can still read files, and `browser-use/.env` holds these keys next to the Gemini key. Keeping agent code away from that file is a platform decision outside this block.
+The keys are not in the REPL worker's environment, because the worker inherits only an allowlist of variables. The worker can still read files, and `.env` in the project folder holds these keys next to the Gemini key. Nothing in this package keeps agent code away from that file. See [Host the service](../../../docs/how-to/host.md#before-you-invite-students).
 
 Naver's search API is free up to 25,000 calls a day per application. Register an application at developers.naver.com with the Search API enabled.
 
 ## Integration
 
-The worker starts with `python -P`. The playground server puts the project directory on the worker's `PYTHONPATH` before launching the agent. Each run keeps its own working directory.
+The worker starts with `python -P`. [`app/research/run.py`](../../research/run.py) puts `app/tools/` on the worker's `PYTHONPATH` before it starts the agent. The worker finds the readers there, and it does not find `app`. Each run keeps its own working directory.
 
-[Public search](../public_search.py) already handles Naver when `NAVER_CLIENT_ID` and `NAVER_CLIENT_SECRET` are configured. Registering the standalone `web_search` action here would duplicate that route and bypass the search history.
+[Public search](../../research/search/public_search.py) already handles Naver when `NAVER_CLIENT_ID` and `NAVER_CLIENT_SECRET` are configured. Registering the standalone `web_search` action here would duplicate that route and bypass the search history.
 
 ### Dependencies
 
-`browser-use/pyproject.toml` gained two pinned dependencies, and `uv.lock` was updated with no change to any existing package version:
+`pyproject.toml` pins two packages for this reader:
 
 | Package | Use | License |
 |---|---|---|
 | `trafilatura==2.3.1` | Main text as markdown. Brings `lxml` and `courlan`. | Apache-2.0 |
 | `w3lib==2.6.0` | Character sets the way browsers detect them, cp949 included. Brings `frostwork`. | BSD-3-Clause |
 
-`tables.py` adapts the merged-cell algorithm of html-table-takeout 1.1.2 (MIT, notice kept in the file) to lxml. `httpx` was already installed.
+`tables.py` adapts the merged-cell algorithm of html-table-takeout 1.1.2 (MIT, notice kept in the file) to lxml. `httpx` and `lxml` are pinned there too.
 
 ## How pages are read
 
@@ -131,7 +131,7 @@ The worker starts with `python -P`. The playground server puts the project direc
 ## Limitations
 
 - `fetch_page` uses the worker's `http_get`, which returns only the body. After a redirect, links resolve against the URL that was asked for, not where the server sent it. `current_page` has no such problem.
-- `fetch_page` refuses local and private addresses in the URL it is given, but `http_get` follows redirects without checking them unless the server sets a browser-use domain policy, and the browser itself can open local addresses. The real guard is a domain policy that refuses `localhost` and private ranges for both the browser and `http_get`. That is set in `server.py`, outside this block.
+- `fetch_page` refuses local and private addresses in the URL it is given, but `http_get` follows redirects without checking them unless the server sets a browser-use domain policy, and the browser itself can open local addresses. The real guard is a domain policy that refuses `localhost` and private ranges for both the browser and `http_get`. The server does not set one today. `app/research/run.py` gives the browser a list of forbidden sites (`NOT_FOR_BROWSER`), and that list names no local address.
 - trafilatura can drop a page's first heading when a long list follows it. This happens with plain `<div>` pages too.
 - trafilatura's time grows with page size: a 1 MB page of 40,000 paragraphs takes about 13 s. BUFS pages are 30 to 90 KB and read in about a second.
 - Lists that are not tables, such as card grids, can still be dropped from the main text. Their links remain in `p.links` with `area='page'`.
@@ -146,13 +146,11 @@ The worker starts with `python -P`. The playground server puts the project direc
 
 ## Tests
 
-Run them from `playground/`:
-
 ```
-uv run --project ../browser-use --no-sync python -m pytest test_web_tools.py -q
+uv run pytest tests/tools/test_web_tools.py
 ```
 
-The offline tests use local HTML fixtures and mocked Naver responses. Four tests run against a local HTTP server in headless Chrome when available, including a check of the browser's selected image. See the [Block 2B review](../../design/block-2b-review.md) for results.
+The offline tests use local HTML fixtures and mocked Naver responses. Seven tests run in headless Chrome against a local HTTP server, including a check of the browser's selected image. See the [review of the three readers](../../../docs/archive/evaluation/block-2b-review.md) for results.
 
 An independent review of the code reported 15 problems. Thirteen are fixed, each with a regression test except the frame address, which only a navigation inside a live frame shows: URL encoding, merged-cell size, three slow paths (table checks, section splitting, a markup regex), the pager's current page with two pagers, repeated table headers, `javascript:` search forms, half emoji, frame advice and frame addresses, layout tables, output caps, forwarding pages, and UTF-16. The two redirect problems are listed under Limitations, because their fix belongs in `http_get` and the server's domain policy.
 

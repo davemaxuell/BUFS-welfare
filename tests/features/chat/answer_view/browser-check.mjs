@@ -1,6 +1,6 @@
-// Draws every synthetic answer in the real page (index.html, playground.js, both stylesheets) in local headless Chrome.
+// Draws every synthetic answer in the real page (index.html, its scripts, both stylesheets) in local headless Chrome.
 // Only the backend is replaced: a stand-in server answers the page's own API calls with saved-conversation shapes.
-//   node answer_view_tests/browser-check.mjs [--shots <dir>]
+//   node tests/features/chat/answer_view/browser-check.mjs [--shots <dir>]
 // No network, no Gemini, no packages. Exits 0 with "skipped" when Chrome is missing, 1 when an assertion fails.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -10,8 +10,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const PLAYGROUND = path.join(HERE, '..');
-const STATIC = path.join(PLAYGROUND, 'static');
+const PROJECT = path.join(HERE, '../../../..');
+const STATIC = path.join(PROJECT, 'app/frontend');
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const shotsArg = process.argv.indexOf('--shots');
 const SHOTS = path.resolve(shotsArg > 0 ? process.argv[shotsArg + 1] : fs.mkdtempSync(path.join(os.tmpdir(), 'answer-shots-')));
@@ -25,11 +25,11 @@ const { cases } = JSON.parse(fs.readFileSync(path.join(HERE, 'cases.json'), 'utf
 const failures = [];
 const fail = (where, message) => failures.push(`${where}: ${message}`);
 
-/** The page's own policy, read out of server.py so the two cannot drift. */
+/** The page's own policy, read out of app/core/web_policy.py so the two cannot drift. */
 function pagePolicy() {
-  const block = /PAGE_POLICY = \(([\s\S]*?)\n\)/.exec(fs.readFileSync(path.join(PLAYGROUND, 'server.py'), 'utf8'));
+  const block = /PAGE_POLICY = \(([\s\S]*?)\n\)/.exec(fs.readFileSync(path.join(PROJECT, 'app/core/web_policy.py'), 'utf8'));
   const policy = block && [...block[1].matchAll(/"([^"]*)"/g)].map((m) => m[1]).join('');
-  if (!policy?.includes("script-src 'self'")) throw new Error('PAGE_POLICY not found in server.py');
+  if (!policy?.includes("script-src 'self'")) throw new Error('PAGE_POLICY not found in app/core/web_policy.py');
   return policy;
 }
 

@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Annotated
 from pydantic import Field, HttpUrl, ValidationError
 
 from ._reader import ImageSource, VisionReader
-from ._tiles import MAX_BYTES, Box, VisionError
+from .tiles import MAX_BYTES, Box, VisionError
 
 if TYPE_CHECKING:
 	from browser_use import Tools

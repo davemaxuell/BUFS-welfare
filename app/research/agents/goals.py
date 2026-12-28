@@ -3,7 +3,7 @@
 import asyncio
 import json
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from typing import Annotated, Literal, Self
 
 import httpx
@@ -15,12 +15,12 @@ from pydantic_ai.models import Model, ModelRequestParameters
 from pydantic_ai.output import OutputObjectDefinition
 from pydantic_ai.usage import RequestUsage
 
-from conversations import Question
-from leads import LinkBook, Moves
-from profiles import AskableField, Profile, ProfileField
-from student_portal.records.catalog import FORMS, REPORTS
+from app.core.clock import KST
+from app.features.profile.profiles import AskableField, Profile, ProfileField
+from app.features.student_portal.container.catalog import FORMS, REPORTS
+from app.research.question import Question
+from app.research.search.leads import LinkBook, Moves
 
-KST = timezone(timedelta(hours=9))
 GOAL_TIMEOUT = 12
 GoalFailure = Literal['timeout', 'network', 'unavailable', 'provider_error', 'invalid_output', 'configuration']
 BriefText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=400)]
@@ -71,7 +71,7 @@ class Goal(BaseModel):
 			'boards, messages and attendance. '
 			'library: what this student has borrowed or reserved at the university library, when it is due, and whether they '
 			'themselves may borrow or extend now. '
-			'study_rooms: which of the university library\'s study rooms are free at some time, or the student\'s own study room '
+			"study_rooms: which of the university library's study rooms are free at some time, or the student's own study room "
 			'bookings. '
 			'portal: everything else, classes in general too.'
 		),

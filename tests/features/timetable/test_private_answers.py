@@ -3,9 +3,9 @@ from datetime import date, timezone
 
 import pytest
 
-from student_portal.answers import TeachingDates, answer
-from student_portal.demo import DEMO_NOW, DEMO_TERM, example
-from student_portal.timetable import Term, resolve
+from app.features.timetable.answers import TeachingDates, answer
+from app.features.timetable.demo import DEMO_NOW, DEMO_TERM, example
+from app.features.timetable.timetable import Term, resolve
 
 SCHOOL = TeachingDates(
 	DEMO_TERM, date(2026, 8, 31), date(2026, 12, 11), frozenset(), frozenset(), 'https://example.test/calendar', date(2026, 8, 30)

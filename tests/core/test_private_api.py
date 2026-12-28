@@ -1,41 +1,19 @@
 """HTTP boundary shared by both guard modes, including deliberately malformed input."""
 
 import asyncio
-from uuid import uuid4
+from typing import Literal, get_args
+from uuid import UUID, uuid4
 
 import pytest
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from server import COOKIE, build_app
-from student_portal.records.bridge import LivePortalBridge
-
-BASE = 'http://127.0.0.1'
-ENDPOINT = '/api/portal'
-
-
-@pytest.fixture(params=[True, False], ids=['guarded', 'developer'])
-def client(request, tmp_path):
-	calls = []
-
-	async def driver(*args):
-		calls.append(args)
-		raise AssertionError('Private input reached public research')
-
-	app = build_app(database=tmp_path / 'test.sqlite3', driver=driver, scope_check=request.param)
-	app.state.keepers = ()
-	with TestClient(app, base_url=BASE, headers={'Origin': BASE}) as browser:
-		assert browser.get('/').status_code == 200
-		yield browser
-		assert not calls
-		assert browser.get('/api/conversations').json() == []
-	assert not app.state.private_sessions.active
-
-
-def request_private(client, op, proof='', **extra):
-	response = client.post(ENDPOINT, json={'op': op, **extra}, headers={'X-Bufs-Session': proof})
-	assert 'no-store' in response.headers['Cache-Control']
-	return response
+from app.core.sessions.api import Commands
+from app.core.sessions.wire import Input
+from app.core.web_policy import COOKIE
+from app.features.student_portal.bridge import LivePortalBridge
+from app.main import PRIVATE_COMMANDS, build_app
+from tests.support.private import BASE, ENDPOINT, Decisions, request_private
 
 
 def connect(client, source='pine', manual=None):
@@ -70,6 +48,17 @@ def test_hosted_requires_one_explicit_https_origin(origin):
 		build_app(public_origin=origin)
 
 
+def test_two_features_cannot_claim_the_same_command():
+	class Mine(Input):
+		op: Literal['open']
+
+	class Theirs(Input):
+		op: Literal['open']
+
+	with pytest.raises(TypeError, match='open'):
+		Commands({Mine: None}, {Theirs: None})
+
+
 def test_only_same_origin_with_cookie_and_tab_secret(client):
 	for origin in ['http://localhost', BASE + ':9090', 'null', 'https://fake.invalid']:
 		assert client.post(ENDPOINT, headers={'Origin': origin}, json={'op': 'start', 'source': 'pine'}).status_code == 403
@@ -87,6 +76,30 @@ def test_only_same_origin_with_cookie_and_tab_secret(client):
 	client.get('/')
 	assert client.cookies.get(COOKIE)
 	assert request_private(client, 'status', token).status_code == 401
+
+
+# These open a session, so they need no secret. Every other command belongs to a session and must check it.
+OPENS_A_SESSION = {'start', 'start_records', 'start_eclass', 'start_library'}
+# Where the first action of a command needs more than the command itself.
+SIMPLE_ACTION = {'ask': 'next', 'records': 'resume'}
+
+
+def smallest(command: type[Input]) -> dict:
+	"""A valid body with only what the command needs."""
+	needed = {name: field.annotation for name, field in command.model_fields.items() if field.is_required()}
+	body = {name: str(uuid4()) if kind is UUID else get_args(kind)[0] for name, kind in needed.items()}
+	return body | ({'action': SIMPLE_ACTION[body['op']]} if body['op'] in SIMPLE_ACTION else {})
+
+
+@pytest.mark.parametrize('command', PRIVATE_COMMANDS.handlers, ids=lambda command: command.__name__)
+def test_a_command_with_another_secret_is_refused_and_leaves_the_session_alone(client, command):
+	proof, body = connect(client), smallest(command)
+	refused = client.post(ENDPOINT, json=body, headers={'X-Bufs-Session': 'a' * len(proof)})
+	if body['op'] in OPENS_A_SESSION:
+		assert refused.status_code == 200 and refused.json()['proof'] != proof
+	else:
+		assert (refused.status_code, refused.json()) == (401, {'error': 'expired'})
+		assert request_private(client, 'status', proof).status_code == 200
 
 
 def test_input_is_closed_and_never_reflected(client):
@@ -145,16 +158,6 @@ def test_missing_dates_offer_only_the_term_and_never_send_a_public_question_auto
 	assert 'public_questions' not in week and 'calendar' not in week
 
 
-class Decisions:
-	def __init__(self, *labels):
-		self.labels = iter(labels)
-		self.calls = []
-
-	async def decide(self, text, previous):
-		self.calls.append((text, previous))
-		return next(self.labels)
-
-
 def test_interpreter_receives_no_records_only_the_previous_operation(client):
 	interpreter = client.app.state.private_interpreter = Decisions('tomorrow', 'repeat', 'wednesday', 'next')
 	proof = connect(client)
@@ -177,7 +180,7 @@ def test_interpreter_receives_no_records_only_the_previous_operation(client):
 
 
 def test_unavailable_invalid_ambiguous_and_non_timetable_requests_never_read(client, monkeypatch):
-	from student_portal.access import LocalReader
+	from app.features.timetable.access import LocalReader
 
 	async def forbidden(self):
 		pytest.fail('An unsupported operation reached the timetable reader')
@@ -200,8 +203,8 @@ def test_invalid_private_turns_are_rejected_before_local_inference(client):
 
 
 def test_referenced_answer_survives_a_clock_change_but_a_new_question_uses_the_new_time(client, monkeypatch):
-	from student_portal import api
-	from student_portal.demo import DEMO_NOW
+	from app.features.timetable import commands
+	from app.features.timetable.demo import DEMO_NOW
 
 	client.app.state.private_interpreter = Decisions('repeat')
 	proof = connect(client)
@@ -211,18 +214,18 @@ def test_referenced_answer_survives_a_clock_change_but_a_new_question_uses_the_n
 
 	first = turn(action='next')
 	assert first['classes'][0]['room'] == 'B204'
-	monkeypatch.setattr(api, 'DEMO_NOW', DEMO_NOW.replace(hour=11))
+	monkeypatch.setattr(commands, 'DEMO_NOW', DEMO_NOW.replace(hour=11))
 	assert turn(text='Where was that again?') == first
 	assert turn(action='next')['classes'][0]['online']
 
 
 def test_use_question_time_if_a_class_starts_during_inference(client, monkeypatch):
-	from student_portal import api
-	from student_portal.demo import DEMO_NOW
+	from app.features.timetable import commands
+	from app.features.timetable.demo import DEMO_NOW
 
 	before = DEMO_NOW.replace(hour=9, minute=59, second=59)
 	clock = [before]
-	monkeypatch.setattr(api, 'seoul_now', lambda: clock[0])
+	monkeypatch.setattr(commands, 'seoul_now', lambda: clock[0])
 
 	class Slow:
 		async def decide(self, text, previous):
@@ -264,7 +267,7 @@ def test_server_rejects_draft_for_missing_read_permission(client):
 
 
 def test_only_one_verified_tab_can_open_a_waiting_display(client):
-	from test_private_records import CREDITS, Local, Window
+	from tests.support.portal import CREDITS, Local, Window
 
 	class FakeDisplay(Window):
 		live = True

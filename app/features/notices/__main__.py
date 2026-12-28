@@ -1,4 +1,4 @@
-"""python -m notices [keep] [--now]
+"""python -m app.features.notices [keep] [--now]
 
 	(no command)   one tick: what is due. Prints the report and the lineup (shown first, then the ones standing by).
 	--now          one tick with every board and kept notice due now.
@@ -13,13 +13,17 @@ import logging
 import sys
 from datetime import datetime
 
+from app.core.clock import KST
+
 from ._keeper import keep, tick
 from ._sources import BY_ID
-from ._state import HOME, KST, StateUnreadable, load
+from ._state import HOME, StateUnreadable, load
 
 
 def main() -> int:
-	parser = argparse.ArgumentParser(prog='python -m notices', description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+	parser = argparse.ArgumentParser(
+		prog='python -m app.features.notices', description=__doc__, formatter_class=argparse.RawTextHelpFormatter
+	)
 	parser.add_argument('command', nargs='?', choices=['keep'])
 	parser.add_argument('--now', action='store_true')
 	args = parser.parse_args()

@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
-from .catalog import HOME
-from .window import BrowserPortal
+from app.features.student_portal.container.catalog import HOME
+from app.features.student_portal.container.window import BrowserPortal
 
-PAGES = Path(__file__).resolve().parents[2] / 'evaluation/fixtures/portal'
+PAGES = Path(__file__).with_name('pages')
 _CAMPUS = 'https://m.bufs.ac.kr'
 _LOGIN = 'https://login.bufs.ac.kr/fictional'
 

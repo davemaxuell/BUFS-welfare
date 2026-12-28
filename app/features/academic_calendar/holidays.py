@@ -1,12 +1,12 @@
 """Korea's public holidays and observances, which the menu's calendar shows beside the university's own dates.
 
-	import korean_holidays
-	korean_holidays.view()          # what GET /api/calendar adds; reads one file
-	await korean_holidays.update()  # reads both feeds now and saves them
-	await korean_holidays.keep()    # updates once a day, forever (the server's lifespan)
+	from app.features.academic_calendar import holidays
+	holidays.view()          # what GET /api/calendar adds; reads one file
+	await holidays.update()  # reads both feeds now and saves them
+	await holidays.keep()    # updates once a day, forever (the server's lifespan)
 
-By hand, from playground/: `uv run --project ../browser-use python korean_holidays.py`. The requests are free and carry nothing
-about the student or the university.
+By hand: `uv run python -m app.features.academic_calendar.holidays`. The requests are free and carry nothing about the student or the
+university.
 
 holidays-kr alone decides which days are off. It republishes the government's yearly almanac (월력요항), substitute and
 election days included, and has a year only once the almanac is out. Google's public calendar adds English names and the
@@ -22,9 +22,10 @@ from pathlib import Path
 import httpx
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-import academic_calendar
-from academic_calendar import HOME, read_file, replace_file, school_year
-from notices import KST
+from app.core.clock import KST
+
+from . import academic
+from .academic import HOME, read_file, replace_file, school_year
 
 logger = logging.getLogger('calendar')
 
@@ -87,7 +88,7 @@ async def update(home: Path = HOME, *, now: datetime | None = None, transport: h
 	]
 	days += [day for day in google if not day.off and day.day not in almanac]
 	running = school_year(now)
-	first = date(min([running, *academic_calendar.load(home).years]), 3, 1)  # the menu can go back to every saved year
+	first = date(min([running, *academic.load(home).years]), 3, 1)  # the menu can go back to every saved year
 	end = date(running + 3, 3, 1)  # further ahead than BUFS publishes
 	state = State(checked_at=now, days=sorted((day for day in days if first <= day.day < end), key=lambda day: day.day))
 	replace_file(home / 'holidays.json', state)

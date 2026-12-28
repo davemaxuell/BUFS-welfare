@@ -1,4 +1,5 @@
-"""Two lines from the student's page to their private browser: its picture, and their own files. Neither shares anything with chat."""
+"""The line between the student's page and their private browser. The picture comes out, keys and the pointer go in, and nothing
+of it reaches the chat. `connect` opens a line only for the tab that owns the session. The line for their files uses it too."""
 
 import asyncio
 import contextlib
@@ -8,9 +9,9 @@ from pathlib import Path
 from starlette.responses import FileResponse
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
-from ..sessions import Expired
-from .hatch import CHUNK, following, from_browser, from_student, pack, unpack
-from .workflow import THEIRS, Records
+from app.core.sessions.connections import Expired
+from app.core.sessions.visit import THEIRS
+from app.core.web_policy import COOKIE, owner
 
 VIEW = Path(__file__).with_name('display') / 'index.html'
 
@@ -48,7 +49,7 @@ class Line:
 			await before.ended.wait()
 
 
-async def _both_ways(*ways):
+async def both_ways(*ways):
 	"""Until one side hangs up."""
 	tasks = [asyncio.create_task(way()) for way in ways]
 	try:
@@ -84,52 +85,7 @@ async def _relay(socket, process, line, current, touched, resize):
 				return
 			await socket.send_bytes(packet)
 
-	await _both_ways(to_screen, from_screen, line.replaced.wait)
-
-
-async def _pass_files(socket, process, line, current, touched, _resize):
-	"""Only announced files pass, piece by piece. Nothing is kept here, looked into or written down."""
-
-	async def into_browser():
-		due = 0
-		while current():
-			packet = await socket.receive()
-			data, text = packet.get('bytes'), packet.get('text')
-			if not current() or (data is None and text is None):
-				return
-			if data is not None:
-				if not 0 < len(data) <= min(due, CHUNK):
-					return
-				due -= len(data)
-			else:
-				data = from_student(json.loads(text)) if len(text) <= CHUNK else None
-				# A file goes in only while the student has the page, and a paper is asked for only when they do not.
-				if data is None or due or not current(giving='give' in data):
-					return
-				due = following(data)
-			touched()
-			process.stdin.write(pack(data))
-			await process.stdin.drain()
-
-	async def out_of_browser():
-		due = 0
-		while current():
-			data = await unpack(process.stdout)
-			if not current():
-				return
-			if isinstance(data, bytes):
-				if not 0 < len(data) <= due:
-					return
-				due -= len(data)
-				await socket.send_bytes(data)
-			else:
-				data = from_browser(data)
-				if data is None or due:
-					return
-				due = following(data)
-				await socket.send_json(data)
-
-	await _both_ways(into_browser, out_of_browser, line.replaced.wait)
+	await both_ways(to_screen, from_screen, line.replaced.wait)
 
 
 def on_show(flow) -> bool:
@@ -139,27 +95,21 @@ def on_show(flow) -> bool:
 	return flow.stage == 'waiting' and not flow.verified and not flow.login_expired()
 
 
-def on_file(flow, giving=None) -> bool:
-	"""Files pass while the student has a page, and a paper leaves when a lookup ended on a printed document."""
-	if not isinstance(flow, Records) or not flow.verified:
-		return False
-	# The stage changes only after the agent has read the page again. The student's turn ends as soon as it starts to.
-	theirs = flow.stage in THEIRS and not flow.bridge.view_finished
-	return (theirs and giving is not False) or (flow.paper and not giving)
+async def private_display(socket: WebSocket):
+	if not socket.cookies.get(COOKIE):
+		await socket.close(code=1008)
+		return
+	await display(socket, owner(socket))
 
 
 async def display(socket: WebSocket, owner: str):
 	def shown(flow):
 		return on_show(flow) and not flow.bridge.view_finished
 
-	await _connect(socket, owner, shown, 'viewing', lambda bridge: bridge.display(), _relay)
+	await connect(socket, owner, shown, 'viewing', lambda bridge: bridge.display(), _relay)
 
 
-async def files(socket: WebSocket, owner: str):
-	await _connect(socket, owner, on_file, 'passing', lambda bridge: bridge.files(), _pass_files)
-
-
-async def _connect(socket: WebSocket, owner: str, allowed, kind: str, reach, relay):
+async def connect(socket: WebSocket, owner: str, allowed, kind: str, reach, relay):
 	"""One line at a time of each kind, for the tab that owns this step of this session, as long as it may be open."""
 	origin = socket.app.state.public_origin or f'http://{socket.url.netloc}'
 	if socket.headers.get('origin') != origin or socket.headers.get('sec-fetch-site', 'same-origin') != 'same-origin':

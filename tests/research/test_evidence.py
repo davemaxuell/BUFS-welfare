@@ -3,25 +3,10 @@
 import pytest
 from pydantic import HttpUrl, ValidationError
 
-from evidence import CheckAssessment
-from research_memory import Note, ResearchMemory, SearchAttempt, SourceRead, Verdict
-from research_progress import UNCONFIRMED, ResearchAnswer
-
-URL = 'https://example.org/notice'
-
-
-def read(ident=1, **changes):
-	data = dict(id=ident, kind='page', outcome='read', source_url=URL, detail='Notice', check_id=1)
-	return SourceRead.model_validate({**data, **changes})
-
-
-def entry(check=1, verdict: Verdict = 'supported', ids=(1,), basis='The notice gives 19 June as the closing date.'):
-	return CheckAssessment(check_id=check, verdict=verdict, read_ids=list(ids), basis=basis)
-
-
-def deliver(memory, *entries, language='en'):
-	reply = ResearchAnswer(evidence=list(entries), answer='Combined reply.')
-	return reply.delivery(memory, True, language)
+from app.research.agents.progress import UNCONFIRMED
+from app.research.evidence.checks import CheckAssessment
+from app.research.memory.notes import Note, ResearchMemory, SearchAttempt
+from tests.support.research import URL, deliver, entry, read
 
 
 @pytest.mark.parametrize(

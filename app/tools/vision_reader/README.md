@@ -5,14 +5,14 @@
 ## Read an image from Python
 
 ```python
-from vision_reader import Box, ImageSource, VisionError, VisionReader
+from app.tools.vision_reader import Box, ImageSource, VisionError, VisionReader
 
 reader = VisionReader(cache_dir=Path('data/vision_cache'))
 reading = await reader.read(image_bytes, ImageSource(url=notice_url, label='poster 2 of 3'))
 closer = await reader.read(image_bytes, source, region=Box(top=600, left=0, bottom=700, right=900))
 ```
 
-`VisionReader(cache_dir, model=None)` builds `ChatGoogle(MODEL).pydantic_model()` from `playground/model.py` on the first call when no model was supplied. A reader supports concurrent calls.
+`VisionReader(cache_dir, model=None)` takes `chat_model()` from [`app/core/ai/model.py`](../../core/ai/model.py) on the first call when no model was supplied. A reader supports concurrent calls.
 
 `read(image, source, region=None) -> Reading` transcribes everything visible in the image, or in `region`. It makes at most one Gemini call. It makes none when the same bytes and region were read before, under any source. It raises `VisionError` and never returns a partial `Reading` alongside it.
 
@@ -30,7 +30,7 @@ closer = await reader.read(image_bytes, source, region=Box(top=600, left=0, bott
 - An `unreadable` block has empty `text`. The model's attempt is dropped.
 - A block that contains `[?]` or has a `doubt` is never `clear`.
 - `uncertain` lists every block that is not `clear`. `complete` is true only when nothing is uncertain and there are no gaps.
-- `location` is at most 160 characters, the limit of `research_memory.Note.location`. For example: `poster 2 of 3, block 4, rows 2400-3180 of 8000 px`.
+- `location` is at most 160 characters, the limit of `Note.location` in `app/research/memory/notes.py`. For example: `poster 2 of 3, block 4, rows 2400-3180 of 8000 px`.
 - A table is a markdown table with merged cells repeated in every cell they cover.
 - `observations` lists things that are not text, such as logos, stamps and QR codes.
 - `str(reading)` is the only text rendering. It wraps everything in `<image-content>` and writes every `<` and `>` from the image as `‹` and `›`. The warning for an uncertain block is on that block's id line, with the `region=[...]` for a closer look.
@@ -45,7 +45,7 @@ closer = await reader.read(image_bytes, source, region=Box(top=600, left=0, bott
 
 ## Let the agent read images
 
-The [server](../server.py) registers the action for each run. The browser worker saves visuals in its workspace. The server tracks usage per run and removes temporary files when that run ends.
+The [server](../../research/run.py) registers the action for each run. The browser worker saves visuals in its workspace. The server tracks usage per run and removes temporary files when that run ends.
 
 Follow-ups supply the current image bytes again. The same owner and conversation can reuse a complete text transcript when bytes, region, model and reader configuration match. Each reuse creates a fresh read ID with the current source and label. The read history marks it as `reused transcript`. Partial readings stay local to their original run.
 
@@ -59,7 +59,7 @@ read_image(path, source_url, label, region=None, check_id=None) -> str
 - `source_url` and `label` become the `ImageSource`.
 - `region` is `[top, left, bottom, right]`, copied from an earlier result.
 - `check_id` ties the read to one goal check in the run's research history.
-- The action returns `str(reading)`. With the server's reader log, each usable result starts with its own `read_id`. Eligible whole-image exports also carry `Available for display.` so Gemini can select them for [visual answers](../../design/answer-presentation.md#visual-answers). Failures return a message describing the problem.
+- The action returns `str(reading)`. With the server's reader log, each usable result starts with its own `read_id`. Eligible whole-image exports also carry `Available for display.` so Gemini can select them for [visual answers](../../../docs/features/answers.md#visual-answers). Failures return a message describing the problem.
 
 The action never fetches a URL. Browser tools keep the fetch policy.
 
@@ -70,18 +70,16 @@ The action never fetches a URL. Browser tools keep the fetch policy.
 - Gemini decides `legibility`. The structure guarantees that a declared doubt reaches the agent. Nothing can catch a digit that the model misreads and reports as `clear`.
 - Only solid-color tiles are skipped. Faint text and different colors with matching grey levels reach the model. Noisy backgrounds can cost an extra image part.
 - The cache matches exact bytes. A re-encoded or resized copy of a poster is read again.
-- Outside the playground, callers manage their own cache directory.
-- No real Gemini call has run yet. The token counts below come from Gemini's free `countTokens` endpoint. Reading accuracy on real BUFS posters is unmeasured.
+- The server manages the cache folder of a run. Any other caller manages its own.
+- The token counts below come from Gemini's free `countTokens` endpoint. The [live pilot](../../../docs/archive/evaluation/live-pilot.md) made 19 real image reads. How exactly Gemini reads BUFS posters was not measured apart from the answers.
 
 ## Test results
 
-Run the offline tests from `playground`:
-
 ```
-uv run --project ../browser-use --no-sync python -m pytest -q test_vision_reader.py
+uv run pytest tests/tools/test_vision_reader.py
 ```
 
-The tests draw images with Pillow and replace Gemini with a pydantic-ai `FunctionModel`. The [Block 2B review](../../design/block-2b-review.md) records the offline results.
+The tests draw images with Pillow and replace Gemini with a pydantic-ai `FunctionModel`. The [review of the three readers](../../../docs/archive/evaluation/block-2b-review.md) records the offline results.
 
 - Where cuts fall on white, coloured, gradient, JPEG and noisy backgrounds.
 - That every row is covered.

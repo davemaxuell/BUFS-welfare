@@ -9,10 +9,11 @@ from xml.etree import ElementTree
 
 import pytest
 
-from eclass import demo
-from eclass.inside import Inside
-from eclass.shapes import MAX_FILE, MAX_PAGE, Average, File, Person, Team, Weight
-from eclass.site import ADDRESSES, Answer, SignedOut, Unreadable
+from app.core.browser.container.reads import SignedOut, Unreadable
+from app.features.eclass import demo
+from app.features.eclass.container.inside import Inside
+from app.features.eclass.container.shapes import MAX_FILE, MAX_PAGE, Average, File, Person, Team, Weight
+from app.features.eclass.container.site import ADDRESSES, Answer
 
 pytestmark = pytest.mark.asyncio
 COURSE = 101
@@ -34,7 +35,7 @@ def no_waiting(monkeypatch):
 	async def instantly(seconds):
 		pass
 
-	monkeypatch.setattr('eclass.site.asyncio.sleep', instantly)
+	monkeypatch.setattr('app.features.eclass.container.site.asyncio.sleep', instantly)
 
 
 def address(part, **ids):
@@ -224,7 +225,7 @@ async def test_a_part_that_answers_with_something_else_is_unread_and_the_others_
 	ids=['401', '403', '404', '500', '429', '403-asked-too-often', 'no-reply', 'never'],
 )
 async def test_a_part_that_is_refused_is_closed_and_one_that_fails_is_unread(answer, where, monkeypatch):
-	monkeypatch.setattr('eclass.inside.PART_SECONDS', 0.3)
+	monkeypatch.setattr('app.features.eclass.container.inside.PART_SECONDS', 0.3)
 	async with asyncio.timeout(5):
 		found = await details(quizzes=answer, pages=answer)
 	assert getattr(found, where) == ('pages', 'quizzes')
@@ -646,7 +647,7 @@ async def test_a_large_or_locked_file_is_not_downloaded(listed, info):
 	'answer', [(302, b''), (404, b''), b'x' * (MAX_FILE + 1), 'never'], ids=['redirect', 'gone', 'larger-than-said', 'never']
 )
 async def test_a_file_that_does_not_arrive_whole_is_unreadable(answer, monkeypatch):
-	monkeypatch.setattr('eclass.inside.FILE_SECONDS', 0.3)
+	monkeypatch.setattr('app.features.eclass.container.inside.FILE_SECONDS', 0.3)
 	site, _ = await met({5: answer}, listed=[attachment(5)])
 	async with asyncio.timeout(5):
 		with pytest.raises(Unreadable):
@@ -841,7 +842,7 @@ async def test_a_thread_with_very_many_forwarded_messages_is_cut_and_says_so():
 
 
 async def test_messages_do_not_wait_long_for_the_names_of_the_teachers(monkeypatch):
-	monkeypatch.setattr('eclass.inside.STAFF_SECONDS', 0.3)
+	monkeypatch.setattr('app.features.eclass.container.inside.STAFF_SECONDS', 0.3)
 	answers = school()
 	answers[address('classes')] = 'never'
 	answers[address('inbox')] = [thread_row(1)]
@@ -852,8 +853,8 @@ async def test_messages_do_not_wait_long_for_the_names_of_the_teachers(monkeypat
 
 @pytest.mark.parametrize('read', ['inbox', 'thread', 'replies', 'page'])
 async def test_a_read_of_messages_ends_by_itself(read, monkeypatch):
-	monkeypatch.setattr('eclass.inside.MESSAGE_SECONDS', 0.3)
-	monkeypatch.setattr('eclass.inside.LIST_SECONDS', 0.3)
+	monkeypatch.setattr('app.features.eclass.container.inside.MESSAGE_SECONDS', 0.3)
+	monkeypatch.setattr('app.features.eclass.container.inside.LIST_SECONDS', 0.3)
 	answers = school()
 	answers.update({address('inbox'): 'never', address('thread', thread=1): 'never', address('replies', topic=1): 'never'})
 	answers[address('page', slug='%EC%A4%80%EB%B9%84%EB%AC%BC')] = 'never'

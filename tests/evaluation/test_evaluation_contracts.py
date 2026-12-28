@@ -6,10 +6,12 @@ from contextlib import closing
 import pytest
 from pydantic import ValidationError
 
-from conversations import Conversations
+from app.core.database import connect
+from app.features.chat.conversations import Conversations
+from app.features.chat.routes import MAX_TASK_CHARS
+from app.research.limits import STEPS_LIMIT
 from evaluation import EvaluationCase, EvaluationReview, EvaluationRun
 from evaluation.reports import split_report
-from server import MAX_TASK_CHARS, STEPS_LIMIT
 
 CASE = {
 	'id': 'BUFS-001',
@@ -32,7 +34,7 @@ REPORT = {
 def test_only_student_messages_reach_the_real_chat_history(tmp_path):
 	case = EvaluationCase.model_validate(CASE)
 	assert EvaluationCase.model_validate_json(case.model_dump_json()) == case
-	with closing(Conversations(tmp_path / 'evaluation.sqlite')) as chat:
+	with closing(Conversations(connect(tmp_path / 'evaluation.sqlite'))) as chat:
 		first = chat.submit('test', 'one', None, case.student_message(1), 5)
 		q = chat.question('test', first, case.student_message(1), 'ko')
 		assert json.loads(q.prompt()) == {'history': [], 'latest_user_message': CASE['messages'][0]}

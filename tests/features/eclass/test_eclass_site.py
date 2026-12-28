@@ -8,9 +8,10 @@ from urllib.parse import quote, urlsplit
 
 import pytest
 
-from eclass.board import expected
-from eclass.shapes import MAX_TEXT, Course, File, Gap, Terms
-from eclass.site import ADDRESSES, Answer, SignedOut, Site, identity
+from app.core.browser.container.reads import SignedOut
+from app.features.eclass.board import expected
+from app.features.eclass.container.shapes import MAX_TEXT, Course, File, Gap, Terms
+from app.features.eclass.container.site import ADDRESSES, Answer, Site, identity
 
 pytestmark = pytest.mark.asyncio
 COURSE = 101
@@ -31,7 +32,7 @@ def no_waiting(monkeypatch):
 	async def instantly(seconds):
 		pass
 
-	monkeypatch.setattr('eclass.site.asyncio.sleep', instantly)
+	monkeypatch.setattr('app.features.eclass.container.site.asyncio.sleep', instantly)
 
 
 def address(part, course=COURSE, page=1):
@@ -586,7 +587,7 @@ async def test_any_kind_of_space_still_separates_two_words(space):
 
 
 async def test_a_list_that_never_arrives_is_a_gap_and_the_others_still_reach_the_student(monkeypatch):
-	monkeypatch.setattr('eclass.site.LIST_SECONDS', 0.3)
+	monkeypatch.setattr('app.features.eclass.container.site.LIST_SECONDS', 0.3)
 	others = [{**CLASS, 'id': number, 'name': f'수업 {number}'} for number in range(102, 121)]
 	eclass = Eclass(school(courses=(CLASS, *others), work=[work(501)], notices=[notice()]))
 
@@ -602,7 +603,7 @@ async def test_a_list_that_never_arrives_is_a_gap_and_the_others_still_reach_the
 
 
 async def test_a_missed_lesson_stays_known_when_its_day_never_arrives(monkeypatch):
-	monkeypatch.setattr('eclass.site.LIST_SECONDS', 0.3)
+	monkeypatch.setattr('app.features.eclass.container.site.LIST_SECONDS', 0.3)
 	mark = {'week_position': 3, 'lesson_position': 1, 'attendance_status': 'absent'}
 	eclass = Eclass(school(attendance=[mark]))
 
@@ -675,7 +676,7 @@ async def test_the_list_of_classes_adds_the_teachers_the_class_page_and_the_tota
 	ids=['no-reply', '500', '401', '404', 'object', 'text-rows', 'odd-teachers', 'odd-page', 'never', 'unforeseen'],
 )
 async def test_the_overview_stays_the_same_when_every_new_address_fails(broken, monkeypatch):
-	monkeypatch.setattr('eclass.site.EXTRA_SECONDS', 0.3)
+	monkeypatch.setattr('app.features.eclass.container.site.EXTRA_SECONDS', 0.3)
 	answers = school(classes=[DESCRIBED], **RICH)
 	whole = await Site(Eclass(answers).get).overview()
 	old = {address(part) for part in ('me', 'courses', 'lessons', 'work', 'notices', 'attendance', 'timetable')}

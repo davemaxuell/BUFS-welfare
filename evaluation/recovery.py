@@ -14,10 +14,11 @@ if __name__ == '__main__':
 	os.environ['ANONYMIZED_TELEMETRY'] = 'false'
 	os.environ['BROWSER_USE_AUTO_LOGIN'] = '0'
 
-import server
-from evaluate_search import evaluate
-from recovery_cases import CASES, campus
-from research_memory import SourceRead
+from app.research import run as research_run
+from app.research.memory.notes import SourceRead
+
+from .campus import CASES, campus
+from .search import evaluate
 
 STOPPING_TRIAL = (
 	'Before another search, identify what is still unresolved. Inspect a promising link before looking for '
@@ -28,8 +29,8 @@ STOPPING_TRIAL = (
 
 async def run_case(name: str, steps: int = 7, timeout: int = 120, *, trial: bool = False) -> dict:
 	case = CASES[name]
-	prompt = server.BROWSER_INSTRUCTIONS + ('\n' + STOPPING_TRIAL if trial else '')
-	with campus(case) as origin, patch.object(server, 'BROWSER_INSTRUCTIONS', prompt):
+	prompt = research_run.BROWSER_INSTRUCTIONS + ('\n' + STOPPING_TRIAL if trial else '')
+	with campus(case) as origin, patch.object(research_run, 'BROWSER_INSTRUCTIONS', prompt):
 		question = replace(case.question, text=case.question.text.format(site=origin))
 		report = await evaluate(
 			name, question=question, campus=origin, steps=steps, timeout=timeout, simulate_empty=case.obstacle == 'empty'
@@ -158,7 +159,7 @@ def summarize(runs: list[dict]) -> dict:
 
 
 if __name__ == '__main__':
-	parser = argparse.ArgumentParser(description=__doc__)
+	parser = argparse.ArgumentParser(prog='python -m evaluation.recovery', description=__doc__)
 	mode = parser.add_mutually_exclusive_group()
 	mode.add_argument('--live', choices=CASES, help='One paid Gemini run against the local fixtures.')
 	mode.add_argument('--replay', type=Path, help='Rescore a saved report offline.')
@@ -169,6 +170,8 @@ if __name__ == '__main__':
 	args = parser.parse_args()
 	if args.save and (not args.live or args.save.exists()):
 		parser.error('--save requires --live and an unused path.')
+	if args.save:
+		args.save.parent.mkdir(parents=True, exist_ok=True)  # before the run, which costs money
 	if args.trial and not args.live:
 		parser.error('--trial requires a live evaluation.')
 	if args.live:

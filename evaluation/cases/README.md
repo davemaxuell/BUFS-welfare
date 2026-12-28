@@ -38,7 +38,7 @@ By level there are 9 simple, 24 moderate and 7 complex cases. By type, 19 are ti
 
 ## Where the cases come from
 
-19 cases reuse scenarios from the earlier BUFS student audit in `C:\Users\user\Desktop\BUFS\docs\student-audit`. Those scenarios exposed real failures of the previous assistant. Examples are a university-wide exam rule applied to a department with its own, another cohort's credit limit, a disability request sent to International Affairs, and a bus ID requirement "confirmed" from a passage that never mentions ID. Their wording was rewritten for this set.
+19 cases reuse scenarios from the owner's earlier BUFS student audit, which belongs to another project. Those scenarios exposed real failures of the previous assistant. Examples are a university-wide exam rule applied to a department with its own, another cohort's credit limit, a disability request sent to International Affairs, and a bus ID requirement "confirmed" from a passage that never mentions ID. Their wording was rewritten for this set.
 
 The other 21 come from notices posted on bufs.ac.kr in November and December 2026. They cover the winter session, outside scholarships, work-study rounds, degree deferral, leave of absence, locker return and the vacation cafeteria. Many of these notices publish their content only as images, scanned PDFs, HWP or HWPX files or ZIPs of forms. Some contain traps found while writing:
 - an attachment contradicted by a correction in the notice body (`nt-01`)

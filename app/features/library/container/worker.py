@@ -1,4 +1,4 @@
-"""Private library worker. The parent sends operation names only."""
+"""Private library worker. The parent sends operation names, and the day for the study rooms."""
 
 import asyncio
 import json

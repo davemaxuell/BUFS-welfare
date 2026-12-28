@@ -2,16 +2,19 @@
 
 from datetime import date, datetime, timedelta
 
-import server
-import test_web_tools
-from notices import KST, Matcher
-from notices._match import Chosen
-from test_answer_integration import local_chat, press_escape, serve_app, tap, wait_for
-from test_closing_soon_ui import freeze, idle_driver
-from test_notice_match import keep, pick
-from test_profile_ui import chip, find, load, settle
+import pytest
 
-chrome = test_web_tools.chrome
+from app import main
+from app.core.clock import KST
+from app.features.notices import Matcher
+from app.features.notices import routes as notices_routes
+from app.features.notices._match import Chosen
+from tests.support.chat_page import idle_driver, local_chat, press_escape, serve_app, tap, wait_for
+from tests.support.notices import freeze, keep, pick
+from tests.support.profile import chip, find, load, settle
+
+pytestmark = pytest.mark.browser
+
 SHOWN = "[...document.querySelectorAll('#notice-disclosure .notice-list > li')].filter((c) => c.checkVisibility({ visibilityProperty: true })).map((c) => c.dataset.noticeCard.split(':')[1]).join()"
 MENU = "[...document.querySelectorAll('#notice-filter-menu button')].map((b) => [b.dataset.filter, b.querySelector('.filter-count').textContent, b.getAttribute('aria-checked')].join(' ')).join()"
 PILL = "document.querySelector('#notice-filter-on').checkVisibility() ? document.querySelector('#notice-filter-on').textContent.trim() : ''"
@@ -29,7 +32,7 @@ def notice(number, board, deadline=None):
 def serve(tmp_path, monkeypatch, fits=()):
 	soon = (date.today() + timedelta(days=2)).isoformat()
 	items = [notice(1, ACADEMIC), notice(2, AID, soon), notice(3, AID)]
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': items, 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': items, 'checking': False})
 	keep(tmp_path, *(pick(n, '재학생') for n in (1, 2, 3)))
 
 	async def match(facts, picks, today):
@@ -38,7 +41,7 @@ def serve(tmp_path, monkeypatch, fits=()):
 	async def driver(question, steps, emit):
 		return {'type': 'done', 'answer': 'Done.'}
 
-	app = server.build_app(database=tmp_path / 'chat.sqlite', driver=driver, scope_check=False)
+	app = main.build_app(database=tmp_path / 'chat.sqlite', driver=driver, scope_check=False)
 	app.state.keepers = ()
 	app.state.matcher = Matcher(tmp_path, match)
 	return serve_app(app)
@@ -156,7 +159,7 @@ def test_a_hidden_notice_keeps_its_new_dot(chrome, tmp_path, monkeypatch):
 def test_a_notice_whose_hour_has_passed_today_is_no_longer_closing_soon(chrome, tmp_path, monkeypatch):
 	today = datetime.now(KST).date()
 	items = [{**notice(1, AID, today.isoformat()), 'closes_at': '10:00'}, notice(2, AID, today.isoformat())]
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': items, 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': items, 'checking': False})
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
 		load(tab, base)
@@ -175,7 +178,7 @@ def test_closing_soon_keeps_a_closed_notice_while_applicants_have_a_date_ahead(c
 		step = {'day': '2026-12-30', 'closes_at': '13:00', 'what': {'ko': '등록', 'en': 'Register'}}
 		drawn = {**notice(1, ACADEMIC, '2026-12-28'), 'closes_at': '10:00', 'next_steps': [step]}
 		closed = {**notice(2, AID, '2026-12-28'), 'closes_at': '10:00', 'next_steps': []}
-		monkeypatch.setattr(server, 'view_notices', lambda: {'items': [drawn, closed, notice(3, AID)], 'checking': False})
+		monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [drawn, closed, notice(3, AID)], 'checking': False})
 		show(tab, base)
 		freeze(tab, date(2026, 12, 28), 9)
 		choose(tab, 'soon')

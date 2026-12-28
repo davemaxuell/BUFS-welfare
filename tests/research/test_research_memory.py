@@ -7,21 +7,17 @@ import pytest
 from pydantic import ValidationError
 from starlette.testclient import TestClient
 
-from conversations import Conversations
-from evidence import CheckAssessment
-from goals import Goal
-from research_memory import PAGE_SIZE, Note, ResearchBatch, ResearchMemory, SourceRead
-from research_progress import ResearchAnswer
-from server import build_app
+from app.core.database import connect
+from app.features.chat.conversations import Conversations
+from app.main import build_app
+from app.research.agents.progress import ResearchAnswer
+from app.research.evidence.checks import CheckAssessment
+from app.research.memory.notes import PAGE_SIZE, Note, ResearchBatch, ResearchMemory
+from tests.support.research import FARE, GOAL, READ
 
-GOAL = Goal(objective='Shuttle policy', checks=['Fare?', 'Student ID?'], constraints=[], unknowns=[], plan=[])
-FARE = Note.model_validate(
-	{'check_id': 1, 'kind': 'finding', 'content': 'Test fare', 'source_url': 'https://example.org/fare', 'location': 'Table 1'}
-)
 LEAD = Note.model_validate(
 	{'check_id': 2, 'kind': 'lead', 'content': 'Boarding rules', 'source_url': 'https://example.org/rules.pdf'}
 )
-READ = SourceRead(id=1, check_id=1, kind='page', outcome='read', source_url=FARE.source_url, detail='Table 1')
 
 
 def test_check_progress_tracks_the_agents_assessment_separately_from_notes():
@@ -207,14 +203,14 @@ def test_research_is_private_persistent_and_excluded_from_chat_history(tmp_path)
 
 def test_interruption_preserves_notes_and_late_writes_cannot_change_a_finished_run(tmp_path):
 	db = tmp_path / 'crash.db'
-	store = Conversations(db)
+	store = Conversations(connect(db))
 	run_id = store.submit('owner', 'msg', None, 'Shuttle?', 5).run_id
 	store.start(run_id)
 	store.save_goal(run_id, GOAL.model_dump_json())
 	store.save_research(run_id, ResearchBatch(1, (LEAD,)))
 	assert store.research('owner', run_id)['open_leads'] == [1]
 	store.close()
-	store = Conversations(db)
+	store = Conversations(connect(db))
 	try:
 		store.save_research(run_id, ResearchBatch(2, (FARE,)))
 		state = store.research('owner', run_id)

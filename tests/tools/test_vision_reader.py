@@ -10,7 +10,6 @@ import os
 import random
 from collections import OrderedDict
 from collections.abc import Callable
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -18,13 +17,11 @@ import httpx
 import pytest
 from PIL import Image, ImageChops, ImageDraw, ImageOps
 from pydantic_ai.exceptions import ModelHTTPError, UnexpectedModelBehavior
-from pydantic_ai.messages import BinaryContent, ModelRequest, ModelResponse, ToolCallPart, UserPromptPart
-from pydantic_ai.models.function import FunctionModel
 
-from vision_reader import AGENT_GUIDE, Box, ImageSource, VisionError, VisionReader, _tiles, register_tools
+from app.tools.vision_reader import AGENT_GUIDE, Box, ImageSource, VisionError, VisionReader, register_tools
+from app.tools.vision_reader import tiles as vision_reader_tiles
+from tests.support.pictures import BLACK, SOURCE, WHITE, Gemini, block, encode, page, poster
 
-SOURCE = ImageSource(url='https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1170', label='poster 1 of 2')
-WHITE, BLACK = (255, 255, 255), (0, 0, 0)
 BLUE, CREAM_INK = (30, 60, 160), (255, 255, 255)
 HIGH, ULTRA = 'MEDIA_RESOLUTION_HIGH', 'MEDIA_RESOLUTION_ULTRA_HIGH'
 
@@ -33,41 +30,8 @@ def run(coro: Any) -> Any:
 	return asyncio.run(coro)
 
 
-# ───────────────────────────────────────────────────────────────────────────────────────────── images
-
-
-def poster(
-	width: int,
-	bands: list[tuple[str, int]],
-	bg: tuple[int, int, int] = WHITE,
-	ink: tuple[int, int, int] = BLACK,
-	base: Image.Image | None = None,
-) -> Image.Image:
-	"""'text' bands hold lines of text-like bars (24 rows each); 'gap' bands are flat background (or `base` when given)."""
-	rnd = random.Random(7)
-	img = base.copy() if base else Image.new('RGB', (width, sum(h for _, h in bands)), bg)
-	draw = ImageDraw.Draw(img)
-	y = 0
-	for kind, h in bands:
-		if kind == 'text':
-			for line in range(0, h - 20, 24):
-				x = 20
-				while x < width - 60:
-					w = rnd.randint(4, 40)
-					draw.rectangle([x, y + line + 4, x + w, y + line + 17], fill=ink)
-					x += w + rnd.randint(6, 14)
-		y += h
-	return img
-
-
 def with_gaps(width: int, text: int, gap: int, repeats: int, **kw: Any) -> Image.Image:
 	return poster(width, [band for _ in range(repeats) for band in (('text', text), ('gap', gap))], **kw)
-
-
-def encode(img: Image.Image, fmt: str = 'PNG', **kw: Any) -> bytes:
-	buffer = io.BytesIO()
-	img.save(buffer, fmt, **kw)
-	return buffer.getvalue()
 
 
 def round_trip(img: Image.Image, quality: int) -> Image.Image:
@@ -91,67 +55,6 @@ def gradient_poster() -> Image.Image:
 def gap_bands(text: int, gap: int, repeats: int) -> list[tuple[int, int]]:
 	period = text + gap
 	return [(i * period + text, (i + 1) * period) for i in range(repeats)]
-
-
-# ───────────────────────────────────────────────────────────────────────────────────────────── the fake Gemini
-
-
-@dataclass
-class Call:
-	images: list[tuple[str, str]]  # (media type, media_resolution level) per image part
-	labels: list[str]  # the 'Part i of n, original rows a-b of h:' strings
-	texts: list[str]  # every text the model was sent, instructions included
-
-
-def block(
-	part: int = 1,
-	text: str = 'text',
-	box: list[int] | None = None,
-	kind: str = 'text',
-	legibility: str = 'clear',
-	doubt: str = '',
-	under: str = '',
-) -> dict[str, Any]:
-	return {
-		'part': part,
-		'box_2d': [0, 0, 1000, 1000] if box is None else box,
-		'kind': kind,
-		'under': under,
-		'text': text,
-		'legibility': legibility,
-		'doubt': doubt,
-	}
-
-
-def page(*blocks: dict[str, Any], observations: tuple[str, ...] = ()) -> dict[str, Any]:
-	return {'blocks': list(blocks), 'observations': list(observations)}
-
-
-def one_block_per_part(call: Call) -> dict[str, Any]:
-	return page(*(block(i, f'text of part {i}') for i in range(1, len(call.images) + 1)))
-
-
-@dataclass
-class Gemini:
-	reply: Callable[[Call], dict[str, Any] | Exception] | dict[str, Any] | Exception = one_block_per_part
-	name: str = 'fake-gemini'
-	calls: list[Call] = field(default_factory=list)
-
-	@property
-	def model(self) -> FunctionModel:
-		return FunctionModel(self._respond, model_name=self.name)
-
-	def _respond(self, messages: list[Any], info: Any) -> ModelResponse:
-		request = next(m for m in messages if isinstance(m, ModelRequest))
-		content = next(p.content for p in request.parts if isinstance(p, UserPromptPart))
-		images = [(c.media_type, c.vendor_metadata['media_resolution']['level']) for c in content if isinstance(c, BinaryContent)]
-		texts = [c for c in content if isinstance(c, str)]
-		call = Call(images, [t for t in texts if t.startswith('Part ')], [info.instructions or '', *texts])
-		self.calls.append(call)
-		answer = self.reply(call) if callable(self.reply) else self.reply
-		if isinstance(answer, Exception):
-			raise answer
-		return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, answer)])
 
 
 def reader_for(tmp_path: Path, gemini: Gemini) -> VisionReader:
@@ -198,7 +101,7 @@ BACKGROUNDS: dict[str, Callable[[], Image.Image]] = {
 
 @pytest.mark.parametrize('background', BACKGROUNDS)
 def test_cuts_fall_inside_blank_gaps_whatever_the_background(background: str) -> None:
-	tiles = _tiles.plan(BACKGROUNDS[background](), None).tiles
+	tiles = vision_reader_tiles.plan(BACKGROUNDS[background](), None).tiles
 	gaps = gap_bands(400, 60, 10)
 	assert len(tiles) >= 3, 'the poster is cut into several tiles'
 	for upper, lower in zip(tiles, tiles[1:], strict=False):
@@ -210,7 +113,7 @@ def test_cuts_fall_inside_blank_gaps_whatever_the_background(background: str) ->
 @pytest.mark.parametrize('layout', ['gaps', 'solid'])
 def test_every_row_is_in_some_tile(height: int, layout: str) -> None:
 	img = with_gaps(900, 400, 60, height // 460 + 1).crop((0, 0, 900, height)) if layout == 'gaps' else dense(height)
-	plan = _tiles.plan(img, None)
+	plan = vision_reader_tiles.plan(img, None)
 	for upper, lower in zip(plan.tiles, plan.tiles[1:], strict=False):
 		assert lower.top <= upper.bottom, f'no row between tiles ending {upper.bottom} and starting {lower.top}'
 	assert plan.tiles[0].top == 0
@@ -224,7 +127,7 @@ def dense(height: int) -> Image.Image:
 
 
 def test_without_a_gap_consecutive_tiles_overlap() -> None:
-	tiles = _tiles.plan(dense(4000), None).tiles
+	tiles = vision_reader_tiles.plan(dense(4000), None).tiles
 	assert len(tiles) >= 3
 	assert all(lower.top < upper.bottom for upper, lower in zip(tiles, tiles[1:], strict=False)), (
 		'a split line is whole in one tile'
@@ -232,19 +135,19 @@ def test_without_a_gap_consecutive_tiles_overlap() -> None:
 
 
 def test_an_ordinary_image_is_one_tile() -> None:
-	plan = _tiles.plan(poster(900, [('text', 1200)]), None)
+	plan = vision_reader_tiles.plan(poster(900, [('text', 1200)]), None)
 	assert plan.tiles == (Box(0, 0, 1200, 900),)
 	assert plan.unread is None
 
 
 def test_a_very_tall_image_stops_at_the_tile_limit_and_reports_what_it_left(reader: VisionReader, gemini: Gemini) -> None:
 	img = with_gaps(900, 400, 60, 66)
-	plan = _tiles.plan(img, None)
-	assert len(plan.tiles) == _tiles.MAX_TILES
+	plan = vision_reader_tiles.plan(img, None)
+	assert len(plan.tiles) == vision_reader_tiles.MAX_TILES
 	assert plan.unread is not None and plan.unread.top == plan.tiles[-1].bottom and plan.unread.bottom == img.height
 
 	reading = read(reader, img)
-	assert len(gemini.calls[0].images) == _tiles.MAX_TILES, 'one request carries every tile'
+	assert len(gemini.calls[0].images) == vision_reader_tiles.MAX_TILES, 'one request carries every tile'
 	assert [g.reason for g in reading.gaps] == ['beyond_tile_limit']
 	assert not reading.complete
 	assert (
@@ -266,7 +169,7 @@ def test_a_dense_tile_is_sent_as_jpeg_so_the_request_stays_small(reader: VisionR
 
 def test_a_model_box_is_mapped_into_original_pixels(tmp_path: Path) -> None:
 	img = with_gaps(900, 400, 60, 10)
-	tile = _tiles.plan(img, None).tiles[2]
+	tile = vision_reader_tiles.plan(img, None).tiles[2]
 	gemini = Gemini(page(block(part=3, box=[500, 0, 1000, 1000])))
 	reading = read(reader_for(tmp_path, gemini), img)
 	(found,) = reading.blocks
@@ -278,7 +181,7 @@ def test_a_model_box_is_mapped_into_original_pixels(tmp_path: Path) -> None:
 @pytest.mark.parametrize('bad', [[], [1, 2, 3], [10, 0, 5, 1000], [0, 10, 100, 10], [0, 0, 1001, 1000], [-1, 0, 10, 10]], ids=str)
 def test_an_unusable_model_box_falls_back_to_its_whole_tile(tmp_path: Path, bad: list[int]) -> None:
 	img = with_gaps(900, 400, 60, 10)
-	tile = _tiles.plan(img, None).tiles[1]
+	tile = vision_reader_tiles.plan(img, None).tiles[1]
 	reading = read(reader_for(tmp_path, Gemini(page(block(part=2, box=bad)))), img)
 	(found,) = reading.blocks
 	assert found.box == tile and not found.box_exact
@@ -341,7 +244,7 @@ def test_a_clean_reading_is_complete(reader: VisionReader) -> None:
 def test_a_blank_tile_is_never_sent_and_a_tile_with_ink_that_no_block_names_is_a_gap(
 	tmp_path: Path, two_tiles: Image.Image
 ) -> None:
-	first, _ = _tiles.plan(two_tiles, None).tiles
+	first, _ = vision_reader_tiles.plan(two_tiles, None).tiles
 	gemini = Gemini(page(block(part=1)))
 	reading = read(reader_for(tmp_path / 'a', gemini), two_tiles)
 	assert len(gemini.calls[0].images) == 1, 'the white tile costs nothing'
@@ -551,7 +454,7 @@ def test_an_empty_region_is_a_bad_input_and_costs_nothing(reader: VisionReader, 
 def test_a_tall_region_is_cut_into_tiles_too(reader: VisionReader, gemini: Gemini) -> None:
 	img = with_gaps(900, 400, 60, 20)
 	read(reader, img, region=Box(0, 0, img.height, 900))
-	assert len(gemini.calls[0].images) > len(_tiles.plan(img, None).tiles), 'a zoom uses smaller tiles'
+	assert len(gemini.calls[0].images) > len(vision_reader_tiles.plan(img, None).tiles), 'a zoom uses smaller tiles'
 
 
 # ───────────────────────────────────────────────────────────────────────────────────────────── errors
@@ -567,12 +470,12 @@ def test_bytes_that_are_not_an_image_are_a_bad_input_and_cost_nothing(reader: Vi
 def test_an_oversized_image_is_refused_before_it_is_decoded(
 	reader: VisionReader, gemini: Gemini, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-	monkeypatch.setattr(_tiles, 'MAX_PIXELS', 500_000)
+	monkeypatch.setattr(vision_reader_tiles, 'MAX_PIXELS', 500_000)
 	with pytest.raises(VisionError) as raised:
 		read(reader, poster(900, [('text', 1000)]))
 	assert raised.value.kind == 'bad_input' and 'pixels' in raised.value.detail and gemini.calls == []
 
-	monkeypatch.setattr(_tiles, 'MAX_BYTES', 100)
+	monkeypatch.setattr(vision_reader_tiles, 'MAX_BYTES', 100)
 	with pytest.raises(VisionError) as raised:
 		read(reader, poster(900, [('text', 1000)]))
 	assert raised.value.kind == 'bad_input' and 'bytes' in raised.value.detail and gemini.calls == []
@@ -654,7 +557,7 @@ def test_the_rendering_reads_as_one_envelope_with_each_warning_on_its_block(tmp_
 
 def test_overlap_duplicates_are_dropped_but_repeated_labels_elsewhere_are_kept(reader: VisionReader, gemini: Gemini) -> None:
 	img = dense(2600)
-	first, second = _tiles.plan(img, None).tiles[:2]
+	first, second = vision_reader_tiles.plan(img, None).tiles[:2]
 	assert second.top < first.bottom, 'the fixture has no gap, so the tiles overlap'
 	seam = (second.top + 10, second.top + 40)
 	gemini.reply = lambda call: page(
@@ -672,7 +575,7 @@ def test_overlap_duplicates_are_dropped_but_repeated_labels_elsewhere_are_kept(r
 def test_each_part_tells_the_model_which_original_rows_it_holds(reader: VisionReader, gemini: Gemini) -> None:
 	img = with_gaps(900, 400, 60, 10)
 	read(reader, img)
-	tiles = _tiles.plan(img, None).tiles
+	tiles = vision_reader_tiles.plan(img, None).tiles
 	assert gemini.calls[0].labels == [
 		f'Part {i} of {len(tiles)}, original rows {t.top}-{t.bottom} of {img.height}:' for i, t in enumerate(tiles, 1)
 	]

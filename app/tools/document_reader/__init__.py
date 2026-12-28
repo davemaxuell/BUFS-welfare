@@ -12,21 +12,10 @@ from urllib.parse import unquote, urlsplit
 from reader_events import in_worker, worker_event
 
 from . import _kordoc, _pdf, _pptx, _sniff, _xlsx
-from ._model import (
-	Archive,
-	Aside,
-	Document,
-	DocumentError,
-	Extract,
-	Format,
-	Link,
-	Listing,
-	Loc,
-	Member,
-	Section,
-	Table,
-	Visual,
-)
+from ._model import Archive, Aside, Document, DocumentError, Extract, Format, Link, Listing, Loc, Member, Section, Table, Visual
+from ._pptx import HIDDEN as HIDDEN_SLIDE
+from ._pptx import NOTHING_ELSE
+from ._pptx import UNTITLED as UNTITLED_SLIDE
 
 MAX_BYTES = 50 * 1024 * 1024
 IMAGE_MIMES = (
@@ -62,7 +51,6 @@ says what to do next.
 def _from_notice(url: str, referer: str) -> bytes | None:
 	"""One anonymous visit to the notice and its same-origin file. No Chrome session or redirects."""
 	import httpx
-
 	from browser_use.domains import DomainRules
 
 	rules = DomainRules.from_json(os.environ.get('BU_DOMAINS'))
@@ -97,6 +85,7 @@ def fetch_document(
 ) -> Document | Archive:
 	"""Fetch through the worker. Only send a public notice referrer to the same origin."""
 	from w3lib.url import safe_url_string
+
 	from web_tools.page import PageError, check_public
 
 	try:
@@ -253,10 +242,13 @@ __all__ = [
 	'Aside',
 	'Document',
 	'DocumentError',
+	'HIDDEN_SLIDE',
 	'Link',
 	'Member',
+	'NOTHING_ELSE',
 	'Section',
 	'Table',
+	'UNTITLED_SLIDE',
 	'Visual',
 	'fetch_document',
 	'read_document',

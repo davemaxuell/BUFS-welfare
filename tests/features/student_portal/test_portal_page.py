@@ -4,18 +4,14 @@ import asyncio
 
 import pytest
 
-import test_private_api
-from student_portal.records.catalog import REPORTS
-from student_portal.records.reasoning import Reading
-from student_portal.records.viewer import on_file, on_show
-from test_portal_dialogue import ANSWER, HAND, Listener, Portal, same_step
-from test_portal_form_safety import api_of
-from test_portal_forms import FORM, HEAD
-from test_private_api import request_private
-from test_private_records import Browser
-from test_record_window import HOME, ROOT, campus, connected
-
-client = test_private_api.client
+from app.core.browser.viewer import on_show
+from app.features.student_portal.container.catalog import HOME, REPORTS
+from app.features.student_portal.reasoning import Reading
+from app.features.student_portal.routes import on_file
+from tests.support.portal import Browser
+from tests.support.portal_forms import ANSWER, FORM, HAND, HEAD, Listener, Portal, api_of, same_step
+from tests.support.portal_pages import ROOT, campus, connected
+from tests.support.private import request_private
 
 OWN = 'contact_details'
 PHONE = '010-9876-5432'
@@ -204,6 +200,7 @@ async def portal_with(key, body, sent, title=''):
 CONTACT = '<form method="post"><p><label for="tel">휴대폰</label> <input id="tel" name="tel"></p><button>저장</button></form>'
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_the_student_changes_their_number_and_nobody_reads_it():
 	portal = await portal_with(OWN, CONTACT, sent := [])
@@ -222,6 +219,7 @@ async def test_the_student_changes_their_number_and_nobody_reads_it():
 		await portal.close()
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_a_page_with_contact_details_can_never_be_read_while_or_after_it_is_open():
 	portal = await portal_with(OWN, CONTACT, [])
@@ -234,6 +232,7 @@ async def test_a_page_with_contact_details_can_never_be_read_while_or_after_it_i
 		await portal.close()
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_a_page_for_the_student_loads_its_content_the_way_it_does_in_any_browser():
 	body = "<p id='out'></p><script>fetch('/SAHJ/list.ashx', {method: 'POST'}).then(r => r.text()).then(t => out.innerHTML = t)</script>"
@@ -251,6 +250,7 @@ async def test_a_page_for_the_student_loads_its_content_the_way_it_does_in_any_b
 			await portal.close()
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_what_the_page_says_while_it_loads_is_said_again_once_the_student_can_see_it():
 	portal = await portal_with('leave', "<p>휴학</p><script>alert('신청기간이 아닙니다.')</script>", [])
@@ -268,6 +268,7 @@ async def test_what_the_page_says_while_it_loads_is_said_again_once_the_student_
 		await portal.close()
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_after_an_answer_the_student_sees_the_page_as_the_assistant_left_it():
 	body = '<p id="term">1학기</p><table><tr><th>과목<th>요일<tr><td>영어회화<td>월</table>'
@@ -284,6 +285,7 @@ async def test_after_an_answer_the_student_sees_the_page_as_the_assistant_left_i
 		await portal.close()
 
 
+@pytest.mark.browser
 @pytest.mark.asyncio
 async def test_a_form_opens_empty_for_the_student_and_a_page_the_menu_does_not_list_does_not_open():
 	portal = await portal_with('leave', '<p><label for="why">사유</label> <input id="why" name="why"></p>', [])

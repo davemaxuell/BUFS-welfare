@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { fakeDocument, fakeIcon } = require('./fake-dom.cjs');
 
-const SOURCE_FILE = path.join(__dirname, '..', 'static', 'answer-view.js');
+const SOURCE_FILE = path.join(__dirname, '../../../../app/frontend/features/chat/answer-view.js');
 const { cases } = JSON.parse(fs.readFileSync(path.join(__dirname, 'cases.json'), 'utf8'));
 const corpus = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus.json'), 'utf8'));
 

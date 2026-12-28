@@ -41,9 +41,3 @@ htmlcov/
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Places of the old structure
-/browser-use/
-/playground/data/
-/research_notes/
-/tmp/

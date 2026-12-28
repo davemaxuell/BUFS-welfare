@@ -6,19 +6,24 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from student_portal import sessions
-from student_portal.access import Manual, Row
-from student_portal.sessions import Busy, Conflict, Expired, Sessions
-from student_portal.timetable import resolve
+from app.core.sessions import connections
+from app.core.sessions.connections import Busy, Conflict, Expired, Sessions
+from app.features.timetable.access import Manual, Row, authorize_local
+from app.features.timetable.commands import read_table
+from app.features.timetable.timetable import resolve
 
 
 def connect(store, owner='browser', source='pine', manual=None):
 	waiting = store.start(owner, source)
-	return store.confirm(owner, waiting.proof, manual).proof
+	return store.confirm(owner, waiting.proof, lambda source: authorize_local(source, manual)).proof
+
+
+def sample(source):
+	return authorize_local(source, None)
 
 
 async def room(lookup):
-	return {'room': resolve(await lookup.read()).classes[0].room}, 'next'
+	return {'room': resolve(await read_table(lookup)).classes[0].room}, 'next'
 
 
 @pytest.mark.asyncio
@@ -30,13 +35,13 @@ async def test_waiting_never_starts_a_read_and_confirmation_is_single_use():
 		await store.execute('browser', proof, str(uuid4()), b'next', room)
 	assert not waiting.jobs and waiting.reader is None
 	with pytest.raises(Expired):
-		store.confirm('other', proof, None)
-	verified = store.confirm('browser', proof, None)
+		store.confirm('other', proof, sample)
+	verified = store.confirm('browser', proof, sample)
 	assert verified.proof != proof
 	with pytest.raises(Expired):
-		store.confirm('browser', proof, None)
+		store.confirm('browser', proof, sample)
 	with pytest.raises(Conflict):
-		store.confirm('browser', verified.proof, None)
+		store.confirm('browser', verified.proof, sample)
 	with pytest.raises(Expired):
 		await store.execute('other', verified.proof, 'a', b'x', room)
 
@@ -190,8 +195,8 @@ async def test_active_turns_cannot_extend_the_absolute_limit_and_status_never_re
 	for n in range(1, 8):
 		now[0] = n * 480
 		await store.execute('browser', proof, str(n), b'next', room)
-	now[0] = sessions.MAX_SECONDS - 1
-	assert store.check('browser', proof).deadline == sessions.MAX_SECONDS
+	now[0] = connections.MAX_SECONDS - 1
+	assert store.check('browser', proof).deadline == connections.MAX_SECONDS
 	now[0] += 1
 	with pytest.raises(Expired):
 		await store.execute('browser', proof, '7', b'next', room)
@@ -200,8 +205,8 @@ async def test_active_turns_cannot_extend_the_absolute_limit_and_status_never_re
 
 @pytest.mark.asyncio
 async def test_bounded_memory_preserves_an_existing_owner_and_transport_retries(monkeypatch):
-	monkeypatch.setattr(sessions, 'MAX_CONNECTIONS', 1)
-	monkeypatch.setattr(sessions, 'MAX_TURNS', 1)
+	monkeypatch.setattr(connections, 'MAX_CONNECTIONS', 1)
+	monkeypatch.setattr(connections, 'MAX_TURNS', 1)
 	store = Sessions()
 	proof = connect(store)
 	with pytest.raises(Busy):

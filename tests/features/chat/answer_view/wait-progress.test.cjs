@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 
-const WaitProgress = require(path.join(__dirname, '..', 'static', 'wait-progress.js'));
+const WaitProgress = require(path.join(__dirname, '../../../../app/frontend/features/chat/wait-progress.js'));
 const { describe } = WaitProgress;
 
 const GOAL = { objective: 'x', checks: ['첫째', '둘째', '셋째'], constraints: [], unknowns: [], plan: [] };

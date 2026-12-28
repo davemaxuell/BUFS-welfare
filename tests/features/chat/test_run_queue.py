@@ -8,13 +8,14 @@ from types import SimpleNamespace
 import pytest
 from starlette.testclient import TestClient
 
-import conversations
-from conversations import Conflict, Conversations, NotFound
-from resources import RunLimits, RunMeter
-from runs import QueueFull, Runs
-from server import build_app
-from test_conversations import question
-from test_goals import reply
+from app.core.database import connect
+from app.core.queue import QueueFull
+from app.features.chat import conversations
+from app.features.chat.conversations import Conflict, Conversations, NotFound
+from app.features.chat.runs import Runs
+from app.main import build_app
+from app.research.limits import RunLimits, RunMeter
+from tests.support.research import question, reply
 
 
 def record_usage(emit, *, pending=False):
@@ -52,7 +53,7 @@ async def test_fifo_skips_busy_owner_and_holds_slot_through_cleanup(tmp_path):
 				closing.set()
 				await cleanup.wait()
 
-	store = Conversations(tmp_path / 'queue.db')
+	store = Conversations(connect(tmp_path / 'queue.db'))
 	runs = Runs(store, drive, workers=2, queue_size=3)
 	try:
 		async with asyncio.timeout(5):
@@ -62,14 +63,14 @@ async def test_fifo_skips_busy_owner_and_holds_slot_through_cleanup(tmp_path):
 			c = runs.submit('C', 'm', None, 'c', 6)
 			d = runs.submit('D', 'm', None, 'd', 6)
 			assert [await started.get(), await started.get()] == ['a', 'b']
-			assert runs.position(a2.run_id) == 1 and runs.position(c.run_id) == 2
+			assert runs.queue.position(a2.run_id) == 1 and runs.queue.position(c.run_id) == 2
 			assert store.run('A', a2.run_id)['started_at'] is None
 			stream = runs.events('D', d.run_id, 0)
 			assert json.loads(await anext(stream))['queue_position'] == 3
 			runs.stop('A', a.run_id)
 			await closing.wait()
 			runs.stop('A', a.run_id)
-			assert len(runs.active) == 2 and started.empty()
+			assert len(runs.queue.active) == 2 and started.empty()
 			runs.stop('B', b.run_id)
 			assert await started.get() == 'c'
 			assert json.loads(await anext(stream))['queue_position'] == 2
@@ -83,7 +84,8 @@ async def test_fifo_skips_busy_owner_and_holds_slot_through_cleanup(tmp_path):
 	finally:
 		cleanup.set()
 		await runs.close()
-	assert not runs.active and not runs.waiting and not runs.jobs
+		runs.store.close()
+	assert not runs.queue.active and not runs.queue.waiting and not runs.queue.jobs
 
 
 @pytest.mark.asyncio
@@ -94,7 +96,7 @@ async def test_capacity_is_atomic_and_replacing_a_waiting_turn_reuses_its_place(
 		await calls.put(question)
 		await asyncio.Event().wait()
 
-	store = Conversations(tmp_path / 'full.db')
+	store = Conversations(connect(tmp_path / 'full.db'))
 	runs = Runs(store, drive, workers=1, queue_size=1)
 	try:
 		async with asyncio.timeout(5):
@@ -115,13 +117,14 @@ async def test_capacity_is_atomic_and_replacing_a_waiting_turn_reuses_its_place(
 				store.snapshot('C', 'm')
 			b2 = runs.submit('B', 'new', 'm', 'b2', 3)
 			assert store.run('B', b.run_id)['status'] == 'superseded'
-			assert list(runs.waiting) == [b2.run_id]
+			assert list(runs.queue.waiting) == [b2.run_id]
 			runs.stop('A', a.run_id)
 			start = await calls.get()
 			assert start.text == 'b2' and start.history == [{'role': 'user', 'text': 'b'}]
 			assert calls.empty()
 	finally:
 		await runs.close()
+		runs.store.close()
 
 
 @pytest.mark.asyncio
@@ -133,7 +136,7 @@ async def test_cancel_before_first_await_and_shutdown_do_not_leave_slots_or_retr
 		await calls.put(question.text)
 		await asyncio.Event().wait()
 
-	runs = Runs(Conversations(path), drive, workers=1, queue_size=1)
+	runs = Runs(Conversations(connect(path)), drive, workers=1, queue_size=1)
 	try:
 		a = runs.submit('A', 'm', None, 'a', 6)
 		runs.stop('A', a.run_id)
@@ -142,8 +145,9 @@ async def test_cancel_before_first_await_and_shutdown_do_not_leave_slots_or_retr
 		c = runs.submit('C', 'm', None, 'c', 6)
 	finally:
 		await runs.close()
-	assert calls.empty() and not runs.jobs
-	store = Conversations(path)
+		runs.store.close()
+	assert calls.empty() and not runs.queue.jobs
+	store = Conversations(connect(path))
 	try:
 		for owner, receipt, status in [('A', a, 'stopped'), ('B', b, 'interrupted'), ('C', c, 'interrupted')]:
 			assert store.run(owner, receipt.run_id)['status'] == status
@@ -165,7 +169,7 @@ async def test_running_receipts_resume_independently_of_step_cursor_and_stop_is_
 		finally:
 			meter.receipt('research', reply('not part of a stopped run'))
 
-	store = Conversations(tmp_path / 'events.db')
+	store = Conversations(connect(tmp_path / 'events.db'))
 	runs = Runs(store, drive)
 	try:
 		receipt = runs.submit('A', 'm', None, 'hello', 6)
@@ -182,7 +186,7 @@ async def test_running_receipts_resume_independently_of_step_cursor_and_stop_is_
 			await stream.aclose()
 		assert store.research('A', key)['steps_used'] == 1
 		runs.stop('A', key)
-		await runs.jobs[key]
+		await runs.queue.jobs[key]
 		result = store.snapshot('A', 'm')['turns'][0]['result']
 		assert result['type'] == 'stopped' and result['usage_incomplete']
 		assert result['tokens'] == usage['tokens'] and result['cost_usd'] == usage['cost_usd']
@@ -190,12 +194,13 @@ async def test_running_receipts_resume_independently_of_step_cursor_and_stop_is_
 		assert [json.loads(line) async for line in runs.events('A', key, 1)] == [result]
 	finally:
 		await runs.close()
+		runs.store.close()
 
 
 def test_queue_wait_excludes_active_time_and_queued_stops_have_no_model_usage(tmp_path, monkeypatch):
 	now = 1000
 	monkeypatch.setattr(conversations, 'time', SimpleNamespace(time=lambda: now))
-	store = Conversations(tmp_path / 'clock.db')
+	store = Conversations(connect(tmp_path / 'clock.db'))
 	try:
 		a = store.submit('A', 'm', None, 'a', 6)
 		b = store.submit('B', 'm', None, 'b', 6)
@@ -219,21 +224,21 @@ def test_queue_wait_excludes_active_time_and_queued_stops_have_no_model_usage(tm
 
 def test_restart_migrates_older_links_and_retains_last_known_usage(tmp_path):
 	path = tmp_path / 'restart.db'
-	store = Conversations(path)
+	store = Conversations(connect(path))
 	earlier = store.submit('A', 'old', None, 'old', 6)
 	store.finish(earlier.run_id, {'type': 'done', 'answer': 'saved'})
 	store.close()
 	with sqlite3.connect(path) as db:
 		db.execute('ALTER TABLE turns DROP COLUMN usage')
 	db.close()
-	store = Conversations(path)
+	store = Conversations(connect(path))
 	try:
 		receipt = store.submit('A', 'new', 'old', 'follow up', 6)
 		store.start(receipt.run_id)
 		meter = record_usage(lambda update: store.save_usage(receipt.run_id, update.data), pending=True)
 	finally:
 		store.close()
-	store = Conversations(path)
+	store = Conversations(connect(path))
 	try:
 		old, new = store.snapshot('A', 'new')['turns']
 		assert old['usage'] is None and old['result']['answer'] == 'saved'

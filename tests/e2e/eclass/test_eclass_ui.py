@@ -5,18 +5,18 @@ from datetime import datetime, timedelta
 
 import pytest
 
-import server
-import test_web_tools
-from eclass import demo
-from eclass.board import KST
-from eclass.bridge import DemoEclass
-from eclass.flow import Eclass
-from eclass.inside import Inside
-from eclass.shapes import Course, Notice, Snapshot, Task
-from test_answer_integration import serve_app, submit, wait_for
-from test_private_ui import assert_absent_from_disk, click, visible
+from app import main
+from app.core.clock import KST
+from app.features.eclass import demo
+from app.features.eclass.bridge import DemoEclass
+from app.features.eclass.container.inside import Inside
+from app.features.eclass.container.shapes import Course, Notice, Snapshot, Task
+from app.features.eclass.flow import Eclass
+from app.features.notices import routes as notices_routes
+from tests.support.chat_page import assert_absent_from_disk, click, serve_app, submit, visible, wait_for
 
-chrome = test_web_tools.chrome
+pytestmark = pytest.mark.browser
+
 QUESTION = {'ko': '이번 주에 뭐부터 해야 해?', 'en': 'What should I do first this week?'}
 
 
@@ -81,14 +81,14 @@ class Browser(DemoEclass):
 @pytest.fixture
 def card(chrome, tmp_path, monkeypatch):
 	"""Asks on the chat page and stops where the card asks for consent."""
-	monkeypatch.setattr(server, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 
 	async def driver(question, steps, emit):
 		return {'type': 'done', 'success': True, 'offer': 'eclass', 'portal_only': True, 'answer': 'e-Class.'}
 
 	tab, _ = chrome
 	browser = Browser()
-	app = server.build_app(database=tmp_path / 'web.db', driver=driver, private_interpreter=Model(), portal_demo=True)
+	app = main.build_app(database=tmp_path / 'web.db', driver=driver, private_interpreter=Model(), portal_demo=True)
 	app.state.keepers, app.state.eclass_factory = (), lambda: browser
 
 	def ask(language='ko'):
