@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8">
+<div id="divMember"><span class="name">홍길동</span></div>
+<main><h1>학업성적사정표</h1>
+<iframe title="조회" style="width:800px;height:450px"></iframe></main>
+<script>
+  const sheet = document.querySelector('iframe').contentDocument;
+  const second = '<div><span>한국사</span><span>2</span><span>B+</span></div>';
+  const totals = `
+    <div><span></span><span>전공</span><span>총계</span></div>
+    <div><span>졸업(기준)</span><span>40</span><span>130</span></div>
+    <div><span>취득학점</span><span>35</span><span>108</span></div>
+    <div><span>부족학점</span><span>5</span><span>22</span></div>`;
+  sheet.body.innerHTML = `
+    <style>span { text-align:center; width:140px; display:inline-block; font:16px/32px sans-serif; }</style>
+    <div><span>홍길동</span><span>학업 성적</span></div>${totals}
+    <main><div><span>영어회화</span><span>3</span><span>A+</span></div></main>
+    <button type="button" title="이전 페이지" disabled>‹</button>
+    <button type="button" title="다음 페이지">›</button>
+    <button type="button" title="인쇄">Print</button>`;
+  const first = sheet.querySelector('main').innerHTML;
+  const next = sheet.querySelector('[title="다음 페이지"]'), previous = sheet.querySelector('[title="이전 페이지"]');
+  const show = page => {
+    sheet.querySelector('main').innerHTML = page;
+    next.disabled = page === second;
+    previous.disabled = page === first;
+  };
+  next.onclick = () => show(second);
+  previous.onclick = () => show(first);
+</script>

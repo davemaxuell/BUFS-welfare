@@ -1,0 +1,5 @@
+/* Nanum Square Round (NAVER, designed by Sandoll), served from here so the page asks nothing of another site.
+   SIL Open Font License 1.1: OFL-NanumSquareRound.txt. Regular and bold are the two weights the page uses: its
+   medium and semibold both draw in bold. */
+@font-face { font-family: NanumSquareRound; font-style: normal; font-weight: 400; font-display: swap; src: url(NanumSquareRoundR.woff2) format("woff2"); }
+@font-face { font-family: NanumSquareRound; font-style: normal; font-weight: 700; font-display: swap; src: url(NanumSquareRoundB.woff2) format("woff2"); }

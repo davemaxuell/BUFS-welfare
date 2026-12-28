@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "run_id": "805b9190-6306-44dd-804a-d35bf24c9907",
+  "outcome": "pass",
+  "evidence_outcome": "pass",
+  "note": "The answer resolves the body/file mismatch and gives the dated refund table with the OCU exception. Reads 9, 14 and 16 distinguish the notice and the two forms. Reads 8 and 12 establish the refund windows. The prose about the immediate post-opening refund should explicitly limit two-thirds to December 21–28. The complete table does so.",
+  "sources": [
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1172",
+    "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278495_6927.png",
+    "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278497_0033.png",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1155"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T03:03:17.192060Z"
+}

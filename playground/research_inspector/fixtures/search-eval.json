@@ -1,0 +1,110 @@
+{
+ "started_kst": "2026-12-01T10:00:00+09:00",
+ "case": "shuttle",
+ "model": "fixture-model",
+ "question": "Which room handles the shuttle change?",
+ "step_limit": 3,
+ "focused": false,
+ "goal": {
+  "objective": "Find the room and the notice link for the spring shuttle schedule change.",
+  "checks": [
+   "Which room handles the change?",
+   "Which notice announces it?"
+  ],
+  "constraints": [
+   "Only the shuttle office notices"
+  ],
+  "unknowns": [],
+  "plan": []
+ },
+ "simulated_empty_queries": [],
+ "actions_by_turn": [
+  [
+   "search_public",
+   "search_public"
+  ],
+  [
+   "record_search",
+   "python"
+  ],
+  [
+   "finish"
+  ]
+ ],
+ "result": {
+  "type": "done",
+  "status": "completed",
+  "success": false,
+  "steps": 4,
+  "answer": "I could not confirm the room.",
+  "scope_checked": false,
+  "tokens": {
+   "input": 12000,
+   "cache_read": 4000,
+   "output": 900
+  },
+  "vision_tokens": {
+   "input": 100,
+   "cache_read": 0,
+   "output": 20
+  },
+  "cost_usd": 0.0123,
+  "seconds": 31.5
+ },
+ "searches": [
+  {
+   "id": 1,
+   "check_id": 1,
+   "origin": "tool",
+   "query": "shuttle room",
+   "source": "notices",
+   "page": 1,
+   "outcome": "results",
+   "hit_count": 4
+  },
+  {
+   "id": 2,
+   "check_id": 2,
+   "origin": "tool",
+   "query": "shuttle notice",
+   "source": "notices",
+   "page": 1,
+   "outcome": "empty",
+   "hit_count": 0,
+   "observation": "nothing"
+  }
+ ],
+ "reads": [
+  {
+   "id": 1,
+   "check_id": 1,
+   "kind": "page",
+   "outcome": "read",
+   "source_url": "https://campus.test/shuttle/1",
+   "title": "Shuttle",
+   "detail": "html 1 sections"
+  },
+  {
+   "id": 2,
+   "check_id": 2,
+   "kind": "document",
+   "outcome": "failed",
+   "detail": "download failed"
+  }
+ ],
+ "notes": [],
+ "summary": {
+  "calls": 2,
+  "exact_repeats": 0,
+  "outcomes": {
+   "results": 1,
+   "empty": 1
+  },
+  "without_findings": [
+   1,
+   2
+  ],
+  "open_leads": []
+ },
+ "checks_with_findings": []
+}

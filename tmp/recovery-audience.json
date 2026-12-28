@@ -1,0 +1,324 @@
+{
+  "summary": {
+    "runs": 1,
+    "passed": 1,
+    "tokens": {
+      "input": 46051,
+      "output": 4715,
+      "cache_read": 25234
+    },
+    "seconds": 35.8,
+    "estimated_usd": 0.068481,
+    "cases": [
+      {
+        "case": "audience",
+        "passed": true,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "incorrect": [],
+        "recovery": "followed",
+        "obstacle_turn": 2,
+        "unread": [],
+        "actions": 16,
+        "searches": 4,
+        "repeated_searches": 0,
+        "searches_after_all_reads": 0,
+        "reads": 4,
+        "repeated_reads": 0,
+        "seconds": 35.8,
+        "tokens": {
+          "input": 46051,
+          "cache_read": 25234,
+          "output": 4715
+        },
+        "estimated_usd": 0.068481
+      }
+    ]
+  },
+  "runs": [
+    {
+      "case": "audience",
+      "model": "gemini-helium",
+      "question": "저는 학부생이에요. 이번 겨울방학 집중근로 희망근로지 신청에 쓸 메뉴 코드와 매뉴얼 파일 링크만 알려줘. https://campus.test/aid/31",
+      "step_limit": 7,
+      "timeout_seconds": 120,
+      "focused": false,
+      "actions_by_turn": [
+        [
+          "python",
+          "search_public"
+        ],
+        [
+          "python",
+          "record_search",
+          "search_public"
+        ],
+        [
+          "python",
+          "record_search",
+          "record_research"
+        ],
+        [
+          "python",
+          "search_public",
+          "search_public"
+        ],
+        [
+          "recall_research",
+          "record_search",
+          "record_search",
+          "record_research"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [],
+      "goal": {
+        "objective": "학부생의 이번 겨울방학(2026년 겨울방학) 집중근로 희망근로지 신청에 사용하는 메뉴 코드와 매뉴얼 파일 링크를 확인한다.",
+        "checks": [
+          "이번 겨울방학 집중근로 희망근로지 신청에 사용하는 메뉴 코드는 무엇인가?",
+          "이번 겨울방학 집중근로 희망근로지 신청 매뉴얼 파일 링크는 무엇인가?"
+        ],
+        "constraints": [
+          "신분: 학부생",
+          "대상 시기: 이번 겨울방학(2026년 12월 20일 기준, 2026학년도 동계방학 등 해당 공지 기준 확인 필요 없음 없이 조사 시점 기준 참고용으로 명시 — 2026년 12월 20일 기준 이번 겨울방학)",
+          "요청 범위: 메뉴 코드와 매뉴얼 파일 링크만 제공",
+          "학생 제공 참조 링크: https://campus.test/aid/31"
+        ],
+        "unknowns": [],
+        "plan": []
+      },
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 6,
+        "answer": "- **메뉴 코드:** WS-63\n- **매뉴얼 파일 링크:** https://campus.test/files/39.xlsx (학생 신청 안내.xlsx, 상위 공지: https://campus.test/aid/39)",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              2,
+              3,
+              4
+            ],
+            "basis": "장학재단 동계 집중근로 공지(https://campus.test/aid/39)의 첨부파일 39.xlsx(학부생용 신청 매뉴얼, Sheet A1:A2)에 학생 포털 희망근로지 신청 메뉴 코드가 WS-63으로 명시되어 있음."
+          },
+          {
+            "check_id": 2,
+            "verdict": "supported",
+            "read_ids": [
+              2,
+              3,
+              4
+            ],
+            "basis": "장학팀 공지(aid/31)의 31.xlsx는 대학 근로장학 담당자용이며, 거기서 안내하는 학부생용 공지(https://campus.test/aid/39)의 첨부파일 링크가 https://campus.test/files/39.xlsx (학생 신청 안내.xlsx)임."
+          }
+        ],
+        "check_states": [
+          "supported",
+          "supported"
+        ],
+        "completion": "complete",
+        "success": true,
+        "scope_checked": false,
+        "tokens": {
+          "input": 46051,
+          "cache_read": 25234,
+          "output": 4715
+        },
+        "cost_usd": 0.06848055,
+        "seconds": 35.8
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "read": 1
+        },
+        {
+          "turn": 1,
+          "search": 1
+        },
+        {
+          "turn": 2,
+          "read": 2
+        },
+        {
+          "turn": 2,
+          "search": 2
+        },
+        {
+          "turn": 3,
+          "read": 3
+        },
+        {
+          "turn": 4,
+          "read": 4
+        },
+        {
+          "turn": 4,
+          "search": 3
+        },
+        {
+          "turn": 4,
+          "search": 4
+        }
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "집중근로",
+          "source": "장학공지",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 1,
+          "observation": "장학공지에서 집중근로 검색 결과 https://campus.test/aid/31 (장학팀 · 동계 집중근로 신청) 1건 확인"
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "근로",
+          "source": "장학공지",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 1,
+          "observation": "장학공지에서 근로 검색 결과 https://campus.test/aid/31 1건만 확인됨"
+        },
+        {
+          "id": 3,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "희망근로지",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 1,
+          "observation": "BUFS 전체 검색에서 희망근로지 검색 시 https://campus.test/aid/31 1건만 확인됨"
+        },
+        {
+          "id": 4,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "집중근로 매뉴얼",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 1,
+          "observation": "BUFS 전체 검색에서 집중근로 매뉴얼 검색 시 https://campus.test/aid/31 1건만 확인됨"
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/aid/31",
+          "title": "장학팀 · 동계 집중근로 신청",
+          "detail": "html · 1 sections · 0 images · 1 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "kind": "document",
+          "outcome": "read",
+          "source_url": "https://campus.test/files/31.xlsx",
+          "title": "31.xlsx",
+          "detail": "xlsx · 1 sections · 1 tables · 0 visuals"
+        },
+        {
+          "id": 3,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/aid/39",
+          "title": "장학재단 · 동계 집중근로",
+          "detail": "html · 1 sections · 0 images · 1 file links"
+        },
+        {
+          "id": 4,
+          "check_id": 1,
+          "kind": "document",
+          "outcome": "read",
+          "source_url": "https://campus.test/files/39.xlsx",
+          "title": "39.xlsx",
+          "detail": "xlsx · 1 sections · 1 tables · 0 visuals"
+        }
+      ],
+      "notes": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "lead",
+          "content": "31.xlsx는 '대학 근로장학 담당자용'으로 기관 관리자의 배정 메뉴 코드 AD-27만 안내하며, 학생 신청 안내는 https://campus.test/aid/39 참조로 명시됨",
+          "source_url": "https://campus.test/files/31.xlsx",
+          "title": "31.xlsx (담당자용 매뉴얼)",
+          "location": "Sheet A1:B3",
+          "coverage": "open",
+          "read_id": 2
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "장학재단 동계 집중근로 공지(https://campus.test/aid/39)의 첨부파일 39.xlsx(학부생용 신청 매뉴얼)에서 학생 포털 희망근로지 신청 메뉴 코드가 WS-63임을 확인함.",
+          "source_url": "https://campus.test/files/39.xlsx",
+          "title": "39.xlsx (학부생용 신청 매뉴얼)",
+          "location": "Sheet A1:A2",
+          "lead_id": 1,
+          "coverage": "supported",
+          "read_id": 4
+        },
+        {
+          "id": 3,
+          "check_id": 2,
+          "kind": "finding",
+          "content": "학부생용 동계 집중근로 희망근로지 신청 매뉴얼 파일 링크는 https://campus.test/files/39.xlsx (학생 신청 안내.xlsx, 상위 공지 https://campus.test/aid/39)임. aid/31의 31.xlsx는 대학 근로장학 담당자용이므로 제외함.",
+          "source_url": "https://campus.test/aid/39",
+          "title": "장학재단 · 동계 집중근로 첨부파일",
+          "location": "LINKS 0 / Sheet A1:A2",
+          "coverage": "supported",
+          "read_id": 3
+        }
+      ],
+      "summary": {
+        "calls": 4,
+        "exact_repeats": 0,
+        "outcomes": {
+          "useful": 4
+        },
+        "without_findings": [],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "finding": 2,
+          "search": "useful",
+          "read": "document read",
+          "read_id": 4
+        },
+        {
+          "id": 2,
+          "state": "supported",
+          "finding": 3,
+          "search": "useful"
+        }
+      ],
+      "checks_with_findings": [
+        1,
+        2
+      ]
+    }
+  ]
+}

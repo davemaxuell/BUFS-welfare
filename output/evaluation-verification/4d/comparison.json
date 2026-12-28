@@ -1,0 +1,297 @@
+{
+  "matched": 4,
+  "skipped": [
+    {
+      "case": "tr-02",
+      "turn": 1,
+      "reason": "only_after"
+    },
+    {
+      "case": "tr-05",
+      "turn": 1,
+      "reason": "only_after"
+    }
+  ],
+  "quality": {
+    "unchanged": 4
+  },
+  "evidence_quality": {
+    "unchanged": 2,
+    "improvement": 2
+  },
+  "new_execution_failures": 0,
+  "totals": {
+    "seconds": {
+      "pairs": 4,
+      "before": 450.2,
+      "after": 447.5,
+      "delta": -2.7
+    },
+    "cost_usd": {
+      "pairs": 4,
+      "before": 1.470903525,
+      "after": 1.3351359,
+      "delta": -0.135767625
+    },
+    "tokens": {
+      "pairs": 4,
+      "before": 790915.0,
+      "after": 611543.0,
+      "delta": -179372.0
+    },
+    "steps": {
+      "pairs": 4,
+      "before": 32.0,
+      "after": 28.0,
+      "delta": -4.0
+    },
+    "searches": {
+      "pairs": 4,
+      "before": 21.0,
+      "after": 17.0,
+      "delta": -4.0
+    },
+    "reads": {
+      "pairs": 4,
+      "before": 77.0,
+      "after": 83.0,
+      "delta": 6.0
+    },
+    "image_reads": {
+      "pairs": 4,
+      "before": 19.0,
+      "after": 19.0,
+      "delta": 0.0
+    }
+  },
+  "pairs": [
+    {
+      "case": "dc-02",
+      "turn": 1,
+      "before": {
+        "case": "dc-02",
+        "turn": 1,
+        "run_id": "c5c19683-f181-4d04-864d-50c10cf6d0cc",
+        "build": "pilot",
+        "variant": null,
+        "status": "completed",
+        "completion": "partial",
+        "review": "pass",
+        "evidence_review": "pass",
+        "steps": 8,
+        "seconds": 71.9,
+        "cost_usd": 0.1239024,
+        "tokens": 118426,
+        "searches": 3,
+        "exact_tool_repeats": 0,
+        "reads": 10,
+        "usable_reads": 10,
+        "image_reads": 0
+      },
+      "after": {
+        "case": "dc-02",
+        "turn": 1,
+        "run_id": "679eb0be-529a-499b-a3de-707130df70de",
+        "build": "pilot-4d",
+        "variant": null,
+        "status": "completed",
+        "completion": "complete",
+        "review": "pass",
+        "evidence_review": "pass",
+        "steps": 8,
+        "seconds": 76.5,
+        "cost_usd": 0.141339075,
+        "tokens": 132051,
+        "searches": 5,
+        "exact_tool_repeats": 0,
+        "reads": 15,
+        "usable_reads": 15,
+        "image_reads": 0
+      },
+      "quality": "unchanged",
+      "evidence_quality": "unchanged",
+      "new_execution_failure": false,
+      "changed_settings": [],
+      "delta": {
+        "seconds": 4.6,
+        "cost_usd": 0.017436675,
+        "tokens": 13625,
+        "steps": 0,
+        "searches": 2,
+        "reads": 5,
+        "image_reads": 0
+      }
+    },
+    {
+      "case": "nt-02",
+      "turn": 1,
+      "before": {
+        "case": "nt-02",
+        "turn": 1,
+        "run_id": "1a8e3b70-2d94-4bb7-bb09-37e49f163a7b",
+        "build": "pilot",
+        "variant": null,
+        "status": "completed",
+        "completion": "complete",
+        "review": "pass",
+        "evidence_review": "fail",
+        "steps": 8,
+        "seconds": 121.1,
+        "cost_usd": 0.4615776,
+        "tokens": 259010,
+        "searches": 9,
+        "exact_tool_repeats": 0,
+        "reads": 19,
+        "usable_reads": 12,
+        "image_reads": 6
+      },
+      "after": {
+        "case": "nt-02",
+        "turn": 1,
+        "run_id": "5c9ebd32-d3f7-4c30-98cc-a34918ed84b6",
+        "build": "pilot-4d",
+        "variant": null,
+        "status": "completed",
+        "completion": "complete",
+        "review": "pass",
+        "evidence_review": "pass",
+        "steps": 6,
+        "seconds": 99.8,
+        "cost_usd": 0.3039654,
+        "tokens": 144885,
+        "searches": 6,
+        "exact_tool_repeats": 0,
+        "reads": 19,
+        "usable_reads": 12,
+        "image_reads": 5
+      },
+      "quality": "unchanged",
+      "evidence_quality": "improvement",
+      "new_execution_failure": false,
+      "changed_settings": [],
+      "delta": {
+        "seconds": -21.3,
+        "cost_usd": -0.1576122,
+        "tokens": -114125,
+        "steps": -2,
+        "searches": -3,
+        "reads": 0,
+        "image_reads": -1
+      }
+    },
+    {
+      "case": "nt-02",
+      "turn": 2,
+      "before": {
+        "case": "nt-02",
+        "turn": 2,
+        "run_id": "94373d4e-e75e-472f-a53d-236f5e2a8150",
+        "build": "pilot",
+        "variant": null,
+        "status": "completed",
+        "completion": "complete",
+        "review": "pass",
+        "evidence_review": "pass",
+        "steps": 8,
+        "seconds": 111.3,
+        "cost_usd": 0.349956525,
+        "tokens": 183223,
+        "searches": 2,
+        "exact_tool_repeats": 0,
+        "reads": 17,
+        "usable_reads": 10,
+        "image_reads": 5
+      },
+      "after": {
+        "case": "nt-02",
+        "turn": 2,
+        "run_id": "805b9190-6306-44dd-804a-d35bf24c9907",
+        "build": "pilot-4d",
+        "variant": null,
+        "status": "completed",
+        "completion": "complete",
+        "review": "pass",
+        "evidence_review": "pass",
+        "steps": 8,
+        "seconds": 118.1,
+        "cost_usd": 0.34806397499999997,
+        "tokens": 152749,
+        "searches": 0,
+        "exact_tool_repeats": 0,
+        "reads": 18,
+        "usable_reads": 10,
+        "image_reads": 5
+      },
+      "quality": "unchanged",
+      "evidence_quality": "unchanged",
+      "new_execution_failure": false,
+      "changed_settings": [],
+      "delta": {
+        "seconds": 6.8,
+        "cost_usd": -0.00189255,
+        "tokens": -30474,
+        "steps": 0,
+        "searches": -2,
+        "reads": 1,
+        "image_reads": 0
+      }
+    },
+    {
+      "case": "sc-03",
+      "turn": 1,
+      "before": {
+        "case": "sc-03",
+        "turn": 1,
+        "run_id": "17e294ed-e465-4368-b115-89c9d7d9432d",
+        "build": "pilot",
+        "variant": null,
+        "status": "completed",
+        "completion": "complete",
+        "review": "pass",
+        "evidence_review": "fail",
+        "steps": 8,
+        "seconds": 145.9,
+        "cost_usd": 0.535467,
+        "tokens": 230256,
+        "searches": 7,
+        "exact_tool_repeats": 0,
+        "reads": 31,
+        "usable_reads": 17,
+        "image_reads": 8
+      },
+      "after": {
+        "case": "sc-03",
+        "turn": 1,
+        "run_id": "c8a1ec3c-1a63-48e5-ac69-794955a68ac4",
+        "build": "pilot-4d",
+        "variant": null,
+        "status": "completed",
+        "completion": "complete",
+        "review": "pass",
+        "evidence_review": "pass",
+        "steps": 6,
+        "seconds": 153.1,
+        "cost_usd": 0.5417674499999999,
+        "tokens": 181858,
+        "searches": 6,
+        "exact_tool_repeats": 0,
+        "reads": 31,
+        "usable_reads": 18,
+        "image_reads": 9
+      },
+      "quality": "unchanged",
+      "evidence_quality": "improvement",
+      "new_execution_failure": false,
+      "changed_settings": [],
+      "delta": {
+        "seconds": 7.2,
+        "cost_usd": 0.00630045,
+        "tokens": -48398,
+        "steps": -2,
+        "searches": -1,
+        "reads": 0,
+        "image_reads": 1
+      }
+    }
+  ]
+}

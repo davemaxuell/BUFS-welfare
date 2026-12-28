@@ -1,0 +1,125 @@
+{
+  "date_kst": "2026-12-20",
+  "method": "Focused offline tests and replay of the four recorded pilots with evaluate replay and audit-evidence. Review scores come from saved answer and source reviews. The file audit checks references only.",
+  "new_paid_model_calls": 0,
+  "focused_tests": {
+    "tests": 242,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "by_module": {
+      "test_conversations": 9,
+      "test_evaluation_audit": 2,
+      "test_evaluation_runner": 2,
+      "test_evidence": 25,
+      "test_goals": 61,
+      "test_notices": 53,
+      "test_public_search": 9,
+      "test_reader_integration": 1,
+      "test_research_memory": 24,
+      "test_research_progress": 10,
+      "test_run_limits": 27,
+      "test_run_queue": 12,
+      "test_source_directory": 7
+    },
+    "note": "Overlaps the earlier Block 5 suite. Do not add these counts to the Block 5 results."
+  },
+  "recorded_pilots": {
+    "distinct_cases": 5,
+    "distinct_messages": 6,
+    "attempts": 19,
+    "delivered": 18,
+    "step_limit": 8,
+    "timeout_seconds": 210,
+    "median_basis": "All attempts within each batch, including timeouts.",
+    "batches": [
+      {
+        "batch": "pilot",
+        "attempts": 4,
+        "delivered": 4,
+        "answer_review": {
+          "pass": 4
+        },
+        "evidence_review": {
+          "pass": 2,
+          "fail": 2
+        },
+        "structural_replay": {
+          "checked": 4,
+          "flagged": 2,
+          "skipped": 0
+        },
+        "median_seconds": 116.2,
+        "recorded_estimate_usd": 1.470903525,
+        "undelivered_attempts": 0,
+        "source": "../evaluations/pilot/summary.json"
+      },
+      {
+        "batch": "pilot-4d",
+        "attempts": 6,
+        "delivered": 6,
+        "answer_review": {
+          "pass": 5,
+          "fail": 1
+        },
+        "evidence_review": {
+          "pass": 6
+        },
+        "structural_replay": {
+          "checked": 6,
+          "flagged": 0,
+          "skipped": 0
+        },
+        "median_seconds": 94.25,
+        "recorded_estimate_usd": 1.68770415,
+        "undelivered_attempts": 0,
+        "source": "../evaluations/pilot-4d/summary.json"
+      },
+      {
+        "batch": "pilot-4f",
+        "attempts": 6,
+        "delivered": 5,
+        "answer_review": {
+          "fail": 1,
+          "pass": 4,
+          "unreviewed": 1
+        },
+        "evidence_review": {
+          "fail": 1,
+          "pass": 4,
+          "unreviewed": 1
+        },
+        "structural_replay": {
+          "checked": 5,
+          "flagged": 0,
+          "skipped": 1
+        },
+        "median_seconds": 110.05,
+        "recorded_estimate_usd": 1.2474183,
+        "undelivered_attempts": 1,
+        "cost_note": "Billing for one goal timeout is unknown. The estimate includes reported usage only.",
+        "source": "../evaluations/pilot-4f/summary.json"
+      },
+      {
+        "batch": "pilot-4h",
+        "attempts": 3,
+        "delivered": 3,
+        "answer_review": {
+          "pass": 3
+        },
+        "evidence_review": {
+          "pass": 3
+        },
+        "structural_replay": {
+          "checked": 3,
+          "flagged": 0,
+          "skipped": 0
+        },
+        "median_seconds": 65.6,
+        "recorded_estimate_usd": 0.51403665,
+        "undelivered_attempts": 0,
+        "source": "../evaluations/pilot-4h/summary.json"
+      }
+    ]
+  }
+}

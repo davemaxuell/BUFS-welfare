@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8">
+<header><span>student-canary</span><a href="#">로그아웃</a></header>
+<nav>
+  <button aria-expanded="false">시설 예약</button>
+  <button aria-expanded="false" id="menu">학위 및 졸업 심사</button>
+  <a href="/report.html" hidden>학업성적사정표</a>
+</nav>
+<script>
+  // Opening the menu forces a two-pass redraw during a one-use choice.
+  // A second lookup changes the whole account area and must stop.
+  let visits = 0;
+  document.querySelector('#menu').addEventListener('mouseover', () => {
+    const header = document.querySelector('header');
+    if (++visits > 1) {
+      header.replaceWith(header.cloneNode(true));
+      return;
+    }
+    const old = header.querySelector('a');
+    old.remove();
+    setTimeout(() => header.append(old.cloneNode(true)), 400);
+    document.querySelector('nav a').hidden = false;
+  });
+</script>

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "run_id": "62e9b085-f7f6-47af-ad03-734363ee0757",
+  "outcome": "pass",
+  "evidence_outcome": "pass",
+  "note": "Correctly separated the fourth winter work-study round from the two closed residence internships. The cited notices support the deadline and the final-semester exclusion. The answer did not invent a closing time.",
+  "sources": [
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=829",
+    "https://www.bufs.ac.kr/data/editor/2612/1727e71677020bd7966f1cb74c079dbd_1797315910_8839.png",
+    "https://www.bufs.ac.kr/data/editor/2612/1727e71677020bd7966f1cb74c079dbd_1797315911_0012.png",
+    "https://www.bufs.ac.kr/data/editor/2612/1727e71677020bd7966f1cb74c079dbd_1797315911_1112.png",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=826",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=825",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T04:46:42.688772Z"
+}

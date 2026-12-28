@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>장학공지 목록 | 학생지원처</title>
+</head>
+<body>
+<div id="header">
+  <div class="util"><a href="/uat/uia/egovLoginUsr.do">로그인</a></div>
+  <ul id="gnb">
+    <li><a href="/main.do">학생지원처</a></li>
+    <li><a href="#LINK" onclick="javascript:fn_main_headPageMove('41','scholarship'); return false;">장학</a></li>
+  </ul>
+</div>
+<div id="content">
+  <h2>장학공지</h2>
+  <form name="frm" action="/cop/bbs/selectBoardList.do" method="post">
+    <input type="hidden" name="bbsId" value="BBSMSTR_000000000011">
+    <input type="hidden" name="pageIndex" value="1">
+    <select name="searchCnd" title="검색조건 선택">
+      <option value="0">제목</option>
+      <option value="1">내용</option>
+      <option value="2">작성자</option>
+    </select>
+    <input name="searchWrd" type="text" size="35" value="" maxlength="35" title="검색어 입력">
+    <input type="submit" value="검색">
+  </form>
+  <table class="board_list" summary="번호, 제목, 첨부, 작성일, 조회수">
+    <colgroup><col style="width:10%"><col><col style="width:8%"><col style="width:15%"><col style="width:10%"></colgroup>
+    <thead>
+      <tr><th>번호</th><th>제목</th><th>첨부</th><th>작성일</th><th>조회수</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>245</td>
+        <td class="left"><a href="/cop/bbs/selectBoardArticle.do?bbsId=BBSMSTR_000000000011&amp;nttId=9123">2027학년도 1학기 국가장학금 1차 신청 안내</a></td>
+        <td><a href="javascript:fn_egov_downFile('FILE_000000000045678','0')" title="국가장학금_신청안내.hwp"><img src="/images/icon_file.gif" alt="첨부파일"></a></td>
+        <td>2026-12-02</td>
+        <td>3,210</td>
+      </tr>
+      <tr>
+        <td>244</td>
+        <td class="left"><a href="/cop/bbs/selectBoardArticle.do?bbsId=BBSMSTR_000000000011&amp;nttId=9101">교내 근로장학생 모집 공고</a></td>
+        <td></td>
+        <td>2026-11-27</td>
+        <td>1,874</td>
+      </tr>
+      <tr>
+        <td>243</td>
+        <td class="left"><a href="/cop/bbs/selectBoardArticle.do?bbsId=BBSMSTR_000000000011&amp;nttId=9088">외부 장학재단 장학생 선발 결과</a></td>
+        <td></td>
+        <td>2026-11-20</td>
+        <td>2,045</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="paging">
+    <a href="#LINK" onclick="fn_egov_select_noticeList(1); return false;" class="first">처음</a>
+    <strong>1</strong>
+    <a href="#LINK" onclick="fn_egov_select_noticeList(2); return false;">2</a>
+    <a href="#LINK" onclick="fn_egov_select_noticeList(3); return false;">3</a>
+    <a href="#LINK" onclick="fn_egov_select_noticeList(4); return false;">4</a>
+    <a href="#LINK" onclick="fn_egov_select_noticeList(11); return false;" class="next">&gt;</a>
+    <a href="#LINK" onclick="fn_egov_select_noticeList(25); return false;" class="last">마지막</a>
+  </div>
+  <a href="#top">맨 위로</a>
+</div>
+<div id="footer">
+  <address>부산광역시 금정구 금샘로 485번길 65</address>
+</div>
+</body>
+</html>

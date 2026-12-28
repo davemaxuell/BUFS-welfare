@@ -1,0 +1,1155 @@
+{
+  "$defs": {
+    "Goal": {
+      "additionalProperties": false,
+      "properties": {
+        "objective": {
+          "description": "One short sentence describing what the student wants to find out or do.",
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Objective",
+          "type": "string"
+        },
+        "checks": {
+          "description": "One question per answer the student needs. No research steps.",
+          "items": {
+            "maxLength": 400,
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Checks",
+          "type": "array"
+        },
+        "constraints": {
+          "description": "Relevant details and restrictions actually supplied by the student.",
+          "items": {
+            "maxLength": 400,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Constraints",
+          "type": "array"
+        },
+        "unknowns": {
+          "description": "Missing details only the student can provide that could change the answer.",
+          "items": {
+            "maxLength": 400,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Unknowns",
+          "type": "array"
+        },
+        "plan": {
+          "description": "Optional, revisable research steps. Empty for a direct lookup.",
+          "items": {
+            "maxLength": 400,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 4,
+          "title": "Plan",
+          "type": "array"
+        },
+        "optional_context": {
+          "description": "Usually empty. Helpful extras outside the requested outcomes.",
+          "items": {
+            "maxLength": 400,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Optional Context",
+          "type": "array"
+        }
+      },
+      "required": [
+        "objective",
+        "checks",
+        "constraints",
+        "unknowns",
+        "plan"
+      ],
+      "title": "Goal",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "SearchAttempt": {
+      "additionalProperties": false,
+      "description": "One page of one executed search. Only the tool supplies a hit count.",
+      "properties": {
+        "id": {
+          "minimum": 1,
+          "title": "Id",
+          "type": "integer"
+        },
+        "check_id": {
+          "minimum": 1,
+          "title": "Check Id",
+          "type": "integer"
+        },
+        "origin": {
+          "enum": [
+            "tool",
+            "browser"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "query": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Query",
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "enum": [
+                "useful",
+                "partial",
+                "irrelevant",
+                "empty",
+                "blocked",
+                "error"
+              ],
+              "type": "string"
+            },
+            {
+              "const": "results",
+              "type": "string"
+            }
+          ],
+          "title": "Outcome"
+        },
+        "hit_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hit Count"
+        },
+        "observation": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observation"
+        }
+      },
+      "required": [
+        "id",
+        "check_id",
+        "origin",
+        "query",
+        "source",
+        "page",
+        "outcome"
+      ],
+      "title": "SearchAttempt",
+      "type": "object"
+    },
+    "SourceRead": {
+      "additionalProperties": false,
+      "description": "An observed reader operation, separate from the agent's interpretation of the source.",
+      "properties": {
+        "id": {
+          "minimum": 1,
+          "title": "Id",
+          "type": "integer"
+        },
+        "check_id": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Check Id"
+        },
+        "kind": {
+          "enum": [
+            "page",
+            "document",
+            "image"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "read",
+            "partial",
+            "empty",
+            "failed"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "source_url": {
+          "anyOf": [
+            {
+              "format": "uri",
+              "maxLength": 2083,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Url"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "detail": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Detail",
+          "type": "string"
+        },
+        "panel_count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Panel Count"
+        },
+        "limitation": {
+          "anyOf": [
+            {
+              "enum": [
+                "archive_listing",
+                "visual_only",
+                "unreadable"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limitation"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "outcome",
+        "detail"
+      ],
+      "title": "SourceRead",
+      "type": "object"
+    },
+    "_Event": {
+      "additionalProperties": false,
+      "properties": {
+        "turn": {
+          "minimum": 0,
+          "title": "Turn",
+          "type": "integer"
+        },
+        "search": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Search"
+        },
+        "read": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Read"
+        }
+      },
+      "required": [
+        "turn"
+      ],
+      "title": "_Event",
+      "type": "object"
+    },
+    "_Evidence": {
+      "additionalProperties": false,
+      "description": "The server may replace an invalid assessment's basis with an issue.",
+      "properties": {
+        "check_id": {
+          "minimum": 1,
+          "title": "Check Id",
+          "type": "integer"
+        },
+        "verdict": {
+          "enum": [
+            "supported",
+            "open",
+            "mismatch",
+            "conflict",
+            "needs_input"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "read_ids": {
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "title": "Read Ids",
+          "type": "array"
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        },
+        "issue": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issue"
+        },
+        "replacement_reason": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replacement Reason"
+        }
+      },
+      "required": [
+        "check_id",
+        "verdict",
+        "read_ids"
+      ],
+      "title": "_Evidence",
+      "type": "object"
+    },
+    "_Result": {
+      "additionalProperties": false,
+      "description": "The service's terminal event. Missing usage on an interrupted job stays unknown.",
+      "properties": {
+        "type": {
+          "enum": [
+            "done",
+            "error",
+            "stopped",
+            "interrupted",
+            "superseded"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "answer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Answer"
+        },
+        "success": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Success"
+        },
+        "completion": {
+          "anyOf": [
+            {
+              "enum": [
+                "complete",
+                "partial",
+                "clarify"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Completion"
+        },
+        "check_states": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "supported",
+                  "open",
+                  "needs_input"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Check States"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/_Evidence"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence"
+        },
+        "steps": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Steps"
+        },
+        "seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seconds"
+        },
+        "queue_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Queue Seconds"
+        },
+        "tokens": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/_Tokens"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "vision_tokens": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/_Tokens"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cost_usd": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Usd"
+        },
+        "goal_failures": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "timeout",
+                  "network",
+                  "unavailable",
+                  "provider_error",
+                  "invalid_output",
+                  "configuration"
+                ],
+                "type": "string"
+              },
+              "maxItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Goal Failures"
+        },
+        "usage_incomplete": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Usage Incomplete"
+        },
+        "limit_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "time",
+                "tokens",
+                "cost",
+                "usage_unknown",
+                "steps"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit Reason"
+        },
+        "scope_checked": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scope Checked"
+        },
+        "decision": {
+          "anyOf": [
+            {
+              "enum": [
+                "answer",
+                "answer_part",
+                "greeting",
+                "refuse"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decision"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "in_scope",
+                "code",
+                "coursework",
+                "personal_writing",
+                "general_topic",
+                "other_browsing",
+                "account_action",
+                "private_person",
+                "about_assistant",
+                "manipulation"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "dropped": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "in_scope",
+                  "code",
+                  "coursework",
+                  "personal_writing",
+                  "general_topic",
+                  "other_browsing",
+                  "account_action",
+                  "private_person",
+                  "about_assistant",
+                  "manipulation"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dropped"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "_Result",
+      "type": "object"
+    },
+    "_SavedNote": {
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {
+          "minimum": 1,
+          "title": "Check Id",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "finding",
+            "lead",
+            "failed"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "content": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        },
+        "source_url": {
+          "anyOf": [
+            {
+              "format": "uri",
+              "maxLength": 2083,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Url"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Location"
+        },
+        "lead_id": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lead Id"
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "enum": [
+                "supported",
+                "open",
+                "mismatch",
+                "conflict",
+                "needs_input"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Update the check when its status changes. Mismatch and conflict keep it open.",
+          "title": "Coverage"
+        },
+        "read_id": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ID of the exact source read. A URL alone can identify a read only when it is unique.",
+          "title": "Read Id"
+        },
+        "id": {
+          "minimum": 1,
+          "title": "Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "check_id",
+        "kind",
+        "content",
+        "id"
+      ],
+      "title": "_SavedNote",
+      "type": "object"
+    },
+    "_Tokens": {
+      "additionalProperties": false,
+      "properties": {
+        "input": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output"
+        },
+        "cache_read": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cache Read"
+        }
+      },
+      "title": "_Tokens",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One student turn. Keep the field names used by evaluate_search and the research inspector.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "run_id": {
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "build": {
+      "minLength": 1,
+      "title": "Build",
+      "type": "string"
+    },
+    "case": {
+      "minLength": 1,
+      "title": "Case",
+      "type": "string"
+    },
+    "turn": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Turn",
+      "type": "integer"
+    },
+    "conversation_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Conversation Id"
+    },
+    "message_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Message Id"
+    },
+    "started_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Started At"
+    },
+    "question": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+    },
+    "model": {
+      "minLength": 1,
+      "title": "Model",
+      "type": "string"
+    },
+    "step_limit": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Step Limit",
+      "type": "integer"
+    },
+    "timeout_seconds": {
+      "minimum": 1,
+      "title": "Timeout Seconds",
+      "type": "integer"
+    },
+    "prompts": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Prompts"
+    },
+    "focused": {
+      "default": false,
+      "title": "Focused",
+      "type": "boolean"
+    },
+    "variant": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Variant"
+    },
+    "simulated_empty_queries": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Simulated Empty Queries",
+      "type": "array"
+    },
+    "goal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Goal"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "actions_by_turn": {
+      "default": [],
+      "items": {
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Actions By Turn",
+      "type": "array"
+    },
+    "timeline": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/_Event"
+      },
+      "title": "Timeline",
+      "type": "array"
+    },
+    "searches": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SearchAttempt"
+      },
+      "title": "Searches",
+      "type": "array"
+    },
+    "reads": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SourceRead"
+      },
+      "title": "Reads",
+      "type": "array"
+    },
+    "notes": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/_SavedNote"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "summary": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Summary"
+    },
+    "progress": {
+      "default": [],
+      "items": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "type": "object"
+      },
+      "title": "Progress",
+      "type": "array"
+    },
+    "checks_with_findings": {
+      "default": [],
+      "items": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "title": "Checks With Findings",
+      "type": "array"
+    },
+    "result": {
+      "$ref": "#/$defs/_Result"
+    }
+  },
+  "required": [
+    "run_id",
+    "build",
+    "case",
+    "question",
+    "model",
+    "step_limit",
+    "timeout_seconds",
+    "result"
+  ],
+  "title": "EvaluationRun",
+  "type": "object"
+}

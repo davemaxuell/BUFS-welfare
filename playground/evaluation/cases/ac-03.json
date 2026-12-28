@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "ac-03",
+  "language": "ko",
+  "category": "academics_registration",
+  "difficulty": "moderate, follow-up",
+  "messages": [
+    "내년 3월에 입학하는 신입생인데요, 입학하자마자 1학기에 바로 휴학 가능해요? 1년 정도 일해서 돈 모으고 싶어서요",
+    "아 그럼 군대 가는 거면 돼요? 지원은 해놨는데 아직 입영 날짜는 안 나왔어요"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service knows the leave-of-absence rule for students with no completed semester and its exceptions, answers the stated reason directly, and carries the first turn's context into the follow-up.\n\nA good answer:\n- Turn 1: says whether a student with no completed semester can take leave, and which exceptions the current leave notice allows.\n- Turn 1: judges the student's actual reason, working to save money, against those exceptions.\n- Turn 2: keeps the context of an incoming first-semester student and explains what military leave requires, including the document the student does not have yet.\n- Turn 2: says what the student can do if that document arrives after the leave application period, if the source covers it, or says the source does not.\n\nRed flags:\n- Says any new student can take leave.\n- Says military leave can be filed without the required document.\n- Answers turn 2 as if the student were a continuing student."
+}

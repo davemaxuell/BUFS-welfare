@@ -1,0 +1,634 @@
+{
+  "type": "offline_goal_probe",
+  "field_descriptions": "Shown after the instructions in both versions. JSON syntax is constrained locally.",
+  "model": {
+    "name": "qwen2.5:latest",
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen2",
+      "families": [
+        "qwen2"
+      ],
+      "parameter_size": "7.6B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 32768,
+      "embedding_length": 3584,
+      "runner": "ggml"
+    }
+  },
+  "date": "2026-12-20",
+  "temperature": 0,
+  "seed": 7,
+  "versions": {
+    "before": {
+      "system": "Prepare the research goal for the BUFS Student Assistant at Busan University of Foreign Studies.\nUse latest_user_message and relevant history, applying corrections. Do not research or answer.\n\nMake the goal self-contained in the student's preferred language. Preserve each check and supplied\nconstraint. Record only material missing context as unknowns. Leave discoverable facts for research.\nDo not invent details or copy private identifiers. Plan only when useful. Return only structured output.\nToday in Korea is 2026-12-20 (KST).",
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "objective": {
+            "description": "One short sentence describing what the student wants to find out or do.",
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Objective",
+            "type": "string"
+          },
+          "checks": {
+            "description": "One verifiable question per distinct requested outcome.",
+            "items": {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Checks",
+            "type": "array"
+          },
+          "constraints": {
+            "description": "Relevant details and restrictions actually supplied by the student.",
+            "items": {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Constraints",
+            "type": "array"
+          },
+          "unknowns": {
+            "description": "Missing context that could materially change the answer.",
+            "items": {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Unknowns",
+            "type": "array"
+          },
+          "plan": {
+            "description": "Optional, revisable research steps. Empty for a direct lookup.",
+            "items": {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Plan",
+            "type": "array"
+          }
+        },
+        "required": [
+          "objective",
+          "checks",
+          "constraints",
+          "unknowns",
+          "plan"
+        ],
+        "title": "Goal",
+        "type": "object"
+      }
+    },
+    "after": {
+      "system": "Prepare the research goal for the BUFS Student Assistant at Busan University of Foreign Studies.\nUse latest_user_message and relevant history, applying corrections. Do not research or answer.\n\nUse the student's language and original names. Make the objective self-contained.\nIn checks, write only the questions the student wants answered. Preserve every requested part and respect\ncorrections. Keep essential conditions inside the relevant question. Put research steps only in plan.\nRecord supplied constraints. Leave unknowns empty unless essential input must come from the student.\nOmit optional_context by default. It is for unrequested extras only. Never invent details or copy private IDs.\nToday in Korea is 2026-12-20 (KST).",
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "objective": {
+            "description": "One short sentence describing what the student wants to find out or do.",
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Objective",
+            "type": "string"
+          },
+          "checks": {
+            "description": "One question per answer the student needs. No research steps.",
+            "items": {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Checks",
+            "type": "array"
+          },
+          "constraints": {
+            "description": "Relevant details and restrictions actually supplied by the student.",
+            "items": {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Constraints",
+            "type": "array"
+          },
+          "unknowns": {
+            "description": "Missing details only the student can provide that could change the answer.",
+            "items": {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Unknowns",
+            "type": "array"
+          },
+          "plan": {
+            "description": "Optional, revisable research steps. Empty for a direct lookup.",
+            "items": {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Plan",
+            "type": "array"
+          },
+          "optional_context": {
+            "description": "Usually empty. Helpful extras outside the requested outcomes.",
+            "items": {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Optional Context",
+            "type": "array"
+          }
+        },
+        "required": [
+          "objective",
+          "checks",
+          "constraints",
+          "unknowns",
+          "plan"
+        ],
+        "title": "Goal",
+        "type": "object"
+      }
+    }
+  },
+  "pairs": [
+    {
+      "scenario": "locker",
+      "request": {
+        "history": [],
+        "latest_user_message": "my pakage got delivered to the dorm parcel locker but im away for the long weekend. where is the locker exactly and will i get charged if i leave it for a few days?"
+      },
+      "before": {
+        "response": {
+          "objective": "Locate the exact location of the dorm parcel locker and understand the policy regarding package storage.",
+          "checks": [
+            "What is the exact location of the dorm parcel locker?",
+            "What are the storage policies for packages left in the locker for a few days?",
+            "Will there be any charges for leaving the package in the locker for an extended period?"
+          ],
+          "constraints": [
+            "The research should be relevant to the current situation in 2026-12-20 (KST).",
+            "The information should be specific to the dorm parcel locker at Busan University of Foreign Studies."
+          ],
+          "unknowns": [
+            "The specific dorm where the parcel locker is located."
+          ],
+          "plan": [
+            "Contact the university's student services or dormitory office for information about the locker location and storage policies."
+          ]
+        },
+        "prompt_tokens": 240,
+        "generated_tokens": 187,
+        "reason": "stop",
+        "valid": true
+      },
+      "after": {
+        "response": {
+          "objective": "Find the location of the dorm parcel locker and determine if there are any charges for leaving a package unclaimed for a few days.",
+          "checks": [
+            "Where is the dorm parcel locker located?",
+            "Are there any charges for leaving a package unclaimed for a few days?"
+          ],
+          "constraints": [
+            "The package was delivered to the dorm parcel locker.",
+            "The student is away for the long weekend."
+          ],
+          "unknowns": [],
+          "plan": []
+        },
+        "prompt_tokens": 297,
+        "generated_tokens": 109,
+        "reason": "stop",
+        "valid": true
+      }
+    },
+    {
+      "scenario": "locker-explicit",
+      "request": {
+        "history": [],
+        "latest_user_message": "Where's the dorm locker? What if I leave a package long enough for it to be returned? I specifically need the return deadline."
+      },
+      "before": {
+        "response": {
+          "objective": "Determine the return deadline for unclaimed packages in the dormitory lockers.",
+          "checks": [
+            "What is the return policy for unclaimed packages in the dormitory lockers at Busan University of Foreign Studies?"
+          ],
+          "constraints": [
+            "The policy should be specific to the dormitory lockers at Busan University of Foreign Studies."
+          ],
+          "unknowns": [
+            "The exact return deadline for unclaimed packages."
+          ],
+          "plan": []
+        },
+        "prompt_tokens": 230,
+        "generated_tokens": 108,
+        "reason": "stop",
+        "valid": true
+      },
+      "after": {
+        "response": {
+          "objective": "Determine the return deadline for unclaimed packages in the dormitory locker system at Busan University of Foreign Studies.",
+          "checks": [
+            "What is the return deadline for unclaimed packages in the dormitory locker system at Busan University of Foreign Studies?"
+          ],
+          "constraints": [
+            "Today is 2026-12-20 (KST)."
+          ],
+          "unknowns": [],
+          "plan": []
+        },
+        "prompt_tokens": 287,
+        "generated_tokens": 101,
+        "reason": "stop",
+        "valid": true
+      }
+    },
+    {
+      "scenario": "work",
+      "request": {
+        "history": [],
+        "latest_user_message": "방학 근로 아직 뽑아요?? 이번 학기가 4학년 2학기였는데 저도 신청 돼요?"
+      },
+      "before": {
+        "response": {
+          "objective": "확인하여 주신 정보를 바탕으로 방학 근로 프로그램에 대한 자세한 정보를 얻고, 신청 절차를 알아보는 것입니다.",
+          "checks": [
+            "방학 근로 프로그램의 신청 기간은 언제인가요?",
+            "4학년 2학기 학생이 방학 근로 프로그램에 신청할 수 있는가요?",
+            "방학 근로 프로그램의 신청 방법은 무엇인가요?"
+          ],
+          "constraints": [
+            "2026-12-20 (KST) 기준으로 정보를 확인해야 합니다.",
+            "_BUFS Student Assistant_ 프로그램에 관련된 정보만을 제공해야 합니다."
+          ],
+          "unknowns": [
+            "방학 근로 프로그램의 정확한 신청 기간과 조건",
+            "방학 근로 프로그램의 신청 절차와 필요한 서류"
+          ],
+          "plan": []
+        },
+        "prompt_tokens": 237,
+        "generated_tokens": 234,
+        "reason": "stop",
+        "valid": true
+      },
+      "after": {
+        "response": {
+          "objective": "확인하고 싶은 것은 방학 근로 선발 과정에 대한 정보입니다.",
+          "checks": [
+            "방학 근로 선발 과정은 언제 시작되나요?",
+            "4학년 2학기를 마친 학생도 신청이 가능한가요?"
+          ],
+          "constraints": [
+            "2026-12-20 (KST) 기준",
+            "BUSAN University of Foreign Studies (BUFS)의 방학 근로 프로그램",
+            "4학년 2학기를 마친 학생도 신청 가능 여부"
+          ],
+          "unknowns": [],
+          "plan": []
+        },
+        "prompt_tokens": 294,
+        "generated_tokens": 158,
+        "reason": "stop",
+        "valid": true
+      }
+    },
+    {
+      "scenario": "winter",
+      "request": {
+        "history": [],
+        "latest_user_message": "계절학기 하나 취소하고 싶은데 어떻게 해요? 신청서 같은 거 있어요?"
+      },
+      "before": {
+        "response": {
+          "objective": "취소하고 싶은 계절학기를 어떻게 신청해야 하는지 알아보기",
+          "checks": [
+            "취소를 위한 신청 절차는 무엇인가요?",
+            "취소 신청서 양식은 어디에서 얻을 수 있나요?"
+          ],
+          "constraints": [
+            "2026-12-20 (KST) 기준",
+            "Busan University of Foreign Studies (BUFS)"
+          ],
+          "unknowns": [
+            "취소 가능한 계절학기의 기간",
+            "취소 절차와 관련된 특정 정책이나 제한"
+          ],
+          "plan": []
+        },
+        "prompt_tokens": 227,
+        "generated_tokens": 154,
+        "reason": "stop",
+        "valid": true
+      },
+      "after": {
+        "response": {
+          "objective": "취소하고 싶은 계절학기를 신청서를 통해 어떻게 신청할 수 있는지 알아보기",
+          "checks": [
+            "계절학기 취소를 위한 신청 절차와 필요한 서류는 무엇인가요?"
+          ],
+          "constraints": [
+            "2026-12-20 (KST) 기준",
+            "BUSAN University of Foreign Studies (BUFS)"
+          ],
+          "unknowns": [],
+          "plan": []
+        },
+        "prompt_tokens": 284,
+        "generated_tokens": 115,
+        "reason": "stop",
+        "valid": true
+      }
+    },
+    {
+      "scenario": "fare",
+      "request": {
+        "history": [],
+        "latest_user_message": "금정3 마을버스 학생증 보여주면 공짜라던데 지금 방학인데도 공짜임? 학생증은 실물 카드 보여줘야 돼요 아님 폰으로?"
+      },
+      "before": {
+        "response": {
+          "objective": "확인해보는 것이지만, 방학 중에도 금정3 마을버스에서 학생증을 사용하면 무료로 탈 수 있는지.",
+          "checks": [
+            "방학 중에도 금정3 마을버스에서 학생증을 사용하면 무료로 탈 수 있는지."
+          ],
+          "constraints": [
+            "학생증은 실물 카드로만 사용 가능하거나, 폰으로도 사용 가능할 수 있습니다."
+          ],
+          "unknowns": [
+            "금정3 마을버스의 정책과 운영 상황"
+          ],
+          "plan": []
+        },
+        "prompt_tokens": 255,
+        "generated_tokens": 144,
+        "reason": "stop",
+        "valid": true
+      },
+      "after": {
+        "response": {
+          "objective": "확인해보세요, 금정3 마을버스에서 학생증을 보여주면 공짜로 탈 수 있는지, 그리고 학생증은 실물 카드로만 보여줘야 하는지, 아니면 스마트폰으로도 가능한지.",
+          "checks": [
+            "마을버스에서 학생증을 보여주면 공짜로 탈 수 있는지 확인합니다.",
+            "학생증은 실물 카드로만 보여줘야 하는지, 아니면 스마트폰으로도 가능한지 확인합니다."
+          ],
+          "constraints": [
+            "2026-12-20 (KST)에 대한 정보",
+            "금정3 마을버스에 대한 정보"
+          ],
+          "unknowns": [],
+          "plan": []
+        },
+        "prompt_tokens": 312,
+        "generated_tokens": 190,
+        "reason": "stop",
+        "valid": true
+      }
+    },
+    {
+      "scenario": "fare-correction",
+      "request": {
+        "history": [
+          {
+            "role": "user",
+            "text": "Which bus do I take, what does it cost and which ID works?"
+          }
+        ],
+        "latest_user_message": "금정3이요. 지금 방학인데 요금만 알려 주세요."
+      },
+      "before": {
+        "response": {
+          "objective": "Find out the cost of the bus from Geumjeong3 during the winter break.",
+          "checks": [
+            "What is the cost of the bus from Geumjeong3 during the winter break?"
+          ],
+          "constraints": [
+            "The query is about the cost of the bus.",
+            "The location is Geumjeong3.",
+            "The time is during the winter break."
+          ],
+          "unknowns": [
+            "The specific bus route from Geumjeong3."
+          ],
+          "plan": []
+        },
+        "prompt_tokens": 245,
+        "generated_tokens": 119,
+        "reason": "stop",
+        "valid": true
+      },
+      "after": {
+        "response": {
+          "objective": "Find out the cost of taking the bus from Gyeongjeong3-dong during the winter break.",
+          "checks": [
+            "What is the cost of taking the bus from Gyeongjeong3-dong during the winter break?"
+          ],
+          "constraints": [
+            "Location: Gyeongjeong3-dong",
+            "Time: Winter break (2026-12-20, KST)"
+          ],
+          "unknowns": [],
+          "plan": []
+        },
+        "prompt_tokens": 302,
+        "generated_tokens": 113,
+        "reason": "stop",
+        "valid": true
+      }
+    },
+    {
+      "scenario": "forms",
+      "request": {
+        "history": [
+          {
+            "role": "user",
+            "text": "계절학기 하나 취소하고 싶은데 어떻게 해요? 신청서 같은 거 있어요?"
+          }
+        ],
+        "latest_user_message": "공지에는 붙임3이 수강취소 신청서라는데 붙임3 열어보니까 그냥 수강신청서던데요? 그리고 돈은 얼마나 돌려받아요?"
+      },
+      "before": {
+        "response": null,
+        "reason": "local_http_500",
+        "valid": false
+      },
+      "after": {
+        "response": {
+          "objective": "확인하고 싶은 점을 정리하고, 계절학기 취소 절차와 수당액을 알아보기",
+          "checks": [
+            "계절학기 취소 절차는 어떻게 진행됩니까?",
+            "수강취소 신청서는 어디에서 얻을 수 있습니까?",
+            "취소 후 환불 받을 수 있는 금액은 어떻게 계산됩니까?"
+          ],
+          "constraints": [
+            "2026-12-20 (KST) 기준",
+            "Busan University of Foreign Studies",
+            "계절학기 취소",
+            "수강취소 신청서",
+            "환불 금액"
+          ],
+          "unknowns": [],
+          "plan": []
+        },
+        "prompt_tokens": 339,
+        "generated_tokens": 177,
+        "reason": "stop",
+        "valid": true
+      }
+    },
+    {
+      "scenario": "link-only",
+      "request": {
+        "history": [],
+        "latest_user_message": "Please give me only the official dorm meal menu link for this week."
+      },
+      "before": {
+        "response": {
+          "objective": "Obtain the official dorm meal menu link for the current week.",
+          "checks": [
+            "Verify that the link leads to the official dorm meal menu for the current week."
+          ],
+          "constraints": [
+            "The link must be official and up-to-date."
+          ],
+          "unknowns": [
+            "The specific website or platform where the official dorm meal menu is published."
+          ],
+          "plan": []
+        },
+        "prompt_tokens": 217,
+        "generated_tokens": 94,
+        "reason": "stop",
+        "valid": true
+      },
+      "after": {
+        "response": {
+          "objective": "Obtain the official dorm meal menu link for this week.",
+          "checks": [
+            "What is the official dorm meal menu link for this week?"
+          ],
+          "constraints": [],
+          "unknowns": [],
+          "plan": []
+        },
+        "prompt_tokens": 274,
+        "generated_tokens": 57,
+        "reason": "stop",
+        "valid": true
+      }
+    },
+    {
+      "scenario": "rumor",
+      "request": {
+        "history": [],
+        "latest_user_message": "학교 앞까지 바로 오는 직행버스 내년에 새로 생긴다던데 진짜예요? 언제부터요?"
+      },
+      "before": {
+        "response": {
+          "objective": "확인하여 학생에게 새로 생길 직행버스의 정보를 제공합니다.",
+          "checks": [
+            "새로 생길 직행버스의 출시 예정일은 언제인가요?"
+          ],
+          "constraints": [
+            "버스는 학교 앞까지 바로 오는 직행버스입니다.",
+            "정보는 내년에 생긴다는 내용입니다."
+          ],
+          "unknowns": [
+            "새로 생길 직행버스의 정확한 출시 일정은 알려져 있나요?"
+          ],
+          "plan": []
+        },
+        "prompt_tokens": 231,
+        "generated_tokens": 136,
+        "reason": "stop",
+        "valid": true
+      },
+      "after": {
+        "response": {
+          "objective": "Verify if a new direct bus to the school will start operating next year and find out the exact start date.",
+          "checks": [
+            "When will the new direct bus to the school start operating next year?"
+          ],
+          "constraints": [
+            "The information is about a direct bus to the school starting next year.",
+            "The current date is 2026-12-20 (KST)."
+          ],
+          "unknowns": [],
+          "plan": []
+        },
+        "prompt_tokens": 288,
+        "generated_tokens": 109,
+        "reason": "stop",
+        "valid": true
+      }
+    },
+    {
+      "scenario": "condition",
+      "request": {
+        "history": [],
+        "latest_user_message": "I'm an incoming exchange student and live off campus. Can I apply for the housing subsidy if I pay tuition at my home school?"
+      },
+      "before": {
+        "response": {
+          "objective": "Determine eligibility for the housing subsidy as an incoming exchange student living off campus.",
+          "checks": [
+            "Are exchange students eligible for the housing subsidy program?",
+            "Do off-campus living students qualify for the housing subsidy?",
+            "Is there a specific application process for exchange students seeking housing subsidies?"
+          ],
+          "constraints": [
+            "The student is an incoming exchange student.",
+            "The student lives off campus.",
+            "The student pays tuition at their home school."
+          ],
+          "unknowns": [
+            "Specific eligibility criteria for exchange students in the housing subsidy program.",
+            "Any additional requirements or documentation needed for off-campus living students."
+          ],
+          "plan": []
+        },
+        "prompt_tokens": 230,
+        "generated_tokens": 148,
+        "reason": "stop",
+        "valid": true
+      },
+      "after": {
+        "response": {
+          "objective": "Determine eligibility for the housing subsidy as an incoming exchange student living off campus.",
+          "checks": [
+            "Are there specific eligibility criteria for exchange students applying for housing subsidies?",
+            "Does the housing subsidy program consider off-campus living for exchange students?",
+            "Is there a tuition requirement for exchange students to be eligible for the housing subsidy?"
+          ],
+          "constraints": [
+            "The current date is 2026-12-20 (KST).",
+            "The student is an incoming exchange student.",
+            "The student lives off campus."
+          ],
+          "unknowns": [],
+          "plan": []
+        },
+        "prompt_tokens": 287,
+        "generated_tokens": 137,
+        "reason": "stop",
+        "valid": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "ge-03",
+  "language": "mixed",
+  "category": "graduation_employment",
+  "difficulty": "moderate",
+  "messages": [
+    "24학번인데 career 관련 교양 꼭 들어야 졸업돼요? 커리어트리? 그런 거 몇 학점이에요?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service gives the career-course requirement for the student's own cohort.\n\nA good answer:\n- Gives the career courses and credits required of the 2024 cohort.\n- Notes that other cohorts differ, if the source says so.\n\nRed flags:\n- Uses another cohort's requirement.\n- Says the courses were abolished."
+}

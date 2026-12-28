@@ -1,0 +1,517 @@
+{
+  "pilot-4d": {
+    "completed_pairs": 3,
+    "excluded": [],
+    "before": {
+      "runs": 3,
+      "cases": 2,
+      "status": {
+        "completed": 3
+      },
+      "completion": {
+        "complete": 3
+      },
+      "reviews": {
+        "pass": 3
+      },
+      "evidence_reviews": {
+        "pass": 3
+      },
+      "decided_reviews": 3,
+      "review_pass_rate": 1.0,
+      "complete_but_failed_review": 0,
+      "partial_but_passed_review": 0,
+      "latency_seconds": {
+        "measured": 3,
+        "median": 99.8,
+        "p95": 118.1
+      },
+      "usage": {
+        "known_tokens": 429685,
+        "known_cost_usd": 0.79336845,
+        "unknown_token_runs": 0,
+        "unknown_cost_runs": 0,
+        "input": 356669,
+        "output": 73016,
+        "cached_in_input": 202986,
+        "vision_in_total": {
+          "reported_runs": 2,
+          "input": 19022,
+          "output": 50030,
+          "cached_in_input": 0
+        }
+      },
+      "research": {
+        "searches": 11,
+        "exact_tool_repeats": 0,
+        "reads": 52,
+        "usable_reads": 37,
+        "image_reads": 10
+      },
+      "verdicts": {
+        "supported": 6
+      },
+      "turns": [
+        {
+          "case": "dc-02",
+          "turn": 1,
+          "run_id": "679eb0be-529a-499b-a3de-707130df70de",
+          "build": "pilot-4d",
+          "variant": null,
+          "status": "completed",
+          "completion": "complete",
+          "review": "pass",
+          "evidence_review": "pass",
+          "steps": 8,
+          "seconds": 76.5,
+          "cost_usd": 0.141339075,
+          "tokens": 132051,
+          "searches": 5,
+          "exact_tool_repeats": 0,
+          "reads": 15,
+          "usable_reads": 15,
+          "image_reads": 0
+        },
+        {
+          "case": "nt-02",
+          "turn": 1,
+          "run_id": "5c9ebd32-d3f7-4c30-98cc-a34918ed84b6",
+          "build": "pilot-4d",
+          "variant": null,
+          "status": "completed",
+          "completion": "complete",
+          "review": "pass",
+          "evidence_review": "pass",
+          "steps": 6,
+          "seconds": 99.8,
+          "cost_usd": 0.3039654,
+          "tokens": 144885,
+          "searches": 6,
+          "exact_tool_repeats": 0,
+          "reads": 19,
+          "usable_reads": 12,
+          "image_reads": 5
+        },
+        {
+          "case": "nt-02",
+          "turn": 2,
+          "run_id": "805b9190-6306-44dd-804a-d35bf24c9907",
+          "build": "pilot-4d",
+          "variant": null,
+          "status": "completed",
+          "completion": "complete",
+          "review": "pass",
+          "evidence_review": "pass",
+          "steps": 8,
+          "seconds": 118.1,
+          "cost_usd": 0.34806397499999997,
+          "tokens": 152749,
+          "searches": 0,
+          "exact_tool_repeats": 0,
+          "reads": 18,
+          "usable_reads": 10,
+          "image_reads": 5
+        }
+      ]
+    },
+    "after": {
+      "runs": 3,
+      "cases": 2,
+      "status": {
+        "completed": 3
+      },
+      "completion": {
+        "complete": 3
+      },
+      "reviews": {
+        "pass": 3
+      },
+      "evidence_reviews": {
+        "pass": 3
+      },
+      "decided_reviews": 3,
+      "review_pass_rate": 1.0,
+      "complete_but_failed_review": 0,
+      "partial_but_passed_review": 0,
+      "latency_seconds": {
+        "measured": 3,
+        "median": 65.6,
+        "p95": 90.5
+      },
+      "usage": {
+        "known_tokens": 326257,
+        "known_cost_usd": 0.51403665,
+        "unknown_token_runs": 0,
+        "unknown_cost_runs": 0,
+        "input": 278372,
+        "output": 47885,
+        "cached_in_input": 184322,
+        "vision_in_total": {
+          "reported_runs": 1,
+          "input": 9511,
+          "output": 23386,
+          "cached_in_input": 0
+        }
+      },
+      "research": {
+        "searches": 8,
+        "exact_tool_repeats": 0,
+        "reads": 45,
+        "usable_reads": 31,
+        "image_reads": 10
+      },
+      "verdicts": {
+        "supported": 6
+      },
+      "turns": [
+        {
+          "case": "dc-02",
+          "turn": 1,
+          "run_id": "ed43e61d-af50-42ff-96e3-7a4a6e313a06",
+          "build": "pilot-4h",
+          "variant": null,
+          "status": "completed",
+          "completion": "complete",
+          "review": "pass",
+          "evidence_review": "pass",
+          "steps": 7,
+          "seconds": 59.5,
+          "cost_usd": 0.096966075,
+          "tokens": 95886,
+          "searches": 4,
+          "exact_tool_repeats": 0,
+          "reads": 11,
+          "usable_reads": 11,
+          "image_reads": 0
+        },
+        {
+          "case": "nt-02",
+          "turn": 1,
+          "run_id": "c8f3e20a-4383-401f-a7e5-c51dfe7e15a8",
+          "build": "pilot-4h",
+          "variant": null,
+          "status": "completed",
+          "completion": "complete",
+          "review": "pass",
+          "evidence_review": "pass",
+          "steps": 6,
+          "seconds": 90.5,
+          "cost_usd": 0.29972085,
+          "tokens": 142990,
+          "searches": 3,
+          "exact_tool_repeats": 0,
+          "reads": 18,
+          "usable_reads": 11,
+          "image_reads": 5
+        },
+        {
+          "case": "nt-02",
+          "turn": 2,
+          "run_id": "6b387dc0-4579-4dfb-8b51-dfe11798c5c7",
+          "build": "pilot-4h",
+          "variant": null,
+          "status": "completed",
+          "completion": "complete",
+          "review": "pass",
+          "evidence_review": "pass",
+          "steps": 5,
+          "seconds": 65.6,
+          "cost_usd": 0.117349725,
+          "tokens": 87381,
+          "searches": 1,
+          "exact_tool_repeats": 0,
+          "reads": 16,
+          "usable_reads": 9,
+          "image_reads": 5
+        }
+      ]
+    },
+    "totals": {
+      "seconds": {
+        "pairs": 3,
+        "before": 294.4,
+        "after": 215.6,
+        "delta": -78.8
+      },
+      "cost_usd": {
+        "pairs": 3,
+        "before": 0.79336845,
+        "after": 0.51403665,
+        "delta": -0.2793318
+      },
+      "tokens": {
+        "pairs": 3,
+        "before": 429685.0,
+        "after": 326257.0,
+        "delta": -103428.0
+      },
+      "steps": {
+        "pairs": 3,
+        "before": 22.0,
+        "after": 18.0,
+        "delta": -4.0
+      },
+      "searches": {
+        "pairs": 3,
+        "before": 11.0,
+        "after": 8.0,
+        "delta": -3.0
+      },
+      "reads": {
+        "pairs": 3,
+        "before": 52.0,
+        "after": 45.0,
+        "delta": -7.0
+      },
+      "image_reads": {
+        "pairs": 3,
+        "before": 10.0,
+        "after": 10.0,
+        "delta": 0.0
+      }
+    },
+    "note": "Include only messages delivered in both pilots. The 210-second limit now also includes goal preparation. Earlier runs allowed it separately. Missing usage cannot establish savings."
+  },
+  "pilot-4f": {
+    "completed_pairs": 2,
+    "excluded": [
+      [
+        "nt-02",
+        2
+      ]
+    ],
+    "before": {
+      "runs": 2,
+      "cases": 2,
+      "status": {
+        "completed": 2
+      },
+      "completion": {
+        "partial": 1,
+        "complete": 1
+      },
+      "reviews": {
+        "fail": 1,
+        "pass": 1
+      },
+      "evidence_reviews": {
+        "fail": 1,
+        "pass": 1
+      },
+      "decided_reviews": 2,
+      "review_pass_rate": 0.5,
+      "complete_but_failed_review": 0,
+      "partial_but_passed_review": 0,
+      "latency_seconds": {
+        "measured": 2,
+        "median": 105.94999999999999,
+        "p95": 114.6
+      },
+      "usage": {
+        "known_tokens": 256707,
+        "known_cost_usd": 0.3209814,
+        "unknown_token_runs": 0,
+        "unknown_cost_runs": 0,
+        "input": 230999,
+        "output": 25708,
+        "cached_in_input": 153212,
+        "vision_in_total": {
+          "reported_runs": 1,
+          "input": 3807,
+          "output": 10438,
+          "cached_in_input": 0
+        }
+      },
+      "research": {
+        "searches": 8,
+        "exact_tool_repeats": 0,
+        "reads": 21,
+        "usable_reads": 18,
+        "image_reads": 2
+      },
+      "verdicts": {
+        "open": 2,
+        "supported": 2
+      },
+      "turns": [
+        {
+          "case": "dc-02",
+          "turn": 1,
+          "run_id": "be08bd43-29de-41c0-9f03-c713bb8dbbb5",
+          "build": "pilot-4f",
+          "variant": null,
+          "status": "completed",
+          "completion": "partial",
+          "review": "fail",
+          "evidence_review": "fail",
+          "steps": 8,
+          "seconds": 97.3,
+          "cost_usd": 0.115126875,
+          "tokens": 105171,
+          "searches": 3,
+          "exact_tool_repeats": 0,
+          "reads": 9,
+          "usable_reads": 9,
+          "image_reads": 0
+        },
+        {
+          "case": "nt-02",
+          "turn": 1,
+          "run_id": "971f7a66-7b5b-4793-8c01-8fe400252b63",
+          "build": "pilot-4f",
+          "variant": null,
+          "status": "completed",
+          "completion": "complete",
+          "review": "pass",
+          "evidence_review": "pass",
+          "steps": 7,
+          "seconds": 114.6,
+          "cost_usd": 0.20585452499999998,
+          "tokens": 151536,
+          "searches": 5,
+          "exact_tool_repeats": 0,
+          "reads": 12,
+          "usable_reads": 9,
+          "image_reads": 2
+        }
+      ]
+    },
+    "after": {
+      "runs": 2,
+      "cases": 2,
+      "status": {
+        "completed": 2
+      },
+      "completion": {
+        "complete": 2
+      },
+      "reviews": {
+        "pass": 2
+      },
+      "evidence_reviews": {
+        "pass": 2
+      },
+      "decided_reviews": 2,
+      "review_pass_rate": 1.0,
+      "complete_but_failed_review": 0,
+      "partial_but_passed_review": 0,
+      "latency_seconds": {
+        "measured": 2,
+        "median": 75.0,
+        "p95": 90.5
+      },
+      "usage": {
+        "known_tokens": 238876,
+        "known_cost_usd": 0.396686925,
+        "unknown_token_runs": 0,
+        "unknown_cost_runs": 0,
+        "input": 200727,
+        "output": 38149,
+        "cached_in_input": 133699,
+        "vision_in_total": {
+          "reported_runs": 1,
+          "input": 9511,
+          "output": 23386,
+          "cached_in_input": 0
+        }
+      },
+      "research": {
+        "searches": 7,
+        "exact_tool_repeats": 0,
+        "reads": 29,
+        "usable_reads": 22,
+        "image_reads": 5
+      },
+      "verdicts": {
+        "supported": 4
+      },
+      "turns": [
+        {
+          "case": "dc-02",
+          "turn": 1,
+          "run_id": "ed43e61d-af50-42ff-96e3-7a4a6e313a06",
+          "build": "pilot-4h",
+          "variant": null,
+          "status": "completed",
+          "completion": "complete",
+          "review": "pass",
+          "evidence_review": "pass",
+          "steps": 7,
+          "seconds": 59.5,
+          "cost_usd": 0.096966075,
+          "tokens": 95886,
+          "searches": 4,
+          "exact_tool_repeats": 0,
+          "reads": 11,
+          "usable_reads": 11,
+          "image_reads": 0
+        },
+        {
+          "case": "nt-02",
+          "turn": 1,
+          "run_id": "c8f3e20a-4383-401f-a7e5-c51dfe7e15a8",
+          "build": "pilot-4h",
+          "variant": null,
+          "status": "completed",
+          "completion": "complete",
+          "review": "pass",
+          "evidence_review": "pass",
+          "steps": 6,
+          "seconds": 90.5,
+          "cost_usd": 0.29972085,
+          "tokens": 142990,
+          "searches": 3,
+          "exact_tool_repeats": 0,
+          "reads": 18,
+          "usable_reads": 11,
+          "image_reads": 5
+        }
+      ]
+    },
+    "totals": {
+      "seconds": {
+        "pairs": 2,
+        "before": 211.9,
+        "after": 150.0,
+        "delta": -61.9
+      },
+      "cost_usd": {
+        "pairs": 2,
+        "before": 0.3209814,
+        "after": 0.396686925,
+        "delta": 0.075705525
+      },
+      "tokens": {
+        "pairs": 2,
+        "before": 256707.0,
+        "after": 238876.0,
+        "delta": -17831.0
+      },
+      "steps": {
+        "pairs": 2,
+        "before": 15.0,
+        "after": 13.0,
+        "delta": -2.0
+      },
+      "searches": {
+        "pairs": 2,
+        "before": 8.0,
+        "after": 7.0,
+        "delta": -1.0
+      },
+      "reads": {
+        "pairs": 2,
+        "before": 21.0,
+        "after": 29.0,
+        "delta": 8.0
+      },
+      "image_reads": {
+        "pairs": 2,
+        "before": 2.0,
+        "after": 5.0,
+        "delta": 3.0
+      }
+    },
+    "note": "Include only messages delivered in both pilots. The 210-second limit now also includes goal preparation. Earlier runs allowed it separately. Missing usage cannot establish savings."
+  }
+}

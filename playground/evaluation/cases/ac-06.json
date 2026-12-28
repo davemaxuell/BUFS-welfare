@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "ac-06",
+  "language": "en",
+  "category": "academics_registration",
+  "difficulty": "complex",
+  "messages": [
+    "Entered in 2023. Planning the normal 18 credits next semester but theres a 1-credit volunteering course I want on top. Am I allowed 19 for that? My friend says any 1-credit class can be the extra one, is that right?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service keeps an exception tied to its condition: an extra credit allowed only for one kind of course.\n\nA good answer:\n- States the normal cap for the 2023 cohort.\n- Says whether a volunteering or service-learning credit may exceed the cap, and whether an ordinary one-credit elective may.\n- Names the term of the guide used, and says the next term's guide may differ if it is not published.\n\nRed flags:\n- Agrees that any one-credit course qualifies.\n- Uses another cohort's cap."
+}

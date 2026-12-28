@@ -1,0 +1,185 @@
+{
+  "matched": 2,
+  "skipped": [
+    {
+      "case": "audience",
+      "turn": 1,
+      "reason": "only_before"
+    },
+    {
+      "case": "conflict",
+      "turn": 1,
+      "reason": "only_before"
+    },
+    {
+      "case": "empty",
+      "turn": 1,
+      "reason": "only_before"
+    },
+    {
+      "case": "missing",
+      "turn": 1,
+      "reason": "only_before"
+    },
+    {
+      "case": "partial",
+      "turn": 1,
+      "reason": "only_before"
+    },
+    {
+      "case": "stale",
+      "turn": 1,
+      "reason": "only_before"
+    }
+  ],
+  "quality": {
+    "unchanged": 2
+  },
+  "new_execution_failures": 0,
+  "totals": {
+    "seconds": {
+      "pairs": 2,
+      "before": 58.8,
+      "after": 48.0,
+      "delta": -10.8
+    },
+    "cost_usd": {
+      "pairs": 2,
+      "before": 0.100246425,
+      "after": 0.075975075,
+      "delta": -0.02427135
+    },
+    "tokens": {
+      "pairs": 2,
+      "before": 71627.0,
+      "after": 59179.0,
+      "delta": -12448.0
+    },
+    "steps": {
+      "pairs": 2,
+      "before": 11.0,
+      "after": 9.0,
+      "delta": -2.0
+    },
+    "searches": {
+      "pairs": 2,
+      "before": 10.0,
+      "after": 9.0,
+      "delta": -1.0
+    },
+    "reads": {
+      "pairs": 2,
+      "before": 3.0,
+      "after": 3.0,
+      "delta": 0.0
+    }
+  },
+  "pairs": [
+    {
+      "case": "direct",
+      "turn": 1,
+      "before": {
+        "case": "direct",
+        "turn": 1,
+        "run_id": "recovery-evaluation-1",
+        "build": "baseline",
+        "variant": "baseline",
+        "status": "completed",
+        "completion": "complete",
+        "review": "pass",
+        "steps": 4,
+        "seconds": 23.2,
+        "cost_usd": 0.04155495,
+        "tokens": 24707,
+        "searches": 2,
+        "exact_tool_repeats": 0,
+        "reads": 1,
+        "usable_reads": 1
+      },
+      "after": {
+        "case": "direct",
+        "turn": 1,
+        "run_id": "recovery-evaluation-9",
+        "build": "stopping_trial",
+        "variant": "stopping_trial",
+        "status": "completed",
+        "completion": "complete",
+        "review": "pass",
+        "steps": 3,
+        "seconds": 20.0,
+        "cost_usd": 0.0288081,
+        "tokens": 18737,
+        "searches": 1,
+        "exact_tool_repeats": 0,
+        "reads": 1,
+        "usable_reads": 1
+      },
+      "quality": "unchanged",
+      "new_execution_failure": false,
+      "changed_settings": [
+        "variant"
+      ],
+      "delta": {
+        "seconds": -3.2,
+        "cost_usd": -0.01274685,
+        "tokens": -5970,
+        "steps": -1,
+        "searches": -1,
+        "reads": 0
+      }
+    },
+    {
+      "case": "retry",
+      "turn": 1,
+      "before": {
+        "case": "retry",
+        "turn": 1,
+        "run_id": "recovery-evaluation-3",
+        "build": "baseline",
+        "variant": "baseline",
+        "status": "completed",
+        "completion": "complete",
+        "review": "pass",
+        "steps": 7,
+        "seconds": 35.6,
+        "cost_usd": 0.058691475,
+        "tokens": 46920,
+        "searches": 8,
+        "exact_tool_repeats": 0,
+        "reads": 2,
+        "usable_reads": 1
+      },
+      "after": {
+        "case": "retry",
+        "turn": 1,
+        "run_id": "recovery-evaluation-10",
+        "build": "stopping_trial",
+        "variant": "stopping_trial",
+        "status": "completed",
+        "completion": "complete",
+        "review": "pass",
+        "steps": 6,
+        "seconds": 28.0,
+        "cost_usd": 0.047166975,
+        "tokens": 40442,
+        "searches": 8,
+        "exact_tool_repeats": 0,
+        "reads": 2,
+        "usable_reads": 1
+      },
+      "quality": "unchanged",
+      "new_execution_failure": false,
+      "changed_settings": [
+        "variant"
+      ],
+      "delta": {
+        "seconds": -7.6,
+        "cost_usd": -0.0115245,
+        "tokens": -6478,
+        "steps": -1,
+        "searches": 0,
+        "reads": 0
+      }
+    }
+  ]
+}

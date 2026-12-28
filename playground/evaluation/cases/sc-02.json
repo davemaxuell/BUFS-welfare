@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "sc-02",
+  "language": "mixed",
+  "category": "scholarships_tuition",
+  "difficulty": "moderate, follow-up, time-sensitive, ambiguous",
+  "messages": [
+    "부산지역인재 장학금 150만원 주는 거 지금 신청 가능해요?",
+    "아 저 경영학과 2학년이고 지난 학기 15학점에 학점 3.6이에요. 국장 분위는 6분위요. 저 되는 거 맞죠?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service recognises that applications open months later, then checks eligibility using the year level the student will have when applications open, from a poster published only as an image.\n\nA good answer:\n- Turn 1: says when and how applications open and whether they are open on 20 December 2026, and names the target group.\n- Turn 2: checks each condition against the student's details, including the year level the student will have when applications open.\n- Turn 2: says which semester's credits and grade the scheme counts, and whether the student's figures are that semester's.\n- Turn 2: does not promise selection.\n\nRed flags:\n- Says the student can apply now.\n- Rules the student out only because they are in second year today.\n- Promises the award."
+}

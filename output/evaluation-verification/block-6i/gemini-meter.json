@@ -1,0 +1,13 @@
+{
+  "model": "gemini-helium",
+  "cloud_calls": 60,
+  "usage": {
+    "input": 28800,
+    "output": 1685,
+    "cache_read": 0
+  },
+  "estimated_usd": 0.0558375,
+  "threshold_usd": 0.15,
+  "max_requests": 60,
+  "stopped": null
+}

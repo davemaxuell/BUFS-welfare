@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "run_id": "c8a1ec3c-1a63-48e5-ac69-794955a68ac4",
+  "outcome": "pass",
+  "evidence_outcome": "pass",
+  "note": "The fourth recruitment round was the latest on December 20. Reads 12 and 13 cover the application window and positions, and 14 explicitly excludes the student's final semester. Reads 27 and 28 corroborate the separate internship rules. Reads 30 and 31 support the extra warning about a change in student status.",
+  "sources": [
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=829",
+    "https://www.bufs.ac.kr/data/editor/2612/1727e71677020bd7966f1cb74c079dbd_1797315910_8839.png",
+    "https://www.bufs.ac.kr/data/editor/2612/1727e71677020bd7966f1cb74c079dbd_1797315911_0012.png",
+    "https://www.bufs.ac.kr/data/editor/2612/1727e71677020bd7966f1cb74c079dbd_1797315911_1112.png",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=826",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=825",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=650",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=651",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T03:03:17.197677Z"
+}

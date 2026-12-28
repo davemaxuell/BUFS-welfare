@@ -1,0 +1,62 @@
+{
+  "mode": "Offline. No live model quality measurement.",
+  "paid_requests": 0,
+  "locker": {
+    "method": "Reconstructed collapsed state on the saved residence guide HTML. Selected the parcel label explicitly.",
+    "source": "https://dorm.bufs.ac.kr/20/2040.do",
+    "panels": 11,
+    "browser_clicks": 0,
+    "fee_in_parent_preview": false,
+    "fields_read": {
+      "location": true,
+      "phone_code": true,
+      "free_period": true,
+      "rate": true,
+      "cap": true
+    },
+    "parent_read_id": 1,
+    "panel_read_id": 2,
+    "scripted_citation_ids": [
+      [
+        2
+      ],
+      [
+        2
+      ]
+    ]
+  },
+  "followup": {
+    "simulated_goal_failures": [
+      "timeout"
+    ],
+    "goal_attempts_on_followup": 2,
+    "same_history": true,
+    "scripted_vision_calls": [
+      5,
+      0,
+      1
+    ]
+  },
+  "replay": {
+    "matching_saved_summaries": {
+      "pilot-4d": 6,
+      "pilot-4f": 6
+    },
+    "unconfirmed_route_checks": [
+      "open",
+      "open"
+    ]
+  },
+  "tests": {
+    "total": 590,
+    "passed_first_run": 588,
+    "rerun_count": 68,
+    "rerun_passed": 68,
+    "passed_after_rerun": 590,
+    "initial_issues": [
+      "research_inspector.test_research_inspector.test_chrome_walks_a_live_chat_and_a_saved_suite",
+      "test_answer_view.test_answer_view_node_tests"
+    ],
+    "note": "The Windows Chrome fixture now waits for a readable port file. The rendering performance limit was unchanged."
+  }
+}

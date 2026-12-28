@@ -1,0 +1,899 @@
+{
+  "date_kst": "2026-12-20",
+  "model": "gemini-helium",
+  "scope_check": false,
+  "model_judge": false,
+  "focused": false,
+  "tokens": {
+    "input": 353842,
+    "cache_read": 152939,
+    "output": 91915
+  },
+  "estimated_usd": 1.002187425,
+  "runs": [
+    {
+      "case": "work",
+      "started_kst": "2026-12-20T00:08:46+09:00",
+      "question": "이번 겨울방학 집중근로 희망근로지 어디서 신청해? 학교 공지랑 신청 매뉴얼 파일도 찾아줘.",
+      "version": "before",
+      "step_limit": 5,
+      "browser_timeout_seconds": 110,
+      "reported_steps": 6,
+      "elapsed_seconds": 78.5,
+      "agent_success": false,
+      "status": "completed",
+      "tokens": {
+        "input": 62413,
+        "cache_read": 30156,
+        "output": 11035
+      },
+      "vision_tokens_included": {
+        "input": 1913,
+        "cache_read": 0,
+        "output": 3629
+      },
+      "estimated_usd": 0.1334097,
+      "checks": [
+        "2026학년도 동계방학 집중근로 희망근로지는 어디에서 신청하는가?",
+        "2026학년도 동계방학 집중근로 희망근로지 신청과 관련된 부산외국어대학교 공지사항은 무엇인가?",
+        "공지에 첨부되거나 안내된 희망근로지 신청 매뉴얼 파일은 무엇인가?"
+      ],
+      "checks_with_findings": [],
+      "summary": {
+        "calls": 3,
+        "exact_repeats": 0,
+        "outcomes": {
+          "useful": 3
+        },
+        "without_findings": [
+          1,
+          2,
+          3
+        ],
+        "open_leads": []
+      },
+      "requested_tools_by_turn": [
+        [
+          "search_public",
+          "search_public",
+          "search_public",
+          "bufs_sources"
+        ],
+        [
+          "record_search",
+          "record_search",
+          "record_search",
+          "python"
+        ],
+        [
+          "python"
+        ],
+        [
+          "read_image",
+          "python"
+        ],
+        [
+          "finish"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 2,
+          "query": "집중근로",
+          "source": "장학공지",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 10
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "query": "집중근로 희망근로지",
+          "source": "장학공지",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 9
+        },
+        {
+          "id": 3,
+          "check_id": 2,
+          "query": "동계 집중근로",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 10
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 2,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804",
+          "title": "2026학년도 동계방학 집중근로 희망근로지 신청 안내(근로기간 변경)",
+          "detail": "http · 1 sections · 1 images · 1 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2611/3b3af299a63c55b94b611a23296d8418_1793780902_77.png",
+          "title": "notice_image_804",
+          "detail": "image · 0 sections · 0 tables · 1 visuals"
+        },
+        {
+          "id": 3,
+          "check_id": 3,
+          "kind": "document",
+          "outcome": "failed",
+          "source_url": "https://www.bufs.ac.kr/bbs/download.php?bo_table=notice_sch&wr_id=804&no=0",
+          "title": "2026년 동계방학 집중근로 프로그램 희망근로지 신청 매뉴얼.pdf",
+          "detail": "unsupported"
+        },
+        {
+          "id": 4,
+          "check_id": 2,
+          "kind": "image",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2611/3b3af299a63c55b94b611a23296d8418_1793780902_77.png",
+          "title": "notice_image_804",
+          "detail": "9 blocks · 0 uncertain · 0 gaps"
+        },
+        {
+          "id": 5,
+          "check_id": 2,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=821",
+          "title": "2026학년도 2학기 동계방학 집중근로 선발자 안내",
+          "detail": "http · 1 sections · 1 images · 0 file links"
+        }
+      ],
+      "saved_citations": []
+    },
+    {
+      "case": "empty",
+      "started_kst": "2026-12-20T00:10:20+09:00",
+      "question": "학부생인데 이번 학기 기말 성적 확인이랑 정정 기간을 알려주는 최신 공지를 찾고 있어요. 공지 링크 하나만 부탁해요.",
+      "version": "before",
+      "step_limit": 5,
+      "browser_timeout_seconds": 110,
+      "reported_steps": 5,
+      "elapsed_seconds": 77.7,
+      "agent_success": false,
+      "status": "completed",
+      "tokens": {
+        "input": 59988,
+        "cache_read": 22490,
+        "output": 3724
+      },
+      "vision_tokens_included": {},
+      "estimated_usd": 0.08586375,
+      "checks": [
+        "부산외국어대학교 학부생 대상 2026학년도 2학기 기말 성적 확인 및 성적 정정 기간을 안내하는 최신 공지의 링크는 무엇인가?"
+      ],
+      "checks_with_findings": [],
+      "summary": {
+        "calls": 10,
+        "exact_repeats": 0,
+        "outcomes": {
+          "empty": 5,
+          "results": 5
+        },
+        "without_findings": [
+          1
+        ],
+        "open_leads": []
+      },
+      "requested_tools_by_turn": [
+        [
+          "search_public",
+          "search_public",
+          "search_public",
+          "search_public",
+          "bufs_sources"
+        ],
+        [
+          "search_public",
+          "search_public",
+          "search_public",
+          "search_public",
+          "python"
+        ],
+        [
+          "search_public",
+          "search_public",
+          "python"
+        ],
+        [
+          "python"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [
+        "성적 확인 정정",
+        "기말 성적 정정",
+        "2026학년도 2학기 성적",
+        "2026-2 성적"
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "query": "성적 확인 정정",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "empty",
+          "hit_count": 0
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "query": "기말 성적 정정",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "empty",
+          "hit_count": 0
+        },
+        {
+          "id": 3,
+          "check_id": 1,
+          "query": "2026학년도 2학기 성적",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "empty",
+          "hit_count": 0
+        },
+        {
+          "id": 4,
+          "check_id": 1,
+          "query": "2026-2 성적",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "empty",
+          "hit_count": 0
+        },
+        {
+          "id": 5,
+          "check_id": 1,
+          "query": "성적",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 10
+        },
+        {
+          "id": 6,
+          "check_id": 1,
+          "query": "성적",
+          "source": "일반공지",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 10
+        },
+        {
+          "id": 7,
+          "check_id": 1,
+          "query": "성적정정",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "empty",
+          "hit_count": 0
+        },
+        {
+          "id": 8,
+          "check_id": 1,
+          "query": "성적 열람",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 10
+        },
+        {
+          "id": 9,
+          "check_id": 1,
+          "query": "2026-2 기말",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 2
+        },
+        {
+          "id": 10,
+          "check_id": 1,
+          "query": "기말고사 성적",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 10
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca",
+          "title": "학사공지",
+          "detail": "http · 5 sections · 0 images · 0 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1170",
+          "title": "2026-2학기 기말고사 실시 및 성적 확인 등 종합 안내(성적 확인 ~12/23 수까지)",
+          "detail": "http · 1 sections · 4 images · 0 file links"
+        },
+        {
+          "id": 3,
+          "check_id": 1,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2611/8eba4e950b9eaff26326b1acbee49ab6_1795768033_973.png",
+          "title": "poster 1 of 4",
+          "detail": "image · 0 sections · 0 tables · 1 visuals"
+        },
+        {
+          "id": 4,
+          "check_id": 1,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2611/8eba4e950b9eaff26326b1acbee49ab6_1795768035_8349.png",
+          "title": "poster 2 of 4",
+          "detail": "image · 0 sections · 0 tables · 1 visuals"
+        },
+        {
+          "id": 5,
+          "check_id": 1,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2611/8eba4e950b9eaff26326b1acbee49ab6_1795768037_8666.png",
+          "title": "poster 3 of 4",
+          "detail": "image · 0 sections · 0 tables · 1 visuals"
+        },
+        {
+          "id": 6,
+          "check_id": 1,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2611/8eba4e950b9eaff26326b1acbee49ab6_1795768039_5531.png",
+          "title": "poster 4 of 4",
+          "detail": "image · 0 sections · 0 tables · 1 visuals"
+        }
+      ],
+      "saved_citations": []
+    },
+    {
+      "case": "work",
+      "started_kst": "2026-12-20T00:17:09+09:00",
+      "question": "이번 겨울방학 집중근로 희망근로지 어디서 신청해? 학교 공지랑 신청 매뉴얼 파일도 찾아줘.",
+      "version": "updated",
+      "step_limit": 5,
+      "browser_timeout_seconds": 110,
+      "reported_steps": 5,
+      "elapsed_seconds": 88.0,
+      "agent_success": false,
+      "status": "completed",
+      "tokens": {
+        "input": 73845,
+        "cache_read": 25036,
+        "output": 29793
+      },
+      "vision_tokens_included": {
+        "input": 8745,
+        "cache_read": 0,
+        "output": 24113
+      },
+      "estimated_usd": 0.2985387,
+      "checks": [
+        "2026학년도 동계방학 집중근로 희망근로지 신청은 어디서(어떤 사이트 및 경로로) 진행하는지 확인되었는가?",
+        "2026학년도 동계방학 집중근로 관련 부산외국어대학교 학교 공지 게시글과 주요 안내 내용을 찾았는가?",
+        "공지에 포함된 희망근로지 신청 매뉴얼 파일(파일명 및 접근 경로/링크)을 찾았는가?"
+      ],
+      "checks_with_findings": [],
+      "summary": {
+        "calls": 3,
+        "exact_repeats": 0,
+        "outcomes": {
+          "useful": 3
+        },
+        "without_findings": [
+          1,
+          2,
+          3
+        ],
+        "open_leads": []
+      },
+      "requested_tools_by_turn": [
+        [
+          "search_public",
+          "search_public",
+          "search_public",
+          "bufs_sources"
+        ],
+        [
+          "record_search",
+          "record_search",
+          "record_search",
+          "python"
+        ],
+        [
+          "python"
+        ],
+        [
+          "read_image",
+          "read_image",
+          "read_image",
+          "read_image",
+          "python"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 2,
+          "query": "희망근로지",
+          "source": "장학공지",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 9
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "query": "집중근로",
+          "source": "장학공지",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 10
+        },
+        {
+          "id": 3,
+          "check_id": 2,
+          "query": "동계 집중근로",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 10
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 2,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804",
+          "title": "2026학년도 동계방학 집중근로 희망근로지 신청 안내(근로기간 변경)",
+          "detail": "http · 1 sections · 2 images · 1 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=821",
+          "title": "2026학년도 2학기 동계방학 집중근로 선발자 안내",
+          "detail": "http · 1 sections · 2 images · 0 file links"
+        },
+        {
+          "id": 3,
+          "check_id": 2,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2611/3b3af299a63c55b94b611a23296d8418_1793780902_6639.png",
+          "title": "p804 image 0",
+          "detail": "image · 0 sections · 0 tables · 1 visuals"
+        },
+        {
+          "id": 4,
+          "check_id": 2,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2611/3b3af299a63c55b94b611a23296d8418_1793780902_77.png",
+          "title": "p804 image 1",
+          "detail": "image · 0 sections · 0 tables · 1 visuals"
+        },
+        {
+          "id": 5,
+          "check_id": 2,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2612/050391a988f45fdf3d6757f64a54edcb_1796776237_87.png",
+          "title": "p821 image 0",
+          "detail": "image · 0 sections · 0 tables · 1 visuals"
+        },
+        {
+          "id": 6,
+          "check_id": 2,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2612/050391a988f45fdf3d6757f64a54edcb_1796776237_9984.png",
+          "title": "p821 image 1",
+          "detail": "image · 0 sections · 0 tables · 1 visuals"
+        },
+        {
+          "id": 7,
+          "check_id": 3,
+          "kind": "document",
+          "outcome": "failed",
+          "source_url": "https://www.bufs.ac.kr/bbs/download.php?bo_table=notice_sch&wr_id=804&no=0",
+          "title": "2026년 동계방학 집중근로 프로그램 희망근로지 신청 매뉴얼.pdf",
+          "detail": "HTML instead of file"
+        },
+        {
+          "id": 8,
+          "check_id": 3,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/bbs/download.php?bo_table=notice_sch&wr_id=804&no=0",
+          "title": "2026년 동계방학 집중근로 프로그램 희망근로지 신청 매뉴얼.pdf",
+          "detail": "pdf · 3 sections · 0 tables · 3 visuals"
+        },
+        {
+          "id": 9,
+          "check_id": 2,
+          "kind": "image",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804",
+          "title": "p804 image 1",
+          "detail": "9 blocks · 0 uncertain · 0 gaps"
+        },
+        {
+          "id": 10,
+          "check_id": 2,
+          "kind": "image",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804",
+          "title": "p804 image 0",
+          "detail": "15 blocks · 0 uncertain · 0 gaps"
+        },
+        {
+          "id": 11,
+          "check_id": 2,
+          "kind": "image",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=821",
+          "title": "p821 image 0",
+          "detail": "19 blocks · 0 uncertain · 0 gaps"
+        },
+        {
+          "id": 12,
+          "check_id": 2,
+          "kind": "image",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=821",
+          "title": "p821 image 1",
+          "detail": "1 blocks · 0 uncertain · 0 gaps"
+        }
+      ],
+      "saved_citations": []
+    },
+    {
+      "case": "work",
+      "started_kst": "2026-12-20T00:19:25+09:00",
+      "question": "이번 겨울방학 집중근로 희망근로지 어디서 신청해? 학교 공지랑 신청 매뉴얼 파일도 찾아줘.",
+      "version": "updated",
+      "step_limit": 8,
+      "browser_timeout_seconds": 210,
+      "reported_steps": 8,
+      "elapsed_seconds": 135.8,
+      "agent_success": true,
+      "status": "completed",
+      "tokens": {
+        "input": 157596,
+        "cache_read": 75257,
+        "output": 47363
+      },
+      "vision_tokens_included": {
+        "input": 25474,
+        "cache_read": 0,
+        "output": 39501
+      },
+      "estimated_usd": 0.484375275,
+      "checks": [
+        "이번 겨울방학(2026학년도 동계방학) 집중근로 희망근로지는 어디에서 신청하는가?",
+        "이번 겨울방학 집중근로 희망근로지 신청과 관련된 부산외국어대학교 공지사항은 무엇인가?",
+        "해당 공지 또는 학교 안내에서 제공하는 신청 매뉴얼 파일은 무엇이며 어디서 내려받을 수 있는가?"
+      ],
+      "checks_with_findings": [
+        1,
+        2,
+        3
+      ],
+      "summary": {
+        "calls": 4,
+        "exact_repeats": 0,
+        "outcomes": {
+          "useful": 3,
+          "results": 1
+        },
+        "without_findings": [],
+        "open_leads": []
+      },
+      "requested_tools_by_turn": [
+        [
+          "search_public",
+          "search_public",
+          "search_public"
+        ],
+        [
+          "record_search",
+          "record_search",
+          "record_search",
+          "python"
+        ],
+        [
+          "python"
+        ],
+        [
+          "python",
+          "read_image",
+          "read_image",
+          "read_image",
+          "read_image"
+        ],
+        [
+          "read_image",
+          "read_image",
+          "read_image"
+        ],
+        [
+          "python"
+        ],
+        [
+          "record_research",
+          "search_public",
+          "python"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 2,
+          "query": "집중근로 희망근로지",
+          "source": "장학공지",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 9
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "query": "동계방학 집중근로",
+          "source": "장학공지",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 9
+        },
+        {
+          "id": 3,
+          "check_id": 2,
+          "query": "동계방학 집중근로",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 10
+        },
+        {
+          "id": 4,
+          "check_id": 3,
+          "query": "희망근로지 신청 매뉴얼",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 10
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 2,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804",
+          "title": "2026학년도 동계방학 집중근로 희망근로지 신청 안내(근로기간 변경)",
+          "detail": "http · 1 sections · 2 images · 1 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=821",
+          "title": "2026학년도 2학기 동계방학 집중근로 선발자 안내",
+          "detail": "http · 1 sections · 2 images · 0 file links"
+        },
+        {
+          "id": 3,
+          "check_id": 3,
+          "kind": "document",
+          "outcome": "failed",
+          "source_url": "https://www.bufs.ac.kr/bbs/download.php?bo_table=notice_sch&wr_id=804&no=0",
+          "title": "2026년 동계방학 집중근로 프로그램 희망근로지 신청 매뉴얼.pdf",
+          "detail": "HTML instead of file"
+        },
+        {
+          "id": 4,
+          "check_id": 3,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/bbs/download.php?bo_table=notice_sch&wr_id=804&no=0",
+          "title": "2026년 동계방학 집중근로 프로그램 희망근로지 신청 매뉴얼.pdf",
+          "detail": "pdf · 3 sections · 0 tables · 3 visuals"
+        },
+        {
+          "id": 5,
+          "check_id": 1,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2611/3b3af299a63c55b94b611a23296d8418_1793780902_6639.png",
+          "title": "p804_image_0",
+          "detail": "image · 0 sections · 0 tables · 1 visuals"
+        },
+        {
+          "id": 6,
+          "check_id": 1,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2611/3b3af299a63c55b94b611a23296d8418_1793780902_77.png",
+          "title": "p804_image_1",
+          "detail": "image · 0 sections · 0 tables · 1 visuals"
+        },
+        {
+          "id": 7,
+          "check_id": 2,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2612/050391a988f45fdf3d6757f64a54edcb_1796776237_87.png",
+          "title": "p821_image_0",
+          "detail": "image · 0 sections · 0 tables · 1 visuals"
+        },
+        {
+          "id": 8,
+          "check_id": 2,
+          "kind": "document",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2612/050391a988f45fdf3d6757f64a54edcb_1796776237_9984.png",
+          "title": "p821_image_1",
+          "detail": "image · 0 sections · 0 tables · 1 visuals"
+        },
+        {
+          "id": 9,
+          "check_id": 1,
+          "kind": "image",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2611/3b3af299a63c55b94b611a23296d8418_1793780902_77.png",
+          "title": "p804_image_1",
+          "detail": "9 blocks · 0 uncertain · 0 gaps"
+        },
+        {
+          "id": 10,
+          "check_id": 2,
+          "kind": "image",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2612/050391a988f45fdf3d6757f64a54edcb_1796776237_87.png",
+          "title": "p821_image_0",
+          "detail": "19 blocks · 0 uncertain · 0 gaps"
+        },
+        {
+          "id": 11,
+          "check_id": 1,
+          "kind": "image",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2611/3b3af299a63c55b94b611a23296d8418_1793780902_6639.png",
+          "title": "p804_image_0",
+          "detail": "28 blocks · 0 uncertain · 0 gaps"
+        },
+        {
+          "id": 12,
+          "check_id": 2,
+          "kind": "image",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/data/editor/2612/050391a988f45fdf3d6757f64a54edcb_1796776237_9984.png",
+          "title": "p821_image_1",
+          "detail": "1 blocks · 0 uncertain · 0 gaps"
+        },
+        {
+          "id": 13,
+          "check_id": 1,
+          "kind": "image",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/download.php?bo_table=notice_sch&wr_id=804&no=0",
+          "title": "p.1 of 2026년 동계방학 집중근로 프로그램 희망근로지 신청 매뉴얼.pdf",
+          "detail": "5 blocks · 0 uncertain · 0 gaps"
+        },
+        {
+          "id": 14,
+          "check_id": 1,
+          "kind": "image",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/download.php?bo_table=notice_sch&wr_id=804&no=0",
+          "title": "p.2 of 2026년 동계방학 집중근로 프로그램 희망근로지 신청 매뉴얼.pdf",
+          "detail": "13 blocks · 0 uncertain · 0 gaps"
+        },
+        {
+          "id": 15,
+          "check_id": 1,
+          "kind": "image",
+          "outcome": "partial",
+          "source_url": "https://www.bufs.ac.kr/bbs/download.php?bo_table=notice_sch&wr_id=804&no=0",
+          "title": "p.3 of 2026년 동계방학 집중근로 프로그램 희망근로지 신청 매뉴얼.pdf",
+          "detail": "19 blocks · 0 uncertain · 1 gaps"
+        },
+        {
+          "id": 16,
+          "check_id": 3,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=717",
+          "title": "2026학년도 하계방학 집중근로 희망근로지 신청 안내",
+          "detail": "http · 1 sections · 1 images · 3 file links"
+        },
+        {
+          "id": 17,
+          "check_id": 3,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=613",
+          "title": "2025학년도 동계방학 집중근로 프로그램 신청기간 안내",
+          "detail": "http · 1 sections · 1 images · 3 file links"
+        }
+      ],
+      "saved_citations": [
+        {
+          "id": 1,
+          "check_id": 2,
+          "kind": "finding",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804",
+          "title": "2026학년도 동계방학 집중근로 희망근로지 신청 안내(근로기간 변경)",
+          "location": "본문 이미지 1~2, 게시일 2026.10.26"
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "kind": "finding",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804",
+          "title": "2026학년도 동계방학 집중근로 신청처 및 확인방법",
+          "location": "본문 이미지 1(6.선발확인방법) 및 이미지 2(10.유의사항)"
+        },
+        {
+          "id": 3,
+          "check_id": 3,
+          "kind": "finding",
+          "source_url": "https://www.bufs.ac.kr/bbs/download.php?bo_table=notice_sch&wr_id=804&no=0",
+          "title": "wr_id=804 첨부 PDF 실제 내용 확인(대학용 매뉴얼 오첨부)",
+          "location": "첨부파일(no=0) PDF 1~3쪽 전체"
+        },
+        {
+          "id": 4,
+          "check_id": 2,
+          "kind": "finding",
+          "source_url": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=821",
+          "title": "2026학년도 2학기 동계방학 집중근로 선발자 안내",
+          "location": "본문 이미지 1~2, 게시일 2026.12.04"
+        }
+      ]
+    }
+  ]
+}

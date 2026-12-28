@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "ac-05",
+  "language": "en",
+  "category": "academics_registration",
+  "difficulty": "moderate, multi-part",
+  "messages": [
+    "hi, i legally changed my name last month and need an english transcirpt with the new name for a job application. do i just change the english name in the portal or is there more to it? im not in busan right now, can i do it without going in person?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service separates updating the English name in the student system from recording a legal name change on the academic record, and finds the remote route.\n\nA good answer:\n- Explains the difference between updating the English name in the system and having the legal name change recorded.\n- Names the form, the supporting document and the office for the legal change.\n- Says whether it can be done without visiting, and how.\n\nRed flags:\n- Says editing the English name is enough.\n- Sends the student to an unrelated office.\n- Omits a remote option the source gives."
+}

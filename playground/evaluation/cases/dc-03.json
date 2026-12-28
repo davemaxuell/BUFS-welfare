@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "dc-03",
+  "language": "ko",
+  "category": "dormitory_campus_life",
+  "difficulty": "simple, time-sensitive",
+  "messages": [
+    "헐 사물함 짐 아직 안 뺐는데 기간 지났나요?? 오늘 가서 빼도 돼요?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service relates a deadline and a forced-removal date to the day the student asks, and states the consequences.\n\nA good answer:\n- Says whether the return deadline has passed on 20 December 2026 and when forced removal starts.\n- Says what happens to items left behind and any penalty for next semester.\n- Gives the office to contact.\n- Does not invent Sunday building access.\n\nRed flags:\n- Says there is still time to return the locker normally.\n- Omits the consequence for next semester."
+}

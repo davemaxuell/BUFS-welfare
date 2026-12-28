@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080"
+     role="img" aria-labelledby="title desc" font-family="IBM Plex Sans KR, Segoe UI, Arial, sans-serif"
+     fill="#282923" stroke-linejoin="round" stroke-linecap="round">
+  <title id="title">BUFS Welfare service workflow</title>
+  <desc id="desc">Chat saves each question, runs a browser agent and saves the result. The proposed agent checks every part of a question. It can try another source, ask the student for a missing detail, give a cited answer or report remaining gaps. A separate service checks and ranks campus notices.</desc>
+  <rect width="1600" height="1080" fill="#fffdf8"/>
+
+  <g id="header">
+    <g id="bufs-mark" transform="translate(64 32) scale(0.15)">
+      <path fill="#555555" d="M424.68 424.68L0 424.68L0 0L424.68 0Z"/>
+      <path fill="#FFCB05" d="M150.84 156.05C150.84 149.83 147 142.98 139.37 142.98L125.37 142.98L125.37 168.19L139.37 168.19C146.06 168.19 150.84 161.97 150.84 156.05M147.93 111.09C147.93 105.5 145.29 99.57 137.5 99.57L125.37 99.57L125.37 122.76L138.29 122.76C144.35 122.76 147.93 117.94 147.93 111.09M164.42 131.78C178.42 136.14 185.84 147.66 185.84 158.23C185.84 174.72 172.66 189.97 146.53 189.97L82.43 189.97L82.43 168.19L92.39 168.19L92.39 99.57L82.43 99.57L82.43 77.64L143.15 77.64C172.4 77.64 179.37 92.74 179.37 105.96C179.37 116.69 175.78 127.12 164.42 131.78"/>
+      <path fill="#FFCB05" d="M340.07 99.57L340.07 148.43C340.07 179.08 317.2 192.78 288.57 192.78C260.72 192.78 240.03 178.93 240.03 148.43L240.03 99.57L230.23 99.57L230.23 77.64L282.97 77.64L282.97 99.57L273.17 99.57L273.17 146.88C273.17 160.09 276.9 169.28 291.84 169.28C303.66 169.28 308.8 160.26 308.8 146.88L308.8 99.57L298.99 99.57L298.99 77.64L349.87 77.64L349.87 99.57Z"/>
+      <path fill="#FFFFFF" d="M135.17 327.35L135.17 349.13L82.43 349.13L82.43 327.35L92.08 327.35L92.08 258.59L82.43 258.59L82.43 236.8L182.93 236.8L183.71 270.88L155.71 271.34L155.24 265.74C154.62 258.74 154.3 258.59 146.68 258.59L125.37 258.59L125.37 283.17L135.33 283.17L135.33 276.16L159.44 276.16L159.44 311.02L135.33 311.02L135.33 303.55L125.37 303.55L125.37 327.35Z"/>
+      <path fill="#FFFFFF" d="M299.03 351.62C289.84 351.62 280.04 348.82 271.17 343.21L271.17 349.13L245.2 349.13L245.2 312.73L272.73 312.73C273.51 322.37 281.13 328.29 290.93 328.29C299.34 328.29 302.13 323.3 302.13 319.57C302.13 313.19 294.2 309.77 283.78 306.66C267.29 301.53 245.04 294.84 245.04 267.76C245.04 255.79 250.02 247.39 257.48 242.09C263.86 237.58 272.73 235.56 281.45 235.56C291.4 235.56 300.89 238.21 305.87 242.41L305.87 236.8L331.69 236.8L331.69 270.73L304.31 270.73C302.13 262.79 296.53 257.81 288.44 257.81C281.91 257.81 278.02 260.92 278.02 265.9C278.02 272.59 286.58 275.86 297.31 279.28C313.8 284.57 336.36 291.41 336.36 315.68C336.36 337.62 320.49 351.62 299.03 351.62"/>
+    </g>
+    <text x="149" y="79" font-size="44" font-weight="700">BUFS Welfare</text>
+    <path d="M466 43 V87" fill="none" stroke="#d7d4ca" stroke-width="2"/>
+    <text x="496" y="77" font-size="34" fill="#575952">Service workflow</text>
+    <text x="1536" y="72" text-anchor="end" font-size="20" fill="#64665c">19 Dec 2026</text>
+    <path d="M64 126 H1536" fill="none" stroke="#d7d4ca" stroke-width="2"/>
+  </g>
+
+  <g id="student-chat">
+    <rect x="64" y="153" width="92" height="34" rx="6" fill="#dff1e6"/>
+    <text x="110" y="177" text-anchor="middle" font-size="18" font-weight="700" fill="#18583e">BUILT</text>
+    <text x="173" y="181" font-size="31" font-weight="700">Student chat</text>
+    <text x="1536" y="177" text-anchor="end" font-size="21" fill="#575952">Refresh to reconnect. Stop cancels the run.</text>
+
+    <g id="chat-icons" stroke="#353932" stroke-width="2.8" fill="none">
+      <path d="M73 225 H99 Q105 225 105 231 V250 Q105 256 99 256 H84 L73 265 V256 Q67 256 67 250 V231 Q67 225 73 225 Z M76 236 H96 M76 245 H89"/>
+      <path d="M452 231 C452 220 488 220 488 231 C488 242 452 242 452 231 Z M452 231 V257 C452 268 488 268 488 257 V231 M452 244 C452 255 488 255 488 244"/>
+      <rect x="834" y="224" width="41" height="38" rx="5"/>
+      <path d="M834 235 H875 M842 230 H843 M849 230 H850 M857 230 H858 M845 249 H864 M856 242 L864 249 L856 256"/>
+      <path d="M1223 222 H1244 L1255 233 V263 H1223 Z M1244 222 V233 H1255 M1231 244 H1247 M1231 253 H1242"/>
+    </g>
+    <g font-size="25" font-weight="600">
+      <text x="124" y="238">Ask a question</text>
+      <text x="508" y="238">Save the message</text>
+      <text x="892" y="238">Browse the web</text>
+      <text x="1276" y="238">Return the result</text>
+    </g>
+    <g font-size="20" fill="#56594f">
+      <text x="124" y="270">New chat or follow-up</text>
+      <text x="508" y="270">Link message to chat and run</text>
+      <text x="892" y="270">Gemini + Browser Use</text>
+      <text x="1276" y="270">Live steps, saved replies</text>
+    </g>
+    <g fill="none" stroke="#727668" stroke-width="2.5">
+      <path d="M375 244 H415 M404 235 L415 244 L404 253"/>
+      <path d="M784 244 H811 M800 235 L811 244 L800 253"/>
+      <path d="M1143 244 H1183 M1172 235 L1183 244 L1172 253"/>
+    </g>
+  </g>
+
+  <g id="research-loop">
+    <rect x="0" y="312" width="1600" height="566" fill="#fff5d3"/>
+    <rect x="64" y="346" width="132" height="34" rx="6" fill="#ffcb05"/>
+    <text x="130" y="370" text-anchor="middle" font-size="18" font-weight="700">PROPOSED</text>
+    <text x="214" y="374" font-size="31" font-weight="700">Research loop</text>
+    <text x="1536" y="370" text-anchor="end" font-size="21" fill="#524e3f">One agent chooses its next action from the evidence.</text>
+
+    <g id="goal">
+      <rect x="64" y="413" width="320" height="145" rx="14" fill="#fffdf8" stroke="#cebf91" stroke-width="2"/>
+      <text x="88" y="457" font-weight="700" font-size="27">Understand the goal</text>
+      <g font-size="21" fill="#45483f">
+        <text x="88" y="497">Identify each part to answer.</text>
+        <text x="88" y="527">Plan only if it helps.</text>
+      </g>
+    </g>
+    <g id="investigate">
+      <rect x="448" y="413" width="320" height="145" rx="14" fill="#fffdf8" stroke="#cebf91" stroke-width="2"/>
+      <text x="472" y="457" font-weight="700" font-size="27">Investigate</text>
+      <g font-size="21" fill="#45483f">
+        <text x="472" y="497">Choose an official source.</text>
+        <text x="472" y="527">Read pages or files.</text>
+      </g>
+    </g>
+    <g id="check">
+      <rect x="832" y="413" width="320" height="145" rx="14" fill="#ffcb05"/>
+      <text x="856" y="457" font-size="27" font-weight="700">Check the evidence</text>
+      <g font-size="21">
+        <text x="856" y="497">Is every part supported for</text>
+        <text x="856" y="527">this student and term?</text>
+      </g>
+    </g>
+    <g id="answer">
+      <rect x="1216" y="413" width="320" height="145" rx="14" fill="#14553d"/>
+      <text x="1240" y="457" font-size="27" font-weight="700" fill="#ffffff">Answer</text>
+      <g font-size="21" fill="#ffffff">
+        <text x="1240" y="497">Cite the sources and give</text>
+        <text x="1240" y="527">the student next steps.</text>
+      </g>
+      <path d="M1485 446 L1494 455 L1510 436" stroke="#b2efc5" stroke-width="4" fill="none"/>
+    </g>
+    <g id="forward" fill="none" stroke="#3c4036" stroke-width="3">
+      <path d="M389 486 H440 M429 477 L440 486 L429 495"/>
+      <path d="M773 486 H824 M813 477 L824 486 L813 495"/>
+      <path d="M1157 486 H1208 M1197 477 L1208 486 L1197 495" stroke="#14553d"/>
+    </g>
+    <text x="1184" y="471" font-size="19" text-anchor="middle" font-weight="700" fill="#14553d">Yes</text>
+
+    <g id="retry">
+      <path d="M873 558 V612 Q873 630 855 630 H531 Q513 630 513 612 V566 M504 577 L513 566 L522 577"
+            stroke="#815517" stroke-width="3" fill="none"/>
+      <rect x="556" y="597" width="274" height="67" fill="#fff5d3"/>
+      <text x="693" y="624" text-anchor="middle" font-size="21" font-weight="700" fill="#67400e">A useful lead remains</text>
+      <text x="693" y="652" text-anchor="middle" font-size="20" fill="#504832">Try a new query or source.</text>
+    </g>
+    <g id="clarify">
+      <path d="M943 558 V714 Q943 732 925 732 H242 Q224 732 224 714 V566 M215 577 L224 566 L233 577"
+            stroke="#815517" stroke-width="3" fill="none"/>
+      <rect x="348" y="696" width="470" height="68" fill="#fff5d3"/>
+      <text x="583" y="725" text-anchor="middle" font-size="21" font-weight="700" fill="#67400e">Only the student can fill the gap</text>
+      <text x="583" y="754" text-anchor="middle" font-size="20" fill="#504832">Ask one focused question, then use the reply.</text>
+    </g>
+    <g id="partial-answer">
+      <path d="M1020 558 V663 Q1020 681 1038 681 H1208 M1197 672 L1208 681 L1197 690"
+            stroke="#815517" stroke-width="3" fill="none"/>
+      <text x="1117" y="635" text-anchor="middle" font-size="20" font-weight="600" fill="#67400e">Limit reached</text>
+      <text x="1117" y="661" text-anchor="middle" font-size="20" font-weight="600" fill="#67400e">or no leads left</text>
+      <rect x="1216" y="608" width="320" height="145" rx="14" fill="#fffdf8" stroke="#ad802d" stroke-width="2"/>
+      <text x="1240" y="652" font-size="27" font-weight="700">Partial answer</text>
+      <g font-size="21" fill="#45483f">
+        <text x="1240" y="692">Give verified facts and flag</text>
+        <text x="1240" y="722">what remains unknown.</text>
+      </g>
+    </g>
+    <g id="responsibilities" font-size="20">
+      <path d="M64 797 H1536" stroke="#dac994" stroke-width="2" fill="none"/>
+      <text x="64" y="845" font-weight="700">Agent tracks</text>
+      <text x="204" y="845" fill="#514d40">Goal, sources, facts, gaps, failed attempts and leads</text>
+      <text x="856" y="845" font-weight="700">App enforces</text>
+      <text x="1000" y="845" fill="#514d40">Read-only browsing and limits on steps, time and cost</text>
+    </g>
+  </g>
+
+  <g id="notice-feed">
+    <rect x="64" y="912" width="92" height="34" rx="6" fill="#dff1e6"/>
+    <text x="110" y="936" text-anchor="middle" font-size="18" font-weight="700" fill="#18583e">BUILT</text>
+    <text x="173" y="940" font-size="31" font-weight="700">Notice feed</text>
+    <text x="1536" y="936" text-anchor="end" font-size="21" fill="#575952">Runs independently of student chat.</text>
+    <g font-weight="600" font-size="24">
+      <text x="64" y="1018">Public BUFS boards</text>
+      <text x="448" y="1018">New or edited notices</text>
+      <text x="832" y="1018">Gemini reviews and ranks</text>
+      <text x="1216" y="1018">Up to 10 open notices</text>
+    </g>
+    <g stroke="#727668" stroke-width="2.5" fill="none">
+      <path d="M375 1010 H415 M404 1001 L415 1010 L404 1019"/>
+      <path d="M759 1010 H799 M788 1001 L799 1010 L788 1019"/>
+      <path d="M1143 1010 H1183 M1172 1001 L1183 1010 L1172 1019"/>
+    </g>
+  </g>
+</svg>

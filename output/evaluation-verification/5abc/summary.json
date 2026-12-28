@@ -1,0 +1,109 @@
+{
+  "block": "5A–5C",
+  "date_kst": "2026-12-20",
+  "method": "Local Chrome, scripted model responses, temporary databases and offline replays. No live Gemini quality or pricing measurement.",
+  "paid_model_requests": 0,
+  "tests": {
+    "tests": 647,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "combined_chat_recheck": {
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "python_type_check": {
+    "filesAnalyzed": 10,
+    "errorCount": 0,
+    "warningCount": 0
+  },
+  "local_launcher": {
+    "valid": 2,
+    "rejected": 5,
+    "workers": 2,
+    "queue_size": 8,
+    "scope_check": false,
+    "limits": {
+      "max_seconds": 210.0,
+      "max_tokens": null,
+      "max_usd": null
+    }
+  },
+  "concurrent_browsers": {
+    "test": "test_reader_integration.py::test_two_metered_browsers_keep_receipts_sources_and_stops_separate",
+    "token_threshold_per_turn": 500,
+    "turns": [
+      {
+        "input": 470,
+        "cache_read": 40,
+        "output": 50,
+        "tokens": 520,
+        "completion": "partial",
+        "limit_reason": "tokens",
+        "supported_checks": 1
+      },
+      {
+        "input": 320,
+        "cache_read": 80,
+        "output": 80,
+        "tokens": 400,
+        "completion": "complete",
+        "supported_checks": 1
+      }
+    ],
+    "isolation": "Each owner saw only their own messages, source URLs and usage."
+  },
+  "http_burst": {
+    "synthetic_clients": 16,
+    "peak_active": 2,
+    "waiting": 8,
+    "initial_rejections": 6,
+    "idempotent_resubmissions": 10,
+    "successful_retries": 6,
+    "unique_runs": 16,
+    "scripted_goal_calls": 16,
+    "stopped_at_token_threshold_before_chrome": 16,
+    "remaining_jobs": 0
+  },
+  "notice_queue_retry": {
+    "draft_kept": true,
+    "attachment_kept": true,
+    "message_id_reused": true,
+    "submitted_notice_runs": 1
+  },
+  "offline_dataset": {
+    "cases": 40,
+    "messages": 46
+  },
+  "saved_pilots": {
+    "pilot": {
+      "turns": 4,
+      "checked": 4,
+      "flags": 2,
+      "skipped": 0
+    },
+    "pilot-4d": {
+      "turns": 6,
+      "checked": 6,
+      "flags": 0,
+      "skipped": 0
+    },
+    "pilot-4f": {
+      "turns": 6,
+      "checked": 5,
+      "flags": 0,
+      "skipped": 1
+    },
+    "pilot-4h": {
+      "turns": 3,
+      "checked": 3,
+      "flags": 0,
+      "skipped": 0
+    }
+  },
+  "saved_pilot_files_with_matching_sha256": 52,
+  "audit_note": "Two existing changed-source flags in the first pilot. One 4F error had no completed assessment."
+}

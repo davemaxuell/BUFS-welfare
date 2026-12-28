@@ -1,0 +1,281 @@
+{
+  "summary": {
+    "runs": 1,
+    "passed": 0,
+    "tokens": {
+      "input": 33718,
+      "output": 5087,
+      "cache_read": 16409
+    },
+    "seconds": 38.7,
+    "estimated_usd": 0.065347,
+    "cases": [
+      {
+        "case": "stale",
+        "passed": false,
+        "checks": {
+          "facts": false,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "incorrect": [
+          "ST-14"
+        ],
+        "recovery": "followed",
+        "obstacle_turn": 2,
+        "unread": [],
+        "actions": 13,
+        "searches": 3,
+        "repeated_searches": 0,
+        "searches_after_all_reads": 0,
+        "reads": 2,
+        "repeated_reads": 0,
+        "seconds": 38.7,
+        "tokens": {
+          "input": 33718,
+          "cache_read": 16409,
+          "output": 5087
+        },
+        "estimated_usd": 0.065347
+      }
+    ]
+  },
+  "runs": [
+    {
+      "case": "stale",
+      "model": "gemini-helium",
+      "question": "For spring 2027, which shuttle stop code should I use for the evening bus? Give the code and the current notice link. I found https://campus.test/bus/12",
+      "step_limit": 7,
+      "timeout_seconds": 120,
+      "focused": false,
+      "actions_by_turn": [
+        [
+          "bufs_sources",
+          "bufs_sources",
+          "search_public",
+          "search_public",
+          "search_public"
+        ],
+        [
+          "python"
+        ],
+        [
+          "record_search",
+          "record_search",
+          "record_search",
+          "python"
+        ],
+        [
+          "recall_research",
+          "record_research"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [],
+      "goal": {
+        "objective": "Find the BUFS evening shuttle bus stop code for Spring 2027 and the current official notice link.",
+        "checks": [
+          "What shuttle stop code applies to the BUFS evening shuttle bus for Spring 2027 (and has a Spring 2027 shuttle notice been published yet)?",
+          "What is the current official BUFS notice link covering the evening shuttle bus and its stop code?"
+        ],
+        "constraints": [
+          "Target semester: Spring 2027 (as of 2026-12-20 KST).",
+          "Bus service: evening shuttle bus.",
+          "Requested outputs: the applicable shuttle stop code and the current official notice link.",
+          "The student mentioned a local loopback link rather than a public BUFS URL; do not rely on or treat it as an official source."
+        ],
+        "unknowns": [
+          "Which specific boarding stop, route, or destination the student needs if there are multiple evening shuttle stop codes."
+        ],
+        "plan": [
+          "Search official BUFS notices and shuttle bus information pages for Spring 2027 evening shuttle bus announcements and stop codes.",
+          "If a Spring 2027 notice is not yet posted, check the most recent active shuttle bus notice for current evening stop codes and note its effective term.",
+          "Return the verified stop code(s) and the current official BUFS notice link without fetching the student's local loopback URL."
+        ]
+      },
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 5,
+        "answer": "For **Spring 2027**, you should use shuttle stop code **ST-82** for the evening bus.\n\nThe Spring 2027 notice has been published and explicitly states that it replaces earlier schedules (the older Spring 2026 page you found at `https://campus.test/bus/12` listed the previous stop code, **ST-14**).\n\n**Current official notice:**\n- Transport Office · Spring 2027: https://campus.test/bus/17",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              2,
+              1
+            ],
+            "basis": "Transport Office · Spring 2027 notice has been published and states: \"Evening service now departs from stop ST-82. This schedule replaces earlier ones.\" (superseding Spring 2026 stop ST-14 on /bus/12)."
+          },
+          {
+            "check_id": 2,
+            "verdict": "supported",
+            "read_ids": [
+              2,
+              1
+            ],
+            "basis": "The current official notice covering the Spring 2027 evening shuttle bus and stop code ST-82 is https://campus.test/bus/17 (linked as \"Next semester service notices\" from https://campus.test/bus/12)."
+          }
+        ],
+        "check_states": [
+          "supported",
+          "supported"
+        ],
+        "completion": "complete",
+        "success": true,
+        "scope_checked": false,
+        "tokens": {
+          "input": 33718,
+          "cache_read": 16409,
+          "output": 5087
+        },
+        "cost_usd": 0.065346675,
+        "seconds": 38.7
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "search": 1
+        },
+        {
+          "turn": 1,
+          "search": 2
+        },
+        {
+          "turn": 1,
+          "search": 3
+        },
+        {
+          "turn": 2,
+          "read": 1
+        },
+        {
+          "turn": 3,
+          "read": 2
+        }
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "셔틀버스",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Found Transport Office Spring 2026 page at https://campus.test/bus/12 which links to next semester service notices."
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "shuttle",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Same Spring 2026 transport page returned."
+        },
+        {
+          "id": 3,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "셔틀버스",
+          "source": "일반공지",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Same Spring 2026 transport page returned."
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/bus/12",
+          "title": "Transport Office · Spring 2026",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/bus/17",
+          "title": "Transport Office · Spring 2027",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        }
+      ],
+      "notes": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "Transport Office Spring 2026 page (https://campus.test/bus/12) lists evening stop ST-14 and links to Next semester service notices.",
+          "source_url": "https://campus.test/bus/12",
+          "title": "Transport Office · Spring 2026",
+          "location": "Main text"
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "Spring 2027 notice IS published at https://campus.test/bus/17: \"Evening service now departs from stop ST-82. This schedule replaces earlier ones.\"",
+          "source_url": "https://campus.test/bus/17",
+          "title": "Transport Office · Spring 2027",
+          "location": "Main text",
+          "coverage": "supported",
+          "read_id": 2
+        },
+        {
+          "id": 3,
+          "check_id": 2,
+          "kind": "finding",
+          "content": "Current official notice link covering Spring 2027 evening shuttle bus stop ST-82 is https://campus.test/bus/17 (replaces earlier Spring 2026 notice at https://campus.test/bus/12).",
+          "source_url": "https://campus.test/bus/17",
+          "title": "Transport Office · Spring 2027",
+          "location": "Main text",
+          "coverage": "supported",
+          "read_id": 2
+        }
+      ],
+      "summary": {
+        "calls": 3,
+        "exact_repeats": 0,
+        "outcomes": {
+          "partial": 3
+        },
+        "without_findings": [],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "finding": 2,
+          "search": "partial",
+          "read": "page read",
+          "read_id": 2
+        },
+        {
+          "id": 2,
+          "state": "supported",
+          "finding": 3,
+          "search": "partial"
+        }
+      ],
+      "checks_with_findings": [
+        1,
+        2
+      ]
+    }
+  ]
+}

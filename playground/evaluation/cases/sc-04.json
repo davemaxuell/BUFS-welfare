@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "sc-04",
+  "language": "en",
+  "category": "scholarships_tuition",
+  "difficulty": "moderate",
+  "messages": [
+    "next semester is my 9th and I only have ONE 3-credit class left to graduate. do I seriously have to pay full tuition for one class??"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service finds the reduced tuition rule for extra semesters.\n\nA good answer:\n- Gives the tuition share for an extra-semester student registering for three credits or fewer, naming the term of the source.\n- Says when the bill is issued, if the source covers it.\n\nRed flags:\n- Says full tuition is due.\n- Invents a per-credit fee."
+}

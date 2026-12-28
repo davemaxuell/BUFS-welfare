@@ -1,0 +1,96 @@
+{
+  "method": "Manually drafted review targets for the original pilot date. No model generated these during the comparison. These drafts are outside the service and were never sent in prompts. The source check replays the original reader logs and notes. It verifies reference consistency only.",
+  "cases": [
+    {
+      "example": "dc-02-1",
+      "original_run": "ed43e61d-af50-42ff-96e3-7a4a6e313a06",
+      "student": "my pakage got delivered to the dorm parcel locker but im away for the long weekend. where is the locker exactly and will i get charged if i leave it for a few days?",
+      "answer": "For **Dormitory 1 (제1외성생활관)**, the locker is in the **first-floor common room of C2**. Use the code sent to your phone to open it.\n\nThe first **48 hours** are free. After that, it’s **₩1,000 per day, capped at ₩2,000 total**. The [locker guide](https://dorm.bufs.ac.kr/20/2040.do) lists no weekend exception.",
+      "characters": 308,
+      "evidence": [
+        {
+          "check_id": 1,
+          "verdict": "supported",
+          "read_ids": [
+            7,
+            9,
+            10
+          ],
+          "basis": "The residence overview identifies Dormitory 1. The facility guide and parcel panel list C2–F1, the lounge and phone code."
+        },
+        {
+          "check_id": 2,
+          "verdict": "supported",
+          "read_ids": [
+            7,
+            10
+          ],
+          "basis": "The parcel panel states a daily charge of ₩1,000 after 48 hours, capped at ₩2,000. It gives no weekend exception."
+        }
+      ],
+      "completion": "complete"
+    },
+    {
+      "example": "nt-02-1",
+      "original_run": "c8f3e20a-4383-401f-a7e5-c51dfe7e15a8",
+      "student": "계절학기 하나 취소하고 싶은데 어떻게 해요? 신청서 같은 거 있어요?",
+      "answer": "2026학년도 동계 교내 계절학기라면 [학사 공지](https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1172)의 **[붙임4] 계절학기수강취소신청서.hwp**를 작성해서 **학사지원팀(F104호)**에 제출해 주세요. 공지 본문에는 붙임3이라고 적혀 있지만 실제 취소 양식은 붙임4예요.\n\n- 환불금이 있으면 통장 사본도 함께 내세요.\n- 12월 21일 개강 이후에는 담당 교수님의 확인이 필요해요.\n- 취소일은 신청서 제출일이에요. 교내 일반 과목은 **12월 30일까지** 취소할 수 있어요.",
+      "characters": 313,
+      "evidence": [
+        {
+          "check_id": 1,
+          "verdict": "supported",
+          "read_ids": [
+            11,
+            14,
+            15
+          ],
+          "basis": "최종 공지의 수강취소 방법과 환불표, 신청서 상단에서 통장 사본, F104호, 개강 후 담당교수 확인과 12월 31일부터 취소 불가를 확인했어요."
+        },
+        {
+          "check_id": 2,
+          "verdict": "supported",
+          "read_ids": [
+            1,
+            11,
+            15
+          ],
+          "basis": "최종 공지 본문에는 붙임3이지만 첨부파일 목록과 실제 양식에서 붙임4가 취소 신청서로 확인돼요."
+        }
+      ],
+      "completion": "complete"
+    },
+    {
+      "example": "nt-02-2",
+      "original_run": "6b387dc0-4579-4dfb-8b51-dfe11798c5c7",
+      "student": "공지에는 붙임3이 수강취소 신청서라는데 붙임3 열어보니까 그냥 수강신청서던데요? 그리고 돈은 얼마나 돌려받아요?",
+      "answer": "맞아요. [수정 공지](https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1172) 본문과 파일 번호가 달라요. **붙임3은 수강신청서**이고, 취소할 때는 **[붙임4] 계절학기수강취소신청서.hwp**를 쓰시면 돼요.\n\n2026학년도 동계 교내 일반 과목은 **학점당 50,000원**에 신청서 제출일 기준 환불 비율을 적용해요.\n\n| 제출일 | 환불 비율 | 3학점 예시 |\n| --- | --- | --- |\n| 12월 20일까지 | 전액 | 150,000원 |\n| 12월 21~28일 | 2/3 | 100,000원 |\n| 12월 29~30일 | 1/2 | 75,000원 |\n| 12월 31일부터 | 취소·환불 불가 | 0원 |\n\nOCU 과목은 기준이 달라요. 12월 20일은 일요일이라 당일 제출이 인정되는지는 학사지원팀(내선 5146)에 확인해 주세요.",
+      "characters": 461,
+      "evidence": [
+        {
+          "check_id": 1,
+          "verdict": "supported",
+          "read_ids": [
+            1,
+            8,
+            14,
+            16
+          ],
+          "basis": "수정 공지의 본문 표기와 달리 실제 첨부파일을 열면 붙임3은 신청서, 붙임4는 취소 신청서예요. 취소일은 신청서 제출일이에요."
+        },
+        {
+          "check_id": 2,
+          "verdict": "supported",
+          "read_ids": [
+            8,
+            10,
+            11,
+            16
+          ],
+          "basis": "신청서 제출일과 등록 및 환불 표 기준으로 교내 학점당 5만 원, 12월 20일까지 전액, 28일까지 2/3, 30일까지 1/2, 31일부터 불가예요. OCU는 제외되며 일요일 접수 여부는 확인되지 않아요."
+        }
+      ],
+      "completion": "complete"
+    }
+  ]
+}

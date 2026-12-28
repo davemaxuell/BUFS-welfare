@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "run_id": "c5c19683-f181-4d04-864d-50c10cf6d0cc",
+  "outcome": "pass",
+  "evidence_outcome": "pass",
+  "note": "Read 5 at step 3 gives Dorm 1, C2 first floor, the mobile code, 48 free hours and the daily KRW 1,000 fee capped at KRW 2,000. Both checks cite this guide. The extra questions about disposal and other buildings explain the partial label. They were outside the requested location and charges.",
+  "sources": [
+    "https://dorm.bufs.ac.kr/20/2040.do",
+    "https://dorm.bufs.ac.kr/60/6010.do"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T01:16:33.213852Z"
+}

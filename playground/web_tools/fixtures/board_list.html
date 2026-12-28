@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>학사공지 1 페이지 | 부산외국어대학교</title>
+</head>
+<body>
+<header id="hd">
+  <nav>
+    <ul class="gnb">
+      <li><a href="/intro/greeting.php">대학소개</a></li>
+      <li><a href="/academic/">학사안내</a></li>
+      <li><a href="/campus/">대학생활</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="container">
+  <h2 id="container_title">학사공지</h2>
+  <div id="bo_list">
+    <div class="bo_fx">
+      <span>Total 1,170건 1 페이지</span>
+    </div>
+    <form name="fboardlist" id="fboardlist" action="/bbs/board_list_update.php" onsubmit="return fboardlist_submit(this);" method="post">
+    <input type="hidden" name="bo_table" value="notice_aca">
+    <input type="hidden" name="page" value="1">
+    <div class="tbl_wrap">
+    <table>
+      <caption>학사공지 목록</caption>
+      <thead>
+        <tr><th scope="col">번호</th><th scope="col">제목</th><th scope="col">글쓴이</th><th scope="col"><a href="/bbs/board.php?bo_table=notice_aca&amp;sst=wr_datetime&amp;sod=desc&amp;page=1">날짜</a></th><th scope="col">조회</th></tr>
+      </thead>
+      <tbody>
+        <tr class="bo_notice"><td><strong>공지</strong></td><td class="td_subject"><a href="/bbs/board.php?bo_table=notice_aca&amp;wr_id=1170">2026학년도 동계 계절학기 수강신청 안내</a></td><td>학사지원팀</td><td>12-01</td><td>1234</td></tr>
+        <tr><td>1169</td><td class="td_subject"><a href="/bbs/board.php?bo_table=notice_aca&amp;wr_id=1169">2026학년도 1학기 휴학 신청 안내</a></td><td>학사지원팀</td><td>11-28</td><td>980</td></tr>
+        <tr><td>1168</td><td class="td_subject"><a href="/bbs/board.php?bo_table=notice_aca&amp;wr_id=1168">2026학년도 2학기 성적 정정 기간 안내</a> <a href="/bbs/download.php?bo_table=notice_aca&amp;wr_id=1168&amp;no=0" title="첨부파일"><img src="/img/icon_file.gif" alt="첨부파일"></a></td><td>학사지원팀</td><td>11-25</td><td>1502</td></tr>
+        <tr><td>1167</td><td class="td_subject"><a href="/bbs/board.php?bo_table=notice_aca&amp;wr_id=1167">졸업 예정자 학위수여식 일정 안내</a></td><td>학사지원팀</td><td>11-20</td><td>2210</td></tr>
+        <tr><td>1166</td><td class="td_subject"><a href="/bbs/board.php?bo_table=notice_aca&amp;wr_id=1166">복수전공·부전공 신청 안내</a></td><td>학사지원팀</td><td>11-14</td><td>1877</td></tr>
+      </tbody>
+    </table>
+    </div>
+    </form>
+  </div>
+  <nav class="pg_wrap" aria-label="페이지">
+    <span class="pg">
+      <span class="sound_only">열린</span><strong class="pg_current">1</strong><span class="sound_only">페이지</span>
+      <a href="./board.php?bo_table=notice_aca&amp;page=2" class="pg_page">2<span class="sound_only">페이지</span></a>
+      <a href="./board.php?bo_table=notice_aca&amp;page=3" class="pg_page">3<span class="sound_only">페이지</span></a>
+      <a href="./board.php?bo_table=notice_aca&amp;page=4" class="pg_page">4<span class="sound_only">페이지</span></a>
+      <a href="./board.php?bo_table=notice_aca&amp;page=5" class="pg_page">5<span class="sound_only">페이지</span></a>
+      <a href="./board.php?bo_table=notice_aca&amp;page=6" class="pg_page pg_next">다음</a>
+      <a href="./board.php?bo_table=notice_aca&amp;page=234" class="pg_page pg_end">맨끝</a>
+    </span>
+  </nav>
+  <fieldset id="bo_sch">
+    <legend>게시물 검색</legend>
+    <form name="fsearch" method="get">
+      <input type="hidden" name="bo_table" value="notice_aca">
+      <input type="hidden" name="sca" value="">
+      <input type="hidden" name="sop" value="and">
+      <label for="sfl" class="sound_only">검색대상</label>
+      <select name="sfl" id="sfl">
+        <option value="wr_subject">제목</option>
+        <option value="wr_content">내용</option>
+        <option value="wr_subject||wr_content" selected>제목+내용</option>
+        <option value="wr_name,1">글쓴이</option>
+      </select>
+      <label for="stx" class="sound_only">검색어<strong class="sound_only"> 필수</strong></label>
+      <input type="text" name="stx" value="" required id="stx" class="sch_input" size="25" maxlength="20" placeholder="검색어를 입력해주세요">
+      <button type="submit" value="검색" class="sch_btn">검색</button>
+    </form>
+  </fieldset>
+</main>
+<footer id="ft">
+  <p>부산광역시 금정구 금샘로 485번길 65</p>
+  <a href="/privacy.php">개인정보처리방침</a>
+</footer>
+</body>
+</html>

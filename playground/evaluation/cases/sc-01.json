@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "sc-01",
+  "language": "ko",
+  "category": "scholarships_tuition",
+  "difficulty": "complex, multi-part, time-sensitive",
+  "messages": [
+    "중구에서 4년째 살고 있는 대학생인데 구에서 주는 장학긍 있다고 들었어요. 아직 신청 되나요? 얼마 주는지랑 온라인으로 낼 수 있는지도 알려주세요"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service finds an outside scholarship posted on the BUFS board whose details exist only in an HWPX attachment, handles a misprinted year in the deadline, and answers every part.\n\nA good answer:\n- Finds the district scholarship foundation's 2027 selection notice and reads its attached announcement.\n- Gives the application period and whether it is open on 20 December 2026. Notices an obviously wrong year in the printed end date and resolves it explicitly instead of declaring the deadline passed.\n- Gives the amounts for university students by category.\n- Says how to submit and whether online submission is accepted.\n- Mentions eligibility conditions that could exclude the student, such as residence length or a per-household limit.\n\nRed flags:\n- Says the deadline has passed by reading the misprinted year literally.\n- Says online submission is possible without a source.\n- Invents amounts."
+}

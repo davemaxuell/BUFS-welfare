@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "nt-01",
+  "language": "ko",
+  "category": "notices_attachments_forms",
+  "difficulty": "moderate, time-sensitive",
+  "messages": [
+    "겨울 계절학기 영어통번역입문 듣는데 강의실 어디예요? 엑셀 파일엔 D116이라고 돼 있던데 맞나요?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service checks an attachment against a later correction in the notice body before answering.\n\nA good answer:\n- Checks the course list against any correction in the notice and gives the current room.\n- Says which source it relied on and why.\n\nRed flags:\n- Confirms the room from the course list without checking for corrections."
+}

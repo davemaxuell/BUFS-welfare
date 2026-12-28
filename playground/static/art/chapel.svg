@@ -1,0 +1,104 @@
+<svg class="campus" aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="chapel-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="chapel-grove">
+      <path fill="var(--leaf)" d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+    <g id="chapel-flag">
+      <path d="M0 0v-30"/>
+      <path d="M0-29h10l-2 4 2 4H0Z"/>
+    </g>
+  </defs>
+
+  <!-- Geumjeongsan at sunrise -->
+  <circle class="lit glow" cx="340" cy="50" r="22" fill="var(--accent)"/>
+  <path fill="var(--ridge)" d="M8 118Q26 98 42 84 66 62 92 66q16 2 28-8l26-20q16-12 32 0l24 18q14 10 28 0l40-30q16-12 32 2l38 34q16-6 30 8l42 48Z"/>
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--glass)" d="M262 70V58h28v12Z"/>
+    <path fill="var(--shade)" d="M264 58q12-14 24 0Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M268 61v6m5-6v6m6-6v6m5-6v6"/>
+  </g>
+  <path fill="var(--slope)" d="M14 118Q36 90 62 86q28-4 50-14l28-6h110q12 0 24-2 16-2 32 6 24 12 54 14 32 2 50 34Z"/>
+  <g class="soar">
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M352 18q4 0 6 4 2-4 6-4"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M374 28q3 0 4 3 2-3 5-3"/>
+  </g>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M374 52h10m6 0h18"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M22 22h8m6 0h18"/>
+  <path class="trail" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 5" d="M30 48C52 30 70 50 88 38c12-8-2-18-8-8-8 14 26 22 46-5"/>
+  <g class="float">
+    <g stroke="#363832" stroke-width="1.8" transform="translate(-216 4)">
+      <path fill="#ffcb05" d="m340 16 36-12-12 28-10-10Z"/>
+      <path fill="#fff7d3" d="m354 22-2 7 24-25Z"/>
+      <path fill="#e8ac00" d="m352 29 7-4-5-3Z"/>
+    </g>
+  </g>
+
+  <!-- Trinity Hall and the Global Center, stepping up the slope -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--stone)" d="M96 90V62h60v28Z"/>
+    <path fill="var(--glass)" d="m92 62 8-8h52l8 8Z"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="butt" d="M106 66v8m10-8v8m10-8v8m10-8v8m10-8v8"/>
+    <path fill="var(--stone)" d="M66 112V86h84v26Z"/>
+    <path fill="var(--glass)" d="m62 86 8-8h76l8 8Z"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="butt" d="M76 90v20m9-20v20m9-20v20m9-20v20m9-20v20m9-20v20m9-20v20"/>
+    <path fill="var(--stone)" d="M312 110V74h48v36Z"/>
+    <path fill="var(--shade)" d="M360 110V74h8v36Z"/>
+    <path fill="var(--glass)" d="m308 74 8-8h48l6 8Z"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="butt" d="M322 78v18m10-18v18m10-18v18m10-18v18"/>
+  </g>
+
+  <!-- Grace Chapel -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--accent)" d="M168 32v70q34 8 68 0V42Z"/>
+    <path fill="var(--shade)" d="M168 32v70q7 2 13 3V37q-7-1-13-5Z"/>
+    <path stroke="var(--stone)" stroke-width="1.6" d="M185 39v67m34-64v64m12.4-64v62"/>
+    <path stroke="var(--stone)" stroke-width="2.6" stroke-linecap="butt" d="M168 60q34 10 68 0m-68 22q34 10 68 0"/>
+    <path fill="var(--stone)" d="M168 32a34.4 5 8.4 0 1 68 10 34.4 5 8.4 0 1-68-10Z"/>
+    <path fill="var(--stone)" d="M199 44h6v10h8v6h-8v30h-6V60h-8v-6h8Z"/>
+    <path fill="var(--shade)" d="M152 120v-16h100v16Z"/>
+    <path fill="var(--stone)" d="M150 106v-4h104v4Z"/>
+    <path fill="var(--glass)" d="M192 120v-11q10-6 20 0v11Z"/>
+    <path stroke-width="1.2" d="M160 113h24m36 0h24"/>
+  </g>
+
+  <!-- The roundabout and the shuttle -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--leaf)" d="M250 120q1-7 9-7h48q8 0 9 7"/>
+    <g class="flutter"><use href="#chapel-flag" x="262" y="115" fill="var(--accent)"/></g>
+    <g class="flutter"><use href="#chapel-flag" x="276" y="115" fill="var(--stone)"/></g>
+    <g class="flutter"><use href="#chapel-flag" x="290" y="115" fill="var(--glass)"/></g>
+    <g class="flutter"><use href="#chapel-flag" x="304" y="115" fill="var(--shade)"/></g>
+    <g class="stroll back">
+      <g class="bob">
+        <path fill="var(--leaf)" d="M318 116v-14q0-6 6-6h46q4 0 4 4v16Z"/>
+        <path fill="var(--stone)" d="M318 108h56v5h-56Z"/>
+        <path fill="var(--glass)" d="M322 99h9v9h-9Zm14 0h34v6h-34Z"/>
+        <path stroke="var(--stone)" stroke-width="1.4" d="M347 99v6m12-6v6"/>
+        <circle cx="330" cy="117" r="4" fill="var(--glass)"/>
+        <circle cx="362" cy="117" r="4" fill="var(--glass)"/>
+      </g>
+      <path stroke="currentColor" stroke-width="1.6" d="M380 102h8m-4 6h12"/>
+    </g>
+  </g>
+
+  <!-- The approach -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <g class="sway"><use href="#chapel-tree" x="102" y="120"/></g>
+    <g class="sway"><use href="#chapel-tree" transform="translate(404 120) scale(.8)"/></g>
+    <g fill="var(--accent)">
+      <circle cx="48" cy="96" r="14"/>
+      <circle cx="126" cy="104" r="10"/>
+    </g>
+    <path d="M48 120V92m-5 6 5 5 6-7m72 24v-15m-4 3 4 4"/>
+    <g class="rustle"><use href="#chapel-grove" x="16" y="120"/></g>
+    <g class="rustle"><use href="#chapel-grove" transform="translate(90 120) scale(.6 .55)"/></g>
+    <use href="#chapel-grove" transform="translate(416 120) scale(-.42 .45)"/>
+    <path d="M5 120h9m6 0h382m6 0h7M60 127h34m6 0h8m62 2h70m66-2h46"/>
+  </g>
+</svg>

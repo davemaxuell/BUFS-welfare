@@ -1,0 +1,52 @@
+/* The developer trace (trace.js): one disclosure under each turn, shown only in developer mode (playground.css).
+ * Tokens only, so both themes come from app.css. Load it after answer-view.css. */
+
+.trace-panel { padding-inline-start: var(--s-3); font-size: var(--t-small); }
+.trace-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-2); padding-inline-start: var(--s-3); color: var(--ink-2); font-size: var(--t-small); }
+.trace-status[hidden], .trace-retry[hidden] { display: none; }
+.trace-retry { min-height: var(--control); padding-inline: var(--s-3); font-size: var(--t-small); }
+
+.trace-section { margin: 0 0 var(--s-4); }
+.trace-section > h3 { margin: 0 0 var(--s-2); color: var(--ink); font-size: var(--t-small); font-weight: var(--w-semibold); letter-spacing: 0; }
+
+.trace-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s-1) var(--s-4); margin: 0; }
+.trace-facts dt { color: var(--ink-2); font-family: var(--mono); font-size: var(--t-mini); letter-spacing: 0; }
+.trace-facts dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+.trace-scroll { overflow-x: auto; }
+.trace-checks { width: 100%; border-collapse: collapse; font-size: var(--t-mini); }
+.trace-checks :is(th, td) { padding: var(--s-1) var(--s-3) var(--s-1) 0; text-align: start; vertical-align: top; }
+.trace-checks th { color: var(--ink-2); font-family: var(--mono); font-weight: var(--w-medium); white-space: nowrap; }
+.trace-checks td:nth-child(2) { min-width: 14em; }
+.trace-checks td:nth-child(n + 3) { overflow-wrap: anywhere; }
+.trace-checks tr[data-tone="ok"] td:nth-child(4) { color: var(--good); }
+.trace-checks :is(tr[data-tone="warn"], tr[data-tone="fail"]) td:nth-child(4) { color: var(--warn); }
+
+.trace-events { margin: 0; padding: 0; list-style: none; }
+.trace-event { position: relative; padding: var(--s-1) 0 var(--s-2) var(--s-5); overflow-wrap: anywhere; }
+.trace-event::before { content: ""; position: absolute; inset-inline-start: 5px; top: 0.7em; width: 5px; height: 5px; border-radius: 50%; background: var(--field-line); }
+.trace-event:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 7px; top: 1.3em; bottom: -0.4em; width: 1px; background: var(--line-strong); }
+.trace-event[data-tone="ok"]::before { background: var(--good); }
+.trace-event[data-tone="warn"]::before { background: var(--warn); }
+.trace-event[data-tone="fail"]::before { background: var(--warn); border-radius: 1px; rotate: 45deg; }
+.trace-event p { margin: 0; }
+.trace-line { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); color: var(--ink-2); font-size: var(--t-mini); }
+.trace-time { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.trace-kind { color: var(--ink); font-weight: var(--w-semibold); }
+.trace-check { font-family: var(--mono); letter-spacing: 0; }
+.trace-head { color: var(--ink); }
+.trace-meta { color: var(--ink-2); font-family: var(--mono); font-size: var(--t-mini); letter-spacing: 0; }
+.trace-body-text { color: var(--ink-2); white-space: pre-wrap; }
+.trace-link { font-size: var(--t-mini); text-decoration: underline; }
+.trace-empty { margin: 0; color: var(--ink-2); }
+
+.trace-raw summary { display: flex; align-items: center; min-height: var(--control); width: fit-content; color: var(--ink-2); font-size: var(--t-small); font-weight: var(--w-medium); cursor: pointer; }
+.trace-raw pre { margin: 0; padding: var(--s-3); overflow: auto; max-height: 50vh; border-radius: var(--r-m); background: var(--panel); font-size: var(--t-mini); letter-spacing: 0; }
+
+:root:not([data-pointer]) :is(.trace-scroll, .trace-raw summary, .trace-link):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:root:not([data-pointer]) .trace-retry:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+@media (forced-colors: active) {
+  .trace-event::before { background: CanvasText; }
+  .trace-event::after { background: GrayText; }
+}

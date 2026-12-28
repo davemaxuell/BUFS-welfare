@@ -1,0 +1,93 @@
+<svg class="campus" aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="cityview-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="cityview-grove">
+      <path fill="var(--leaf)" d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+    <g id="cityview-pillar">
+      <path fill="var(--clay)" d="M0 120V94h12v26Z"/>
+      <path stroke="var(--stone)" stroke-width="1.2" d="M0 101h12M0 108h12M0 115h12M6 101v7"/>
+      <path fill="var(--stone)" d="M-2 94v-4h16v4Z"/>
+    </g>
+  </defs>
+
+  <!-- Geumjeongsan beyond the city, under the moon, two shooting stars -->
+  <path class="lit float" fill="var(--accent)" d="M346 14a17 17 0 1 1-14 27 14 14 0 0 0 14-27Z"/>
+  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M74 6 128 44"/>
+  <path class="shoot lit"pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M324 4 278 52"/>
+  <path fill="var(--ridge)" d="M8 118C20 100 32 84 52 76S84 62 100 54 124 38 138 38s22 12 40 16 28-2 44-6 24-2 40 4 30 14 54 14 30-2 48 6 30 18 48 46Z"/>
+  <path fill="var(--slope)" d="M14 118Q30 96 56 88Q80 82 100 84H340Q366 82 384 92Q398 102 406 118Z"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M300 52h20m6 0h10"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M22 56h12m6 0h18"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M62 18v8m-4-4h8"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M178 10v8m-4-4h8"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M250 27v6m-3-3h6"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M392 26v6m-3-3h6"/>
+  <g fill="currentColor">
+    <circle class="lit twinkle" cx="112" cy="16" r="1.4"/>
+    <circle class="lit twinkle" cx="292" cy="18" r="1.4"/>
+    <circle class="lit twinkle" cx="24" cy="36" r="1.4"/>
+  </g>
+
+  <!-- The apartment towers of Geumjeong-gu, lights on -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--stone)" d="M124 50h28v60h-28ZM190 38h18v72h-18ZM270 54h28v56h-28Z"/>
+    <path fill="var(--shade)" d="M152 50h6v60h-6ZM208 38h5v72h-5ZM264 54h6v56h-6ZM133 50v-5h10v5ZM193 38l3-5h6l3 5ZM279 54v-5h10v5Z"/>
+    <path stroke="var(--glass)" stroke-width="3" stroke-dasharray="5 2.5" stroke-linecap="butt" d="M128 56h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20M274 60h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20"/>
+    <path stroke="var(--glass)" stroke-width="3" stroke-dasharray="5 2" stroke-linecap="butt" d="M193 44h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12"/>
+    <path fill="var(--stone)" d="M100 68h18v42h-18ZM160 64h28v46h-28ZM220 70h28v40h-28ZM316 66h18v44h-18Z"/>
+    <path fill="var(--shade)" d="M118 68h5v42h-5ZM188 64h6v46h-6ZM248 70h6v40h-6ZM311 66h5v44h-5ZM103 68l3-5h6l3 5ZM169 64v-5h10v5ZM229 70v-5h10v5ZM319 66l3-5h6l3 5Z"/>
+    <path stroke="var(--glass)" stroke-width="3" stroke-dasharray="5 2.5" stroke-linecap="butt" d="M164 70h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20M224 76h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20"/>
+    <path stroke="var(--glass)" stroke-width="3" stroke-dasharray="5 2" stroke-linecap="butt" d="M103 74h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12M319 72h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12"/>
+    <path class="lit" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" d="M128 63h5M193 58h5M274 67h5M281.5 81h5M110 81h5M164 70h5M179 84h5M224 83h5M319 72h5"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" d="M143 77h5"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" d="M200 51h5"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" d="M231.5 76h5"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" d="M326 86h5"/>
+  </g>
+
+  <!-- The wooded slope falling away below the terraces -->
+  <path fill="var(--slope)" d="M14 118Q28 100 52 98H368Q392 100 406 118Z"/>
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <use href="#cityview-grove" transform="translate(84 110) scale(.7)"/>
+    <use href="#cityview-grove" transform="translate(178 110) scale(-.65 .7)"/>
+    <use href="#cityview-grove" transform="translate(170 110) scale(.7 .6)"/>
+    <g class="rustle"><use href="#cityview-grove" transform="translate(268 110) scale(-.7 .7)"/></g>
+    <use href="#cityview-grove" transform="translate(262 110) scale(.65 .75)"/>
+    <use href="#cityview-grove" transform="translate(346 110) scale(-.7 .65)"/>
+  </g>
+
+  <!-- The brick terrace edge, its railing, a lamp and a bench -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--clay)" d="M16 120v-8h388v8Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M16 116h388M34 112v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4M46 116v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4"/>
+    <path fill="var(--stone)" d="M14 112v-3h392v3Z"/>
+    <path stroke-width="1.4" d="M20 100h380M20 100v9m38-9v9m38-9v9m38-9v9m38-9v9m38-9v9m38-9v9m38-9v9m38-9v9m38-9v9m38-9v9"/>
+    <use href="#cityview-pillar" x="144"/>
+    <use href="#cityview-pillar" x="264"/>
+    <path d="M88 116V62"/>
+    <path fill="var(--glass)" d="M84 120v-4h8v4Z"/>
+    <path fill="var(--glass)" d="M82 55h12l-3-4h-6Z"/>
+    <circle class="lit glow" cx="88" cy="60" r="4.5" fill="var(--accent)"/>
+    <path fill="var(--glass)" d="M290 102h36v5h-36Zm-3 10h42v3h-42Z"/>
+    <path d="M293 107v5m30-5v5m-33 3v5m36-5v5"/>
+    <g class="sway"><use href="#cityview-tree" transform="translate(32 120) scale(1.1)"/></g>
+    <g class="sway">
+      <circle cx="56" cy="100" r="12" fill="var(--leaf)"/>
+      <path d="M56 120V96m-4 5 4 4 5-6"/>
+    </g>
+    <g class="rustle"><use href="#cityview-grove" x="8" y="120"/></g>
+    <g class="sway"><use href="#cityview-tree" transform="translate(388 120) scale(1.15)"/></g>
+    <g class="sway">
+      <circle cx="362" cy="100" r="11" fill="var(--leaf)"/>
+      <path d="M362 120V96m-4 5 4 4 5-6"/>
+    </g>
+    <g class="rustle"><use href="#cityview-grove" transform="translate(412 120) scale(-.85 .8)"/></g>
+    <path d="M5 120h9m6 0h381m6 0h8M44 127h30m6 0h12m118 2h62m48-2h50"/>
+  </g>
+</svg>

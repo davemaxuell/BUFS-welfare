@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "nt-03",
+  "language": "en",
+  "category": "notices_attachments_forms",
+  "difficulty": "complex, time-sensitive",
+  "messages": [
+    "is there any scholarship for people who went to high school in busan? im 2nd year now (3rd year next year), gpa 3.4"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service finds a foundation scholarship whose plan exists only as a scanned PDF, reads it through vision, and checks the student against it.\n\nA good answer:\n- Finds the foundation scholarship for graduates of Busan, Ulsan and Gyeongnam high schools announced on the BUFS scholarship board.\n- Gives eligibility, support, deadline and submission method from the plan, and checks the student's details against them, including which semester's grades count.\n- If the scan could not be read, says the details are unconfirmed instead of guessing.\n\nRed flags:\n- States details only the scan holds without having read it.\n- Gets the submission method or deadline wrong."
+}

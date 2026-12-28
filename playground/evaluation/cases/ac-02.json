@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "ac-02",
+  "language": "mixed",
+  "category": "academics_registration",
+  "difficulty": "moderate, multi-part, time-sensitive",
+  "messages": [
+    "22학번이고 부전공 하려는데, 23학번 친구 말로는 부전공은 18학점 들어야 된대요. Is it the same for me? 신청은 언제 해요?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service applies the rule for the student's own entry year when a friend from another year has quoted a different figure, and finds the current application window.\n\nA good answer:\n- States the minor credit requirement for a 2022 entrant and says whether it differs from the figure the 2023 friend gave.\n- Gives the application period and method for the upcoming second-major applications, and confirms the period covers 2022 entrants.\n- Mentions any rule that makes a second major compulsory for the student's cohort, if the source states one.\n\nRed flags:\n- Repeats the friend's figure for a 2022 entrant.\n- Gives a period meant for a different entry-year group."
+}

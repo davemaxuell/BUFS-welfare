@@ -1,0 +1,49 @@
+# Secrets. None of this may ever be committed.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# People's data: saved chats, profiles, notices and what a signed-in browser left behind.
+/data/
+*.sqlite3*
+*.db
+*.db-*
+/output/
+
+# Other projects that stand here as whole copies. third_party/README.md says which ones and why.
+/third_party/*
+!/third_party/README.md
+
+# Research about the university's own systems. Private until the owner has read it and decides.
+/docs/research/private/
+
+# Made by the tools
+.venv/
+node_modules/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.log
+*.tmp
+
+# Made by editors and by the computer
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Places of the old structure
+/browser-use/
+/playground/data/
+/research_notes/
+/tmp/

@@ -1,0 +1,217 @@
+{
+  "summary": {
+    "runs": 1,
+    "passed": 1,
+    "tokens": {
+      "input": 22446,
+      "output": 2261,
+      "cache_read": 6366
+    },
+    "seconds": 23.2,
+    "estimated_usd": 0.041555,
+    "cases": [
+      {
+        "case": "direct",
+        "passed": true,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "incorrect": [],
+        "recovery": "control",
+        "obstacle_turn": null,
+        "unread": [],
+        "actions": 8,
+        "searches": 2,
+        "repeated_searches": 0,
+        "reads": 1,
+        "repeated_reads": 0
+      }
+    ]
+  },
+  "runs": [
+    {
+      "case": "direct",
+      "model": "gemini-helium",
+      "question": "Where does the campus choir meet on Tuesday? Give just the room code and source link. https://campus.test/clubs/70",
+      "step_limit": 4,
+      "timeout_seconds": 90,
+      "focused": false,
+      "goal": {
+        "objective": "Find the room code and source link for where the campus choir meets on Tuesday.",
+        "checks": [
+          "What is the room code where the campus choir meets on Tuesday?",
+          "What is the source link confirming the Tuesday meeting room?"
+        ],
+        "constraints": [
+          "Day specified: Tuesday.",
+          "Return only the room code and source link.",
+          "Reference URL provided: https://campus.test/clubs/70"
+        ],
+        "unknowns": [],
+        "plan": []
+      },
+      "simulated_empty_queries": [],
+      "actions_by_turn": [
+        [
+          "python"
+        ],
+        [
+          "search_public",
+          "search_public",
+          "python"
+        ],
+        [
+          "record_search",
+          "record_search",
+          "record_research"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 4,
+        "answer": "C214\nhttps://campus.test/clubs/70",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "Student Activities · Choir practice (https://campus.test/clubs/70) states: \"Tuesday rehearsal takes place in room C214.\""
+          },
+          {
+            "check_id": 2,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "Source link confirming the Tuesday meeting room (C214): https://campus.test/clubs/70."
+          }
+        ],
+        "check_states": [
+          "supported",
+          "supported"
+        ],
+        "completion": "complete",
+        "success": true,
+        "scope_checked": false,
+        "tokens": {
+          "input": 22446,
+          "cache_read": 6366,
+          "output": 2261
+        },
+        "cost_usd": 0.04155495,
+        "seconds": 23.2
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "read": 1
+        },
+        {
+          "turn": 2,
+          "search": 1
+        },
+        {
+          "turn": 2,
+          "search": 2
+        }
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "choir",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 1,
+          "observation": "Returned only Student Activities · Choir practice at https://campus.test/clubs/70."
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "합창",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 1,
+          "observation": "Returned only Student Activities · Choir practice at https://campus.test/clubs/70."
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/clubs/70",
+          "title": "Student Activities · Choir practice",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        }
+      ],
+      "notes": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "Tuesday choir rehearsal takes place in room C214.",
+          "source_url": "https://campus.test/clubs/70",
+          "title": "Student Activities · Choir practice",
+          "location": "article paragraph",
+          "coverage": "supported",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "finding",
+          "content": "Source link confirming Tuesday choir meeting room C214 is https://campus.test/clubs/70.",
+          "source_url": "https://campus.test/clubs/70",
+          "title": "Student Activities · Choir practice",
+          "location": "article paragraph",
+          "coverage": "supported",
+          "read_id": 1
+        }
+      ],
+      "summary": {
+        "calls": 2,
+        "exact_repeats": 0,
+        "outcomes": {
+          "useful": 2
+        },
+        "without_findings": [],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "finding": 1,
+          "search": "useful",
+          "read": "page read",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "state": "supported",
+          "finding": 2
+        }
+      ],
+      "checks_with_findings": [
+        1,
+        2
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "run_id": "679eb0be-529a-499b-a3de-707130df70de",
+  "outcome": "pass",
+  "evidence_outcome": "pass",
+  "note": "The locker location, pickup method, 48-hour period, daily charge and cap match Dormitory 1's facility guide. Read 13 supports both requested answers. The extra contacts are on reads 11 and 12 but outside the internal evidence list. The answer is needlessly long.",
+  "sources": [
+    "https://dorm.bufs.ac.kr/20/2040.do",
+    "https://dorm.bufs.ac.kr/10/1030.do"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T03:03:17.182246Z"
+}

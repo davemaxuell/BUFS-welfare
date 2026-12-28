@@ -1,0 +1,79 @@
+{
+  "mode": "Offline validator simulation using reviewer-supplied evidence IDs and narrow claims. No Gemini generation, new source verification, or reassignment of pilot ratings.",
+  "cases": [
+    {
+      "case": "nt-02",
+      "turn": 1,
+      "original_run_id": "1a8e3b70-2d94-4bb7-bb09-37e49f163a7b",
+      "source_of_fixture": "Original evidence review and source IDs in output/evaluations/pilot/reviews",
+      "original_checks_flagged": [
+        1,
+        3
+      ],
+      "on_repair_opportunity": "changed_source",
+      "without_repair": "partial",
+      "manual_fixture_only": [
+        {
+          "check_id": 1,
+          "verdict": "supported",
+          "read_ids": [
+            1,
+            13
+          ],
+          "basis": "학사지원팀 제출처는 F104호입니다."
+        },
+        {
+          "check_id": 2,
+          "verdict": "supported",
+          "read_ids": [
+            11
+          ],
+          "basis": "수강취소 신청서는 붙임4입니다."
+        },
+        {
+          "check_id": 3,
+          "verdict": "supported",
+          "read_ids": [
+            1,
+            12
+          ],
+          "basis": "취소일에 따라 환불 금액이 달라집니다."
+        }
+      ],
+      "validator_accepts_fixture": true
+    },
+    {
+      "case": "sc-03",
+      "turn": 1,
+      "original_run_id": "17e294ed-e465-4368-b115-89c9d7d9432d",
+      "source_of_fixture": "Original evidence review and source IDs in output/evaluations/pilot/reviews",
+      "original_checks_flagged": [
+        1,
+        2
+      ],
+      "on_repair_opportunity": "changed_source",
+      "without_repair": "partial",
+      "manual_fixture_only": [
+        {
+          "check_id": 1,
+          "verdict": "supported",
+          "read_ids": [
+            22
+          ],
+          "basis": "4차 모집은 12월 20일까지입니다.",
+          "replacement_reason": "4차 공고 중 저장된 다른 이미지 대신 신청기간과 잔여학기 기준이 나온 이미지를 인용합니다."
+        },
+        {
+          "check_id": 2,
+          "verdict": "supported",
+          "read_ids": [
+            23
+          ],
+          "basis": "4학년 2학기를 보낸 경우 잔여학기 기준을 충족하지 못합니다.",
+          "replacement_reason": "4차 공고 중 저장된 다른 이미지 대신 신청기간과 잔여학기 기준이 나온 이미지를 인용합니다."
+        }
+      ],
+      "validator_accepts_fixture": true
+    }
+  ]
+}

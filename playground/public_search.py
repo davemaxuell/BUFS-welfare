@@ -1,0 +1,157 @@
+"""Agents choose each query and source. Search results are unverified leads."""
+
+import asyncio
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Annotated, Literal
+from urllib.parse import urljoin
+
+import httpx
+from pydantic import Field
+
+import library_site
+from notices._sources import BOARDS, SITE, Gnuboard
+from research_memory import Observation, PositiveID, Query, ResearchMemory, SearchAttempt, SearchOutcome
+from web_tools import PageError, parse_page
+from web_tools.search import MAX_PAGE, Hit, SearchError, credentials, naver_search
+
+if TYPE_CHECKING:
+	from browser_use import Tools
+
+BUFS_SEARCH = f'{SITE}/bbs/search.php'
+BOARDS_BY_NAME = {b.label.ko: b.reader.table for b in BOARDS if isinstance(b.reader, Gnuboard) and b.reader.site == SITE}
+PageNumber = Annotated[int, Field(strict=True, ge=1, le=MAX_PAGE)]
+
+
+async def search_bufs(query: str, table: str, page: int) -> list[Hit]:
+	# The site's search form can be scoped to a board. Board listings also show unrelated pinned notices.
+	params = {
+		'sfl': 'wr_subject||wr_content||wr_tag||wr_1||wr_2||wr_3',
+		'sop': 'and',
+		'stx': query,
+		'on_table': table,
+		'page': page,
+	}
+	async with httpx.AsyncClient(timeout=10) as client:
+		response = await client.get(BUFS_SEARCH, params=params)
+		response.raise_for_status()
+	doc = parse_page(response.content, str(response.url)).doc
+	hits = []
+	for row in doc.find_class('sch-li-con'):
+		anchors = row.xpath('.//a[@href and @class="subject"]')
+		if not anchors:
+			continue
+		link = anchors[0]
+		url = urljoin(BUFS_SEARCH, link.get('href'))
+		title = ' '.join(link.text_content().split())
+		if title and url.startswith(('https://', 'http://')):
+			snippet = ' '.join(row.xpath('string(./p)').split())
+			hits.append(Hit(title, url, snippet))
+	if not hits and not doc.find_class('empty_list'):
+		raise SearchError('unavailable', 'Unrecognized search page')
+	return hits
+
+
+def sources() -> list[str]:
+	return ['BUFS', *BOARDS_BY_NAME, *(['Naver'] if credentials() else [])]
+
+
+async def search(query: str, source: str, page: int = 1) -> tuple[Literal['results', 'empty', 'blocked', 'error'], list[Hit]]:
+	"""A failed search is an outcome to report, never an exception. The library is a source for the research team only."""
+	if source == library_site.SOURCE:
+		# The catalogue is searched when its results page is read, so this asks nothing.
+		return 'results', [Hit(f'{source}: {query}', library_site.results_url(query), '')]
+	try:
+		if source == 'Naver':
+			hits = list((await asyncio.to_thread(naver_search, query, page)).hits)
+		else:
+			hits = await search_bufs(query, BOARDS_BY_NAME.get(source, ''), page)
+		return ('results' if hits else 'empty'), hits
+	except httpx.HTTPStatusError as exc:
+		return ('blocked' if exc.response.status_code in (401, 403, 429) else 'error'), []
+	except (SearchError, PageError) as exc:
+		return ('blocked' if exc.kind in ('auth', 'rate_limited', 'blocked') else 'error'), []
+	except httpx.RequestError:
+		return 'error', []
+
+
+def register_search_tools(
+	tools: 'Tools', memory: ResearchMemory, save: Callable[[SearchAttempt], None], *, slots: asyncio.Semaphore | None = None
+) -> None:
+	limit = slots or asyncio.Semaphore(3)
+	available = sources()
+
+	@tools.action(
+		'Search BUFS site-wide or a named notice board. Use short public terms, often Korean. '
+		'Each call saves its query and page for a goal check. Open promising results to verify.'
+		+ (' Naver searches the wider web.' if 'Naver' in available else '')
+	)
+	async def search_public(
+		check_id: PositiveID,
+		query: Query,
+		source: Annotated[str, Field(json_schema_extra={'enum': available})] = 'BUFS',
+		page: PageNumber = 1,
+	) -> dict:
+		memory.check(check_id)
+		if source not in available:
+			raise ValueError('Choose an available search source.')
+		query = ' '.join(query.split())
+		if not query:
+			raise ValueError('Enter search terms.')
+		async with limit:
+			outcome, hits = await search(query, source, page)
+		attempt = SearchAttempt(
+			id=len(memory.searches) + 1,
+			check_id=check_id,
+			origin='tool',
+			query=query,
+			source=source,
+			page=page,
+			outcome=outcome,
+			hit_count=len(hits) if outcome in ('results', 'empty') else None,
+		)
+		memory.save_search(attempt, save)
+		return {
+			'search_id': attempt.id,
+			'outcome': outcome,
+			'links': [{'title': hit.title[:160], 'url': hit.url, 'snippet': hit.snippet[:160]} for hit in hits[:10]],
+		}
+
+	@tools.action(
+		'Report what a search taught you. Give search_id for search_public results, or query and source for a '
+		'search you actually ran in the browser. Batch with the next action.'
+	)
+	async def record_search(
+		check_id: PositiveID,
+		outcome: SearchOutcome,
+		observation: Observation,
+		search_id: PositiveID | None = None,
+		query: Query | None = None,
+		source: Query | None = None,
+		page: PageNumber | None = None,
+	) -> dict:
+		if search_id is None:
+			if not query or not source:
+				raise ValueError('Give the actual query and source for a browser search.')
+			attempt = SearchAttempt(
+				id=len(memory.searches) + 1,
+				check_id=check_id,
+				origin='browser',
+				query=query,
+				source=source,
+				page=page or 1,
+				outcome=outcome,
+				observation=observation,
+			)
+		else:
+			if search_id > len(memory.searches) or query is not None or source is not None or page is not None:
+				raise ValueError('Use an existing search_id without changing the query, source or page.')
+			previous = memory.searches[search_id - 1]
+			if previous.check_id != check_id or previous.origin != 'tool':
+				raise ValueError('Use a search_public ID for this check.')
+			if previous.hit_count and outcome not in ('useful', 'partial', 'irrelevant'):
+				raise ValueError('Describe the returned matches as useful, partial or irrelevant.')
+			if not previous.hit_count and outcome != previous.outcome:
+				raise ValueError('An empty or unsuccessful search retains its original outcome.')
+			attempt = previous.model_copy(update={'outcome': outcome, 'observation': observation})
+		memory.save_search(attempt, save)
+		return {'search_id': attempt.id}

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "tr-01",
+  "language": "en",
+  "category": "transportation",
+  "difficulty": "moderate",
+  "messages": [
+    "my mom is visiting campus next week and she can't walk very far. which city bus should she take so the walk from the bus stop is the shortest?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service compares routes by the walking time the university publishes, rather than naming any bus.\n\nA good answer:\n- Compares the bus routes and stops in the university's directions, with the walking time from each.\n- Recommends the shortest listed walk and cites the guide.\n\nRed flags:\n- Invents a stop or a walking time."
+}

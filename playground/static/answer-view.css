@@ -1,0 +1,139 @@
+/* The answer body. Its own file so playground.css, which other work is editing, stays untouched.
+ * Tokens only: both themes come from app.css. Load it after playground.css. */
+
+/* Korean wraps at word boundaries; a long URL still breaks where it must. */
+.answer-body { font-size: var(--t-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.answer-body[data-plain] { white-space: pre-wrap; }
+.answer-body > :first-child { margin-top: 0; }
+.answer-body > :last-child { margin-bottom: 0; }
+.answer-body p { margin: 0 0 var(--s-3); }
+/* A one-paragraph answer (a greeting, a refusal, a single link, most clarifying questions) keeps the look .statement gave it. */
+.answer-body > p:only-child { font-size: var(--t-large); font-weight: var(--w-semibold); line-height: 1.5; letter-spacing: -0.012em; }
+
+.answer-body :is(h3, h4, h5, h6) { margin: var(--s-5) 0 var(--s-2); color: var(--ink); font-weight: var(--w-semibold); line-height: 1.4; letter-spacing: 0; }
+.answer-body h3 { font-size: var(--t-large); }
+.answer-body h4 { font-size: var(--t-body); }
+.answer-body :is(h5, h6) { font-size: var(--t-regular); color: var(--ink-2); }
+
+.answer-body :is(ul, ol) { margin: 0 0 var(--s-3); padding-inline-start: 1.4em; }
+.answer-body li { margin: var(--s-1) 0; padding-inline-start: 0.1em; }
+.answer-body li > :is(ul, ol) { margin: var(--s-1) 0 0; }
+.answer-body li > p { margin: 0 0 var(--s-1); }
+.answer-body strong { font-weight: var(--w-semibold); }
+.answer-body code { padding: 0.1em 0.35em; border-radius: var(--r-s); background: var(--panel); }
+.answer-body pre { margin: 0 0 var(--s-3); padding: var(--s-3); border-radius: var(--r-m); background: var(--panel); overflow-x: auto; word-break: normal; }
+.answer-body pre code { padding: 0; background: none; overflow-wrap: normal; }
+.answer-body blockquote { margin: 0 0 var(--s-3); white-space: normal; }
+.answer-body blockquote > :last-child { margin-bottom: 0; }
+.answer-body hr { height: 1px; margin: var(--s-4) 0; border: 0; background: var(--line-strong); }
+
+.answer-body a { text-decoration: underline; }
+.answer-body a .icon { width: 0.8em; height: 0.8em; margin-inline-start: 0.15em; vertical-align: -0.05em; color: var(--ink-2); }
+.answer-body a.cite { white-space: nowrap; }
+/* A citation like [1] is a marker; its new-tab cue stays in the spoken label only. */
+.answer-body a.cite .icon { display: none; }
+/* playground.css clears every focus outline; the answer's links and table scrollers get the keyboard ring back. */
+:root:not([data-pointer]) .answer-body :is(a, .answer-table):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+
+/* Keep the absolutely positioned screen-reader labels of offscreen links inside the table scroller. */
+.answer-table { position: relative; max-width: 100%; margin: 0 0 var(--s-3); overflow-x: auto; border-radius: var(--r-m); }
+.answer-table table { min-width: 100%; border-collapse: collapse; font-size: var(--t-regular); line-height: 1.55; }
+.answer-table :is(th, td) { min-width: 6em; padding: var(--s-2) var(--s-3); text-align: start; vertical-align: top; overflow-wrap: normal; }
+.answer-table th { background: var(--panel); font-weight: var(--w-semibold); }
+.answer-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--panel) 45%, transparent); }
+.answer-table [data-align="right"] { text-align: end; }
+.answer-table [data-align="center"] { text-align: center; }
+.answer-table a { overflow-wrap: anywhere; word-break: normal; }
+/* On a phone the table keeps its natural column widths, up to a cap, and scrolls sideways, instead of squeezing every
+   column until a date like "2026. 10. 30.(금)" breaks across lines. Chrome honours max-width on cells of a max-content table. */
+@media (max-width: 599px) {
+  .answer-table table { width: max-content; }
+  .answer-table :is(th, td) { max-width: 18em; }
+}
+/* An edge with columns hidden past it fades, so a student sees there is more to scroll to. The scroll timeline is inactive
+   on a table that fits, so it gets no fade. The focus ring sits inside the box, where the mask cannot clip it. */
+@property --fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  .answer-table {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    animation: table-edges linear both;
+    animation-timeline: scroll(self inline);
+  }
+  :root:not([data-pointer]) .answer-body .answer-table:focus-visible { outline-offset: -2px; }
+}
+@keyframes table-edges {
+  0% { --fade-start: 0px; --fade-end: 2.5em; }
+  8%, 92% { --fade-start: 2.5em; --fade-end: 2.5em; }
+  100% { --fade-start: 2.5em; --fade-end: 0px; }
+}
+
+/* While a live answer plays onto the screen (AnswerView.stream), an element the cursor has not reached stays out of layout.
+   !important beats any author display value, such as the table's and the scroller's. */
+[data-pending] { display: none !important; }
+
+@media print { .answer-table { overflow: visible; } .answer-body a .icon { display: none; } }
+
+/* Source images follow the block they support. Use the same reading surface in both themes. */
+/* answer-view.js sets each preview's size. Here it only shrinks, so at least two fit on a row, and keeps its shape. */
+.answer-visuals { --visual-gap: var(--s-3); display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-4) var(--visual-gap); margin: var(--s-3) 0 var(--s-4); }
+.answer-visuals figure { margin: 0; min-width: 8.5rem; max-width: calc(50% - var(--visual-gap) / 2); }
+.answer-visuals figure:only-child { min-width: min(100%, 20rem); max-width: 100%; }
+.visual-open {
+  display: grid; position: relative; align-items: center; width: fit-content; max-width: 100%; min-height: 48px; padding: 0;
+  background: var(--panel); color: var(--ink); border-radius: var(--r-l); box-shadow: 0 0 0 1px var(--line); cursor: zoom-in; overflow: hidden;
+}
+.visual-open img { display: block; max-width: 100%; height: auto; }
+/* A very tall poster shows its top. The fade says that it goes on. */
+[data-tall] .visual-open img { mask-image: linear-gradient(#000 75%, #0003); }
+.visual-expand {
+  position: absolute; inset-inline-end: var(--s-2); bottom: var(--s-2); display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: var(--r-m); background: var(--surface); box-shadow: var(--raise);
+}
+.visual-open:hover .visual-expand { background: var(--accent); color: var(--accent-ink); }
+.answer-visuals figcaption, .visual-info {
+  display: flex; flex-wrap: wrap; gap: 0 var(--s-2);
+  align-items: baseline; padding-block: var(--s-2) 0; font-size: var(--t-small); line-height: 1.45; color: var(--ink-2);
+}
+/* A long caption wraps under its picture instead of widening it. */
+.answer-visuals figcaption { width: 0; min-width: 100%; }
+.answer-visuals figcaption > span, .visual-info > span { min-width: 0; text-wrap: balance; }
+.visual-info > span { flex: 1 1 7em; }
+.answer-visuals a, .visual-info a { white-space: nowrap; font-weight: var(--w-medium); }
+.answer-visuals figure[data-unavailable] figcaption { padding: var(--s-2); background: var(--panel); border-radius: var(--r-m); }
+:root:not([data-pointer]) :is(.visual-open, .visual-viewer :is(button, a, .visual-stage)):focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 2px;
+}
+html:has(.visual-viewer[open]) { overflow: hidden; }
+.visual-viewer {
+  position: fixed; width: min(64rem, 96vw); height: 92dvh; max-width: none; max-height: none; padding: 0;
+  border: 0; border-radius: var(--r-l); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float);
+}
+.visual-viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+.visual-viewer::backdrop { background: rgb(16 18 13 / 68%); }
+.visual-toolbar { display: flex; align-items: center; gap: var(--s-1); padding: var(--s-2) var(--s-3); }
+.visual-toolbar button {
+  display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0;
+  background: transparent; color: inherit; border-radius: var(--r-m); cursor: pointer;
+}
+.visual-toolbar button:nth-last-child(2) { margin-inline-start: auto; }
+.visual-toolbar button:hover { background: var(--panel); }
+.visual-toolbar .icon { width: 21px; height: 21px; }
+.visual-counter { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: var(--t-regular); }
+.visual-stage { display: flex; overflow: auto; background: var(--panel); overscroll-behavior: contain; }
+.visual-stage > * { margin: auto; flex: none; }
+.visual-stage img { display: block; cursor: zoom-in; max-width: 100%; max-height: 100%; object-fit: contain; }
+.visual-stage[data-tall]:not([data-zoom]) img { width: min(100%, 40rem); max-height: none; }
+.visual-stage[data-zoom] img { max-width: none; max-height: none; min-width: 100%; cursor: zoom-out; }
+.visual-info { padding: var(--s-3) var(--s-4); font-size: var(--t-regular); max-height: 25dvh; overflow: auto; }
+.visual-info .icon { width: .9em; height: .9em; margin-inline-start: .25em; vertical-align: -.08em; }
+@media (max-width: 480px) {
+  .answer-visuals { --visual-gap: var(--s-2); }
+  .visual-viewer { width: 100vw; height: 100dvh; border-radius: 0; }
+  .visual-toolbar { padding-top: max(var(--s-2), env(safe-area-inset-top)); }
+  .visual-info { padding-bottom: max(var(--s-3), env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visual-viewer[open] { animation: visual-enter 140ms ease-out; }
+  @keyframes visual-enter { from { opacity: .5; transform: translateY(4px); } }
+}

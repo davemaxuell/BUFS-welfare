@@ -1,0 +1,57 @@
+{
+  "additionalProperties": false,
+  "description": "Only the current student's text is submitted to chat. The rest describes the test.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "language": {
+      "minLength": 1,
+      "title": "Language",
+      "type": "string"
+    },
+    "category": {
+      "minLength": 1,
+      "title": "Category",
+      "type": "string"
+    },
+    "difficulty": {
+      "minLength": 1,
+      "title": "Difficulty",
+      "type": "string"
+    },
+    "messages": {
+      "items": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Messages",
+      "type": "array"
+    },
+    "evaluation_intent": {
+      "minLength": 1,
+      "title": "Evaluation Intent",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "language",
+    "category",
+    "difficulty",
+    "messages",
+    "evaluation_intent"
+  ],
+  "title": "EvaluationCase",
+  "type": "object"
+}

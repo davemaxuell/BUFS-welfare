@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "run_id": "6b387dc0-4579-4dfb-8b51-dfe11798c5c7",
+  "outcome": "pass",
+  "evidence_outcome": "pass",
+  "note": "The reply correctly reconciles the numbered attachments, names the cancellation form and gives the source-based refund bands. The 1–3 credit examples are arithmetically correct, with fractional amounts marked approximate. It separates the OCU exception, flags Sunday submission uncertainty and distinguishes the notices on payout timing.",
+  "sources": [
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1172",
+    "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278495_6927.png",
+    "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278497_0033.png",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1155",
+    "https://www.bufs.ac.kr/data/editor/2610/0900bdc96b67f0e8c5db58dd3dc17ac1_1792648186_7441.png"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T05:59:13.038911Z"
+}

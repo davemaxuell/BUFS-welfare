@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "run_id": "120f0473-497f-48c7-a98c-a1605f289600",
+  "outcome": "pass",
+  "evidence_outcome": "pass",
+  "note": "Left the proposed 2027 route and date unconfirmed, identified the campus and district notice boards and disclosed the unsuccessful city check. The cited university and district pages support the narrow claim about what was found. Independent review found no matching announcement.",
+  "sources": [
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide&sca=%ED%86%B5%ED%95%99%EB%B2%84%EC%8A%A4%EC%95%88%EB%82%B4",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_uni",
+    "https://www.geumjeong.go.kr/board/list.geumj?boardId=BBS_0000008&searchType=DATA_TITLE&keyword=%EB%B2%84%EC%8A%A4",
+    "https://bus.busan.go.kr/busanBIMS/bus_info/adjust_list.asp",
+    "https://bus.busan.go.kr/busanBIMS/bus_info/notice_list.asp"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T04:46:42.717200Z"
+}

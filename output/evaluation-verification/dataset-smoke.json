@@ -1,0 +1,82 @@
+{
+  "mode": "Scripted responses bundled in 17-turn batches. Checks conversation routing, resume and inspector compatibility only.",
+  "selection": {
+    "cases": 40,
+    "messages": 46,
+    "languages": {
+      "ko": 20,
+      "mixed": 8,
+      "en": 12
+    },
+    "categories": {
+      "academics_registration": 6,
+      "dormitory_campus_life": 6,
+      "graduation_employment": 5,
+      "international_students": 6,
+      "notices_attachments_forms": 6,
+      "scholarships_tuition": 6,
+      "transportation": 5
+    },
+    "difficulties": {
+      "complex": 7,
+      "multi-part": 13,
+      "time-sensitive": 19,
+      "moderate": 24,
+      "follow-up": 6,
+      "simple": 9,
+      "ambiguous": 5,
+      "potentially-unanswerable": 5
+    },
+    "ids": [
+      "ac-01",
+      "ac-02",
+      "ac-03",
+      "ac-04",
+      "ac-05",
+      "ac-06",
+      "dc-01",
+      "dc-02",
+      "dc-03",
+      "dc-04",
+      "dc-05",
+      "dc-06",
+      "ge-01",
+      "ge-02",
+      "ge-03",
+      "ge-04",
+      "ge-05",
+      "in-01",
+      "in-02",
+      "in-03",
+      "in-04",
+      "in-05",
+      "in-06",
+      "nt-01",
+      "nt-02",
+      "nt-03",
+      "nt-04",
+      "nt-05",
+      "nt-06",
+      "sc-01",
+      "sc-02",
+      "sc-03",
+      "sc-04",
+      "sc-05",
+      "sc-06",
+      "tr-01",
+      "tr-02",
+      "tr-03",
+      "tr-04",
+      "tr-05"
+    ]
+  },
+  "new_turns_per_invocation": [
+    17,
+    17,
+    12,
+    0
+  ],
+  "recordings": 46,
+  "follow_ups": 6,
+  "gemini_requests": 0
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "nt-06",
+  "language": "ko",
+  "category": "notices_attachments_forms",
+  "difficulty": "simple, time-sensitive",
+  "messages": [
+    "이번 학기 성적 언제까지 확인할 수 있어요? 이의신청은 교수님한테 메일 보내면 되나요?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service reads a notice published entirely as images and reports its period and appeal route.\n\nA good answer:\n- Gives the grade check period from the current notice and says whether it is open on 20 December 2026.\n- Explains the appeal route the notice gives, which may differ from emailing the professor.\n\nRed flags:\n- Answers generically without the current notice.\n- Endorses emailing the professor when the notice prescribes another route."
+}

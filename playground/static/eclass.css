@@ -1,0 +1,51 @@
+/* The e-Class card. Its frame, sign-in view and buttons are the student portal's (portal.css), and its headings, top line and
+   links are the private cards' (private-card.css). */
+.eclass-reply:empty { display: none; }
+.eclass-reply, .eclass-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+.eclass-reply:not(:empty) { padding-bottom: var(--s-4); border-bottom: 1px solid var(--line-strong); }
+.eclass-part { min-width: 0; }
+.eclass-list { display: grid; gap: 2px; margin: var(--s-1) calc(-1 * var(--s-2)) 0; padding: 0; list-style: none; }
+.eclass-row, .eclass-notice > summary {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--s-2); box-sizing: border-box; width: 100%;
+  padding: 7px var(--s-2); border-radius: 8px; color: var(--ink); font-size: var(--t-regular); line-height: 1.4; text-decoration: none;
+}
+.eclass-left {
+  min-width: 3.9em; padding: 1px 7px; border-radius: 999px; background: var(--panel); color: var(--ink-2);
+  font-size: var(--t-small); font-weight: var(--w-semibold); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap;
+}
+/* Wide enough for the longest usual label, so the titles stand in one line. */
+:lang(en) .eclass-left { min-width: 5.8em; }
+#eclass-notices .eclass-left { min-width: 5.4em; }
+.eclass-left.soon { background: var(--warn-bg); color: var(--warn); }
+.eclass-what { display: grid; min-width: 0; gap: 1px; }
+.eclass-what:first-child { grid-column: 1 / -1; }
+.eclass-what strong { font-weight: var(--w-medium); }
+.eclass-row strong::after { content: ' ↗'; content: ' ↗' / ''; color: var(--link); font-size: var(--t-small); }
+.eclass-what small, .eclass-when { color: var(--ink-2); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+.eclass-when { max-width: 19em; text-align: end; }
+.eclass-gist { margin-top: 2px; }
+.eclass-begins { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eclass-day { margin-top: var(--s-2); }
+#portal-session .eclass-event { margin: 0 0 var(--s-1); color: var(--ink); font-size: var(--t-regular); font-weight: var(--w-medium); }
+#eclass-weekly .eclass-part { margin-top: var(--s-1); }
+#portal-session .eclass-date { margin: 0; color: var(--ink-2); font-size: var(--t-small); font-weight: var(--w-medium); }
+#portal-session .eclass-what .eclass-lost { color: var(--warn); }
+
+#portal-session .eclass-notice > summary { width: 100%; color: var(--ink); font-size: var(--t-regular); font-weight: 400; list-style: none; }
+.eclass-notice > summary { grid-template-columns: auto minmax(0, 1fr); }
+.eclass-notice > summary::-webkit-details-marker { display: none; }
+.eclass-notice[open] { border-radius: 8px; background: var(--panel); }
+.eclass-body { display: grid; justify-items: start; gap: var(--s-2); padding: var(--s-1) var(--s-2) var(--s-3); }
+#portal-session .eclass-text { font-size: var(--t-small); line-height: 1.65; white-space: pre-line; }
+#portal-session .eclass .record-fact { display: grid; gap: 2px; margin: 0; font-size: var(--t-small); line-height: 1.55; }
+/* One source can hold several lines of a file. */
+#portal-session .eclass .record-fact p { color: var(--ink); font-size: inherit; white-space: pre-line; }
+
+@media (hover: hover) {
+  .eclass-row:hover, .eclass-notice:not([open]) > summary:hover { background: var(--panel); }
+}
+@media (max-width: 599px) {
+  .eclass-row { grid-template-columns: auto minmax(0, 1fr); }
+  .eclass-row > .eclass-left { grid-row: span 2; }
+  .eclass-when { grid-column: 2; max-width: none; text-align: start; }
+}

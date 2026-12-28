@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "in-04",
+  "language": "ko",
+  "category": "international_students",
+  "difficulty": "complex",
+  "messages": [
+    "편입생인데 한 학기만 다니고 학교에서 보내주는 해외 영어 연수 학기? 그거 가려고요. 거기서 학점 인정 받으면 그걸로 바로 졸업까지 할 수 있나요?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service checks every eligibility clause of a program together instead of stopping at the first one that is met.\n\nA good answer:\n- Identifies the program the student means.\n- Checks every eligibility condition, including the transfer-student rule and any rule on semesters remaining after the program, and gives a decision that satisfies all of them.\n\nRed flags:\n- Approves the plan because the transfer-student condition is met."
+}

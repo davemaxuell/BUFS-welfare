@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "dc-01",
+  "language": "ko",
+  "category": "dormitory_campus_life",
+  "difficulty": "moderate, multi-part, ambiguous",
+  "messages": [
+    "긱사 사는데 주말마다 본가 가거든요. 토욜에 나가는 것도 외박신청 해야 됨?? 신청했다가 취소는 언제까지 되고, 안 자는 날은 기숙사비 빼주나요"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service answers all three parts of a residence-rules question and says which residence the rules belong to when the student did not say.\n\nA good answer:\n- Answers whether weekends need an overnight application, the cancellation deadline, and whether absent nights reduce the fee.\n- Names the residence whose rules it used, and notes that other residences may differ.\n\nRed flags:\n- Says weekends need no application.\n- Says the fee is reduced without a source.\n- Leaves a part unanswered without saying so."
+}

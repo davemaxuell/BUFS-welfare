@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Visiting the observatory</title>
+<style>.folded { display: none }</style>
+<main>
+  <div role="tablist">
+    <button type="button" role="tab" aria-controls="now" aria-selected="true">Today</button>
+    <button type="button" role="tab" aria-controls="night" aria-selected="false">Night sessions</button>
+    <button type="button" role="tab" aria-controls="cloud" aria-selected="false">Weather changes</button>
+  </div>
+  <section role="tabpanel" id="now"><p>Open until dusk.</p></section>
+  <section role="tabpanel" id="night" hidden>
+    <p>Bring a red light.</p>
+    <p><a href="guide.pdf">Guide</a></p>
+    <img src="chart.png" alt="Sky chart">
+  </section>
+  <section role="tabpanel" id="cloud" hidden></section>
+  <button type="button" aria-expanded="false" aria-controls="path">Getting here</button>
+  <div id="path" class="folded"><p>Take the east path.</p></div>
+  <details><summary>Entry</summary>Bring a pass.</details>
+</main>
+<script>
+  let clicks = 0;
+  document.addEventListener('click', () => clicks++);
+  document.querySelector('[aria-controls="cloud"]').onclick = () => {
+    const panel = document.getElementById('cloud');
+    panel.hidden = false;
+    panel.setAttribute('aria-busy', 'true');
+    setTimeout(() => {
+      panel.innerHTML = '<p>Check the sky at 17:00.</p>';
+      panel.removeAttribute('aria-busy');
+    }, 90);
+  };
+</script>

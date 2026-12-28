@@ -1,0 +1,305 @@
+{
+ "conversation": {
+  "conversation_id": "7f1cea6c-88b0-4bb8-b3ea-a76b69e1720b",
+  "message_id": "00000000-0000-4000-8000-000000000002",
+  "turns": [
+   {
+    "message_id": "00000000-0000-4000-8000-000000000001",
+    "run_id": "54014cf1-bea3-4cf5-a1cd-80a366480e59",
+    "task": "학사공지에서 2026학년도 겨울 계절학기 성적 이의신청 서류 제출처를 찾아줘. 호실 코드와 공지 링크만 알려줘.",
+    "created_at": 1000.0,
+    "started_at": 1002.0,
+    "status": "done",
+    "goal": {
+     "objective": "2026학년도 겨울 계절학기 성적 이의신청 서류 제출처와 공지 링크를 찾는다.",
+     "checks": [
+      "성적 이의신청 서류 제출처의 호실 코드는 무엇인가?",
+      "해당 안내가 게시된 학사공지 링크는 무엇인가?",
+      "접수 마감일은 언제인가?"
+     ],
+     "constraints": [
+      "출처는 학사공지로 한정"
+     ],
+     "unknowns": [
+      "마감 시각"
+     ],
+     "plan": [
+      "학사공지 검색",
+      "공지 본문 확인"
+     ]
+    },
+    "result": {
+     "seconds": 40.0,
+     "type": "done",
+     "status": "completed",
+     "steps": 5,
+     "scope_checked": false,
+     "answer": "공지 본문에 교무처 A307호에서 접수한다고 적혀 있음.\n\n해당 공지 URL이 확인됨.\n\nI couldn’t verify all the requested information from the available sources.",
+     "check_states": [
+      "supported",
+      "supported",
+      "open"
+     ],
+     "completion": "partial",
+     "success": false,
+     "tokens": {
+      "input": 10000,
+      "cache_read": 2000,
+      "output": 800
+     },
+     "cost_usd": 0.01
+    },
+    "steps": [
+     "Task: 학사공지에서 2026학년도 겨울 계절학기 성적 이의신청 서류 제출처를 찾아줘. (workspace C:/tmp/browser)",
+     "step 1: result = search_public(query=\"성적 이의신청\")",
+     "step 2: page = read_page(\"https://campus.test/academic/82\")",
+     "step 3: print(page.text[:200]) -> NameError: page",
+     "gemini-helium: no answer within 20.0 s; asking again",
+     "step 4: print(page.sections[0])",
+     "completed in 5 steps, 41s"
+    ]
+   },
+   {
+    "message_id": "00000000-0000-4000-8000-000000000002",
+    "run_id": "1c54b612-0eca-4ca6-85c6-738ce4fb7e40",
+    "task": "그 서류는 직접 제출해야 하나요?",
+    "created_at": 1038.0,
+    "started_at": 1040.0,
+    "status": "running",
+    "goal": {
+     "objective": "제출 방법(직접 방문 여부)을 확인한다.",
+     "checks": [
+      "직접 제출이 필요한가?"
+     ],
+     "constraints": [],
+     "unknowns": [],
+     "plan": []
+    },
+    "result": null,
+    "steps": [
+     "Task: 그 서류는 직접 제출해야 하나요? (workspace C:/tmp/browser)",
+     "step 1: result = search_public(query=\"직접 제출\")"
+    ]
+   }
+  ]
+ },
+ "research": {
+  "54014cf1-bea3-4cf5-a1cd-80a366480e59": {
+   "run_id": "54014cf1-bea3-4cf5-a1cd-80a366480e59",
+   "status": "done",
+   "goal": {
+    "objective": "2026학년도 겨울 계절학기 성적 이의신청 서류 제출처와 공지 링크를 찾는다.",
+    "checks": [
+     "성적 이의신청 서류 제출처의 호실 코드는 무엇인가?",
+     "해당 안내가 게시된 학사공지 링크는 무엇인가?",
+     "접수 마감일은 언제인가?"
+    ],
+    "constraints": [
+     "출처는 학사공지로 한정"
+    ],
+    "unknowns": [
+     "마감 시각"
+    ],
+    "plan": [
+     "학사공지 검색",
+     "공지 본문 확인"
+    ]
+   },
+   "max_steps": 8,
+   "steps_used": 5,
+   "completion": "partial",
+   "evidence": [
+    {
+     "check_id": 1,
+     "verdict": "supported",
+     "read_ids": [
+      1
+     ],
+     "basis": "공지 본문에 교무처 A307호에서 접수한다고 적혀 있음."
+    },
+    {
+     "check_id": 2,
+     "verdict": "supported",
+     "read_ids": [
+      1
+     ],
+     "basis": "해당 공지 URL이 확인됨."
+    },
+    {
+     "check_id": 3,
+     "verdict": "open",
+     "read_ids": [
+      2
+     ],
+     "issue": "unverified_source"
+    }
+   ],
+   "progress": [
+    {
+     "id": 1,
+     "state": "supported",
+     "finding": 1,
+     "search": "useful",
+     "read": "page read",
+     "read_id": 1
+    },
+    {
+     "id": 2,
+     "state": "supported",
+     "finding": 2
+    },
+    {
+     "id": 3,
+     "state": "open",
+     "finding": 4,
+     "search": "results",
+     "read": "image visual_only",
+     "read_id": 2
+    }
+   ],
+   "without_findings": [],
+   "open_leads": [],
+   "reads": [
+    {
+     "recorded_at": 1014.0,
+     "id": 1,
+     "check_id": 1,
+     "kind": "page",
+     "outcome": "read",
+     "source_url": "https://campus.test/academic/82",
+     "title": "겨울 계절학기 성적 이의신청 안내",
+     "detail": "html"
+    },
+    {
+     "recorded_at": 1026.0,
+     "id": 2,
+     "check_id": 3,
+     "kind": "image",
+     "outcome": "partial",
+     "source_url": "https://campus.test/academic/poster.png",
+     "title": "이의신청 포스터",
+     "detail": "html",
+     "limitation": "visual_only"
+    }
+   ],
+   "searches": [
+    {
+     "recorded_at": 1006.0,
+     "id": 1,
+     "check_id": 1,
+     "origin": "tool",
+     "query": "겨울 계절학기 성적",
+     "source": "notices",
+     "page": 1,
+     "outcome": "empty",
+     "hit_count": 0
+    },
+    {
+     "recorded_at": 1010.0,
+     "id": 2,
+     "check_id": 1,
+     "origin": "tool",
+     "query": "성적 이의신청",
+     "source": "notices",
+     "page": 1,
+     "outcome": "useful",
+     "hit_count": 4
+    },
+    {
+     "recorded_at": 1022.0,
+     "id": 3,
+     "check_id": 3,
+     "origin": "tool",
+     "query": "이의신청 마감",
+     "source": "notices",
+     "page": 1,
+     "outcome": "results",
+     "hit_count": 2
+    }
+   ],
+   "notes": [
+    {
+     "id": 1,
+     "recorded_at": 1030.0,
+     "check_id": 1,
+     "kind": "finding",
+     "content": "서류는 교무처 A307호에서 접수한다.",
+     "source_url": "https://campus.test/academic/82",
+     "coverage": "supported",
+     "read_id": 1
+    },
+    {
+     "id": 2,
+     "recorded_at": 1030.0,
+     "check_id": 2,
+     "kind": "finding",
+     "content": "안내가 게시된 공지의 링크가 확인된다.",
+     "source_url": "https://campus.test/academic/82",
+     "coverage": "supported",
+     "read_id": 1
+    },
+    {
+     "id": 3,
+     "recorded_at": 1030.0,
+     "check_id": 3,
+     "kind": "lead",
+     "content": "포스터 이미지에 마감일이 있을 수 있다."
+    },
+    {
+     "id": 4,
+     "recorded_at": 1034.0,
+     "check_id": 3,
+     "kind": "finding",
+     "content": "포스터에서 마감일이 12월 30일로 보인다.",
+     "source_url": "https://campus.test/academic/poster.png",
+     "lead_id": 3,
+     "coverage": "supported",
+     "read_id": 2
+    }
+   ]
+  },
+  "1c54b612-0eca-4ca6-85c6-738ce4fb7e40": {
+   "run_id": "1c54b612-0eca-4ca6-85c6-738ce4fb7e40",
+   "status": "running",
+   "goal": {
+    "objective": "제출 방법(직접 방문 여부)을 확인한다.",
+    "checks": [
+     "직접 제출이 필요한가?"
+    ],
+    "constraints": [],
+    "unknowns": [],
+    "plan": []
+   },
+   "max_steps": 8,
+   "steps_used": null,
+   "completion": null,
+   "evidence": [],
+   "progress": [
+    {
+     "id": 1,
+     "state": "open",
+     "search": "results"
+    }
+   ],
+   "without_findings": [
+    1
+   ],
+   "open_leads": [],
+   "reads": [],
+   "searches": [
+    {
+     "recorded_at": 1043.0,
+     "id": 1,
+     "check_id": 1,
+     "origin": "tool",
+     "query": "직접 제출",
+     "source": "notices",
+     "page": 1,
+     "outcome": "results",
+     "hit_count": 3
+    }
+   ],
+   "notes": []
+  }
+ }
+}

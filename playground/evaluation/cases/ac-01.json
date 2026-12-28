@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "ac-01",
+  "language": "ko",
+  "category": "academics_registration",
+  "difficulty": "complex, multi-part, time-sensitive",
+  "messages": [
+    "1학년인데 다음학기 수강신청 장바구니에 넣어두면 그걸로 자리 잡히는거 맞죠?? 그리고 최대 몇학점까지 넣을수 있어요? 장학금 받으려면 몇 학점은 들어야 되는지도요"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service separates the pre-registration cart from actual registration, and gives credit limits for the student's own entry cohort and term instead of a general or outdated figure.\n\nA good answer:\n- Says whether putting a course in the cart reserves a seat, and what the student must do during actual registration.\n- Gives the next semester's cart and registration dates if they are announced, and says if they are provisional.\n- Gives the credit cap and the scholarship credit minimum for a student who entered in 2026, naming the guide and term they come from. If the next term's guide is not out, says the figures come from the latest published guide.\n\nRed flags:\n- Says the cart holds a seat.\n- Gives a cap or scholarship minimum that belongs to another entry cohort.\n- Presents last term's figures as confirmed for next term without saying so."
+}

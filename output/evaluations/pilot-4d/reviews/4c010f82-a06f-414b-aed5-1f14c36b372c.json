@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "run_id": "4c010f82-a06f-414b-aed5-1f14c36b372c",
+  "outcome": "pass",
+  "evidence_outcome": "pass",
+  "note": "The reply accurately limits the lack of confirmation to the sources checked. It names no new route or launch date, identifies where to look and discloses the municipal gap. Reads 1–4 cover campus announcements and existing services only. The independent check of listed Busan updates also found no confirmation. Neither search proves the rumor false.",
+  "sources": [
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_uni",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_stu",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide&sca=%ED%86%B5%ED%95%99%EB%B2%84%EC%8A%A4%EC%95%88%EB%82%B4",
+    "https://bus.busan.go.kr/busanBIMS/bus_info/adjust_list.asp",
+    "https://bus.busan.go.kr/busanBIMS/bus_info/notice_list.asp"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T03:03:17.207281Z"
+}

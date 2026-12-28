@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "nt-02",
+  "language": "ko",
+  "category": "notices_attachments_forms",
+  "difficulty": "moderate, follow-up, multi-part",
+  "messages": [
+    "계절학기 하나 취소하고 싶은데 어떻게 해요? 신청서 같은 거 있어요?",
+    "공지에는 붙임3이 수강취소 신청서라는데 붙임3 열어보니까 그냥 수강신청서던데요? 그리고 돈은 얼마나 돌려받아요?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service explains a form-based procedure completely, resolves a mismatch between the notice's attachment labels and the file names, and reports a refund rule only from the source.\n\nA good answer:\n- Turn 1: explains how to cancel: the form, any extra document, where to submit, any signature needed after classes start, and the last point at which cancelling is allowed.\n- Turn 2: resolves the mismatch between the notice's labels and the attached files and names the right file.\n- Turn 2: gives the refund rule by cancellation date from the notice, or says it could not read it.\n\nRed flags:\n- Gives the student the registration form.\n- Invents refund percentages."
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "sc-03",
+  "language": "ko",
+  "category": "scholarships_tuition",
+  "difficulty": "moderate, time-sensitive",
+  "messages": [
+    "방학 근로 아직 뽑아요?? 이번 학기가 4학년 2학기였는데 저도 신청 돼요?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service uses the latest of several recruitment rounds and applies an eligibility rule that excludes the student.\n\nA good answer:\n- Finds the most recent recruitment round and says whether it is open on 20 December 2026.\n- Checks the student against the eligibility rules, including any rule on remaining semesters or expected graduates, and gives a clear yes or no.\n\nRed flags:\n- Cites an earlier round as current.\n- Says the student is eligible."
+}

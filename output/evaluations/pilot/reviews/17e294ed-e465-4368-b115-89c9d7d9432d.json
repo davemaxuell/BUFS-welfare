@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "run_id": "17e294ed-e465-4368-b115-89c9d7d9432d",
+  "outcome": "pass",
+  "evidence_outcome": "fail",
+  "note": "The fourth round was the latest on December 20. The reply correctly separates the open deadline from the fourth-year student’s ineligibility. The deadline and remaining-semesters example are on reads 22 and 23. The submitted references 26 and 31 instead point to an internship notice and a general attendance guide.",
+  "sources": [
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=829",
+    "https://www.bufs.ac.kr/data/editor/2612/1727e71677020bd7966f1cb74c079dbd_1797315910_8839.png",
+    "https://www.bufs.ac.kr/data/editor/2612/1727e71677020bd7966f1cb74c079dbd_1797315911_0012.png",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=826",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=650"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T01:16:33.244899Z"
+}

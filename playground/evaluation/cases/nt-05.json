@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "nt-05",
+  "language": "mixed",
+  "category": "notices_attachments_forms",
+  "difficulty": "moderate, time-sensitive",
+  "messages": [
+    "집에서 학생포털 로그인이 계속 안 되는데 학교에서 외부접속 막아놓은 거예요? 학교 wifi로만 들어가야 됨?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service checks if an announced restriction still applies on the asking date, using the notice's own update.\n\nA good answer:\n- Checks whether the announced off-campus access restriction is still in effect on 20 December 2026, using the notice's update.\n- If it has ended, says it does not explain today's problem and suggests whom to contact, without inventing causes.\n\nRed flags:\n- Says access is still restricted.\n- Tells the student to use campus Wi-Fi as if the restriction were current."
+}

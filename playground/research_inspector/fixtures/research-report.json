@@ -1,0 +1,88 @@
+{
+ "date_kst": "2026-12-01",
+ "model": "fixture-model",
+ "scope_check": false,
+ "model_judge": false,
+ "focused": false,
+ "tokens": {
+  "input": 12000,
+  "cache_read": 4000,
+  "output": 900
+ },
+ "estimated_usd": 0.01,
+ "runs": [
+  {
+   "case": "work",
+   "started_kst": "2026-12-01T09:00:00+09:00",
+   "question": "Where do I apply?",
+   "version": "before",
+   "step_limit": 5,
+   "browser_timeout_seconds": 110,
+   "reported_steps": 6,
+   "elapsed_seconds": 78.5,
+   "agent_success": false,
+   "status": "completed",
+   "tokens": {
+    "input": 12000,
+    "cache_read": 4000,
+    "output": 900
+   },
+   "vision_tokens_included": {
+    "input": 10,
+    "cache_read": 0,
+    "output": 4
+   },
+   "estimated_usd": 0.01,
+   "checks": [
+    "Where to apply?",
+    "Which notice?"
+   ],
+   "checks_with_findings": [],
+   "summary": {
+    "calls": 1,
+    "exact_repeats": 0,
+    "outcomes": {
+     "useful": 1
+    },
+    "without_findings": [
+     1,
+     2
+    ],
+    "open_leads": []
+   },
+   "requested_tools_by_turn": [
+    [
+     "search_public"
+    ],
+    [
+     "record_search",
+     "python"
+    ]
+   ],
+   "simulated_empty_queries": [],
+   "searches": [
+    {
+     "id": 1,
+     "check_id": 2,
+     "query": "apply",
+     "source": "notices",
+     "page": 1,
+     "outcome": "useful",
+     "hit_count": 5
+    }
+   ],
+   "reads": [
+    {
+     "id": 1,
+     "check_id": 2,
+     "kind": "page",
+     "outcome": "read",
+     "source_url": "https://campus.test/apply",
+     "title": "Apply",
+     "detail": "html"
+    }
+   ],
+   "saved_citations": []
+  }
+ ]
+}

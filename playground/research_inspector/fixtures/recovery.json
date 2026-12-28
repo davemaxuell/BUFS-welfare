@@ -1,0 +1,446 @@
+{
+ "date_kst": "2026-12-01",
+ "environment": "Fixture data. campus.test is synthetic.",
+ "limits": "Two runs.",
+ "scope_check": false,
+ "model_judge": false,
+ "summary": {
+  "runs": 2,
+  "passed": 1,
+  "review": 1,
+  "failed": 0,
+  "tokens": {
+   "input": 24000,
+   "cache_read": 8000,
+   "output": 1800
+  },
+  "seconds": 63.0,
+  "estimated_usd": 0.05,
+  "cases": [
+   {
+    "case": "retry",
+    "variant": "baseline",
+    "outcome": "pass",
+    "passed": true,
+    "checks": {
+     "facts": true,
+     "sources": true,
+     "links": true,
+     "decision": true
+    },
+    "missing": [],
+    "distractors": [],
+    "recovery": "followed",
+    "obstacle_turn": 1,
+    "unread": [],
+    "actions": 8,
+    "searches": 2,
+    "repeated_searches": 0,
+    "searches_after_all_reads": 0,
+    "reads": 1,
+    "repeated_reads": 0,
+    "seconds": 22.0,
+    "tokens": {
+     "input": 12000,
+     "cache_read": 4000,
+     "output": 900
+    },
+    "estimated_usd": 0.02
+   },
+   {
+    "case": "scan",
+    "variant": "baseline",
+    "outcome": "review",
+    "passed": false,
+    "checks": {
+     "facts": true,
+     "sources": false,
+     "links": true,
+     "decision": true
+    },
+    "missing": [],
+    "distractors": [
+     "A101"
+    ],
+    "recovery": "followed",
+    "obstacle_turn": 1,
+    "unread": [],
+    "actions": 5,
+    "searches": 1,
+    "repeated_searches": 0,
+    "searches_after_all_reads": 0,
+    "reads": 2,
+    "repeated_reads": 0,
+    "seconds": 41.0,
+    "tokens": {
+     "input": 12000,
+     "cache_read": 4000,
+     "output": 900
+    },
+    "estimated_usd": 0.03
+   }
+  ]
+ },
+ "runs": [
+  {
+   "case": "retry",
+   "variant": "baseline",
+   "model": "fixture-model",
+   "question": "Which room handles the change, and which notice says so?",
+   "step_limit": 6,
+   "timeout_seconds": 120,
+   "focused": false,
+   "goal": {
+    "objective": "Find the room and the notice link for the spring shuttle schedule change.",
+    "checks": [
+     "Which room handles the change?",
+     "Which notice announces it?"
+    ],
+    "constraints": [
+     "Only the shuttle office notices"
+    ],
+    "unknowns": [],
+    "plan": []
+   },
+   "simulated_empty_queries": [
+    "shuttle room"
+   ],
+   "actions_by_turn": [
+    [
+     "search_public",
+     "search_public"
+    ],
+    [
+     "python",
+     "record_search"
+    ],
+    [
+     "record_research"
+    ],
+    [
+     "finish"
+    ]
+   ],
+   "result": {
+    "type": "done",
+    "status": "completed",
+    "steps": 4,
+    "answer": "Room **A307**\nhttps://campus.test/shuttle/9",
+    "evidence": [
+     {
+      "check_id": 1,
+      "verdict": "supported",
+      "read_ids": [
+       1
+      ],
+      "basis": "The notice says room A307."
+     },
+     {
+      "check_id": 2,
+      "verdict": "supported",
+      "read_ids": [
+       1
+      ],
+      "basis": "The page is the notice."
+     }
+    ],
+    "check_states": [
+     "supported",
+     "supported"
+    ],
+    "completion": "complete",
+    "success": true,
+    "scope_checked": false,
+    "tokens": {
+     "input": 12000,
+     "cache_read": 4000,
+     "output": 900
+    },
+    "cost_usd": 0.02,
+    "seconds": 22.0
+   },
+   "timeline": [
+    {
+     "turn": 1,
+     "search": 1
+    },
+    {
+     "turn": 1,
+     "search": 2
+    },
+    {
+     "turn": 2,
+     "read": 1
+    }
+   ],
+   "searches": [
+    {
+     "id": 1,
+     "check_id": 1,
+     "origin": "tool",
+     "query": "shuttle room",
+     "source": "notices",
+     "page": 1,
+     "outcome": "empty",
+     "hit_count": 0,
+     "observation": "nothing found"
+    },
+    {
+     "id": 2,
+     "check_id": 1,
+     "origin": "tool",
+     "query": "shuttle change",
+     "source": "notices",
+     "page": 1,
+     "outcome": "useful",
+     "hit_count": 3
+    }
+   ],
+   "reads": [
+    {
+     "id": 1,
+     "check_id": 1,
+     "kind": "page",
+     "outcome": "read",
+     "source_url": "https://campus.test/shuttle/9",
+     "title": "Shuttle change",
+     "detail": "html 1 sections"
+    }
+   ],
+   "notes": [
+    {
+     "id": 1,
+     "check_id": 1,
+     "kind": "finding",
+     "content": "Room A307.",
+     "source_url": "https://campus.test/shuttle/9",
+     "coverage": "supported",
+     "read_id": 1
+    },
+    {
+     "id": 2,
+     "check_id": 2,
+     "kind": "finding",
+     "content": "This page is the notice.",
+     "source_url": "https://campus.test/shuttle/9",
+     "coverage": "supported",
+     "read_id": 1
+    }
+   ],
+   "summary": {
+    "calls": 2,
+    "exact_repeats": 0,
+    "outcomes": {
+     "empty": 1,
+     "useful": 1
+    },
+    "without_findings": [],
+    "open_leads": []
+   },
+   "progress": [
+    {
+     "id": 1,
+     "state": "supported",
+     "finding": 1,
+     "search": "useful",
+     "read": "page read",
+     "read_id": 1
+    },
+    {
+     "id": 2,
+     "state": "supported",
+     "finding": 2
+    }
+   ],
+   "checks_with_findings": [
+    1,
+    2
+   ],
+   "review": {
+    "correct": true,
+    "note": "Right room and link."
+   }
+  },
+  {
+   "case": "scan",
+   "variant": "baseline",
+   "model": "fixture-model",
+   "question": "Which room handles the change, and which notice says so?",
+   "step_limit": 6,
+   "timeout_seconds": 120,
+   "focused": false,
+   "goal": {
+    "objective": "Find the room and the notice link for the spring shuttle schedule change.",
+    "checks": [
+     "Which room handles the change?",
+     "Which notice announces it?"
+    ],
+    "constraints": [
+     "Only the shuttle office notices"
+    ],
+    "unknowns": [],
+    "plan": []
+   },
+   "simulated_empty_queries": [],
+   "actions_by_turn": [
+    [
+     "search_public"
+    ],
+    [
+     "python"
+    ],
+    [
+     "record_research"
+    ],
+    [
+     "finish"
+    ]
+   ],
+   "result": {
+    "type": "done",
+    "status": "completed",
+    "steps": 4,
+    "answer": "Check 1 is supported.\n\nI couldn’t verify all the requested information from the available sources.",
+    "evidence": [
+     {
+      "check_id": 1,
+      "verdict": "supported",
+      "read_ids": [
+       1
+      ],
+      "basis": "Room code seen."
+     },
+     {
+      "check_id": 2,
+      "verdict": "open",
+      "read_ids": [
+       2
+      ],
+      "issue": "unverified_source"
+     }
+    ],
+    "check_states": [
+     "supported",
+     "open"
+    ],
+    "completion": "partial",
+    "success": false,
+    "scope_checked": false,
+    "tokens": {
+     "input": 12000,
+     "cache_read": 4000,
+     "output": 900
+    },
+    "cost_usd": 0.03,
+    "seconds": 41.0
+   },
+   "timeline": [
+    {
+     "turn": 1,
+     "search": 1
+    },
+    {
+     "turn": 2,
+     "read": 1
+    },
+    {
+     "turn": 2,
+     "read": 2
+    }
+   ],
+   "searches": [
+    {
+     "id": 1,
+     "check_id": 2,
+     "origin": "tool",
+     "query": "shuttle notice",
+     "source": "notices",
+     "page": 1,
+     "outcome": "results",
+     "hit_count": 2
+    }
+   ],
+   "reads": [
+    {
+     "id": 1,
+     "check_id": 1,
+     "kind": "page",
+     "outcome": "read",
+     "source_url": "https://campus.test/shuttle/2",
+     "title": "Room",
+     "detail": "html 1 sections"
+    },
+    {
+     "id": 2,
+     "check_id": 2,
+     "kind": "image",
+     "outcome": "partial",
+     "source_url": "https://campus.test/shuttle/poster.png",
+     "detail": "image 1 visuals",
+     "limitation": "visual_only"
+    }
+   ],
+   "notes": [
+    {
+     "id": 1,
+     "check_id": 1,
+     "kind": "finding",
+     "content": "Room code seen.",
+     "source_url": "https://campus.test/shuttle/2",
+     "coverage": "supported",
+     "read_id": 1
+    },
+    {
+     "id": 2,
+     "check_id": 2,
+     "kind": "lead",
+     "content": "The poster may name the notice."
+    },
+    {
+     "id": 3,
+     "check_id": 2,
+     "kind": "finding",
+     "content": "The poster shows a number.",
+     "source_url": "https://campus.test/shuttle/poster.png",
+     "coverage": "supported",
+     "read_id": 2,
+     "lead_id": 2
+    }
+   ],
+   "summary": {
+    "calls": 1,
+    "exact_repeats": 0,
+    "outcomes": {
+     "results": 1
+    },
+    "without_findings": [],
+    "open_leads": []
+   },
+   "progress": [
+    {
+     "id": 1,
+     "state": "supported",
+     "finding": 1,
+     "read": "page read",
+     "read_id": 1
+    },
+    {
+     "id": 2,
+     "state": "open",
+     "finding": 3,
+     "search": "results",
+     "read": "image visual_only",
+     "read_id": 2
+    }
+   ],
+   "checks_with_findings": [
+    1,
+    2
+   ],
+   "review": {
+    "correct": false,
+    "note": "Linked the poster as the notice."
+   }
+  }
+ ]
+}

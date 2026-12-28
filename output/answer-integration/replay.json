@@ -1,0 +1,391 @@
+{
+  "source": "../recovery-evaluation.json",
+  "method": "Offline through ResearchAnswer.delivery, local chat API, isolated SQLite, Chrome. No live model or university sites.",
+  "runs": 10,
+  "links": 15,
+  "views": 40,
+  "reports": [
+    {
+      "case": "direct-baseline",
+      "completion": "complete",
+      "links": 1,
+      "reads": 1,
+      "private_evidence": true,
+      "views": [
+        {
+          "phase": "stream",
+          "width": 1280,
+          "heading": "Result",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "stream",
+          "width": 390,
+          "heading": "Result",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 1280,
+          "heading": "Result",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 390,
+          "heading": "Result",
+          "fits": true,
+          "table": null
+        }
+      ]
+    },
+    {
+      "case": "empty-baseline",
+      "completion": "complete",
+      "links": 1,
+      "reads": 1,
+      "private_evidence": true,
+      "views": [
+        {
+          "phase": "stream",
+          "width": 1280,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "stream",
+          "width": 390,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 1280,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 390,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        }
+      ]
+    },
+    {
+      "case": "retry-baseline",
+      "completion": "complete",
+      "links": 1,
+      "reads": 2,
+      "private_evidence": true,
+      "views": [
+        {
+          "phase": "stream",
+          "width": 1280,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "stream",
+          "width": 390,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 1280,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 390,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        }
+      ]
+    },
+    {
+      "case": "stale-baseline",
+      "completion": "complete",
+      "links": 2,
+      "reads": 2,
+      "private_evidence": true,
+      "views": [
+        {
+          "phase": "stream",
+          "width": 1280,
+          "heading": "Result",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "stream",
+          "width": 390,
+          "heading": "Result",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 1280,
+          "heading": "Result",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 390,
+          "heading": "Result",
+          "fits": true,
+          "table": null
+        }
+      ]
+    },
+    {
+      "case": "audience-baseline",
+      "completion": "complete",
+      "links": 2,
+      "reads": 4,
+      "private_evidence": true,
+      "views": [
+        {
+          "phase": "stream",
+          "width": 1280,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "stream",
+          "width": 390,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 1280,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 390,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        }
+      ]
+    },
+    {
+      "case": "conflict-baseline",
+      "completion": "partial",
+      "links": 2,
+      "reads": 2,
+      "private_evidence": true,
+      "views": [
+        {
+          "phase": "stream",
+          "width": 1280,
+          "heading": "Partial answer",
+          "fits": true,
+          "table": {
+            "scroll": false,
+            "rows": 7
+          }
+        },
+        {
+          "phase": "stream",
+          "width": 390,
+          "heading": "Partial answer",
+          "fits": true,
+          "table": {
+            "scroll": true,
+            "rows": 7
+          }
+        },
+        {
+          "phase": "reopened",
+          "width": 1280,
+          "heading": "Partial answer",
+          "fits": true,
+          "table": {
+            "scroll": false,
+            "rows": 7
+          }
+        },
+        {
+          "phase": "reopened",
+          "width": 390,
+          "heading": "Partial answer",
+          "fits": true,
+          "table": {
+            "scroll": true,
+            "rows": 7
+          }
+        }
+      ]
+    },
+    {
+      "case": "partial-baseline",
+      "completion": "complete",
+      "links": 2,
+      "reads": 2,
+      "private_evidence": true,
+      "views": [
+        {
+          "phase": "stream",
+          "width": 1280,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "stream",
+          "width": 390,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 1280,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 390,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        }
+      ]
+    },
+    {
+      "case": "missing-baseline",
+      "completion": "partial",
+      "links": 2,
+      "reads": 2,
+      "private_evidence": true,
+      "views": [
+        {
+          "phase": "stream",
+          "width": 1280,
+          "heading": "Partial answer",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "stream",
+          "width": 390,
+          "heading": "Partial answer",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 1280,
+          "heading": "Partial answer",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 390,
+          "heading": "Partial answer",
+          "fits": true,
+          "table": null
+        }
+      ]
+    },
+    {
+      "case": "direct-stopping_trial",
+      "completion": "complete",
+      "links": 1,
+      "reads": 1,
+      "private_evidence": true,
+      "views": [
+        {
+          "phase": "stream",
+          "width": 1280,
+          "heading": "Result",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "stream",
+          "width": 390,
+          "heading": "Result",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 1280,
+          "heading": "Result",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 390,
+          "heading": "Result",
+          "fits": true,
+          "table": null
+        }
+      ]
+    },
+    {
+      "case": "retry-stopping_trial",
+      "completion": "complete",
+      "links": 1,
+      "reads": 2,
+      "private_evidence": true,
+      "views": [
+        {
+          "phase": "stream",
+          "width": 1280,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "stream",
+          "width": 390,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 1280,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        },
+        {
+          "phase": "reopened",
+          "width": 390,
+          "heading": "결과",
+          "fits": true,
+          "table": null
+        }
+      ]
+    }
+  ]
+}

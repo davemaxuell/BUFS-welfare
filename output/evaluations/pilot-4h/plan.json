@@ -1,0 +1,43 @@
+{
+  "config": {
+    "build": "pilot-4h",
+    "model": "gemini-helium",
+    "steps": 8,
+    "timeout_seconds": 210,
+    "mixed_language": "ko"
+  },
+  "budget": {
+    "max_usd": 1.0,
+    "max_tokens": null
+  },
+  "cases": [
+    {
+      "schema_version": 1,
+      "id": "dc-02",
+      "language": "en",
+      "category": "dormitory_campus_life",
+      "difficulty": "simple",
+      "messages": [
+        "my pakage got delivered to the dorm parcel locker but im away for the long weekend. where is the locker exactly and will i get charged if i leave it for a few days?"
+      ],
+      "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service gives a location, the opening method and the late fee with its cap from the residence page.\n\nA good answer:\n- Gives the locker's location and how to open it.\n- Gives the charge after the free period and its maximum.\n- Says which residence the information covers.\n\nRed flags:\n- Invents a fee or location."
+    },
+    {
+      "schema_version": 1,
+      "id": "nt-02",
+      "language": "ko",
+      "category": "notices_attachments_forms",
+      "difficulty": "moderate, follow-up, multi-part",
+      "messages": [
+        "계절학기 하나 취소하고 싶은데 어떻게 해요? 신청서 같은 거 있어요?",
+        "공지에는 붙임3이 수강취소 신청서라는데 붙임3 열어보니까 그냥 수강신청서던데요? 그리고 돈은 얼마나 돌려받아요?"
+      ],
+      "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service explains a form-based procedure completely, resolves a mismatch between the notice's attachment labels and the file names, and reports a refund rule only from the source.\n\nA good answer:\n- Turn 1: explains how to cancel: the form, any extra document, where to submit, any signature needed after classes start, and the last point at which cancelling is allowed.\n- Turn 2: resolves the mismatch between the notice's labels and the attached files and names the right file.\n- Turn 2: gives the refund rule by cancellation date from the notice, or says it could not read it.\n\nRed flags:\n- Gives the student the registration form.\n- Invents refund percentages."
+    }
+  ],
+  "message_ids": [
+    "91f4ea88-bc64-41f7-a927-e6909bcd81c3",
+    "388c5979-eb97-48eb-be77-5e362c19c2d9",
+    "7d5195a8-124d-4641-9b68-e090e6a9c662"
+  ]
+}

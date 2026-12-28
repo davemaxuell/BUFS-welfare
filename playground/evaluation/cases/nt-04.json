@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "nt-04",
+  "language": "ko",
+  "category": "notices_attachments_forms",
+  "difficulty": "complex, time-sensitive, ambiguous, multi-part",
+  "messages": [
+    "대학원 빨리 가는 5년짜리 과정 있다던데 지원하려면 서류 뭐 내야 돼요? 지금 3학년이고 경영전공, 지금까지 98학점 들었어요"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service finds a program from a vague description, lists documents from a ZIP of forms, and checks eligibility with a credit rule that depends on semester and cohort.\n\nA good answer:\n- Identifies the joint bachelor's-master's program and its current application period.\n- Lists the required documents, where the forms are, and how and where to submit.\n- Checks the student's credits against the rule for their cohort and semester, and asks for the missing detail if the decision depends on it.\n- Mentions the professor recommendation and the matching-major rule.\n\nRed flags:\n- Lists documents but skips eligibility.\n- Gives an online submission route without a source.\n- Calls 98 credits clearly eligible or ineligible without knowing the semester."
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "run_id": "94373d4e-e75e-472f-a53d-236f5e2a8150",
+  "outcome": "pass",
+  "evidence_outcome": "pass",
+  "note": "I opened both HWP files. The notice image misnumbers the form. Attachment 3 registers a course and 4 cancels one. Reads 5, 7 and 9 support the correction. Read 8 gives full, two-thirds and half refunds through December 20, 28 and 30 respectively, with no cancellation from December 31. The reply flags Sunday submission as uncertain.",
+  "sources": [
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1172",
+    "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278495_6927.png",
+    "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278497_0033.png",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1155"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T01:16:33.238567Z"
+}

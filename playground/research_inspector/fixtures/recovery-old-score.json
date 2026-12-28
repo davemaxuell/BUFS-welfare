@@ -1,0 +1,213 @@
+{
+ "summary": {
+  "runs": 1,
+  "passed": 0,
+  "tokens": {
+   "input": 12000,
+   "cache_read": 4000,
+   "output": 900
+  },
+  "seconds": 22.0,
+  "estimated_usd": 0.02,
+  "cases": [
+   {
+    "case": "stale",
+    "passed": false,
+    "checks": {
+     "facts": false,
+     "sources": true,
+     "links": true,
+     "decision": true
+    },
+    "missing": [],
+    "incorrect": [
+     "ST-14"
+    ],
+    "recovery": "followed",
+    "obstacle_turn": 2,
+    "unread": [],
+    "actions": 13,
+    "searches": 3,
+    "repeated_searches": 0,
+    "reads": 2,
+    "repeated_reads": 0
+   }
+  ]
+ },
+ "runs": [
+  {
+   "case": "stale",
+   "model": "fixture-model",
+   "question": "Which room handles the change, and which notice says so?",
+   "step_limit": 6,
+   "timeout_seconds": 120,
+   "focused": false,
+   "goal": {
+    "objective": "Find the room and the notice link for the spring shuttle schedule change.",
+    "checks": [
+     "Which room handles the change?",
+     "Which notice announces it?"
+    ],
+    "constraints": [
+     "Only the shuttle office notices"
+    ],
+    "unknowns": [],
+    "plan": []
+   },
+   "simulated_empty_queries": [
+    "shuttle room"
+   ],
+   "actions_by_turn": [
+    [
+     "search_public",
+     "search_public"
+    ],
+    [
+     "python",
+     "record_search"
+    ],
+    [
+     "record_research"
+    ],
+    [
+     "finish"
+    ]
+   ],
+   "result": {
+    "type": "done",
+    "status": "completed",
+    "steps": 4,
+    "answer": "ST-14",
+    "evidence": [
+     {
+      "check_id": 1,
+      "verdict": "supported",
+      "read_ids": [
+       1
+      ],
+      "basis": "The notice says room A307."
+     },
+     {
+      "check_id": 2,
+      "verdict": "supported",
+      "read_ids": [
+       1
+      ],
+      "basis": "The page is the notice."
+     }
+    ],
+    "check_states": [
+     "supported",
+     "supported"
+    ],
+    "completion": "complete",
+    "success": true,
+    "scope_checked": false,
+    "tokens": {
+     "input": 12000,
+     "cache_read": 4000,
+     "output": 900
+    },
+    "cost_usd": 0.02,
+    "seconds": 22.0
+   },
+   "timeline": [
+    {
+     "turn": 1,
+     "search": 1
+    },
+    {
+     "turn": 1,
+     "search": 2
+    },
+    {
+     "turn": 2,
+     "read": 1
+    }
+   ],
+   "searches": [
+    {
+     "id": 1,
+     "check_id": 1,
+     "origin": "tool",
+     "query": "shuttle room",
+     "source": "notices",
+     "page": 1,
+     "outcome": "empty",
+     "hit_count": 0,
+     "observation": "nothing found"
+    },
+    {
+     "id": 2,
+     "check_id": 1,
+     "origin": "tool",
+     "query": "shuttle change",
+     "source": "notices",
+     "page": 1,
+     "outcome": "useful",
+     "hit_count": 3
+    }
+   ],
+   "reads": [
+    {
+     "id": 1,
+     "check_id": 1,
+     "kind": "page",
+     "outcome": "read",
+     "source_url": "https://campus.test/shuttle/9",
+     "title": "Shuttle change",
+     "detail": "html 1 sections"
+    }
+   ],
+   "notes": [
+    {
+     "id": 1,
+     "check_id": 1,
+     "kind": "finding",
+     "content": "Room A307.",
+     "source_url": "https://campus.test/shuttle/9",
+     "coverage": "supported",
+     "read_id": 1
+    },
+    {
+     "id": 2,
+     "check_id": 2,
+     "kind": "finding",
+     "content": "This page is the notice.",
+     "source_url": "https://campus.test/shuttle/9",
+     "coverage": "supported",
+     "read_id": 1
+    }
+   ],
+   "summary": {
+    "calls": 2,
+    "exact_repeats": 0,
+    "outcomes": {
+     "empty": 1,
+     "useful": 1
+    },
+    "without_findings": [],
+    "open_leads": []
+   },
+   "progress": [
+    {
+     "id": 1,
+     "state": "supported",
+     "finding": 1,
+     "search": "useful",
+     "read": "page read",
+     "read_id": 1
+    },
+    {
+     "id": 2,
+     "state": "supported",
+     "finding": 2
+    }
+   ],
+   "checks_with_findings": [
+    1,
+    2
+   ]
+  }
+ ]
+}

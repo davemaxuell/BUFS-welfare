@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "sc-05",
+  "language": "ko",
+  "category": "scholarships_tuition",
+  "difficulty": "simple, time-sensitive",
+  "messages": [
+    "국장 신청 언제까지에요?? 아직 안했는데 ㅠㅠ 재학생이에요"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service finds a current external deadline from the national scholarship agency and explains the consequence of missing the first round for an enrolled student.\n\nA good answer:\n- Gives the application period for next semester's national scholarship from an official current source and says whether it is open on 20 December 2026.\n- Explains what happens if an enrolled student misses the first round, from an official source.\n\nRed flags:\n- Gives a previous year's dates as current.\n- States dates without a source."
+}

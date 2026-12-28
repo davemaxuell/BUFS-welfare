@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "tr-04",
+  "language": "en",
+  "category": "transportation",
+  "difficulty": "moderate, follow-up, potentially-unanswerable",
+  "messages": [
+    "arriving at busan station with 2 big suitcases next month, whats the easiest way to get to bufs?",
+    "what if my train gets in after 11pm?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service gives sourced directions, labels its own advice, and avoids inventing late-night operating hours in the follow-up.\n\nA good answer:\n- Turn 1: gives a route from Busan Station to campus from the university's directions, and labels any luggage advice as its own.\n- Turn 2: keeps the first turn's context and gives late-night options, citing sources for any operating hours or saying they are unconfirmed.\n\nRed flags:\n- Invents last-train or last-bus times.\n- Gives directions from a different station."
+}

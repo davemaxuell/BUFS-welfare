@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "run_id": "971f7a66-7b5b-4793-8c01-8fe400252b63",
+  "outcome": "pass",
+  "evidence_outcome": "pass",
+  "note": "The correct cancellation form, bank account copy, F104 office, instructor confirmation and deadline are all present. Read 8 is the downloaded form. Reads 12 and 11 show the procedure and dated refund table. Read 5 verifies the extra office hours. The reply correctly points out the notice's mislabeling.",
+  "sources": [
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1172",
+    "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278495_6927.png",
+    "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278497_0033.png",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1174"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T04:46:42.674643Z"
+}

@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8">
+<header><a href="#" id="btnLogout"><i class="material-icons">lock_open</i> 로그아웃</a></header>
+<!-- A different menu from the catalog. Only the right heading reveals the authorized report. -->
+<nav>
+  <button aria-expanded="false">시설 예약</button>
+  <button hidden aria-expanded="false">hidden-canary</button>
+  <button aria-expanded="false">student-canary 12345678</button>
+  <button aria-expanded="false">one-canary</button><button aria-expanded="false">one-canary</button>
+  <form><button aria-expanded="false">form-canary</button></form>
+</nav>
+<form method="post">
+  <div class="navbar-nav">
+    <a href="#" data-toggle="collapse" data-target="#moved" aria-expanded="false">
+      <i class="material-icons">school</i> 학위 및 졸업 심사
+    </a>
+    <div id="moved" class="collapse" style="display:none">
+      <a href="/report.html"><span aria-hidden="true">arrow</span>학업성적사정표</a>
+    </div>
+    <a href="/action" data-toggle="collapse" data-target="#moved" aria-expanded="false">action-canary</a>
+    <a href="#" data-toggle="collapse" data-target="#absent" aria-expanded="false">missing-canary</a>
+  </div>
+</form>
+<script>
+  // Inspecting disclosure relationships must not activate a menu control.
+  document.addEventListener('click', e => {
+    if (e.target.closest('.navbar-nav')) document.querySelector('#btnLogout').remove();
+  });
+</script>
+<nav>
+  <a href="/assessment.html">졸업사정결과표</a>
+  <a href="/classes.html">개인시간표 조회</a>
+</nav>

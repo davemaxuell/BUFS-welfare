@@ -1,0 +1,79 @@
+<svg class="campus" aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="library-block">
+      <path fill="var(--stone)" d="M106 104V62h80v42Z"/>
+      <path fill="var(--shade)" d="M176 62v42h10V62Z"/>
+      <path fill="var(--glass)" d="m100 62 14-12h64l12 12Z"/>
+      <path stroke-width="1.2" d="M104 66h72"/>
+      <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="8 3" stroke-linecap="butt" d="M114 70v30m10-30v30m10-30v30m10-30v30m10-30v30m10-30v30"/>
+    </g>
+    <g id="library-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="library-grove">
+      <path fill="var(--leaf)" d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+  </defs>
+
+  <!-- Geumjeongsan under the moon -->
+  <path class="lit float" fill="var(--accent)" d="M94 16a17 17 0 1 0 14 27 14 14 0 0 1-14-27Z"/>
+  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M404 6 356 48"/>
+  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M14 6 68 30"/>
+  <path fill="var(--ridge)" d="M10 118Q28 98 48 80Q68 62 88 64Q108 66 122 54Q144 34 170 32Q190 30 210 40Q224 47 240 42Q258 36 274 26Q294 14 316 16Q338 18 356 34Q372 48 388 64Q404 84 412 118Z"/>
+  <path fill="var(--slope)" d="M18 118Q40 88 70 82Q96 76 112 64H310Q332 58 352 74Q374 90 404 118Z"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M52 52h18m6 0h12"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M336 46h16m6 0h6"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M150 22v8m-4-4h8"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M266 12v8m-4-4h8"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M330 34v6m-3-3h6"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M30 34v6m-3-3h6"/>
+  <g fill="currentColor">
+    <circle class="lit twinkle" cx="214" cy="24" r="1.4"/>
+    <circle class="lit twinkle" cx="370" cy="16" r="1.4"/>
+    <circle class="lit twinkle" cx="122" cy="12" r="1.4"/>
+  </g>
+
+  <!-- Central Library and Business Tech Center, joined by the glass link -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <use href="#library-block"/>
+    <use href="#library-block" transform="translate(420) scale(-1 1)"/>
+    <path fill="var(--glass)" d="M186 104V82h48v22Z"/>
+    <path fill="var(--glass)" d="m184 82 26-12 26 12Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M198 84v18m24-18v18M188 93h44M210 72v8m-10-4 6 4m14-4-6 4"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="4" stroke-linecap="butt" d="M276 70v8"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="4" stroke-linecap="butt" d="M124 81v8"/>
+    <path class="lit" fill="var(--accent)" stroke-width="1.4" d="M204 104v-9h12v9Z"/>
+    <path class="lit" stroke="var(--accent)" stroke-width="4" stroke-linecap="butt" d="M144 70v8M114 92v8M306 81v8M266 92v8"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="4" stroke-linecap="butt" d="M154 92v8"/>
+    <path fill="var(--shade)" d="M98 120v-16h224v16Z"/>
+    <path stroke-width="1.2" d="M98 108h224"/>
+  </g>
+
+  <!-- The escalator and the walk home -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--glass)" d="M140 120a3.5 3.5 0 0 1 0-7h12l38-16h10a3.5 3.5 0 0 1 0 7h-10l-38 16Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" stroke-dasharray="3 3" d="m157 115 28-12"/>
+    <path d="M261 120v-16m30 16v-16"/>
+    <g fill="var(--accent)">
+      <circle class="lit glow" cx="261" cy="101" r="3"/>
+      <circle class="lit glow" cx="291" cy="101" r="3"/>
+    </g>
+    <g class="sway"><use href="#library-tree" x="80" y="120"/></g>
+    <g class="sway"><use href="#library-tree" transform="translate(344 120) scale(1.1)"/></g>
+    <g class="sway"><use href="#library-tree" transform="translate(366 120) scale(.75)"/></g>
+    <g fill="var(--leaf)">
+      <circle cx="58" cy="95" r="15"/>
+      <circle cx="104" cy="104" r="10"/>
+      <circle cx="320" cy="97" r="14"/>
+    </g>
+    <path d="M58 120V91m-5 6 5 5 6-7m40 21v-16m-4 3 4 4m216 13V93m-6 5 6 6 7-9"/>
+    <g class="rustle"><use href="#library-grove" x="22" y="120"/></g>
+    <g class="rustle"><use href="#library-grove" transform="translate(395 120) scale(-.85 .8)"/></g>
+    <use href="#library-grove" transform="translate(84 120) scale(.65 .56)"/>
+    <use href="#library-grove" transform="translate(288 120) scale(.7 .55)"/>
+    <path d="M5 120h9m6 0h381m6 0h8m-354 7h36m213 0h49m-182 2h67m7 0h7"/>
+  </g>
+</svg>

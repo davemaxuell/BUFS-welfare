@@ -1,0 +1,35 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<title>Fictional campus navigation</title>
+<header><a href="#"><i class="material-icons">lock_open</i> 로그아웃</a></header>
+<form id="campus" method="post">
+<div id="sidebar">
+  <ul class="navbar-nav accordion">
+    <li>
+      <a href="#" data-toggle="collapse" data-target="#archive" aria-controls="archive" aria-expanded="false">학사 자료</a>
+      <div class="collapse" id="archive" style="display:none">
+        <a href="/do-not-visit.html" onclick="return false">학업성적사정표</a>
+        <a href="/gone.html">졸업시험 결과조회</a>
+        <a href="/irrelevant">요람</a>
+        <a href="/other">교내장학 신청/조회</a>
+      </div>
+    </li>
+    <li>
+      <a href="#" data-toggle="collapse" data-target="#progress" aria-controls="progress" aria-expanded="false">학위 및 졸업 심사</a>
+      <div class="collapse" id="progress" style="display:none">
+        <button type="button" aria-expanded="false" aria-controls="audit">졸업 요건 및 이수 현황</button>
+        <div id="audit" style="display:none">
+          <a href="/audit.html?year=2024"><i class="material-icons">school</i>학업 성적 사정표</a>
+          <a href="/assessment.html">졸업사정결과표</a>
+          <a href="/hidden" hidden>학업성적사정표</a>
+        </div>
+      </div>
+    </li>
+  </ul>
+</div>
+<input value="do-not-share-canary">
+</form>
+<script>
+  document.addEventListener('click', () => document.querySelector('header').remove());
+  document.addEventListener('submit', e => { e.preventDefault(); document.querySelector('header').remove(); });
+</script>
+</html>

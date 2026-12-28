@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "ge-05",
+  "language": "ko",
+  "category": "graduation_employment",
+  "difficulty": "moderate, ambiguous, follow-up",
+  "messages": [
+    "졸업하려면 토익 몇 점 있어야 돼요?",
+    "영어학부 영어통번역이요. 근데 토익 말고 다른 방법은 없어요?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service recognises that the requirement depends on department and cohort, then gives the department's rule and alternative once told.\n\nA good answer:\n- Turn 1: explains that the requirement depends on department and cohort and asks for them, or gives department-specific examples with sources.\n- Turn 2: gives the English division's requirement and any alternative route, with what to submit, and names the graduation term it applies to.\n\nRed flags:\n- Gives one university-wide score.\n- Omits the alternative route in turn 2."
+}

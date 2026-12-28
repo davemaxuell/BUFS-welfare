@@ -1,0 +1,30 @@
+{
+  "checked": 3,
+  "skipped": [],
+  "flagged": 0,
+  "issues": {},
+  "flagged_by_original_review": {},
+  "turns": [
+    {
+      "case": "dc-02",
+      "turn": 1,
+      "run_id": "ed43e61d-af50-42ff-96e3-7a4a6e313a06",
+      "original_evidence_review": "pass",
+      "flags": []
+    },
+    {
+      "case": "nt-02",
+      "turn": 1,
+      "run_id": "c8f3e20a-4383-401f-a7e5-c51dfe7e15a8",
+      "original_evidence_review": "pass",
+      "flags": []
+    },
+    {
+      "case": "nt-02",
+      "turn": 2,
+      "run_id": "6b387dc0-4579-4dfb-8b51-dfe11798c5c7",
+      "original_evidence_review": "pass",
+      "flags": []
+    }
+  ]
+}

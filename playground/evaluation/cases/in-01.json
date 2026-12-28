@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "in-01",
+  "language": "en",
+  "category": "international_students",
+  "difficulty": "moderate",
+  "messages": [
+    "just arrived in korea and my ARC isnt out yet. can i open a bank account with only my passport? is there a catch"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service finds the OIA banking guide and its condition for opening an account before the residence card.\n\nA good answer:\n- Says whether an account can be opened before the residence card arrives.\n- Explains the extra step and cost after the card is issued, and the documents needed.\n\nRed flags:\n- Says it is impossible.\n- Omits the later step or its cost."
+}

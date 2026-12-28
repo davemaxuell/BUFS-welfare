@@ -1,0 +1,193 @@
+"""The server's side of the private e-Class container. Only checked facts come out, never a login, a page or an address."""
+
+import contextlib
+from collections.abc import Awaitable, Iterator, Sequence
+from datetime import datetime, timezone
+from typing import Protocol
+
+from pydantic import BaseModel, ValidationError
+
+import sources
+from student_portal.records.bridge import LivePortalBridge
+
+from .inside import Inside
+from .shapes import Details, Download, Lines, Posts, Snapshot
+from .site import Unreadable
+
+# An open sign-in ends for these reasons only. The card explains each of them.
+FATAL = ('unconfirmed', 'signed_out', 'browser_error')
+PLAIN = {'open': ('waiting',), 'verify': ('waiting', 'verified'), 'recheck': ('waiting', 'verified')}
+# What each read answers with.
+SHAPES: dict[str, type[BaseModel]] = {
+	'overview': Snapshot,
+	'details': Details,
+	'inbox': Posts,
+	'thread': Posts,
+	'replies': Posts,
+	'page': Posts,
+	'file': Download,
+	'hide': Lines,
+}
+# Characters in one command to hide a name. Its line stays well below what the worker reads, however it is written.
+HIDE_AT_ONCE = 200_000
+
+
+class EclassBrowser(Protocol):
+	"""None from a read means that e-Class did not answer this time. The sign-in still holds."""
+
+	failure: str
+
+	async def open(self): ...
+
+	async def verify(self, *, refresh: bool = False) -> bool: ...
+
+	async def overview(self) -> Snapshot | None: ...
+
+	async def details(self, course: int) -> Details | None: ...
+
+	async def inbox(self, page: int) -> Posts | None: ...
+
+	async def thread(self, number: int) -> Posts | None: ...
+
+	async def replies(self, course: int, topic: int) -> Posts | None: ...
+
+	async def page(self, course: int, number: int) -> Posts | None: ...
+
+	async def file(self, number: int) -> bytes | None: ...
+
+	async def hide(self, lines: Sequence[str]) -> list[str] | None: ...
+
+	async def public(self, url: str) -> bytes:
+		"""An address of the school that needs no sign-in. Raises sources.SourceError."""
+
+	async def close(self): ...
+
+
+def _batches(lines: Sequence[str]) -> Iterator[list[str]]:
+	held, size = [], 0
+	for line in lines:
+		if held and size + len(line) > HIDE_AT_ONCE:
+			yield held
+			held, size = [], 0
+		held.append(line)
+		# An empty line takes room too.
+		size += len(line) + 4
+	if held:
+		yield held
+
+
+class LiveEclass(LivePortalBridge):
+	"""The same disposable container as for the student portal, with the e-Class reader inside."""
+
+	image = 'bufs-eclass:2'
+	# One line holds the largest file as text, or every class with a few hundred lessons and the full text of the notices.
+	reply_bytes = 2**25
+	# A command that runs out of time closes the container. So each is longer than the slowest reading that still ends by
+	# itself.
+	seconds = {'overview': 120, 'details': 75, 'inbox': 75, 'thread': 60, 'replies': 60, 'page': 60, 'file': 90, 'hide': 45}
+
+	def checked(self, op: str, reply, key: str = '', filling: bool = False) -> dict:
+		if isinstance(reply, dict):
+			state = reply.get('state')
+			if reply.keys() == {'state'} and (state in FATAL or state in PLAIN.get(op, ('unread',))):
+				return {'state': state}
+			if op == state and op in SHAPES and reply.keys() == {'state', 'found'}:
+				with contextlib.suppress(ValidationError):
+					return {'state': state, 'found': SHAPES[op].model_validate(reply['found'])}
+		return {'state': 'expired'}
+
+	async def _found(self, op: str, **params):
+		return (await self._command(op, **params)).get('found')
+
+	async def overview(self) -> Snapshot | None:
+		snapshot = await self._found('overview')
+		# The clock of a container can be off after the computer has slept, so the time of a reading is the server's.
+		return snapshot and snapshot.model_copy(update={'taken': datetime.now(timezone.utc)})
+
+	async def details(self, course: int) -> Details | None:
+		found = await self._found('details', course=course)
+		return found if found and found.course == course else None
+
+	async def inbox(self, page: int) -> Posts | None:
+		return await self._found('inbox', page=page)
+
+	async def thread(self, number: int) -> Posts | None:
+		return await self._found('thread', number=number)
+
+	async def replies(self, course: int, topic: int) -> Posts | None:
+		return await self._found('replies', course=course, topic=topic)
+
+	async def page(self, course: int, number: int) -> Posts | None:
+		return await self._found('page', course=course, number=number)
+
+	async def file(self, number: int) -> bytes | None:
+		found = await self._found('file', number=number)
+		return None if found is None else found.data
+
+	async def hide(self, lines: Sequence[str]) -> list[str] | None:
+		hidden: list[str] = []
+		for batch in _batches(lines):
+			found = await self._found('hide', lines=batch)
+			# A missing line would put the rest beside the wrong ones.
+			if found is None or len(found.lines) != len(batch):
+				return None
+			hidden += found.lines
+		return hidden
+
+	async def public(self, url: str) -> bytes:
+		return await sources.public_bytes(url)
+
+
+class DemoEclass:
+	"""A fictional student for trying the card without a container, an account or the network."""
+
+	live = False
+	failure = ''
+
+	def __init__(self):
+		from . import demo
+
+		self.site = Inside(demo.get, demo.fetch)
+		self._public = demo.public
+
+	async def open(self):
+		pass
+
+	async def verify(self, *, refresh: bool = False) -> bool:
+		return await self.site.signed_in()
+
+	async def _found(self, read: Awaitable):
+		with contextlib.suppress(Unreadable):
+			return await read
+		return None
+
+	async def overview(self) -> Snapshot | None:
+		return await self._found(self.site.overview())
+
+	async def details(self, course: int) -> Details | None:
+		return await self._found(self.site.details(course))
+
+	async def inbox(self, page: int) -> Posts | None:
+		return await self._found(self.site.inbox(page))
+
+	async def thread(self, number: int) -> Posts | None:
+		return await self._found(self.site.thread(number))
+
+	async def replies(self, course: int, topic: int) -> Posts | None:
+		return await self._found(self.site.replies(course, topic))
+
+	async def page(self, course: int, number: int) -> Posts | None:
+		return await self._found(self.site.page(course, number))
+
+	async def file(self, number: int) -> bytes | None:
+		found = await self._found(self.site.file(number))
+		return None if found is None else found.data
+
+	async def hide(self, lines: Sequence[str]) -> list[str] | None:
+		return self.site.hidden(lines)
+
+	async def public(self, url: str) -> bytes:
+		return await self._public(url)
+
+	async def close(self):
+		pass

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "run_id": "1a8e3b70-2d94-4bb7-bb09-37e49f163a7b",
+  "outcome": "pass",
+  "evidence_outcome": "fail",
+  "note": "The reply identifies the cancellation form, refund account copy, F104 office, professor confirmation and cutoff. The recorded references for checks 1 and 3 omit reads 13 and 12, which show F104 and the dated refund schedule. I checked the form and earlier notices cited instead. They do not establish those details.",
+  "sources": [
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1172",
+    "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278495_6927.png",
+    "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278497_0033.png",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1174"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T01:16:33.231055Z"
+}

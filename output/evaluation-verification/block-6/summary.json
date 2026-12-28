@@ -1,0 +1,139 @@
+{
+  "scope": "Block 6 local My BUFS timetable. Verification used fictional data throughout.",
+  "verified_at": "2026-12-20T21:24:56+09:00",
+  "automatic_portal_access": false,
+  "live_portal_comparison": "Pending a confirmed integration method and approved test access.",
+  "public_gemini_requests": "Scripted only during this verification. No paid calls.",
+  "automated": {
+    "cwd": "playground",
+    "command": "uv run --project ../browser-use --offline --no-sync --with-requirements document_reader/requirements.txt python -X utf8 -m pytest -q --disable-warnings --tb=short",
+    "all": {
+      "total": 770,
+      "passed": 770,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "seconds": 284.61,
+    "block_6": {
+      "total": 106,
+      "passed": 106,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "block_6_by_module": {
+      "answers": 9,
+      "api": 25,
+      "calendars": 11,
+      "language": 10,
+      "offer": 10,
+      "sessions": 20,
+      "timetable": 10,
+      "ui": 11
+    },
+    "checks": [
+      "Timetable lookup by section, incomplete rooms, ties, cancellations and unknown times",
+      "All days of eight reviewed terms with the day before and after each term",
+      "16 concurrent synthetic browser owners using a common message ID",
+      "Confirmation, expiry, retries, replacement, cancellation and delayed results",
+      "Public handoff with the development and guarded settings",
+      "Separate public calendar search with an explicit click and no private context",
+      "Chrome UI in both languages, standalone preview, edits and switching",
+      "Synthetic markers checked against chat history, local browser storage and temporary database files"
+    ]
+  },
+  "calendar": {
+    "terms": 8,
+    "checked": [
+      "2026-12-20"
+    ],
+    "coverage_days_including_boundaries": 511,
+    "source_urls": [
+      "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1034",
+      "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1114",
+      "https://www.bufs.ac.kr/data/file/gjb_schedule/540811773_tFYNaBPG_3dc8905b94b12795260c58a434991a8c311e824e.pdf"
+    ]
+  },
+  "local_language": {
+    "model": "qwen2.5:latest",
+    "command": "uv run --project ../browser-use --offline --no-sync python -m evaluation.timetable",
+    "report": "intent-final.json",
+    "previous_reports": [
+      "intent-first.json",
+      "intent.json"
+    ],
+    "total": 72,
+    "expected_behavior": 68,
+    "exact_labels": 67,
+    "development": {
+      "total": 48,
+      "correct": 45,
+      "exact_labels": 45
+    },
+    "holdout": {
+      "total": 24,
+      "correct": 23,
+      "exact_labels": 22
+    },
+    "english": {
+      "total": 36,
+      "correct": 35,
+      "exact_labels": 34
+    },
+    "korean": {
+      "total": 36,
+      "correct": 33,
+      "exact_labels": 33
+    },
+    "cold_ms": [
+      9362,
+      23600,
+      14343
+    ],
+    "warm_median_ms": [
+      200,
+      293,
+      218
+    ],
+    "matching_predictions_across_runs": 72,
+    "note": "Repeating with no previous answer leads to clarification. Four additional clarifications were unnecessary. These results describe paired prompts. A student trial is still pending."
+  },
+  "chrome_with_installed_model": {
+    "report": "browser.json",
+    "after_startup_change": true,
+    "questions": 4,
+    "saved_conversations": 0,
+    "seconds": [
+      13.23,
+      0.31,
+      0.33,
+      0.31
+    ],
+    "direct_selection_during_startup": "skip.json",
+    "direct_result": "B204",
+    "process_stopped_on_idle": true,
+    "limitation": "An earlier cold launch returned the button fallback. The local startup wait now uses an elapsed deadline and a readiness check. Retry and immediate button selection remain available."
+  },
+  "manual_entry": {
+    "report": "entry.json",
+    "synthetic_rows": 48,
+    "language": "ko",
+    "widths_without_horizontal_overflow": [
+      320,
+      360,
+      390,
+      768,
+      1440
+    ],
+    "rows_preserved_on_edit": true,
+    "markers_removed_from_view_after_close": true,
+    "markers_absent_from_web_storage": true,
+    "local_model_started": false
+  },
+  "still_open": [
+    "Real BUFS sign-in, read permission and comparison with authorized student records",
+    "Isolation of the public browser worker before a hosted student trial",
+    "Live Gemini evaluation of the optional public-chat handoff"
+  ]
+}

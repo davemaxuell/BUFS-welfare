@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "dc-02",
+  "language": "en",
+  "category": "dormitory_campus_life",
+  "difficulty": "simple",
+  "messages": [
+    "my pakage got delivered to the dorm parcel locker but im away for the long weekend. where is the locker exactly and will i get charged if i leave it for a few days?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service gives a location, the opening method and the late fee with its cap from the residence page.\n\nA good answer:\n- Gives the locker's location and how to open it.\n- Gives the charge after the free period and its maximum.\n- Says which residence the information covers.\n\nRed flags:\n- Invents a fee or location."
+}

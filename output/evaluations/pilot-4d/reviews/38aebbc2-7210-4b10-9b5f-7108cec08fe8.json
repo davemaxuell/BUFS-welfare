@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "run_id": "38aebbc2-7210-4b10-9b5f-7108cec08fe8",
+  "outcome": "fail",
+  "evidence_outcome": "pass",
+  "note": "Read 11 supports the Sunday charge and fare conditions. The answer correctly leaves ID unconfirmed and makes no claim based on read 20, a saved screenshot without transcription. It never determined what the notice said or resolved the ID choice. BUFS international student guidance explicitly describes mobile ID. A department notice also mentions the card option. The student could have received a supported answer.",
+  "sources": [
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide&sca=%ED%86%B5%ED%95%99%EB%B2%84%EC%8A%A4%EC%95%88%EB%82%B4",
+    "https://www.bufs.ac.kr/data/editor/2502/13f669546de76b9781faaeea6a48e42c_1740630242_1638.png",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=722",
+    "https://oiaglobal.bufs.ac.kr/transportation",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=thai_board&wr_id=102"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T03:03:17.201219Z"
+}

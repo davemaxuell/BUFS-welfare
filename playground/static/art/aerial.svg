@@ -1,0 +1,153 @@
+<svg class="campus" aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="aerial-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="aerial-grove">
+      <path fill="var(--leaf)" d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+    <g id="aerial-student">
+      <path d="M0-12.5-1-6m0 0-3.5 6m3.5-6 3 6M0-11l3.5 3.5"/>
+      <path fill="var(--accent)" d="M-6-12.5h4v6h-4Z"/>
+      <circle cx=".5" cy="-16" r="2.6" fill="var(--stone)"/>
+    </g>
+    <g id="aerial-flag">
+      <path d="M0 0v-16"/>
+      <path d="M0-15.5h7l-1.5 2.75 1.5 2.75H0Z"/>
+    </g>
+  </defs>
+
+  <!-- Geumjeongsan wraps the campus; a clear morning above it -->
+  <circle class="lit glow" cx="52" cy="22" r="13" fill="var(--accent)"/>
+  <path fill="var(--ridge)" d="M8 118Q10 72 24 48Q36 30 56 32Q74 34 92 26Q112 16 134 20Q152 24 170 16Q186 8 202 14Q222 22 246 18Q270 14 292 20Q314 26 336 22Q358 18 376 28Q394 40 402 66Q410 92 412 118Z"/>
+  <path fill="var(--slope)" d="m186 12 4-6 3 7Zm10-1 4-5 3 6Z"/>
+  <path fill="var(--slope)" d="M14 118Q9.1 112 16 108.5Q11.1 102.5 18 99Q13.1 93 20 89.5Q15.1 83.5 22 80Q20.4 72.5 28 72.7Q26.4 65.2 34 65.3Q32.4 57.9 40 58Q43.5 50.9 50 55.3Q53.5 48.2 60 52.7Q63.5 45.5 70 50Q73.8 43.1 80 48Q83.8 41.1 90 46Q93.8 39.1 100 44Q103.8 37.1 110 42Q114.4 35.5 120 41Q124.4 34.5 130 40Q134.4 33.5 140 39Q144.4 32.5 150 38Q154.9 31.9 160 37.8Q164.9 31.6 170 37.5Q174.9 31.4 180 37.3Q184.9 31.1 190 37Q194.6 30.6 200 36.3Q204.6 29.9 210 35.5Q214.6 29.1 220 34.8Q224.6 28.4 230 34Q234.6 27.6 240 33.3Q244.6 26.9 250 32.5Q254.6 26.1 260 31.8Q264.6 25.4 270 31Q275.3 25.3 280 31.5Q285.3 25.8 290 32Q295.3 26.3 300 32.5Q305.3 26.8 310 33Q314.7 26.8 320 32.5Q324.7 26.3 330 32Q334.7 25.8 340 31.5Q344.7 25.3 350 31Q355.8 25.2 361.3 31.3Q367.2 25.5 372.7 31.7Q378.5 25.8 384 32Q391.5 33 388.7 40Q396.2 41 393.3 48Q400.8 49 398 56Q404.9 60.6 400 67.3Q406.9 72 402 78.7Q408.9 83.3 404 90Q410.3 94.2 404.7 99.3Q411 103.6 405.3 108.7Q411.7 112.9 406 118Z"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M80 14h12m6 0h16"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M340 13h18m6 0h10M350 13a7 7 0 0 1 13 0"/>
+  <g class="soar">
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M244 13q3 0 4 3 2-3 5-3"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M258 8q4 0 6 4 2-4 6-4"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M272 15q3 0 4 3 2-3 5-3"/>
+  </g>
+
+  <!-- The road, the car park and the shuttle -->
+  <path stroke="var(--outline)" stroke-width="7.4" d="M273.6 117L286.8 106C290.4 103 295.6 102 301.6 102L351.6 102C361.6 102 366 100 366.8 96C375.6 82 367.2 64 375.2 49"/>
+  <path stroke="var(--stone)" stroke-width="4" d="M273.6 117L286.8 106C290.4 103 295.6 102 301.6 102L351.6 102C361.6 102 366 100 366.8 96C375.6 82 367.2 64 375.2 49"/>
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--shade)" d="M323.6 82 349.6 82 361.6 72 335.6 72Z"/>
+    <path stroke-width="1.2" d="M330.8 81 336.8 76M336.8 81 342.8 76M342.8 81 348.8 76"/>
+    <g class="stroll">
+      <g class="bob">
+        <path fill="var(--accent)" d="M319.6 102.5v-6q0-2 2-2h11q3 0 3 3v5Z"/>
+        <path fill="var(--glass)" stroke-width="1.2" d="M323.6 96.5h8v2.5h-8Z"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- The running track up the slope -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--clay)" d="M317.6 52L353.6 52C365.8 52 381.5 47.1 388.8 41C396.1 34.9 392.2 30 380 30L344 30C331.8 30 316.1 34.9 308.8 41C301.5 47.1 305.4 52 317.6 52Z"/>
+    <path fill="var(--leaf)" d="M321.2 49L357.2 49C366 49 377.5 45.4 382.8 41C388.1 36.6 385.2 33 376.4 33L340.4 33C331.6 33 320.1 36.6 314.8 41C309.5 45.4 312.4 49 321.2 49Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M339.2 49 358.4 33M353.8 41C355.5 39.6 354.6 38.5 351.8 38.5C349 38.5 345.5 39.6 343.8 41C342.1 42.4 343 43.5 345.8 43.5C348.6 43.5 352.1 42.4 353.8 41"/>
+  </g>
+
+  <!-- The main building: a dome over a columned front, two long wings forming a U up the slope, the terraced lawn and its stair -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--leaf)" d="M142.4 118 208.4 118 228.8 101 222.8 101 238.4 88 184.4 88 168.8 101 162.8 101Z"/>
+    <path stroke-width="1.2" d="M149 112.5 215 112.5M155.6 107 221.6 107M176.6 94.5 230.6 94.5"/>
+    <path fill="var(--stone)" d="M168.4 118 182.4 118 218.4 88 204.4 88Z"/>
+    <path stroke-width="1.2" d="M170.8 116 184.8 116M172.9 114.3 186.9 114.3M177.4 110.5 191.4 110.5M179.5 108.8 193.5 108.8M184 105 198 105M186.1 103.3 200.1 103.3M191.2 99 205.2 99M193.3 97.3 207.3 97.3M199 92.5 213 92.5M201.1 90.8 215.1 90.8"/>
+    <path fill="var(--stone)" d="M154 100 154 85 170 85 170 100Z"/>
+    <path fill="var(--shade)" d="M170 100 170 85 215.6 47 215.6 62Z"/>
+    <path fill="var(--glass)" d="M154 85 170 85 215.6 47 199.6 47Z"/>
+    <path stroke-width="1.2" d="M154 85 166.8 78M170 85 166.8 78M166.8 78 202.8 48M199.6 47 202.8 48M215.6 47 202.8 48"/>
+    <path stroke="var(--glass)" stroke-width="2.2" stroke-dasharray="2.6 2" stroke-linecap="butt" d="M156.5 96 168 96M156.5 91.5 168 91.5"/>
+    <path fill="var(--stone)" d="M186.4 88 186.4 66 236.4 66 236.4 88Z"/>
+    <path fill="var(--shade)" d="M236.4 88 236.4 66 253.2 52 253.2 74Z"/>
+    <path fill="var(--glass)" d="M186.4 66 236.4 66 253.2 52 203.2 52Z"/>
+    <path fill="var(--glass)" d="M192.4 86 192.4 72 230.4 72 230.4 86Z"/>
+    <path stroke="var(--stone)" stroke-width="2.6" stroke-linecap="butt" d="M195.4 86 195.4 72M201.8 86 201.8 72M208.2 86 208.2 72M214.6 86 214.6 72M221 86 221 72M227.4 86 227.4 72"/>
+    <path stroke-width="1.2" d="M186.4 70 236.4 70"/>
+    <path class="lit" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" d="M198.6 84 198.6 79M224.2 79 224.2 74"/>
+    <path fill="var(--glass)" d="M206.8 60V52h26v8q-13 3.5-26 0Z"/>
+    <path stroke="var(--stone)" stroke-width="1.4" d="M210.8 54v5M215.3 54v5M219.8 54v5M224.3 54v5M228.8 54v5"/>
+    <path fill="var(--stone)" d="M205.8 52a14 13 0 0 1 28 0Z"/>
+    <path stroke-width="1.2" d="M213.8 51q1-7 6-11m6 11q-1-7-6-11"/>
+    <path fill="var(--stone)" d="M217.3 39.5v-4h5v4Z"/>
+    <path fill="var(--stone)" d="M224 100 224 85 240 85 240 100Z"/>
+    <path fill="var(--shade)" d="M240 100 240 85 285.6 47 285.6 62Z"/>
+    <path fill="var(--glass)" d="M224 85 240 85 285.6 47 269.6 47Z"/>
+    <path stroke-width="1.2" d="M224 85 236.8 78M240 85 236.8 78M236.8 78 272.8 48M269.6 47 272.8 48M285.6 47 272.8 48"/>
+    <path stroke="var(--glass)" stroke-width="2.2" stroke-dasharray="2.6 2" stroke-linecap="butt" d="M226.5 96 238 96M226.5 91.5 238 91.5"/>
+  </g>
+
+  <!-- The courtyard block -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--stone)" d="M71.2 89 71.2 67 135.2 67 135.2 89Z"/>
+    <path fill="var(--shade)" d="M135.2 89 135.2 67 160.4 46 160.4 68Z"/>
+    <path fill="var(--glass)" d="M71.2 67 135.2 67 160.4 46 96.4 46Z"/>
+    <path stroke="var(--glass)" stroke-width="2.2" stroke-dasharray="2.6 2" stroke-linecap="butt" d="M73.7 85 133.2 85M73.7 80 133.2 80M73.7 75 133.2 75"/>
+    <path fill="var(--shade)" d="M92 60.5 130 60.5 139.6 52.5 101.6 52.5Z"/>
+    <path stroke-width="1.2" d="M71.2 67 92 60.5M135.2 67 130 60.5M160.4 46 139.6 52.5M96.4 46 101.6 52.5"/>
+  </g>
+
+  <!-- Two residence towers stepping up the slope -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--stone)" d="M61.6 97 61.6 41 79.6 41 79.6 97Z"/>
+    <path fill="var(--shade)" d="M79.6 97 79.6 41 89.2 33 89.2 89Z"/>
+    <path fill="var(--glass)" d="M61.6 41 79.6 41 89.2 33 71.2 33Z"/>
+    <path stroke-width="1.2" d="M61.6 41 74.4 32M71.2 33 74.4 32M74.4 32 76.4 32M79.6 41 76.4 32M89.2 33 76.4 32"/>
+    <path stroke="var(--glass)" stroke-width="2.4" stroke-dasharray="3 2" stroke-linecap="butt" d="M66.1 93 66.1 44M70.6 93 70.6 44M75.1 93 75.1 44"/>
+    <path fill="var(--stone)" d="M30.8 106 30.8 56 48.8 56 48.8 106Z"/>
+    <path fill="var(--shade)" d="M48.8 106 48.8 56 58.4 48 58.4 98Z"/>
+    <path fill="var(--glass)" d="M30.8 56 48.8 56 58.4 48 40.4 48Z"/>
+    <path stroke-width="1.2" d="M30.8 56 43.6 47M40.4 48 43.6 47M43.6 47 45.6 47M48.8 56 45.6 47M58.4 48 45.6 47"/>
+    <path stroke="var(--glass)" stroke-width="2.4" stroke-dasharray="3 2" stroke-linecap="butt" d="M35.3 102 35.3 59M39.8 102 39.8 59M44.3 102 44.3 59"/>
+    <path class="lit" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="butt" d="M39.8 77 39.8 74M66.1 58 66.1 55"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="butt" d="M44.3 92 44.3 89"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="butt" d="M75.1 73 75.1 70"/>
+  </g>
+
+  <!-- The long hall and its plaza -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--stone)" d="M59.2 114 59.2 101 125.2 101 125.2 114Z"/>
+    <path fill="var(--shade)" d="M125.2 114 125.2 101 140.8 88 140.8 101Z"/>
+    <path fill="var(--glass)" d="M59.2 101 125.2 101 140.8 88 74.8 88Z"/>
+    <path stroke-width="1.2" d="M59.2 101 80 91.5M74.8 88 80 91.5M80 91.5 120 91.5M125.2 101 120 91.5M140.8 88 120 91.5"/>
+    <path stroke="var(--glass)" stroke-width="2.2" stroke-dasharray="2.6 2" stroke-linecap="butt" d="M61.7 110 123.2 110M61.7 105.5 123.2 105.5"/>
+    <path fill="var(--stone)" d="M72.8 98a3.5 3.5 0 0 1 7 0M82.8 98a3.5 3.5 0 0 1 7 0M92.8 98a3.5 3.5 0 0 1 7 0"/>
+    <path fill="var(--shade)" stroke-width="1.7" d="M121.2 119 139.2 119 158.4 103 140.4 103Z"/>
+  </g>
+
+  <!-- The round plaza, its flags and the golden landmark -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--shade)" d="M252 115C254.7 112.8 253.2 111 248.8 111C244.4 111 238.7 112.8 236 115C233.3 117.2 234.8 119 239.2 119C243.6 119 249.3 117.2 252 115Z"/>
+    <path fill="var(--leaf)" d="M248 115C249.3 113.9 248.6 113 246.4 113C244.2 113 241.3 113.9 240 115C238.7 116.1 239.4 117 241.6 117C243.8 117 246.7 116.1 248 115Z"/>
+    <g class="flutter"><use href="#aerial-flag" x="241" y="111" fill="var(--accent)"/></g>
+    <g class="flutter"><use href="#aerial-flag" x="247" y="111" fill="var(--stone)"/></g>
+    <g class="flutter"><use href="#aerial-flag" x="253" y="111" fill="var(--glass)"/></g>
+    <path fill="var(--accent)" d="M222 107v10.5a4 1.5 0 0 0 8 0V103Z"/>
+    <path fill="var(--accent)" d="M222 107a4.6 2 -27 0 1 8-4 4.6 2 -27 0 1-8 4Z"/>
+    <path stroke-width="1.2" d="M226.5 117v-8"/>
+  </g>
+
+  <!-- A student crossing the lawn -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <g class="stroll"><g class="bob"><use href="#aerial-student" transform="translate(186 115) scale(.6)"/></g></g>
+  </g>
+
+  <!-- The forest along the front -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <g class="sway"><use href="#aerial-tree" transform="translate(30 120) scale(.9)"/></g>
+    <g class="sway"><use href="#aerial-tree" transform="translate(392 120)"/></g>
+    <g class="rustle"><use href="#aerial-grove" transform="translate(10 120) scale(.8 .75)"/></g>
+    <g class="rustle"><use href="#aerial-grove" transform="translate(410 120) scale(-.8 .75)"/></g>
+    <use href="#aerial-grove" transform="translate(258 120) scale(.5 .45)"/>
+    <use href="#aerial-grove" transform="translate(284 90) scale(.42 .4)"/>
+    <use href="#aerial-grove" transform="translate(96 120) scale(.42 .4)"/>
+    <path d="M5 120h9m6 0h381m6 0h8M52 127h40m6 0h8m82 2h64m7 0h7m66-2h46"/>
+  </g>
+</svg>

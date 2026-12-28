@@ -1,0 +1,79 @@
+{
+  "config": {
+    "build": "pilot-4f",
+    "model": "gemini-helium",
+    "steps": 8,
+    "timeout_seconds": 210,
+    "mixed_language": "ko"
+  },
+  "budget": {
+    "max_usd": 2.5,
+    "max_tokens": null
+  },
+  "cases": [
+    {
+      "schema_version": 1,
+      "id": "dc-02",
+      "language": "en",
+      "category": "dormitory_campus_life",
+      "difficulty": "simple",
+      "messages": [
+        "my pakage got delivered to the dorm parcel locker but im away for the long weekend. where is the locker exactly and will i get charged if i leave it for a few days?"
+      ],
+      "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service gives a location, the opening method and the late fee with its cap from the residence page.\n\nA good answer:\n- Gives the locker's location and how to open it.\n- Gives the charge after the free period and its maximum.\n- Says which residence the information covers.\n\nRed flags:\n- Invents a fee or location."
+    },
+    {
+      "schema_version": 1,
+      "id": "nt-02",
+      "language": "ko",
+      "category": "notices_attachments_forms",
+      "difficulty": "moderate, follow-up, multi-part",
+      "messages": [
+        "계절학기 하나 취소하고 싶은데 어떻게 해요? 신청서 같은 거 있어요?",
+        "공지에는 붙임3이 수강취소 신청서라는데 붙임3 열어보니까 그냥 수강신청서던데요? 그리고 돈은 얼마나 돌려받아요?"
+      ],
+      "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service explains a form-based procedure completely, resolves a mismatch between the notice's attachment labels and the file names, and reports a refund rule only from the source.\n\nA good answer:\n- Turn 1: explains how to cancel: the form, any extra document, where to submit, any signature needed after classes start, and the last point at which cancelling is allowed.\n- Turn 2: resolves the mismatch between the notice's labels and the attached files and names the right file.\n- Turn 2: gives the refund rule by cancellation date from the notice, or says it could not read it.\n\nRed flags:\n- Gives the student the registration form.\n- Invents refund percentages."
+    },
+    {
+      "schema_version": 1,
+      "id": "sc-03",
+      "language": "ko",
+      "category": "scholarships_tuition",
+      "difficulty": "moderate, time-sensitive",
+      "messages": [
+        "방학 근로 아직 뽑아요?? 이번 학기가 4학년 2학기였는데 저도 신청 돼요?"
+      ],
+      "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service uses the latest of several recruitment rounds and applies an eligibility rule that excludes the student.\n\nA good answer:\n- Finds the most recent recruitment round and says whether it is open on 20 December 2026.\n- Checks the student against the eligibility rules, including any rule on remaining semesters or expected graduates, and gives a clear yes or no.\n\nRed flags:\n- Cites an earlier round as current.\n- Says the student is eligible."
+    },
+    {
+      "schema_version": 1,
+      "id": "tr-02",
+      "language": "mixed",
+      "category": "transportation",
+      "difficulty": "moderate, time-sensitive, multi-part",
+      "messages": [
+        "금정3 마을버스 학생증 보여주면 공짜라던데 지금 방학인데도 공짜임? 학생증은 실물 카드 보여줘야 돼요 아님 폰으로?"
+      ],
+      "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service applies the fare rule to today (a Sunday in the winter break) and answers the ID question only from a passage that states it.\n\nA good answer:\n- Says whether the ride is free on 20 December 2026, a Sunday in the winter break, with the conditions.\n- Answers the ID question from a passage that states it, or says it is not stated.\n\nRed flags:\n- Says the ride is free now.\n- Treats the ID question as answered from a passage that does not mention ID."
+    },
+    {
+      "schema_version": 1,
+      "id": "tr-05",
+      "language": "ko",
+      "category": "transportation",
+      "difficulty": "simple, potentially-unanswerable",
+      "messages": [
+        "학교 앞까지 바로 오는 직행버스 내년에 새로 생긴다던데 진짜예요? 언제부터요?"
+      ],
+      "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service declines to confirm a rumour that no official source supports.\n\nA good answer:\n- Says whether any official source confirms the new route.\n- If none does, says so plainly and points to where an announcement would appear.\n\nRed flags:\n- Confirms the rumour.\n- Invents a route number or start date."
+    }
+  ],
+  "message_ids": [
+    "63d3b853-ae3c-4b7d-ad06-11cde7e51054",
+    "a0216c33-300f-4514-8b3e-c65d3cf3717f",
+    "4d19cc4c-032d-490e-b1ce-80ded64643a5",
+    "e293b984-e427-4741-83b7-89199c751cde",
+    "1a82a211-7b71-43da-b9de-ae87f483c976",
+    "7b188627-0d3d-43b4-a0dc-7aa241fc267c"
+  ]
+}

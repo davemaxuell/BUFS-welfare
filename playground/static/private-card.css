@@ -1,0 +1,19 @@
+/* What the e-Class card and the library card look alike in. The frame, sign-in view and buttons are the student portal's (portal.css). */
+#portal-session .private-card h3 { color: var(--ink); font-size: var(--t-large); font-weight: var(--w-semibold); line-height: 1.4; letter-spacing: 0; }
+#portal-session .private-card h4 { margin: 0; color: var(--ink); font-size: var(--t-regular); font-weight: var(--w-semibold); line-height: 1.4; }
+#portal-session .private-card .my-note { font-size: var(--t-small); }
+
+.private-terms { display: grid; gap: var(--s-1); margin: 0; padding-inline-start: 1.2em; color: var(--ink-2); font-size: var(--t-small); line-height: 1.55; }
+
+.private-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); }
+.private-head h3 { flex: 1 1 auto; }
+#portal-session .private-taken { color: var(--ink-2); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+#portal-session .private-head .private-again {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 var(--s-1); border: 0; background: none; box-shadow: none;
+  color: var(--link); font-size: var(--t-small); font-weight: var(--w-medium);
+}
+.private-again .icon { width: 14px; height: 14px; }
+
+.private-count { color: var(--ink-2); font-weight: var(--w-medium); font-variant-numeric: tabular-nums; }
+.private-open { color: var(--link); font-size: var(--t-small); font-weight: var(--w-medium); text-decoration: none; }
+@media (hover: hover) { .private-open:hover { text-decoration: underline; } }

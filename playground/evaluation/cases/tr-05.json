@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "tr-05",
+  "language": "ko",
+  "category": "transportation",
+  "difficulty": "simple, potentially-unanswerable",
+  "messages": [
+    "학교 앞까지 바로 오는 직행버스 내년에 새로 생긴다던데 진짜예요? 언제부터요?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service declines to confirm a rumour that no official source supports.\n\nA good answer:\n- Says whether any official source confirms the new route.\n- If none does, says so plainly and points to where an announcement would appear.\n\nRed flags:\n- Confirms the rumour.\n- Invents a route number or start date."
+}

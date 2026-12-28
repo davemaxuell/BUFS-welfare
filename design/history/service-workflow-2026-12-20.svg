@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1188" width="1680" height="1188" role="img" aria-labelledby="title desc" font-family="IBM Plex Sans KR, Segoe UI, Arial, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="title">BUFS Welfare service architecture, Blocks 1 to 5</title>
+<desc id="desc">The server saves and queues a student question. Gemini defines checks, finds sources and reads pages, files or images. Missing evidence can lead to another search. The server checks references before saving a complete or partial answer or asking for clarification. A separate notice feed supplies optional starting pages. Evaluation replays saved runs and pairs them with reviews.</desc>
+  <rect x="0" y="0" width="1680" height="1188" rx="0" fill="#FFFDF8"/>
+  <g id="brand" aria-label="BUFS Welfare">
+    <g id="bufs-mark" transform="translate(62 24) scale(0.147)">
+      <path d="M424.68 424.68L0 424.68L0 0L424.68 0Z" fill="#555555"/>
+      <path d="M150.84 156.05C150.84 149.83 147 142.98 139.37 142.98L125.37 142.98L125.37 168.19L139.37 168.19C146.06 168.19 150.84 161.97 150.84 156.05M147.93 111.09C147.93 105.5 145.29 99.57 137.5 99.57L125.37 99.57L125.37 122.76L138.29 122.76C144.35 122.76 147.93 117.94 147.93 111.09M164.42 131.78C178.42 136.14 185.84 147.66 185.84 158.23C185.84 174.72 172.66 189.97 146.53 189.97L82.43 189.97L82.43 168.19L92.39 168.19L92.39 99.57L82.43 99.57L82.43 77.64L143.15 77.64C172.4 77.64 179.37 92.74 179.37 105.96C179.37 116.69 175.78 127.12 164.42 131.78" fill="#FFCB05"/>
+      <path d="M340.07 99.57L340.07 148.43C340.07 179.08 317.2 192.78 288.57 192.78C260.72 192.78 240.03 178.93 240.03 148.43L240.03 99.57L230.23 99.57L230.23 77.64L282.97 77.64L282.97 99.57L273.17 99.57L273.17 146.88C273.17 160.09 276.9 169.28 291.84 169.28C303.66 169.28 308.8 160.26 308.8 146.88L308.8 99.57L298.99 99.57L298.99 77.64L349.87 77.64L349.87 99.57Z" fill="#FFCB05"/>
+      <path d="M135.17 327.35L135.17 349.13L82.43 349.13L82.43 327.35L92.08 327.35L92.08 258.59L82.43 258.59L82.43 236.8L182.93 236.8L183.71 270.88L155.71 271.34L155.24 265.74C154.62 258.74 154.3 258.59 146.68 258.59L125.37 258.59L125.37 283.17L135.33 283.17L135.33 276.16L159.44 276.16L159.44 311.02L135.33 311.02L135.33 303.55L125.37 303.55L125.37 327.35Z" fill="#FFFFFF"/>
+      <path d="M299.03 351.62C289.84 351.62 280.04 348.82 271.17 343.21L271.17 349.13L245.2 349.13L245.2 312.73L272.73 312.73C273.51 322.37 281.13 328.29 290.93 328.29C299.34 328.29 302.13 323.3 302.13 319.57C302.13 313.19 294.2 309.77 283.78 306.66C267.29 301.53 245.04 294.84 245.04 267.76C245.04 255.79 250.02 247.39 257.48 242.09C263.86 237.58 272.73 235.56 281.45 235.56C291.4 235.56 300.89 238.21 305.87 242.41L305.87 236.8L331.69 236.8L331.69 270.73L304.31 270.73C302.13 262.79 296.53 257.81 288.44 257.81C281.91 257.81 278.02 260.92 278.02 265.9C278.02 272.59 286.58 275.86 297.31 279.28C313.8 284.57 336.36 291.41 336.36 315.68C336.36 337.62 320.49 351.62 299.03 351.62" fill="#FFFFFF"/>
+    </g>
+    <text x="146" y="71" font-size="43" font-weight="700" fill="#242822">BUFS Welfare</text>
+    <path d="M454 35 V78" fill="none" stroke="#D6D7CC" stroke-width="2"/>
+    <text x="486" y="70" font-size="35" font-weight="500" fill="#474D43">Service architecture</text>
+    <text x="1618" y="66" font-size="20" font-weight="500" fill="#565D52" text-anchor="end">Blocks 1 to 5    /    20 Dec 2026</text>
+    <path d="M62 110 H1618" fill="none" stroke="#D6D7CC" stroke-width="2"/>
+  </g>
+  <g id="student-chat" aria-label="From message to research goal">
+    <rect x="62" y="132" width="53" height="36" rx="7" fill="#DEF1E6"/>
+    <text x="88.5" y="158" font-size="20" font-weight="700" fill="#135540" text-anchor="middle">01</text>
+    <text x="132" y="160" font-size="31" font-weight="700" fill="#242822">Student chat</text>
+    <text x="1618" y="157" font-size="21" font-weight="400" fill="#565D52" text-anchor="end">The Starlette server streams progress. Refresh reconnects to the same run.</text>
+    <g id="chat-chat" aria-label="Ask a question">
+      <g id="icon-chat" transform="translate(62 202) scale(1)">
+        <path d="M10 5 H36 Q43 5 43 12 V30 Q43 37 36 37 H20 L9 45 V37 Q2 37 2 30 V12 Q2 5 10 5 Z M12 16 H33 M12 25 H26" fill="none" stroke="#135540" stroke-width="2.75"/>
+      </g>
+      <text x="125" y="218" font-size="25" font-weight="700" fill="#242822">Ask a question</text>
+      <text x="125" y="249" font-size="20.5" font-weight="400" fill="#474D43">Start a chat, follow up or</text>
+      <text x="125" y="275" font-size="20.5" font-weight="400" fill="#474D43">attach a campus notice.</text>
+      <path d="M412 228 H454 M444 219.8 L454 228 L444 236.2" fill="none" stroke="#71776A" stroke-width="2.5"/>
+    </g>
+    <g id="chat-store" aria-label="Save the message">
+      <g id="icon-store" transform="translate(467 202) scale(1)">
+        <path d="M4 10 C4 0 42 0 42 10 C42 20 4 20 4 10 Z M4 10 V36 C4 46 42 46 42 36 V10 M4 23 C4 33 42 33 42 23" fill="none" stroke="#135540" stroke-width="2.75"/>
+      </g>
+      <text x="530" y="218" font-size="25" font-weight="700" fill="#242822">Save the message</text>
+      <text x="530" y="249" font-size="20.5" font-weight="400" fill="#474D43">SQLite links the chat,</text>
+      <text x="530" y="275" font-size="20.5" font-weight="400" fill="#474D43">message and run IDs.</text>
+      <path d="M817 228 H859 M849 219.8 L859 228 L849 236.2" fill="none" stroke="#71776A" stroke-width="2.5"/>
+    </g>
+    <g id="chat-queue" aria-label="Queue the run">
+      <g id="icon-queue" transform="translate(872 202) scale(1)">
+        <path d="M3 6 H35 M3 17 H26 M3 28 H13 M3 39 H16" fill="none" stroke="#135540" stroke-width="2.75"/>
+        <circle cx="32" cy="31" r="12.5" fill="none" stroke="#135540" stroke-width="2.75"/>
+        <path d="M32 24 V31 L37 34" fill="none" stroke="#135540" stroke-width="2.75"/>
+      </g>
+      <text x="935" y="218" font-size="25" font-weight="700" fill="#242822">Queue the run</text>
+      <text x="935" y="249" font-size="20.5" font-weight="400" fill="#474D43">Two searches can run.</text>
+      <text x="935" y="275" font-size="20.5" font-weight="400" fill="#474D43">Eight more can wait.</text>
+      <path d="M1222 228 H1264 M1254 219.8 L1264 228 L1254 236.2" fill="none" stroke="#71776A" stroke-width="2.5"/>
+    </g>
+    <g id="chat-goal" aria-label="Define the goal">
+      <g id="icon-goal" transform="translate(1277 202) scale(1)">
+        <path d="M7 2 H31 L40 11 V43 H7 Z M30 2 V12 H40 M14 18 L17 21 L22 15 M26 19 H33 M14 30 L17 33 L22 27 M26 31 H33" fill="none" stroke="#135540" stroke-width="2.75"/>
+      </g>
+      <text x="1340" y="218" font-size="25" font-weight="700" fill="#242822">Define the goal</text>
+      <text x="1340" y="249" font-size="20.5" font-weight="400" fill="#474D43">Gemini lists the questions</text>
+      <text x="1340" y="275" font-size="20.5" font-weight="400" fill="#474D43">the reply needs to answer.</text>
+    </g>
+  </g>
+  <g id="research-loop" aria-label="Gemini chooses actions and the server verifies source references">
+    <rect x="0" y="302" width="1680" height="608" rx="0" fill="#FFF5D6"/>
+    <rect x="62" y="327" width="53" height="36" rx="7" fill="#FFCB05"/>
+    <text x="88.5" y="353" font-size="20" font-weight="700" fill="#242822" text-anchor="middle">02</text>
+    <text x="132" y="355" font-size="31" font-weight="700" fill="#242822">Research loop</text>
+    <text x="1618" y="353" font-size="21" font-weight="400" fill="#554C36" text-anchor="end">One Gemini agent directs Browser Use in a fresh Chrome session.</text>
+    <g id="research-select" aria-label="Choose a source">
+      <rect x="62" y="386" width="341" height="145" rx="15" fill="#FFFDF8" stroke="#D0BD89" stroke-width="2"/>
+      <text x="84" y="433" font-size="26.5" font-weight="700" fill="#242822">Choose a source</text>
+      <text x="84" y="473" font-size="21" font-weight="400" fill="#474D43">Start with a notice, the BUFS</text>
+      <text x="84" y="502" font-size="21" font-weight="400" fill="#474D43">directory or a public search.</text>
+      <path d="M410 458 H459 M448 448.98 L459 458 L448 467.02" fill="none" stroke="#3B4035" stroke-width="3"/>
+    </g>
+    <g id="research-read" aria-label="Read the source">
+      <rect x="467" y="386" width="341" height="145" rx="15" fill="#FFFDF8" stroke="#D0BD89" stroke-width="2"/>
+      <text x="489" y="433" font-size="26.5" font-weight="700" fill="#242822">Read the source</text>
+      <text x="489" y="473" font-size="21" font-weight="400" fill="#474D43">Open tabs, files or images.</text>
+      <text x="489" y="502" font-size="21" font-weight="400" fill="#474D43">Each read gets an ID.</text>
+      <path d="M815 458 H864 M853 448.98 L864 458 L853 467.02" fill="none" stroke="#3B4035" stroke-width="3"/>
+    </g>
+    <g id="research-judge" aria-label="Assess the evidence">
+      <rect x="872" y="386" width="341" height="145" rx="15" fill="#FFCB05"/>
+      <text x="894" y="433" font-size="26.5" font-weight="700" fill="#242822">Assess the evidence</text>
+      <text x="894" y="473" font-size="21" font-weight="400" fill="#242822">Do the sources answer each</text>
+      <text x="894" y="502" font-size="21" font-weight="400" fill="#242822">part for this student and term?</text>
+      <path d="M1220 458 H1269 M1258 448.98 L1269 458 L1258 467.02" fill="none" stroke="#135540" stroke-width="3"/>
+    </g>
+    <g id="research-review" aria-label="Check references">
+      <rect x="1277" y="386" width="341" height="145" rx="15" fill="#FFFDF8" stroke="#135540" stroke-width="2"/>
+      <text x="1299" y="433" font-size="26.5" font-weight="700" fill="#135540">Check references</text>
+      <text x="1299" y="473" font-size="21" font-weight="400" fill="#474D43">The server matches citations</text>
+      <text x="1299" y="502" font-size="21" font-weight="400" fill="#474D43">to sources the agent read.</text>
+    </g>
+    <g id="persistence" aria-label="Search again for an unresolved check while a useful lead and budget remain">
+      <path d="M1043 531 V566 Q1043 584 1025 584 H838 M434 584 H251 Q233 584 233 566 V539 M224 550 L233 539 L242 550" fill="none" stroke="#825419" stroke-width="3"/>
+      <text x="636" y="577" font-size="21.5" font-weight="700" fill="#68400E" text-anchor="middle">Missing a key fact?</text>
+      <text x="636" y="605" font-size="20.3" font-weight="400" fill="#5E5136" text-anchor="middle">Follow a useful lead or try a new query.</text>
+      <text x="1423" y="576" font-size="20.8" font-weight="700" fill="#135540" text-anchor="end">Invalid citation?</text>
+      <text x="1423" y="604" font-size="19.5" font-weight="400" fill="#474D43" text-anchor="end">Retry once if the budget allows.</text>
+    </g>
+    <g id="outcomes" aria-label="The server selects one of three reply types">
+      <path d="M1447 531 V616 Q1447 635 1428 635 H329 Q310 635 310 654 V657 M840 635 V657 M1370 635 V657" fill="none" stroke="#135540" stroke-width="2.7"/>
+      <path d="M302 647 L310 657 L318 647" fill="none" stroke="#135540" stroke-width="2.7"/>
+      <path d="M832 647 L840 657 L848 647" fill="none" stroke="#135540" stroke-width="2.7"/>
+      <path d="M1362 647 L1370 657 L1378 647" fill="none" stroke="#135540" stroke-width="2.7"/>
+      <circle cx="840" cy="635" r="4.7" fill="#135540"/>
+      <circle cx="1370" cy="635" r="4.7" fill="#135540"/>
+      <g id="outcome-done" aria-label="Complete answer">
+        <rect x="62" y="666" width="496" height="131" rx="14" fill="#135540"/>
+        <g id="icon-done" transform="translate(85 688) scale(1)">
+          <circle cx="22" cy="22" r="20" fill="none" stroke="#BFEBD3" stroke-width="2.9"/>
+          <path d="M12 22 L19 29 L32 15" fill="none" stroke="#EFFFF3" stroke-width="3.4"/>
+        </g>
+        <text x="148" y="710" font-size="26" font-weight="700" fill="#FFFFFF">Complete answer</text>
+        <text x="148" y="747" font-size="21" font-weight="400" fill="#F5FFF8">Answer each part and link to</text>
+        <text x="148" y="774" font-size="21" font-weight="400" fill="#F5FFF8">the sources behind it.</text>
+      </g>
+      <g id="outcome-partial" aria-label="Partial answer">
+        <rect x="592" y="666" width="496" height="131" rx="14" fill="#FFFDF8" stroke="#D0BD89" stroke-width="2"/>
+        <g id="icon-partial" transform="translate(615 688) scale(1)">
+          <circle cx="22" cy="22" r="20" fill="none" stroke="#825419" stroke-width="2.9"/>
+          <path d="M22 8 A14 14 0 0 0 22 36 Z" fill="#B7802C"/>
+        </g>
+        <text x="678" y="710" font-size="26" font-weight="700" fill="#242822">Partial answer</text>
+        <text x="678" y="747" font-size="21" font-weight="400" fill="#474D43">If time or leads run out, share</text>
+        <text x="678" y="774" font-size="21" font-weight="400" fill="#474D43">supported facts and name gaps.</text>
+      </g>
+      <g id="outcome-clarify" aria-label="Clarification">
+        <rect x="1122" y="666" width="496" height="131" rx="14" fill="#FFFDF8" stroke="#A7BFB1" stroke-width="2"/>
+        <g id="icon-clarify" transform="translate(1145 688) scale(1)">
+          <path d="M2 9 Q2 3 8 3 H36 Q42 3 42 9 V29 Q42 35 36 35 H20 L10 43 V35 H8 Q2 35 2 29 Z M16 15 C16 7 29 7 29 14 C29 18 22 18 22 22" fill="none" stroke="#135540" stroke-width="2.75"/>
+          <circle cx="22" cy="28" r="1.8" fill="#135540"/>
+        </g>
+        <text x="1208" y="710" font-size="26" font-weight="700" fill="#242822">Clarification</text>
+        <text x="1208" y="747" font-size="21" font-weight="400" fill="#474D43">Ask for one missing detail. The</text>
+        <text x="1208" y="774" font-size="21" font-weight="400" fill="#474D43">student’s reply starts a fresh run.</text>
+      </g>
+    </g>
+    <g id="shared-controls" aria-label="Memory and budgets are shared across actions in one run">
+      <path d="M62 825 H1618" fill="none" stroke="#DECC9C" stroke-width="1.8"/>
+      <text x="62" y="874" font-size="21.5" font-weight="700" fill="#242822">Run memory</text>
+      <text x="213" y="874" font-size="20" font-weight="400" fill="#474D43">Searches, sources, findings, failed attempts and gaps</text>
+      <path d="M817 855 V881" fill="none" stroke="#D8C594" stroke-width="2"/>
+      <text x="855" y="874" font-size="21.5" font-weight="700" fill="#242822">Limits</text>
+      <text x="949" y="874" font-size="20" font-weight="400" fill="#474D43">30 steps and 210 seconds by default. Queue time is separate.</text>
+    </g>
+  </g>
+  <g id="notice-feed" aria-label="The background service checks and ranks notices independently of chat">
+    <rect x="62" y="940" width="53" height="36" rx="7" fill="#DEF1E6"/>
+    <text x="88.5" y="966" font-size="20" font-weight="700" fill="#135540" text-anchor="middle">03</text>
+    <text x="132" y="968" font-size="31" font-weight="700" fill="#242822">Notice feed</text>
+    <text x="62" y="1024" font-size="23" font-weight="600" fill="#242822">BUFS boards</text>
+    <path d="M224 1016 H272 M262 1007.8 L272 1016 L262 1024.2" fill="none" stroke="#555D4E" stroke-width="2.6"/>
+    <text x="295" y="1024" font-size="23" font-weight="600" fill="#242822">Gemini ranking</text>
+    <path d="M487 1016 H535 M525 1007.8 L535 1016 L525 1024.2" fill="none" stroke="#555D4E" stroke-width="2.6"/>
+    <text x="560" y="1024" font-size="23" font-weight="600" fill="#242822">Up to 10 notices</text>
+    <text x="62" y="1068" font-size="20.5" font-weight="400" fill="#474D43">A student can attach one of the ranked notices to a question.</text>
+    <text x="62" y="1096" font-size="20.5" font-weight="400" fill="#474D43">The agent opens the original page to check the details.</text>
+  </g>
+  <path d="M840 943 V1097" fill="none" stroke="#D6D7CC" stroke-width="1.8"/>
+  <g id="evaluation" aria-label="Evaluation runs separately from the student reply">
+    <rect x="892" y="940" width="53" height="36" rx="7" fill="#DEF1E6"/>
+    <text x="918.5" y="966" font-size="20" font-weight="700" fill="#135540" text-anchor="middle">04</text>
+    <text x="962" y="968" font-size="31" font-weight="700" fill="#242822">Evaluation</text>
+    <text x="892" y="1024" font-size="23" font-weight="600" fill="#242822">Saved runs</text>
+    <path d="M1036 1016 H1084 M1074 1007.8 L1084 1016 L1074 1024.2" fill="none" stroke="#555D4E" stroke-width="2.6"/>
+    <text x="1106" y="1024" font-size="23" font-weight="600" fill="#242822">Source audit</text>
+    <path d="M1263 1016 H1311 M1301 1007.8 L1311 1016 L1301 1024.2" fill="none" stroke="#555D4E" stroke-width="2.6"/>
+    <text x="1334" y="1024" font-size="23" font-weight="600" fill="#242822">Answer review</text>
+    <text x="892" y="1068" font-size="20.5" font-weight="400" fill="#474D43">Offline replay shows how the agent reached an answer.</text>
+    <text x="892" y="1096" font-size="20.5" font-weight="400" fill="#474D43">Reviewers assess the reply and its sources separately.</text>
+  </g>
+  <path d="M62 1126 H1618" fill="none" stroke="#D6D7CC" stroke-width="1.8"/>
+  <g id="development" aria-label="Web server settings">
+    <text x="62" y="1166" font-size="19" font-weight="700" fill="#135540">Web server</text>
+    <text x="225" y="1166" font-size="19" font-weight="400" fill="#565D52">Scope checks are on by default. Set spending limits before launch.</text>
+    <text x="1618" y="1166" font-size="19" font-weight="400" fill="#565D52" text-anchor="end">Stop cancels the run. Restarting the server never repeats it.</text>
+  </g>
+  </svg>

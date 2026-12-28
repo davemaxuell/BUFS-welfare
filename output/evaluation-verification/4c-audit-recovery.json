@@ -1,0 +1,79 @@
+{
+  "checked": 10,
+  "skipped": [],
+  "flagged": 0,
+  "issues": {},
+  "flagged_by_original_review": {},
+  "turns": [
+    {
+      "case": "audience",
+      "turn": 1,
+      "run_id": "recovery-evaluation-5",
+      "original_evidence_review": "unreviewed",
+      "flags": []
+    },
+    {
+      "case": "conflict",
+      "turn": 1,
+      "run_id": "recovery-evaluation-6",
+      "original_evidence_review": "unreviewed",
+      "flags": []
+    },
+    {
+      "case": "direct",
+      "turn": 1,
+      "run_id": "recovery-evaluation-1",
+      "original_evidence_review": "unreviewed",
+      "flags": []
+    },
+    {
+      "case": "direct",
+      "turn": 1,
+      "run_id": "recovery-evaluation-9",
+      "original_evidence_review": "unreviewed",
+      "flags": []
+    },
+    {
+      "case": "empty",
+      "turn": 1,
+      "run_id": "recovery-evaluation-2",
+      "original_evidence_review": "unreviewed",
+      "flags": []
+    },
+    {
+      "case": "missing",
+      "turn": 1,
+      "run_id": "recovery-evaluation-8",
+      "original_evidence_review": "unreviewed",
+      "flags": []
+    },
+    {
+      "case": "partial",
+      "turn": 1,
+      "run_id": "recovery-evaluation-7",
+      "original_evidence_review": "unreviewed",
+      "flags": []
+    },
+    {
+      "case": "retry",
+      "turn": 1,
+      "run_id": "recovery-evaluation-10",
+      "original_evidence_review": "unreviewed",
+      "flags": []
+    },
+    {
+      "case": "retry",
+      "turn": 1,
+      "run_id": "recovery-evaluation-3",
+      "original_evidence_review": "unreviewed",
+      "flags": []
+    },
+    {
+      "case": "stale",
+      "turn": 1,
+      "run_id": "recovery-evaluation-4",
+      "original_evidence_review": "unreviewed",
+      "flags": []
+    }
+  ]
+}

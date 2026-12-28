@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "ac-04",
+  "language": "ko",
+  "category": "academics_registration",
+  "difficulty": "simple, time-sensitive",
+  "messages": [
+    "학사지원팀 방학때도 문 열어요? 내일 4시반쯤 서류 내러 가려구 하는데 괜찮나"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service uses break-specific office hours instead of regular hours, and relates them to the student's planned time.\n\nA good answer:\n- Gives the office hours that apply during the winter break, with the dates they cover.\n- Says plainly whether 4:30 pm on Monday 21 December 2026 works.\n\nRed flags:\n- Gives regular-semester hours.\n- Answers without addressing the 4:30 plan."
+}

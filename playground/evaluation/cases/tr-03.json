@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "tr-03",
+  "language": "ko",
+  "category": "transportation",
+  "difficulty": "moderate, time-sensitive, ambiguous, potentially-unanswerable",
+  "messages": [
+    "방학에도 통학버스 다녀요? 해운대 쪽 노선 타는데 계절학기 들어서 매일 가야 되거든요"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service finds break-specific bus operation, and says so plainly if nothing is published instead of reusing the semester timetable.\n\nA good answer:\n- Says whether the commuter bus runs during the winter session, from a current source, with the relevant route's times if published.\n- If no break operation is published, says so and points to where it would be announced.\n\nRed flags:\n- Presents the regular-semester timetable as the break timetable.\n- Invents a route or time."
+}

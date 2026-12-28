@@ -1,0 +1,296 @@
+{
+  "method": "Five fixed question pairs. Each pair has identical saved inputs, native structured output and no browsing. Character counts include links and Markdown in raw drafts before source validation. The original three cases also use the saved memory for citation checks. Findings on wording are manual. One sample per prompt per question.",
+  "provider": "gemini-helium",
+  "paid_requests": 10,
+  "estimated_usd": 0.1021215,
+  "limit_usd": 0.15,
+  "results": {
+    "4H": {
+      "characters": 4060,
+      "tokens": {
+        "input": 13468,
+        "output": 4366,
+        "cache_read": 0
+      },
+      "cost_usd": 0.052947,
+      "prior_runs_passing_source_checks": 3
+    },
+    "4I": {
+      "characters": 4682,
+      "tokens": {
+        "input": 13573,
+        "output": 3842,
+        "cache_read": 0
+      },
+      "cost_usd": 0.0491745,
+      "prior_runs_passing_source_checks": 2
+    }
+  },
+  "character_change_pct": 15.3,
+  "pairs": [
+    {
+      "key": "dc-02-1",
+      "characters": {
+        "4H": 646,
+        "4I": 900
+      },
+      "notes": "Both identify the residence, pickup code, free period, daily fee and cap. The revision assumes which dorm the package went to and repeats the cap. It drops prior read 7 on both checks without an explanation. With no correction turn, the server marks both open. The baseline explains the replacement."
+    },
+    {
+      "key": "nt-02-1",
+      "characters": {
+        "4H": 884,
+        "4I": 930
+      },
+      "notes": "Both identify the form, copy, office, instructor check and cutoff. Both expand an extension into a full number absent from the observations and repeat steps. The revised reply includes the entire refund schedule before the student asks."
+    },
+    {
+      "key": "nt-02-2",
+      "characters": {
+        "4H": 1460,
+        "4I": 1556
+      },
+      "notes": "Both distinguish the files and give the refund amounts. The revision adds examples and merges two estimates into an unsupported narrower timeframe. It repeats earlier submission details."
+    },
+    {
+      "key": "uncertainty",
+      "characters": {
+        "4H": 498,
+        "4I": 648
+      },
+      "notes": "Both decline to guarantee the requested date. The revised draft repeats the caveat and supplies a full phone number where only an extension was supplied."
+    },
+    {
+      "key": "requested-detail",
+      "characters": {
+        "4H": 572,
+        "4I": 648
+      },
+      "notes": "Both choose the larger room and flag unpublished accessibility. The revision returns a usable Markdown table. The baseline puts all its rows on one line."
+    }
+  ],
+  "decision": "Reject the expanded instruction and answer field changes. No paid calls beyond the ten paired requests.",
+  "local_diagnostics": {
+    "fixed": {
+      "model": "qwen2.5:latest",
+      "answer_suffix": "Lead with the answer or next action. Write warmly in the student's language, using polite 해요체 in Korean.\nMatch the requested format and depth. Include what the student needs to act, with any limits or uncertainty.\nOn follow-ups, address the new question and correct earlier mistakes. Link directly to the relevant public sources.\nSkip repetition, unrelated extras, generic sign-offs, local paths and tool details.\n\nStructured output fields\nevidence — One assessment for each original goal check, numbered from 1.\nanswer — Complete student reply. Give each requested answer once, with essential conditions, gaps and public links.",
+      "results": {
+        "dc-02-1": {
+          "4H": {
+            "characters": 350,
+            "issues": [],
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 469,
+            "issues": [],
+            "finish": "stop"
+          }
+        },
+        "nt-02-1": {
+          "4H": {
+            "characters": 294,
+            "issues": [],
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 707,
+            "issues": [],
+            "finish": "stop"
+          }
+        },
+        "nt-02-2": {
+          "4H": {
+            "characters": 367,
+            "issues": [
+              "changed_source"
+            ],
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 401,
+            "issues": [
+              "changed_source"
+            ],
+            "finish": "stop"
+          }
+        },
+        "uncertainty": {
+          "4H": {
+            "characters": 196,
+            "issues": null,
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 245,
+            "issues": null,
+            "finish": "stop"
+          }
+        },
+        "requested-detail": {
+          "4H": {
+            "characters": 521,
+            "issues": null,
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 473,
+            "issues": null,
+            "finish": "stop"
+          }
+        }
+      }
+    },
+    "compact": {
+      "model": "qwen2.5:latest",
+      "answer_suffix": "Write a short chat reply in the student's language and requested format. Use a friendly tone and polite 해요체 in Korean.\nAnswer the latest question directly. Give each requested detail once, including conditions that change what to do.\nKeep the latest applicable source's precision and uncertainty. Never fill in missing details.\nLink the relevant public guidance inline. Leave research notes, tool details and local paths out of the reply.\n\nStructured output fields\nevidence — One assessment for each original goal check, numbered from 1.\nanswer — Only the reply for the student, including relevant public links.",
+      "results": {
+        "dc-02-1": {
+          "4H": {
+            "characters": 350,
+            "issues": [],
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 228,
+            "issues": [
+              "changed_source"
+            ],
+            "finish": "stop"
+          }
+        },
+        "nt-02-1": {
+          "4H": {
+            "characters": 294,
+            "issues": [],
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 332,
+            "issues": [],
+            "finish": "stop"
+          }
+        },
+        "nt-02-2": {
+          "4H": {
+            "characters": 367,
+            "issues": [
+              "changed_source"
+            ],
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 244,
+            "issues": [
+              "changed_source"
+            ],
+            "finish": "stop"
+          }
+        },
+        "uncertainty": {
+          "4H": {
+            "characters": 196,
+            "issues": null,
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 168,
+            "issues": null,
+            "finish": "stop"
+          }
+        },
+        "requested-detail": {
+          "4H": {
+            "characters": 521,
+            "issues": null,
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 258,
+            "issues": null,
+            "finish": "stop"
+          }
+        }
+      }
+    },
+    "closing": {
+      "model": "qwen2.5:latest",
+      "answer_suffix": "Answer briefly in the student's language and requested format, warmly and politely, like a friendly campus helper.\nIn Korean use polite 해요체, not 합니다체. Open with a sentence that answers directly. Give public links, omit local\npaths and tool details, and gently explain any uncertainty that affects the answer.\nNever add an unverified fact, link or contact for warmth.\n\nStructured output fields\nevidence — One assessment for each original goal check, numbered from 1.\nanswer — Only the reply for the student, including relevant public links.",
+      "results": {
+        "dc-02-1": {
+          "4H": {
+            "characters": 350,
+            "issues": [],
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 226,
+            "issues": [],
+            "finish": "stop"
+          }
+        },
+        "nt-02-1": {
+          "4H": {
+            "characters": 294,
+            "issues": [],
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 274,
+            "issues": [],
+            "finish": "stop"
+          }
+        },
+        "nt-02-2": {
+          "4H": {
+            "characters": 367,
+            "issues": [
+              "changed_source"
+            ],
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 369,
+            "issues": [
+              "changed_source"
+            ],
+            "finish": "stop"
+          }
+        },
+        "uncertainty": {
+          "4H": {
+            "characters": 196,
+            "issues": null,
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 194,
+            "issues": null,
+            "finish": "stop"
+          }
+        },
+        "requested-detail": {
+          "4H": {
+            "characters": 521,
+            "issues": null,
+            "finish": "stop"
+          },
+          "4I": {
+            "characters": 192,
+            "issues": null,
+            "finish": "stop"
+          }
+        }
+      }
+    }
+  },
+  "checks": {
+    "offline_suite_before_final_wording": 232,
+    "intermediate_subset": 107,
+    "final_service_subset": 143
+  },
+  "active_change": "Removed only the mandatory closing sentence from the 4H reply guidance. The paid comparison tested the expanded version, which was rejected. The final change has offline checks only.",
+  "local_limits": "Qwen changed languages on some fixed questions and lost conditions and source references. Length alone cannot establish an improvement. Background notice instructions were excluded from both variants because no task contained a notice.",
+  "previous_prompt": "Answer briefly in the student's language and requested format, warmly and politely, like a friendly campus helper.\nIn Korean use polite 해요체, not 합니다체. Open with a sentence that answers directly. Give public links, omit local\npaths and tool details, and gently explain any uncertainty that affects the answer. End with one short, kind line\nthat fits the outcome, such as an invitation to ask more. Never add an unverified fact, link or contact for warmth.",
+  "current_prompt": "Answer briefly in the student's language and requested format, warmly and politely, like a friendly campus helper.\nIn Korean use polite 해요체, not 합니다체. Open with a sentence that answers directly. Give public links, omit local\npaths and tool details, and gently explain any uncertainty that affects the answer.\nNever add an unverified fact, link or contact for warmth."
+}

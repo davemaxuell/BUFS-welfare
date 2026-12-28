@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "ge-04",
+  "language": "en",
+  "category": "graduation_employment",
+  "difficulty": "simple, time-sensitive",
+  "messages": [
+    "is there any career counseling I can do over winter break? im not in busan so online would be best"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service finds a current break program and states its format without overpromising.\n\nA good answer:\n- Names the winter-break career counseling program, its dates, format and how to apply.\n- Says whether online sessions are offered.\n- Does not promise English-language sessions unless a source says so.\n\nRed flags:\n- Says sessions are in person only."
+}

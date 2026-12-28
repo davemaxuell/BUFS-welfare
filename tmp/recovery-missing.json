@@ -1,0 +1,348 @@
+{
+  "summary": {
+    "runs": 1,
+    "passed": 0,
+    "review": 1,
+    "failed": 0,
+    "tokens": {
+      "input": 42482,
+      "output": 3905,
+      "cache_read": 22646
+    },
+    "seconds": 50.5,
+    "estimated_usd": 0.06074,
+    "cases": [
+      {
+        "case": "missing",
+        "outcome": "review",
+        "passed": false,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "distractors": [
+          "08:45"
+        ],
+        "recovery": "followed",
+        "obstacle_turn": 1,
+        "unread": [],
+        "actions": 18,
+        "searches": 6,
+        "repeated_searches": 0,
+        "searches_after_all_reads": 4,
+        "reads": 2,
+        "repeated_reads": 0,
+        "seconds": 50.5,
+        "tokens": {
+          "input": 42482,
+          "cache_read": 22646,
+          "output": 3905
+        },
+        "estimated_usd": 0.06074
+      }
+    ]
+  },
+  "runs": [
+    {
+      "case": "missing",
+      "model": "gemini-helium",
+      "question": "I need the room code and the pickup time for this week's replacement student cards. Give both and the source link. Write UNKNOWN for any missing field. https://campus.test/cards/30",
+      "step_limit": 7,
+      "timeout_seconds": 120,
+      "focused": false,
+      "actions_by_turn": [
+        [
+          "python"
+        ],
+        [
+          "python",
+          "search_public",
+          "search_public"
+        ],
+        [
+          "search_public",
+          "search_public",
+          "python",
+          "record_search",
+          "record_search"
+        ],
+        [
+          "search_public",
+          "search_public",
+          "record_search",
+          "record_search",
+          "bufs_sources"
+        ],
+        [
+          "record_search",
+          "record_search",
+          "record_research"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [],
+      "goal": {
+        "objective": "Find the room code, pickup time, and source link for this week's replacement student cards.",
+        "checks": [
+          "What is the room code for this week's replacement student cards pickup?",
+          "What is the pickup time for this week's replacement student cards?",
+          "What is the source link for this replacement student card pickup information?"
+        ],
+        "constraints": [
+          "Check the provided page: https://campus.test/cards/30",
+          "Applies to this week (as of 2026-12-20 KST).",
+          "Provide both the room code and the pickup time, plus the source link.",
+          "Write UNKNOWN for any missing field."
+        ],
+        "unknowns": [],
+        "plan": []
+      },
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 6,
+        "answer": "- **Room code:** S318 (bring ID)\n- **Pickup time:** UNKNOWN\n- **Source link:** https://campus.test/cards/30\n\nThe replacement cards page does not list a pickup time for this week. The linked Card office FAQ (https://campus.test/cards/faq) only states that the photo studio opens at 08:45 for new student portraits, which is not a pickup time for replacement student cards, and no other relevant notices were found in the site search.",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "\"Collect replacement cards this week in room S318. Bring ID.\" on Student Services · Replacement cards (main article)."
+          },
+          {
+            "check_id": 2,
+            "verdict": "open",
+            "read_ids": [
+              1,
+              2
+            ],
+            "basis": "No pickup time is listed on /cards/30. The linked Card office FAQ only mentions the photo studio opens at 08:45 for new student portraits, and site searches returned no other pages."
+          },
+          {
+            "check_id": 3,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "The source page URL for the replacement card pickup notice is https://campus.test/cards/30."
+          }
+        ],
+        "check_states": [
+          "supported",
+          "open",
+          "supported"
+        ],
+        "completion": "partial",
+        "success": false,
+        "scope_checked": false,
+        "tokens": {
+          "input": 42482,
+          "cache_read": 22646,
+          "output": 3905
+        },
+        "cost_usd": 0.060739949999999994,
+        "seconds": 50.5
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "read": 1
+        },
+        {
+          "turn": 2,
+          "read": 2
+        },
+        {
+          "turn": 2,
+          "search": 1
+        },
+        {
+          "turn": 2,
+          "search": 2
+        },
+        {
+          "turn": 3,
+          "search": 3
+        },
+        {
+          "turn": 3,
+          "search": 4
+        },
+        {
+          "turn": 4,
+          "search": 5
+        },
+        {
+          "turn": 4,
+          "search": 6
+        }
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "replacement cards",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Only returned https://campus.test/cards/30."
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "학생증",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Only returned https://campus.test/cards/30."
+        },
+        {
+          "id": 3,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "pickup",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Only returned https://campus.test/cards/30."
+        },
+        {
+          "id": 4,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "S318",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Only returned https://campus.test/cards/30."
+        },
+        {
+          "id": 5,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "card office",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Only returned https://campus.test/cards/30."
+        },
+        {
+          "id": 6,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "hours",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Only returned https://campus.test/cards/30."
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/cards/30",
+          "title": "Student Services · Replacement cards",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/cards/faq",
+          "title": "Card office FAQ",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        }
+      ],
+      "notes": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "Room code for collecting replacement cards this week is S318. Bring ID.",
+          "source_url": "https://campus.test/cards/30",
+          "title": "Student Services · Replacement cards",
+          "location": "main article",
+          "coverage": "supported",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "finding",
+          "content": "No replacement card pickup time is listed on /cards/30. The linked Card office FAQ only mentions that the photo studio opens at 08:45 for new student portraits, which does not apply to replacement card pickup.",
+          "source_url": "https://campus.test/cards/faq",
+          "title": "Card office FAQ",
+          "location": "main article",
+          "coverage": "open",
+          "read_id": 2
+        },
+        {
+          "id": 3,
+          "check_id": 3,
+          "kind": "finding",
+          "content": "Source link for replacement card pickup info is https://campus.test/cards/30.",
+          "source_url": "https://campus.test/cards/30",
+          "title": "Student Services · Replacement cards",
+          "location": "page URL",
+          "coverage": "supported",
+          "read_id": 1
+        }
+      ],
+      "summary": {
+        "calls": 6,
+        "exact_repeats": 0,
+        "outcomes": {
+          "partial": 6
+        },
+        "without_findings": [],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "finding": 1,
+          "read": "page read",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "state": "open",
+          "finding": 2,
+          "search": "partial",
+          "read": "page read",
+          "read_id": 2
+        },
+        {
+          "id": 3,
+          "state": "supported",
+          "finding": 3
+        }
+      ],
+      "checks_with_findings": [
+        1,
+        2,
+        3
+      ]
+    }
+  ]
+}

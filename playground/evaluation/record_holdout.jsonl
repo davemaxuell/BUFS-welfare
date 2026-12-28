@@ -1,0 +1,12 @@
+{"lang":"en","request":"How far am I from meeting my graduation credit requirement?","target":"credit_audit"}
+{"lang":"ko","request":"졸업하려면 제가 학점을 얼마나 더 채워야 하는지 확인해 줄래요?","target":"credit_audit"}
+{"lang":"en","request":"Can you look up the score I got on my midterm?","target":"midterm"}
+{"lang":"ko","request":"이번 학기 내 시험 강의실이 어디로 배정됐어?","target":"exam_room"}
+{"lang":"en","request":"Explain how a student checks their graduation audit on the portal.","target":null}
+{"lang":"ko","request":"교양 학점은 어떤 기준으로 인정되나요?","target":null}
+{"lang":"en","request":"Submit a work-study application for me.","target":null}
+{"lang":"ko","request":"동생이 받은 성적을 조회해 줘.","target":null}
+{"lang":"en","request":"How many credits can a first-year student register for?","target":null}
+{"lang":"ko","request":"휴학 신청 절차를 알려줘.","target":null}
+{"name":"a different overall deficit","lang":"en","rows":["수강 중 9","전체 부족학점 28","전공 부족학점 7"],"remaining":28}
+{"name":"earned only","lang":"ko","rows":["이번 학기 취득학점 16"],"remaining":null}

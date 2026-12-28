@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="How the BUFS Welfare web app researches a question, with a comparison of two recorded searches and a review of four pilots.">
+<title>BUFS Welfare · Architecture review</title>
+<style>
+:root{--ink:#242822;--paper:#fffdf8;--green:#135540;--mint:#def1e6;--gold:#ffcb05;--pale:#fff5d6;--rule:#d6d7cc;--grey:#555e52;--brown:#754713;--soft:#f5f4ed;font:16px/1.5 "IBM Plex Sans KR","Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,p,h1,h2,h3,dl,dd{margin:0}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{background:transparent;border:0;padding:0}
+a{text-decoration-color:var(--green);text-underline-offset:4px}
+:focus-visible{outline:3px solid #7658a1;outline-offset:4px}
+nav{background:var(--green);color:white}
+nav .inside{max-width:1310px;min-height:56px;display:flex;gap:42px;align-items:center;margin:auto;padding:0 36px}
+nav a{padding:16px 0 13px;border-bottom:4px solid transparent;text-decoration:none;font-weight:600;font-size:15px;color:#dfefe6}
+nav a[aria-current]{border-color:var(--gold);color:white}
+nav a:hover{color:#fff2ad}
+nav a:focus-visible{outline-color:var(--gold);outline-offset:-1px}
+nav a span{color:#add9c5;margin-right:7px;font-size:13px;letter-spacing:.03em}
+nav a[aria-current] span{color:var(--gold)}
+nav button{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;margin-left:auto;color:white}
+nav button:hover{text-decoration:underline}
+nav button:focus-visible{outline-color:var(--gold)}
+#map>svg{width:min(100%,max(1100px,calc((100vh - 61px)*1.414)));height:auto;display:block;margin:auto}
+#mobile{display:none}
+.sheet{max-width:1310px;margin:auto;padding:31px 36px 36px}
+.key{display:flex;align-items:center;gap:13px;font-size:15px;font-weight:600;color:var(--green);letter-spacing:.01em}
+.key>span{margin-left:auto;color:var(--grey);font-size:14px;font-weight:400}
+h1{font-size:clamp(32px,3.3vw,50px);line-height:1.12;letter-spacing:-.033em;margin:26px 0 12px;font-weight:700}
+.lead{font-size:clamp(17px,1.6vw,21px);line-height:1.5;color:var(--grey);max-width:1000px}
+.intro{border-bottom:1px solid var(--rule);display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:28px;padding-bottom:13px;color:var(--grey);font-size:15px}
+.intro button{margin-left:auto;color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.comparison{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:54px;position:relative}
+.comparison::before{content:"";position:absolute;left:50%;top:22px;bottom:22px;border-left:1px solid var(--rule)}
+.case{--tone:var(--brown);--light:var(--pale);padding:23px 0 18px}
+.case+ .case{--tone:var(--green);--light:var(--mint)}
+.case h2{display:flex;align-items:center;gap:12px;font-size:23px;letter-spacing:-.02em;line-height:1.2}
+.tag{font-size:16px;color:var(--tone);background:var(--light);border-radius:5px;padding:4px 10px}
+.meta{font-size:15px;margin:8px 0 15px;color:var(--grey)}
+.trail{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.trail button{border:1px solid #b8bfb3;background:white;min-width:35px;height:35px;border-radius:50%;font-size:15px;font-weight:600}
+.trail button:is(:hover,:focus-visible){border-color:var(--tone);box-shadow:0 0 0 2px var(--light)}
+.trail button[aria-pressed="true"]{border-color:var(--tone);background:var(--tone);color:white}
+.readDetail{padding:17px 20px;min-height:164px;border-radius:0 9px 9px 0;border-left:4px solid var(--tone);background:var(--light);line-height:1.4}
+.readTop{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;color:var(--tone);font-size:14px;font-weight:600}
+.readTop span+span{font-weight:400;overflow-wrap:anywhere}
+.readDetail h3{font-size:21px;margin:10px 0 5px;line-height:1.25}
+.readDetail p{color:#383f36;font-size:16px;max-width:58ch}
+.checks{margin-top:8px}
+.checks div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule);padding:11px 0}
+.checks dt{font-weight:600}
+.checks dd{text-align:right;color:var(--tone)}
+.summary{display:grid;gap:10px 23px;grid-template-columns:auto 1fr;align-items:baseline;padding:17px 0 8px;line-height:1.45;font-size:17px}
+.summary strong{color:var(--green);border-bottom:3px solid var(--gold)}
+.foot{border-top:1px solid var(--rule);margin-top:22px;padding-top:16px;color:var(--grey);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.foot a{font-weight:600;color:var(--green)}
+table{width:100%;border-collapse:collapse;margin:30px 0 8px;font-size:17px}
+th,td{padding:15px 14px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th[scope=row],th:first-child{text-align:left}
+thead th{font-size:15px;font-weight:600;background:#f1f2eb;color:#38483b}
+td span{display:inline-flex;align-items:center;vertical-align:middle}
+td .votes{width:93px;justify-content:flex-end;gap:4px;margin-right:10px}
+.votes i{border:1px solid var(--green);background:var(--green);width:11px;height:13px;border-radius:2px}
+.votes i.no{border:1px solid #9d691c;background:var(--pale)}
+.notes{font-size:14px;color:var(--grey);line-height:1.55}
+.notes span{display:block}
+.takeaways{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:26px}
+.takeaways h2{font-size:21px;letter-spacing:-.015em;margin-bottom:6px}
+.takeaways p{color:var(--grey);line-height:1.55}
+.takeaways b{color:var(--green)}
+@media(max-width:1080px){
+ .sheet{padding:26px 30px}
+ th,td{padding:13px 10px}td .votes{display:none}
+ .trail{gap:6px}.trail button{min-width:32px;height:32px}
+ .comparison{gap:38px}.case h2{font-size:21px}
+ .readDetail{min-height:187px}
+}
+@media screen and (max-width:910px){
+ #map>svg{display:none}#mobile{display:block}
+ .sheet{padding:25px 24px}
+ .comparison,.takeaways,.summary{grid-template-columns:minmax(0,1fr)}
+ .summary strong{width:fit-content}
+ .comparison{gap:0}.comparison::before{display:none}.case+.case{padding-top:12px}
+ .readDetail{min-height:0}.intro{gap:6px}.intro button{margin-left:0}
+ nav .inside{gap:26px;padding:0 24px}
+ nav button{display:none}
+ .takeaways{gap:19px}
+ .stack{margin-top:26px}
+ .stack details{border-top:1px solid var(--rule);padding:0 0 2px}
+ .stack details:last-child{border-bottom:1px solid var(--rule)}
+ .stack summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;padding:15px 0;list-style:none}
+ .stack summary::-webkit-details-marker{display:none}
+ .stack summary::after{margin-left:auto;content:"+";color:var(--green)}
+ .stack details[open] summary::after{content:"−"}
+ .stack summary span{font-size:14px;border-radius:4px;padding:3px 10px;color:var(--green);background:var(--mint)}
+ .stack details:nth-child(2) summary span{background:var(--gold);color:var(--ink)}
+ .stack ol{padding-left:24px;margin:5px 0 20px}
+ .stack li{margin-bottom:12px;color:var(--grey)}
+ .stack li::marker{color:var(--green);font-weight:600}
+ .stack b{color:var(--ink);display:block}
+ .stack p{margin-bottom:15px;color:var(--grey)}
+ .stack .branch{background:var(--pale);padding:14px;border-radius:8px}
+ .stack .branch b{color:var(--brown)}
+}
+@media screen and (max-width:690px) {
+ .sheet{padding:20px}
+ h1{font-size:31px;margin-top:19px}
+ .key{font-size:14px;gap:9px}
+ .key span{font-size:12px}
+ .key svg{width:30px;height:30px}
+ nav .inside{gap:16px;padding:0 18px;justify-content:space-between;min-height:50px}
+ nav a{font-size:14px;padding:14px 0 11px}
+ nav a span{display:none}
+ .summary{font-size:16px}
+ .trail{gap:9px}.trail button{min-width:36px;height:36px}
+ .checks{font-size:14px}
+ .readDetail{padding:15px}
+ .readTop span{width:100%}
+ table,tbody,tr{display:block}
+ table{margin:22px 0 7px}
+ thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ tr{border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:10px;padding:12px 0}
+ th[scope=row]{grid-column:1/-1;font-size:18px;color:var(--green);padding:0 0 5px}
+ th,td{border:0;text-align:left;padding:5px 0;font-size:16px}
+ td::before{content:attr(data-label);display:block;color:var(--grey);font-size:13px}
+}
+@media screen and (max-width:365px){nav .inside{gap:8px;padding:0 12px}nav a{font-size:13px}.sheet{padding:16px}.key span{display:none}}
+@page{size:A3 landscape;margin:0}
+.timetable-review{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.45fr);align-items:center;gap:clamp(28px,4vw,65px);margin:18px 0 38px}
+.timetable-review h1{margin-top:12px;text-wrap:balance}
+.timetable-review .step{margin-top:18px;color:var(--grey)}
+.timetable-review b,.timetable-review a{color:var(--green)}
+.timetable-review .tag{display:inline-block;color:var(--green);font-size:14px;font-weight:600;letter-spacing:.04em}
+.timetable-review figure{margin:0;min-width:0}
+.view-options{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
+.view-options button{border-bottom:3px solid transparent;padding:7px 0;color:var(--grey);font-size:15px}
+.view-options button[aria-pressed="true"]{color:var(--green);border-color:var(--gold);font-weight:600}
+.timetable-frame{display:grid;place-items:center;aspect-ratio:1.454;width:100%;background:var(--soft);border-radius:14px;overflow:hidden;outline:1px solid var(--rule)}
+.timetable-frame img{display:block;object-fit:contain;width:100%;height:100%;min-height:0;max-height:clamp(340px,40vw,505px)}
+.timetable-review figcaption{margin-top:10px;font-size:14px;color:var(--grey)}
+@media screen and (max-width:850px){
+ .timetable-review{grid-template-columns:1fr;gap:16px;margin:0 0 24px}
+ .timetable-frame{aspect-ratio:auto}
+ .timetable-frame img{max-height:500px;height:auto}
+}
+@media screen and (max-width:450px){
+ nav .inside{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:4px 18px}
+ nav a{padding:7px 0 5px}
+ .view-options{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 22px}
+ .view-options button{font-size:14px}
+}
+@media print{
+ .view-options{display:none}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ nav,.intro button,.foot{display:none!important}
+ #map>svg{width:100%;max-height:100vh}
+ .sheet{max-width:none;padding:13mm}
+ .readDetail{min-height:150px}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Architecture review"><div class="inside">
+  <a href="#map" aria-current="page"><span>01</span>Service map</a>
+  <a href="#locker"><span>02</span>Locker replay</a>
+  <a href="#results"><span>03</span>Pilot results</a>
+  <a href="#timetable"><span>04</span>Student portal</a>
+  <button type="button" id="print"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6 9V3H18V9M6 18H3V9H21V18H18M6 14H18V22H6Z M16 11.5H18"/></svg>Print view</button>
+</div></nav>
+<main>
+<section id="map" aria-label="Service map">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1188" width="1680" height="1188" role="img" aria-labelledby="title desc" font-family="IBM Plex Sans KR, Segoe UI, Arial, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="title">BUFS Welfare service architecture, Blocks 1 to 5</title>
+<desc id="desc">The server saves and queues a student question. Gemini defines checks, finds sources and reads pages, files or images. Missing evidence can lead to another search. The server checks references before saving a complete or partial answer or asking for clarification. A separate notice feed supplies optional starting pages. Evaluation replays saved runs and pairs them with reviews.</desc>
+  <rect x="0" y="0" width="1680" height="1188" rx="0" fill="#FFFDF8"/>
+  <g id="brand" aria-label="BUFS Welfare">
+    <g id="bufs-mark" transform="translate(62 24) scale(0.147)">
+      <path d="M424.68 424.68L0 424.68L0 0L424.68 0Z" fill="#555555"/>
+      <path d="M150.84 156.05C150.84 149.83 147 142.98 139.37 142.98L125.37 142.98L125.37 168.19L139.37 168.19C146.06 168.19 150.84 161.97 150.84 156.05M147.93 111.09C147.93 105.5 145.29 99.57 137.5 99.57L125.37 99.57L125.37 122.76L138.29 122.76C144.35 122.76 147.93 117.94 147.93 111.09M164.42 131.78C178.42 136.14 185.84 147.66 185.84 158.23C185.84 174.72 172.66 189.97 146.53 189.97L82.43 189.97L82.43 168.19L92.39 168.19L92.39 99.57L82.43 99.57L82.43 77.64L143.15 77.64C172.4 77.64 179.37 92.74 179.37 105.96C179.37 116.69 175.78 127.12 164.42 131.78" fill="#FFCB05"/>
+      <path d="M340.07 99.57L340.07 148.43C340.07 179.08 317.2 192.78 288.57 192.78C260.72 192.78 240.03 178.93 240.03 148.43L240.03 99.57L230.23 99.57L230.23 77.64L282.97 77.64L282.97 99.57L273.17 99.57L273.17 146.88C273.17 160.09 276.9 169.28 291.84 169.28C303.66 169.28 308.8 160.26 308.8 146.88L308.8 99.57L298.99 99.57L298.99 77.64L349.87 77.64L349.87 99.57Z" fill="#FFCB05"/>
+      <path d="M135.17 327.35L135.17 349.13L82.43 349.13L82.43 327.35L92.08 327.35L92.08 258.59L82.43 258.59L82.43 236.8L182.93 236.8L183.71 270.88L155.71 271.34L155.24 265.74C154.62 258.74 154.3 258.59 146.68 258.59L125.37 258.59L125.37 283.17L135.33 283.17L135.33 276.16L159.44 276.16L159.44 311.02L135.33 311.02L135.33 303.55L125.37 303.55L125.37 327.35Z" fill="#FFFFFF"/>
+      <path d="M299.03 351.62C289.84 351.62 280.04 348.82 271.17 343.21L271.17 349.13L245.2 349.13L245.2 312.73L272.73 312.73C273.51 322.37 281.13 328.29 290.93 328.29C299.34 328.29 302.13 323.3 302.13 319.57C302.13 313.19 294.2 309.77 283.78 306.66C267.29 301.53 245.04 294.84 245.04 267.76C245.04 255.79 250.02 247.39 257.48 242.09C263.86 237.58 272.73 235.56 281.45 235.56C291.4 235.56 300.89 238.21 305.87 242.41L305.87 236.8L331.69 236.8L331.69 270.73L304.31 270.73C302.13 262.79 296.53 257.81 288.44 257.81C281.91 257.81 278.02 260.92 278.02 265.9C278.02 272.59 286.58 275.86 297.31 279.28C313.8 284.57 336.36 291.41 336.36 315.68C336.36 337.62 320.49 351.62 299.03 351.62" fill="#FFFFFF"/>
+    </g>
+    <text x="146" y="71" font-size="43" font-weight="700" fill="#242822">BUFS Welfare</text>
+    <path d="M454 35 V78" fill="none" stroke="#D6D7CC" stroke-width="2"/>
+    <text x="486" y="70" font-size="35" font-weight="500" fill="#474D43">Service architecture</text>
+    <text x="1618" y="66" font-size="20" font-weight="500" fill="#565D52" text-anchor="end">Blocks 1 to 5    /    22 Dec 2026</text>
+    <path d="M62 110 H1618" fill="none" stroke="#D6D7CC" stroke-width="2"/>
+  </g>
+  <g id="student-chat" aria-label="From message to research goal">
+    <rect x="62" y="132" width="53" height="36" rx="7" fill="#DEF1E6"/>
+    <text x="88.5" y="158" font-size="20" font-weight="700" fill="#135540" text-anchor="middle">01</text>
+    <text x="132" y="160" font-size="31" font-weight="700" fill="#242822">Student chat</text>
+    <text x="1618" y="157" font-size="21" font-weight="400" fill="#565D52" text-anchor="end">The Starlette server streams progress. Refresh reconnects to the same run.</text>
+    <g id="chat-chat" aria-label="Ask a question">
+      <g id="icon-chat" transform="translate(62 202) scale(1)">
+        <path d="M10 5 H36 Q43 5 43 12 V30 Q43 37 36 37 H20 L9 45 V37 Q2 37 2 30 V12 Q2 5 10 5 Z M12 16 H33 M12 25 H26" fill="none" stroke="#135540" stroke-width="2.75"/>
+      </g>
+      <text x="125" y="218" font-size="25" font-weight="700" fill="#242822">Ask a question</text>
+      <text x="125" y="249" font-size="20.5" font-weight="400" fill="#474D43">Start a chat, follow up or</text>
+      <text x="125" y="275" font-size="20.5" font-weight="400" fill="#474D43">attach a campus notice.</text>
+      <path d="M412 228 H454 M444 219.8 L454 228 L444 236.2" fill="none" stroke="#71776A" stroke-width="2.5"/>
+    </g>
+    <g id="chat-store" aria-label="Save the message">
+      <g id="icon-store" transform="translate(467 202) scale(1)">
+        <path d="M4 10 C4 0 42 0 42 10 C42 20 4 20 4 10 Z M4 10 V36 C4 46 42 46 42 36 V10 M4 23 C4 33 42 33 42 23" fill="none" stroke="#135540" stroke-width="2.75"/>
+      </g>
+      <text x="530" y="218" font-size="25" font-weight="700" fill="#242822">Save the message</text>
+      <text x="530" y="249" font-size="20.5" font-weight="400" fill="#474D43">SQLite links the chat,</text>
+      <text x="530" y="275" font-size="20.5" font-weight="400" fill="#474D43">message and run IDs.</text>
+      <path d="M817 228 H859 M849 219.8 L859 228 L849 236.2" fill="none" stroke="#71776A" stroke-width="2.5"/>
+    </g>
+    <g id="chat-queue" aria-label="Queue the run">
+      <g id="icon-queue" transform="translate(872 202) scale(1)">
+        <path d="M3 6 H35 M3 17 H26 M3 28 H13 M3 39 H16" fill="none" stroke="#135540" stroke-width="2.75"/>
+        <circle cx="32" cy="31" r="12.5" fill="none" stroke="#135540" stroke-width="2.75"/>
+        <path d="M32 24 V31 L37 34" fill="none" stroke="#135540" stroke-width="2.75"/>
+      </g>
+      <text x="935" y="218" font-size="25" font-weight="700" fill="#242822">Queue the run</text>
+      <text x="935" y="249" font-size="20.5" font-weight="400" fill="#474D43">Two searches can run.</text>
+      <text x="935" y="275" font-size="20.5" font-weight="400" fill="#474D43">Eight more can wait.</text>
+      <path d="M1222 228 H1264 M1254 219.8 L1264 228 L1254 236.2" fill="none" stroke="#71776A" stroke-width="2.5"/>
+    </g>
+    <g id="chat-goal" aria-label="Define the goal">
+      <g id="icon-goal" transform="translate(1277 202) scale(1)">
+        <path d="M7 2 H31 L40 11 V43 H7 Z M30 2 V12 H40 M14 18 L17 21 L22 15 M26 19 H33 M14 30 L17 33 L22 27 M26 31 H33" fill="none" stroke="#135540" stroke-width="2.75"/>
+      </g>
+      <text x="1340" y="218" font-size="25" font-weight="700" fill="#242822">Define the goal</text>
+      <text x="1340" y="249" font-size="20.5" font-weight="400" fill="#474D43">Gemini lists the questions</text>
+      <text x="1340" y="275" font-size="20.5" font-weight="400" fill="#474D43">the reply needs to answer.</text>
+    </g>
+  </g>
+  <g id="research-loop" aria-label="Gemini chooses actions and the server verifies source references">
+    <rect x="0" y="302" width="1680" height="608" rx="0" fill="#FFF5D6"/>
+    <rect x="62" y="327" width="53" height="36" rx="7" fill="#FFCB05"/>
+    <text x="88.5" y="353" font-size="20" font-weight="700" fill="#242822" text-anchor="middle">02</text>
+    <text x="132" y="355" font-size="31" font-weight="700" fill="#242822">Research loop</text>
+    <text x="1618" y="353" font-size="21" font-weight="400" fill="#554C36" text-anchor="end">A lead agent directs parallel readers. Chrome opens only when a page needs a click.</text>
+    <g id="research-select" aria-label="Choose sources">
+      <rect x="62" y="386" width="341" height="145" rx="15" fill="#FFFDF8" stroke="#D0BD89" stroke-width="2"/>
+      <text x="84" y="433" font-size="26.5" font-weight="700" fill="#242822">Choose sources</text>
+      <text x="84" y="473" font-size="21" font-weight="400" fill="#474D43">Open links from the directory</text>
+      <text x="84" y="502" font-size="21" font-weight="400" fill="#474D43">and search at the same time.</text>
+      <path d="M410 458 H459 M448 448.98 L459 458 L448 467.02" fill="none" stroke="#3B4035" stroke-width="3"/>
+    </g>
+    <g id="research-read" aria-label="Read in parallel">
+      <rect x="467" y="386" width="341" height="145" rx="15" fill="#FFFDF8" stroke="#D0BD89" stroke-width="2"/>
+      <text x="489" y="433" font-size="26.5" font-weight="700" fill="#242822">Read in parallel</text>
+      <text x="489" y="473" font-size="21" font-weight="400" fill="#474D43">One agent reads each source</text>
+      <text x="489" y="502" font-size="21" font-weight="400" fill="#474D43">whole and quotes its facts.</text>
+      <path d="M815 458 H864 M853 448.98 L864 458 L853 467.02" fill="none" stroke="#3B4035" stroke-width="3"/>
+    </g>
+    <g id="research-judge" aria-label="Assess the evidence">
+      <rect x="872" y="386" width="341" height="145" rx="15" fill="#FFCB05"/>
+      <text x="894" y="433" font-size="26.5" font-weight="700" fill="#242822">Assess the evidence</text>
+      <text x="894" y="473" font-size="21" font-weight="400" fill="#242822">Do the sources answer each</text>
+      <text x="894" y="502" font-size="21" font-weight="400" fill="#242822">part for this student and term?</text>
+      <path d="M1220 458 H1269 M1258 448.98 L1269 458 L1258 467.02" fill="none" stroke="#135540" stroke-width="3"/>
+    </g>
+    <g id="research-review" aria-label="Check references">
+      <rect x="1277" y="386" width="341" height="145" rx="15" fill="#FFFDF8" stroke="#135540" stroke-width="2"/>
+      <text x="1299" y="433" font-size="26.5" font-weight="700" fill="#135540">Check references</text>
+      <text x="1299" y="473" font-size="21" font-weight="400" fill="#474D43">The server matches citations</text>
+      <text x="1299" y="502" font-size="21" font-weight="400" fill="#474D43">to sources the readers quoted.</text>
+    </g>
+    <g id="persistence" aria-label="Search again for an unresolved check while a useful lead and budget remain">
+      <path d="M1043 531 V566 Q1043 584 1025 584 H838 M434 584 H251 Q233 584 233 566 V539 M224 550 L233 539 L242 550" fill="none" stroke="#825419" stroke-width="3"/>
+      <text x="636" y="577" font-size="21.5" font-weight="700" fill="#68400E" text-anchor="middle">Missing a key fact?</text>
+      <text x="636" y="605" font-size="20.3" font-weight="400" fill="#5E5136" text-anchor="middle">Follow a useful lead or try a new query.</text>
+      <text x="1423" y="576" font-size="20.8" font-weight="700" fill="#135540" text-anchor="end">Invalid citation?</text>
+      <text x="1423" y="604" font-size="19.5" font-weight="400" fill="#474D43" text-anchor="end">Retry once if the budget allows.</text>
+    </g>
+    <g id="outcomes" aria-label="The server selects one of three reply types">
+      <path d="M1447 531 V616 Q1447 635 1428 635 H329 Q310 635 310 654 V657 M840 635 V657 M1370 635 V657" fill="none" stroke="#135540" stroke-width="2.7"/>
+      <path d="M302 647 L310 657 L318 647" fill="none" stroke="#135540" stroke-width="2.7"/>
+      <path d="M832 647 L840 657 L848 647" fill="none" stroke="#135540" stroke-width="2.7"/>
+      <path d="M1362 647 L1370 657 L1378 647" fill="none" stroke="#135540" stroke-width="2.7"/>
+      <circle cx="840" cy="635" r="4.7" fill="#135540"/>
+      <circle cx="1370" cy="635" r="4.7" fill="#135540"/>
+      <g id="outcome-done" aria-label="Complete answer">
+        <rect x="62" y="666" width="496" height="131" rx="14" fill="#135540"/>
+        <g id="icon-done" transform="translate(85 688) scale(1)">
+          <circle cx="22" cy="22" r="20" fill="none" stroke="#BFEBD3" stroke-width="2.9"/>
+          <path d="M12 22 L19 29 L32 15" fill="none" stroke="#EFFFF3" stroke-width="3.4"/>
+        </g>
+        <text x="148" y="710" font-size="26" font-weight="700" fill="#FFFFFF">Complete answer</text>
+        <text x="148" y="747" font-size="21" font-weight="400" fill="#F5FFF8">Answer each part and link to</text>
+        <text x="148" y="774" font-size="21" font-weight="400" fill="#F5FFF8">the sources behind it.</text>
+      </g>
+      <g id="outcome-partial" aria-label="Partial answer">
+        <rect x="592" y="666" width="496" height="131" rx="14" fill="#FFFDF8" stroke="#D0BD89" stroke-width="2"/>
+        <g id="icon-partial" transform="translate(615 688) scale(1)">
+          <circle cx="22" cy="22" r="20" fill="none" stroke="#825419" stroke-width="2.9"/>
+          <path d="M22 8 A14 14 0 0 0 22 36 Z" fill="#B7802C"/>
+        </g>
+        <text x="678" y="710" font-size="26" font-weight="700" fill="#242822">Partial answer</text>
+        <text x="678" y="747" font-size="21" font-weight="400" fill="#474D43">If time or leads run out, share</text>
+        <text x="678" y="774" font-size="21" font-weight="400" fill="#474D43">supported facts and name gaps.</text>
+      </g>
+      <g id="outcome-clarify" aria-label="Clarification">
+        <rect x="1122" y="666" width="496" height="131" rx="14" fill="#FFFDF8" stroke="#A7BFB1" stroke-width="2"/>
+        <g id="icon-clarify" transform="translate(1145 688) scale(1)">
+          <path d="M2 9 Q2 3 8 3 H36 Q42 3 42 9 V29 Q42 35 36 35 H20 L10 43 V35 H8 Q2 35 2 29 Z M16 15 C16 7 29 7 29 14 C29 18 22 18 22 22" fill="none" stroke="#135540" stroke-width="2.75"/>
+          <circle cx="22" cy="28" r="1.8" fill="#135540"/>
+        </g>
+        <text x="1208" y="710" font-size="26" font-weight="700" fill="#242822">Clarification</text>
+        <text x="1208" y="747" font-size="21" font-weight="400" fill="#474D43">Ask for one missing detail. The</text>
+        <text x="1208" y="774" font-size="21" font-weight="400" fill="#474D43">student’s reply starts a fresh run.</text>
+      </g>
+    </g>
+    <g id="shared-controls" aria-label="Memory and budgets are shared across actions in one run">
+      <path d="M62 825 H1618" fill="none" stroke="#DECC9C" stroke-width="1.8"/>
+      <text x="62" y="874" font-size="21.5" font-weight="700" fill="#242822">Run memory</text>
+      <text x="213" y="874" font-size="20" font-weight="400" fill="#474D43">Searches, sources, findings, failed attempts and gaps</text>
+      <path d="M817 855 V881" fill="none" stroke="#D8C594" stroke-width="2"/>
+      <text x="855" y="874" font-size="21.5" font-weight="700" fill="#242822">Limits</text>
+      <text x="949" y="874" font-size="20" font-weight="400" fill="#474D43">30 steps and 210 seconds by default. Queue time is separate.</text>
+    </g>
+  </g>
+  <g id="notice-feed" aria-label="The background service checks and ranks notices independently of chat">
+    <rect x="62" y="940" width="53" height="36" rx="7" fill="#DEF1E6"/>
+    <text x="88.5" y="966" font-size="20" font-weight="700" fill="#135540" text-anchor="middle">03</text>
+    <text x="132" y="968" font-size="31" font-weight="700" fill="#242822">Notice feed</text>
+    <text x="62" y="1024" font-size="23" font-weight="600" fill="#242822">BUFS boards</text>
+    <path d="M224 1016 H272 M262 1007.8 L272 1016 L262 1024.2" fill="none" stroke="#555D4E" stroke-width="2.6"/>
+    <text x="295" y="1024" font-size="23" font-weight="600" fill="#242822">Gemini ranking</text>
+    <path d="M487 1016 H535 M525 1007.8 L535 1016 L525 1024.2" fill="none" stroke="#555D4E" stroke-width="2.6"/>
+    <text x="560" y="1024" font-size="23" font-weight="600" fill="#242822">Up to 10 notices</text>
+    <text x="62" y="1068" font-size="20.5" font-weight="400" fill="#474D43">A student can attach one of the ranked notices to a question.</text>
+    <text x="62" y="1096" font-size="20.5" font-weight="400" fill="#474D43">The agent opens the original page to check the details.</text>
+  </g>
+  <path d="M840 943 V1097" fill="none" stroke="#D6D7CC" stroke-width="1.8"/>
+  <g id="evaluation" aria-label="Evaluation runs separately from the student reply">
+    <rect x="892" y="940" width="53" height="36" rx="7" fill="#DEF1E6"/>
+    <text x="918.5" y="966" font-size="20" font-weight="700" fill="#135540" text-anchor="middle">04</text>
+    <text x="962" y="968" font-size="31" font-weight="700" fill="#242822">Evaluation</text>
+    <text x="892" y="1024" font-size="23" font-weight="600" fill="#242822">Saved runs</text>
+    <path d="M1036 1016 H1084 M1074 1007.8 L1084 1016 L1074 1024.2" fill="none" stroke="#555D4E" stroke-width="2.6"/>
+    <text x="1106" y="1024" font-size="23" font-weight="600" fill="#242822">Source audit</text>
+    <path d="M1263 1016 H1311 M1301 1007.8 L1311 1016 L1301 1024.2" fill="none" stroke="#555D4E" stroke-width="2.6"/>
+    <text x="1334" y="1024" font-size="23" font-weight="600" fill="#242822">Answer review</text>
+    <text x="892" y="1068" font-size="20.5" font-weight="400" fill="#474D43">Offline replay shows how the agent reached an answer.</text>
+    <text x="892" y="1096" font-size="20.5" font-weight="400" fill="#474D43">Reviewers assess the reply and its sources separately.</text>
+  </g>
+  <path d="M62 1126 H1618" fill="none" stroke="#D6D7CC" stroke-width="1.8"/>
+  <g id="development" aria-label="Web server settings">
+    <text x="62" y="1166" font-size="19" font-weight="700" fill="#135540">Web server</text>
+    <text x="225" y="1166" font-size="19" font-weight="400" fill="#565D52">Scope checks are on by default. Set spending limits before launch.</text>
+    <text x="1618" y="1166" font-size="19" font-weight="400" fill="#565D52" text-anchor="end">Stop cancels the run. Restarting the server never repeats it.</text>
+  </g>
+  </svg>
+
+<div class="sheet" id="mobile">
+ <div class="key"><svg width="35" height="35" viewBox="0 0 424.68 424.68" aria-hidden="true">
+      <path d="M424.68 424.68L0 424.68L0 0L424.68 0Z" fill="#555555"/>
+      <path d="M150.84 156.05C150.84 149.83 147 142.98 139.37 142.98L125.37 142.98L125.37 168.19L139.37 168.19C146.06 168.19 150.84 161.97 150.84 156.05M147.93 111.09C147.93 105.5 145.29 99.57 137.5 99.57L125.37 99.57L125.37 122.76L138.29 122.76C144.35 122.76 147.93 117.94 147.93 111.09M164.42 131.78C178.42 136.14 185.84 147.66 185.84 158.23C185.84 174.72 172.66 189.97 146.53 189.97L82.43 189.97L82.43 168.19L92.39 168.19L92.39 99.57L82.43 99.57L82.43 77.64L143.15 77.64C172.4 77.64 179.37 92.74 179.37 105.96C179.37 116.69 175.78 127.12 164.42 131.78" fill="#FFCB05"/>
+      <path d="M340.07 99.57L340.07 148.43C340.07 179.08 317.2 192.78 288.57 192.78C260.72 192.78 240.03 178.93 240.03 148.43L240.03 99.57L230.23 99.57L230.23 77.64L282.97 77.64L282.97 99.57L273.17 99.57L273.17 146.88C273.17 160.09 276.9 169.28 291.84 169.28C303.66 169.28 308.8 160.26 308.8 146.88L308.8 99.57L298.99 99.57L298.99 77.64L349.87 77.64L349.87 99.57Z" fill="#FFCB05"/>
+      <path d="M135.17 327.35L135.17 349.13L82.43 349.13L82.43 327.35L92.08 327.35L92.08 258.59L82.43 258.59L82.43 236.8L182.93 236.8L183.71 270.88L155.71 271.34L155.24 265.74C154.62 258.74 154.3 258.59 146.68 258.59L125.37 258.59L125.37 283.17L135.33 283.17L135.33 276.16L159.44 276.16L159.44 311.02L135.33 311.02L135.33 303.55L125.37 303.55L125.37 327.35Z" fill="#FFFFFF"/>
+      <path d="M299.03 351.62C289.84 351.62 280.04 348.82 271.17 343.21L271.17 349.13L245.2 349.13L245.2 312.73L272.73 312.73C273.51 322.37 281.13 328.29 290.93 328.29C299.34 328.29 302.13 323.3 302.13 319.57C302.13 313.19 294.2 309.77 283.78 306.66C267.29 301.53 245.04 294.84 245.04 267.76C245.04 255.79 250.02 247.39 257.48 242.09C263.86 237.58 272.73 235.56 281.45 235.56C291.4 235.56 300.89 238.21 305.87 242.41L305.87 236.8L331.69 236.8L331.69 270.73L304.31 270.73C302.13 262.79 296.53 257.81 288.44 257.81C281.91 257.81 278.02 260.92 278.02 265.9C278.02 272.59 286.58 275.86 297.31 279.28C313.8 284.57 336.36 291.41 336.36 315.68C336.36 337.62 320.49 351.62 299.03 351.62" fill="#FFFFFF"/>
+    </svg>BUFS Welfare <span>Architecture review · 20 Dec 2026</span></div>
+ <h1>Service architecture</h1>
+ <p class="lead">A team of Gemini agents researches each question. Readers work in parallel and a lead agent writes the answer. The server checks references and controls time and usage.</p>
+ <div class="stack"></div>
+ <div class="foot"><span>The development launcher skips scope checks. The hosted server enables them by default.</span><a href="#locker">Compare two searches →</a></div>
+</div>
+</section>
+<section id="locker" class="sheet" hidden aria-labelledby="locker-title">
+ <div class="key"><svg width="35" height="35" viewBox="0 0 424.68 424.68" aria-hidden="true">
+      <path d="M424.68 424.68L0 424.68L0 0L424.68 0Z" fill="#555555"/>
+      <path d="M150.84 156.05C150.84 149.83 147 142.98 139.37 142.98L125.37 142.98L125.37 168.19L139.37 168.19C146.06 168.19 150.84 161.97 150.84 156.05M147.93 111.09C147.93 105.5 145.29 99.57 137.5 99.57L125.37 99.57L125.37 122.76L138.29 122.76C144.35 122.76 147.93 117.94 147.93 111.09M164.42 131.78C178.42 136.14 185.84 147.66 185.84 158.23C185.84 174.72 172.66 189.97 146.53 189.97L82.43 189.97L82.43 168.19L92.39 168.19L92.39 99.57L82.43 99.57L82.43 77.64L143.15 77.64C172.4 77.64 179.37 92.74 179.37 105.96C179.37 116.69 175.78 127.12 164.42 131.78" fill="#FFCB05"/>
+      <path d="M340.07 99.57L340.07 148.43C340.07 179.08 317.2 192.78 288.57 192.78C260.72 192.78 240.03 178.93 240.03 148.43L240.03 99.57L230.23 99.57L230.23 77.64L282.97 77.64L282.97 99.57L273.17 99.57L273.17 146.88C273.17 160.09 276.9 169.28 291.84 169.28C303.66 169.28 308.8 160.26 308.8 146.88L308.8 99.57L298.99 99.57L298.99 77.64L349.87 77.64L349.87 99.57Z" fill="#FFCB05"/>
+      <path d="M135.17 327.35L135.17 349.13L82.43 349.13L82.43 327.35L92.08 327.35L92.08 258.59L82.43 258.59L82.43 236.8L182.93 236.8L183.71 270.88L155.71 271.34L155.24 265.74C154.62 258.74 154.3 258.59 146.68 258.59L125.37 258.59L125.37 283.17L135.33 283.17L135.33 276.16L159.44 276.16L159.44 311.02L135.33 311.02L135.33 303.55L125.37 303.55L125.37 327.35Z" fill="#FFFFFF"/>
+      <path d="M299.03 351.62C289.84 351.62 280.04 348.82 271.17 343.21L271.17 349.13L245.2 349.13L245.2 312.73L272.73 312.73C273.51 322.37 281.13 328.29 290.93 328.29C299.34 328.29 302.13 323.3 302.13 319.57C302.13 313.19 294.2 309.77 283.78 306.66C267.29 301.53 245.04 294.84 245.04 267.76C245.04 255.79 250.02 247.39 257.48 242.09C263.86 237.58 272.73 235.56 281.45 235.56C291.4 235.56 300.89 238.21 305.87 242.41L305.87 236.8L331.69 236.8L331.69 270.73L304.31 270.73C302.13 262.79 296.53 257.81 288.44 257.81C281.91 257.81 278.02 260.92 278.02 265.9C278.02 272.59 286.58 275.86 297.31 279.28C313.8 284.57 336.36 291.41 336.36 315.68C336.36 337.62 320.49 351.62 299.03 351.62" fill="#FFFFFF"/>
+    </svg>BUFS Welfare <span>Architecture review · 20 Dec 2026</span></div>
+ <h1 id="locker-title">One dorm guide, two different answers</h1>
+ <p class="lead">Where is the dorm parcel locker, and will I be charged if I leave my package there over a long weekend?</p>
+ <div class="intro"><span>Each number is a recorded source read. Select one to see what the agent found.</span><button id="reset" type="button">Show the two guide reads</button></div>
+ <div class="comparison"></div>
+ <p class="summary"><strong>What changed</strong><span>After 4F, the page reader exposed tabs and gave each opened tab its own ID. In 4H the agent selected the parcel tab. Read 10 supported both checks. The agent also took a different search path. This comparison cannot tell us how much each change helped.</span></p>
+ <div class="foot"><span>Case dc-02 · Question paraphrased from the pilot. Each run has its own steps and read IDs.</span><a href="#results">See all four pilots →</a></div>
+</section>
+<section id="results" class="sheet" hidden aria-labelledby="results-title">
+ <div class="key"><svg width="35" height="35" viewBox="0 0 424.68 424.68" aria-hidden="true">
+      <path d="M424.68 424.68L0 424.68L0 0L424.68 0Z" fill="#555555"/>
+      <path d="M150.84 156.05C150.84 149.83 147 142.98 139.37 142.98L125.37 142.98L125.37 168.19L139.37 168.19C146.06 168.19 150.84 161.97 150.84 156.05M147.93 111.09C147.93 105.5 145.29 99.57 137.5 99.57L125.37 99.57L125.37 122.76L138.29 122.76C144.35 122.76 147.93 117.94 147.93 111.09M164.42 131.78C178.42 136.14 185.84 147.66 185.84 158.23C185.84 174.72 172.66 189.97 146.53 189.97L82.43 189.97L82.43 168.19L92.39 168.19L92.39 99.57L82.43 99.57L82.43 77.64L143.15 77.64C172.4 77.64 179.37 92.74 179.37 105.96C179.37 116.69 175.78 127.12 164.42 131.78" fill="#FFCB05"/>
+      <path d="M340.07 99.57L340.07 148.43C340.07 179.08 317.2 192.78 288.57 192.78C260.72 192.78 240.03 178.93 240.03 148.43L240.03 99.57L230.23 99.57L230.23 77.64L282.97 77.64L282.97 99.57L273.17 99.57L273.17 146.88C273.17 160.09 276.9 169.28 291.84 169.28C303.66 169.28 308.8 160.26 308.8 146.88L308.8 99.57L298.99 99.57L298.99 77.64L349.87 77.64L349.87 99.57Z" fill="#FFCB05"/>
+      <path d="M135.17 327.35L135.17 349.13L82.43 349.13L82.43 327.35L92.08 327.35L92.08 258.59L82.43 258.59L82.43 236.8L182.93 236.8L183.71 270.88L155.71 271.34L155.24 265.74C154.62 258.74 154.3 258.59 146.68 258.59L125.37 258.59L125.37 283.17L135.33 283.17L135.33 276.16L159.44 276.16L159.44 311.02L135.33 311.02L135.33 303.55L125.37 303.55L125.37 327.35Z" fill="#FFFFFF"/>
+      <path d="M299.03 351.62C289.84 351.62 280.04 348.82 271.17 343.21L271.17 349.13L245.2 349.13L245.2 312.73L272.73 312.73C273.51 322.37 281.13 328.29 290.93 328.29C299.34 328.29 302.13 323.3 302.13 319.57C302.13 313.19 294.2 309.77 283.78 306.66C267.29 301.53 245.04 294.84 245.04 267.76C245.04 255.79 250.02 247.39 257.48 242.09C263.86 237.58 272.73 235.56 281.45 235.56C291.4 235.56 300.89 238.21 305.87 242.41L305.87 236.8L331.69 236.8L331.69 270.73L304.31 270.73C302.13 262.79 296.53 257.81 288.44 257.81C281.91 257.81 278.02 260.92 278.02 265.9C278.02 272.59 286.58 275.86 297.31 279.28C313.8 284.57 336.36 291.41 336.36 315.68C336.36 337.62 320.49 351.62 299.03 351.62" fill="#FFFFFF"/>
+    </svg>BUFS Welfare <span>Architecture review · 20 Dec 2026</span></div>
+ <h1 id="results-title">What the pilots established</h1>
+ <p class="lead">Four live pilots recorded 19 attempts across five cases. The six distinct messages included one follow-up. Repeating questions helps compare builds. We still need to see how students use the service for the first time.</p>
+ <table aria-label="Recorded live pilot results">
+  <thead><tr><th scope="col">Pilot</th><th scope="col">Attempts</th><th scope="col">Replies</th><th scope="col">Answer pass</th><th scope="col">Source pass</th><th scope="col">Median time</th><th scope="col">Est. total</th></tr></thead>
+  <tbody><tr><th scope="row">First pilot</th><td>4</td><td>4</td><td><span class="votes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>4/4</span></td><td><span class="votes" aria-hidden="true"><i></i><i></i><i class="no"></i><i class="no"></i></span><span>2/4</span></td><td>116.2 s</td><td>$1.471</td></tr>
+<tr><th scope="row">4D</th><td>6</td><td>6</td><td><span class="votes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="no"></i></span><span>5/6</span></td><td><span class="votes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>6/6</span></td><td>94.25 s</td><td>$1.688</td></tr>
+<tr><th scope="row">4F</th><td>6</td><td>5</td><td><span class="votes" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="no"></i></span><span>4/5</span></td><td><span class="votes" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="no"></i></span><span>4/5</span></td><td>110.05 s</td><td>$1.247*</td></tr>
+<tr><th scope="row">4H</th><td>3</td><td>3</td><td><span class="votes" aria-hidden="true"><i></i><i></i><i></i></span><span>3/3</span></td><td><span class="votes" aria-hidden="true"><i></i><i></i><i></i></span><span>3/3</span></td><td>65.6 s</td><td>$0.514</td></tr>
+</tbody>
+ </table>
+ <p class="notes">Scores count passes among reviewed replies. Median time includes all attempts.<span>* One 4F goal request timed out before an answer. The cost estimate excludes any unreported usage for that attempt.</span></p>
+ <div class="takeaways">
+  <div><h2>A valid citation can leave a question open</h2><p>In <b>4D</b>, all six replies passed source review. The bus answer still missed the student’s question about ID requirements. In <b>4H</b>, all three targeted replies passed both reviews. The median wait was 65.6 seconds.</p></div>
+  <div><h2>What still needs a student trial</h2><p>Block 5 passed <b>647 offline tests</b> with scripted responses. The live pilots allowed up to eight steps per message. Check the current 30-step setup with its shared limits, then measure whether students can act on the answer and accept the wait.</p></div>
+ </div>
+ <div class="foot"><span>Source · Saved BUFS runs, answer reviews and source reviews. This page works offline.</span><a href="#timetable">Explore portal sign-in →</a></div>
+</section>
+<section id="timetable" class="sheet" hidden aria-labelledby="timetable-title">
+ <div class="timetable-review">
+  <div>
+   <span class="tag">BLOCK 6 &nbsp; / &nbsp; GEMINI + BUFS</span>
+   <h1 id="timetable-title">How many credits do I still need?</h1>
+   <p class="lead">Ask in chat. Gemini identifies the graduation report, 졸업 → 학업성적사정표.</p>
+   <p class="step"><b>Open BUFS.</b> Review the proposed reports and choose <b>Sign in and check my records</b>. The university page opens inside chat.</p>
+   <p class="step"><b>Sign in privately.</b> Once BUFS confirms sign-in, the display closes. The agent uses the selected guide to request 조회 and follow the report through its last readable page.</p>
+   <p class="step"><b>Check the answer.</b> Open Sources to see the cited rows or ask a follow-up. Disconnect ends the temporary session. Regular chat saves the original question.</p>
+   <p class="step"><a href="block-6g.md">Web architecture</a> &nbsp; <a href="student-records.md">Records guide</a> &nbsp; <a href="student-portal.md">Report dictionary</a> &nbsp; <a href="block-6-workflow.svg">Timetable example ↗</a></p>
+  </div>
+  <figure>
+   <div class="view-options" role="group" aria-label="Student portal screenshots">
+    <button type="button" data-view="web-report" aria-pressed="true">Report</button>
+    <button type="button" data-view="web-signin" aria-pressed="false">Sign in</button>
+    <button type="button" data-view="web-answer" aria-pressed="false">Answer</button>
+    <button type="button" data-view="web-ko" aria-pressed="false">Mobile</button>
+    <button type="button" data-view="web-review" aria-pressed="false">Manual</button>
+   </div>
+   <a class="timetable-frame" href="block-6/web-report.png"><img src="block-6/web-report.png" alt="The student reviews the proposed report and grants one lookup."></a>
+   <figcaption aria-live="polite">The student reviews the proposed report and grants one lookup.</figcaption>
+  </figure>
+ </div>
+ <div class="foot"><span>Official sign-in page. The answer uses a fictional report and a scripted model.</span><a href="#map">Return to the service map →</a></div>
+</section>
+</main>
+<script>
+'use strict';
+const runs = [{"reads": [{"id": 1, "step": 2, "url": "dorm.bufs.ac.kr/"}, {"id": 2, "step": 3, "url": "www.bufs.ac.kr/bbs/board.php"}, {"id": 3, "step": 3, "url": "dorm.bufs.ac.kr/00/0000.do"}, {"id": 4, "step": 4, "url": "dorm.bufs.ac.kr/20/2010.do"}, {"id": 5, "step": 4, "url": "dorm.bufs.ac.kr/20/2040.do"}, {"id": 6, "step": 4, "url": "dorm.bufs.ac.kr/40/4030.do"}, {"id": 7, "step": 4, "url": "dorm.bufs.ac.kr/40/4040.do"}, {"id": 8, "step": 4, "url": "dorm.bufs.ac.kr/60/6020.do"}, {"id": 9, "step": 4, "url": "dorm.bufs.ac.kr/60/6010.do"}], "steps": 8, "seconds": 97.3, "cost": 0.115, "checks": [{"state": "open", "ids": [4, 5, 8, 9]}, {"state": "open", "ids": [6, 7, 8, 9]}]}, {"reads": [{"id": 1, "step": 2, "url": "dorm.bufs.ac.kr/"}, {"id": 2, "step": 2, "url": "dorm.bufs.ac.kr/60/6010.do"}, {"id": 3, "step": 2, "url": "dorm.bufs.ac.kr/60/6020.do"}, {"id": 4, "step": 2, "url": "dorm.bufs.ac.kr/40/4010.do"}, {"id": 5, "step": 4, "url": "dorm.bufs.ac.kr/40/4010.do"}, {"id": 6, "step": 5, "url": "dorm.bufs.ac.kr/20/2010.do"}, {"id": 7, "step": 5, "url": "dorm.bufs.ac.kr/20/2040.do"}, {"id": 8, "step": 5, "url": "dorm.bufs.ac.kr/40/4030.do"}, {"id": 9, "step": 5, "url": "dorm.bufs.ac.kr/10/1020.do"}, {"id": 10, "step": 6, "url": "dorm.bufs.ac.kr/20/2040.do"}, {"id": 11, "step": 6, "url": "dorm.bufs.ac.kr/60/6010.do"}], "steps": 7, "seconds": 59.5, "cost": 0.097, "checks": [{"state": "supported", "ids": [7, 9, 10]}, {"state": "supported", "ids": [7, 10]}]}];
+const descriptions = [
+ [
+  ['Residence homepage','The first read returned a single section. The agent tried the browser view.'],
+  ['University directory','The BUFS directory provided a route to residence information.'],
+  ['Residence navigation','The browser revealed the facility, daily life, FAQ and notice sections.'],
+  ['Facilities overview','The agent checked the facilities page. It still lacked the precise parcel locker location.'],
+  ['Facility use guide','The agent read the main page. The parcel instructions were under a tab that it never opened. Both checks stayed open.'],
+  ['Residence life guide','The agent checked this guide for storage terms and could not establish the fee.'],
+  ['Other residence information','This page contained images. The agent could not confirm a storage policy from it.'],
+  ['Frequently asked questions','The FAQ was under construction. It could not settle either question.'],
+  ['Dormitory notices','The agent reached the list of notices. The run ended without a confirmed answer to either check.']
+ ],
+ [
+  ['Residence homepage','The agent reached the residence site after its first two BUFS searches returned no results.'],
+  ['Dormitory notices','This was a list of announcements. The agent still needed the relevant instructions.'],
+  ['Frequently asked questions','The FAQ was under construction, so the agent continued looking.'],
+  ['Residence rules','The reader exposed two panels on the rules page.'],
+  ['Off-campus residence rules','The selected rules panel concerned the second residence. The agent kept looking for a relevant facility guide.'],
+  ['Facilities overview','The reader found four panels on the facilities page.'],
+  ['Facility use guide','The same guide as 4F read 5 now exposed 11 panels. The agent could inspect the parcel tab separately.'],
+  ['Residence life guide','The agent inspected another residence guide. It did not cite this page for the final findings.'],
+  ['Residence overview','The overview distinguished the on-campus residence from the off-campus one. It helped locate the correct building.'],
+  ['Parcel locker tab','The agent opened panel 8. The saved guide placed the locker on the first floor of C2 and listed a fee after 48 hours. Both findings cited this read.'],
+  ['Dormitory notices','The agent also checked the notice list in Chrome. Its answer relied on the guide and residence overview.']
+ ]
+];
+const q = (selector,parent=document)=>parent.querySelector(selector);
+const qa = (selector,parent=document)=>Array.from(parent.querySelectorAll(selector));
+function node(tag,text,cls){
+  const element=document.createElement(tag);
+  if(text!=null) element.textContent=text;
+  if(cls) element.className=cls;
+  return element;
+}
+const showRead=[];
+runs.forEach((run,i)=>{
+  const panel=node('article',null,'case');
+  const heading=node('h2');
+  heading.append(node('span',i?'4H':'4F','tag'),node('span',i?'Both checks supported':'Both checks open'));
+  panel.append(heading,node('p',run.steps+' steps · '+run.seconds+' s · $'+run.cost.toFixed(3)+' estimated','meta'));
+  const trail=node('div',null,'trail');
+  trail.setAttribute('role','group');
+  trail.setAttribute('aria-label',(i?'4H':'4F')+' recorded source reads');
+  const detail=node('div',null,'readDetail');
+  detail.setAttribute('aria-live','polite');
+  detail.setAttribute('aria-atomic','true');
+  function choose(n){
+    const record=run.reads[n-1];
+    const [label,description]=descriptions[i][n-1];
+    qa('button',trail).forEach((button,j)=>button.setAttribute('aria-pressed',String(n===j+1)));
+    const meta=node('div',null,'readTop');
+    meta.append(node('span','Read '+record.id+' · Step '+record.step),node('span',record.url));
+    detail.replaceChildren(meta,node('h3',label),node('p',description));
+  }
+  for(const entry of run.reads){
+    const action=node('button',entry.id);
+    action.type='button';
+    action.title='Read '+entry.id+' · '+descriptions[i][entry.id-1][0];
+    action.setAttribute('aria-label',action.title);
+    action.addEventListener('click',()=>choose(entry.id));
+    trail.append(action);
+  }
+  const list=node('dl',null,'checks');
+  run.checks.forEach((check,index)=>{
+    const row=node('div');
+    const verdict=check.state==='supported'?'Supported':'Open';
+    row.append(node('dt',index?'Storage fee':'Locker location'),node('dd',verdict+' · Reads '+check.ids.join(', ')));
+    list.append(row);
+  });
+  panel.append(trail,detail,list);
+  q('.comparison').append(panel);
+  showRead.push(choose);
+});
+function compare(){showRead[0](5);showRead[1](10)}
+compare();
+q('#reset').addEventListener('click',compare);
+const columns=qa('thead th').map(el=>el.textContent);
+qa('tbody tr').forEach(row=>qa('td',row).forEach((cell,i)=>cell.dataset.label=columns[i+1]));
+// The small-screen layout follows the same labels and steps as the vector map.
+function labels(id){
+  return qa(':scope > text',q('#'+id)).map(label=>label.textContent);
+}
+function part(id,open){
+  const [number,name]=labels(id);
+  const section=node('details'),summary=node('summary');
+  summary.append(node('span',number),name);
+  section.open=open;
+  section.append(summary);
+  q('.stack').append(section);
+  return section;
+}
+function sequence(section,ids){
+  const list=node('ol');
+  ids.forEach(id=>{
+    const [name,...lines]=labels(id);
+    const item=node('li');item.append(node('b',name),lines.join(' '));
+    list.append(item);
+  });
+  section.append(list);
+}
+const chat=part('student-chat',true);
+sequence(chat,['chat-chat','chat-store','chat-queue','chat-goal']);
+chat.append(node('p',labels('student-chat')[2]));
+const research=part('research-loop',true);
+research.append(node('p',labels('research-loop')[2]));
+sequence(research,['research-select','research-read','research-judge','research-review']);
+const [question,action,issue,fix]=labels('persistence');
+const loop=node('p',null,'branch');
+loop.append(node('b',question),action+' ',node('b',issue),fix);
+research.append(loop);
+sequence(research,['outcome-done','outcome-partial','outcome-clarify']);
+const [memoryName,memoryBody,limitName,limitBody]=labels('shared-controls');
+for(const [label,body] of [[memoryName,memoryBody],[limitName,limitBody]]){
+  const text=node('p');text.append(node('b',label),body);research.append(text);
+}
+for(const key of ['notice-feed','evaluation']){
+  const section=part(key,true),items=labels(key);
+  section.append(node('p',items.slice(2,5).join(' → '),'branch'),node('p',items.slice(5).join(' ')));
+}
+const views={
+  'web-report':'The student reviews the proposed report and grants one lookup.',
+  'web-review':'The student approves one row. The major credit row stays out of the Gemini request.',
+  'web-answer':'The answer cites the approved row showing 22 credits remaining in this example.',
+  'web-ko':'The Korean report card fits a phone screen.',
+  'web-signin':'The official BUFS login screen runs in an isolated browser. The student controls this step.'
+};
+for(const button of qa('.view-options button')) button.addEventListener('click',()=>{
+  const view=button.dataset.view;
+  for(const item of qa('.view-options button')) item.setAttribute('aria-pressed',String(item===button));
+  const frame=q('.timetable-frame'),image=frame.querySelector('img');
+  frame.href=image.src='block-6/'+view+'.png';
+  image.alt=q('.timetable-review figcaption').textContent=views[view];
+});
+function route(){
+  const key=['map','locker','results','timetable'].find(k=>'#'+k===location.hash)||'map';
+  for(const panel of qa('main > section')) panel.hidden=panel.id!==key;
+  for(const link of qa('nav a')){
+    if(link.hash==='#'+key) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  window.scrollTo(0,0);
+}
+q('#print').addEventListener('click',()=>window.print());
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
+

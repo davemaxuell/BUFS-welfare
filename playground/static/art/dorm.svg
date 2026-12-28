@@ -1,0 +1,92 @@
+<svg class="campus" aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="dorm-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="dorm-grove">
+      <path fill="var(--leaf)" d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+    <g id="dorm-student">
+      <path d="M0-12.5-1-6m0 0-3.5 6m3.5-6 3 6M0-11l3.5 3.5"/>
+      <path fill="var(--accent)" d="M-6-12.5h4v6h-4Z"/>
+      <circle cx=".5" cy="-16" r="2.6" fill="var(--stone)"/>
+    </g>
+  </defs>
+
+  <!-- Hills at sunset, a shooting star in the darker east -->
+  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M336 2 290 40"/>
+  <circle class="lit glow" cx="70" cy="82" r="18" fill="var(--accent)"/>
+  <path fill="var(--ridge)" d="M8 118Q24 100 40 92Q58 84 78 86Q100 88 118 74Q140 56 170 52Q200 48 224 36Q250 22 282 24Q316 26 338 44Q356 58 372 64Q394 74 404 96L412 118Z"/>
+  <path fill="var(--slope)" d="M14 118Q34 98 60 96Q86 94 106 86H314Q340 80 362 90Q386 100 406 118Z"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M42 76h22m6 0h10"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M344 46h12m6 0h16"/>
+  <g class="soar">
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M96 34q3 0 4 3 2-3 5-3"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M110 24q4 0 6 4 2-4 6-4"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M124 38q3 0 4 3 2-3 5-3"/>
+  </g>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M372 12v8m-4-4h8"/>
+  <circle class="lit twinkle" cx="346" cy="26" r="1.4" fill="currentColor"/>
+
+  <!-- The Dormitory: three blocks stepping up the slope -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--stone)" d="M116 99V72h38v27Z"/>
+    <path fill="var(--glass)" d="M116 99V72h5v27Z"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="7 1" stroke-linecap="butt" d="M128 76v22m8-22v22m8-22v22"/>
+    <path fill="var(--glass)" d="M116 72V60h38v12Z"/>
+    <path stroke="var(--stone)" stroke-width="1.6" d="M128 63v6m8-6v6m8-6v6"/>
+    <path fill="var(--stone)" d="M112 75v-4h42v4Z"/>
+
+    <path fill="var(--stone)" d="M150 99V56h58v43Z"/>
+    <path fill="var(--glass)" d="M150 99V56h7v43Z"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="7 1" stroke-linecap="butt" d="M165 60v38m10-38v38m10-38v38m10-38v38"/>
+    <path fill="var(--glass)" d="M150 56V42h58v14Z"/>
+    <path stroke="var(--stone)" stroke-width="1.6" d="M165 45v8m10-8v8m10-8v8m10-8v8"/>
+    <path fill="var(--stone)" d="M146 59v-4h62v4Z"/>
+
+    <path fill="var(--shade)" d="M226 24v-4h12v4Zm46 0v-3h14v3Z"/>
+    <path fill="var(--stone)" d="M204 99V40h100v59Z"/>
+    <path fill="var(--glass)" d="M204 99V40h7v59Zm90 0V40h10v59Z"/>
+    <path stroke="var(--glass)" stroke-width="5" stroke-dasharray="7 1" stroke-linecap="butt" d="M225 44v54m11-54v54m11-54v54m11-54v54m11-54v54m11-54v54"/>
+    <path fill="var(--glass)" d="M204 40V24h100v16Z"/>
+    <path stroke="var(--stone)" stroke-width="1.6" d="M225 28v9m11-9v9m11-9v9m11-9v9m11-9v9m11-9v9"/>
+    <path fill="var(--stone)" d="M200 43v-4h108v4Z"/>
+
+    <path class="lit" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" d="M225 52v7M247 76v7M269 92v6M280 44v7M236 84v7"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" d="M258 60v7"/>
+    <path class="lit" stroke="var(--accent)" stroke-width="4" stroke-linecap="butt" d="M195 84v7"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="4" stroke-linecap="butt" d="M175 68v7"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="4" stroke-linecap="butt" d="M136 84v7"/>
+
+    <path fill="var(--glass)" d="M116 110v-8h188v8Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M130 103v6m14-6v6m14-6v6m34-6v6m14-6v6m14-6v6m14-6v6m14-6v6m14-6v6m14-6v6m14-6v6"/>
+    <path class="lit" fill="var(--accent)" stroke-width="1.4" d="M170 110v-7h14v7Z"/>
+    <path fill="var(--stone)" d="M112 102v-3h196v3Z"/>
+    <path fill="var(--shade)" d="M106 120v-10h208v10Z"/>
+  </g>
+
+  <!-- Coming home at dusk -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <use href="#dorm-grove" transform="translate(204 120) scale(.34 .42)"/>
+    <use href="#dorm-grove" transform="translate(270 120) scale(.42 .5)"/>
+    <g class="stroll"><g class="bob"><use href="#dorm-student" transform="translate(148 120) scale(.9)"/></g></g>
+    <g class="stroll back"><g class="bob"><use href="#dorm-student" transform="translate(240 120) scale(-.9 .9)"/></g></g>
+    <path d="M318 120v-18"/>
+    <circle class="lit glow" cx="318" cy="99" r="3" fill="var(--accent)"/>
+    <g class="sway"><use href="#dorm-tree" x="98" y="120"/></g>
+    <g class="sway"><use href="#dorm-tree" transform="translate(338 120) scale(1.1)"/></g>
+    <g class="sway"><use href="#dorm-tree" transform="translate(398 120) scale(.8)"/></g>
+    <g fill="var(--leaf)">
+      <circle cx="56" cy="96" r="15"/>
+      <circle cx="362" cy="99" r="13"/>
+    </g>
+    <path d="M56 120V92m-5 6 5 5 6-7m300 24V95m-6 5 6 6 7-9"/>
+    <g class="rustle"><use href="#dorm-grove" x="16" y="120"/></g>
+    <use href="#dorm-grove" transform="translate(82 120) scale(.6 .55)"/>
+    <g class="rustle"><use href="#dorm-grove" transform="translate(408 120) scale(-.85 .8)"/></g>
+    <path d="M5 120h9m6 0h381m6 0h8M58 127h36m6 0h8m70 2h64m7 0h7m70-2h46"/>
+  </g>
+</svg>

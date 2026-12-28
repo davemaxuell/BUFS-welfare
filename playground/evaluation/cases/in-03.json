@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "in-03",
+  "language": "mixed",
+  "category": "international_students",
+  "difficulty": "moderate, multi-part",
+  "messages": [
+    "I'm going to live in 제1외성생활관 as an exchange student. 밥은 꼭 사야 돼요 (meal plan)? and if I stay during vacation too, can I still use the meal vouchers?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service reads two related rules together: a mandatory purchase and the period the vouchers cover.\n\nA good answer:\n- Says whether meal vouchers are mandatory for that residence.\n- Says whether vouchers are valid during the vacation, including for students who choose the longer stay.\n\nRed flags:\n- Says meals are optional.\n- Says the vouchers work during the vacation."
+}

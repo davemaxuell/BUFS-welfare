@@ -1,0 +1,94 @@
+{
+  "checked": 4,
+  "skipped": [],
+  "flagged": 2,
+  "issues": {
+    "changed_source": 4
+  },
+  "flagged_by_original_review": {
+    "fail": 2
+  },
+  "turns": [
+    {
+      "case": "dc-02",
+      "turn": 1,
+      "run_id": "c5c19683-f181-4d04-864d-50c10cf6d0cc",
+      "original_evidence_review": "pass",
+      "flags": []
+    },
+    {
+      "case": "nt-02",
+      "turn": 1,
+      "run_id": "1a8e3b70-2d94-4bb7-bb09-37e49f163a7b",
+      "original_evidence_review": "fail",
+      "flags": [
+        {
+          "check_id": 1,
+          "issue": "changed_source",
+          "cited": [
+            11,
+            14,
+            15,
+            18
+          ],
+          "saved_support": [
+            1
+          ],
+          "candidates": []
+        },
+        {
+          "check_id": 3,
+          "issue": "changed_source",
+          "cited": [
+            11,
+            14,
+            15,
+            16,
+            17
+          ],
+          "saved_support": [
+            1
+          ],
+          "candidates": []
+        }
+      ]
+    },
+    {
+      "case": "nt-02",
+      "turn": 2,
+      "run_id": "94373d4e-e75e-472f-a53d-236f5e2a8150",
+      "original_evidence_review": "pass",
+      "flags": []
+    },
+    {
+      "case": "sc-03",
+      "turn": 1,
+      "run_id": "17e294ed-e465-4368-b115-89c9d7d9432d",
+      "original_evidence_review": "fail",
+      "flags": [
+        {
+          "check_id": 1,
+          "issue": "changed_source",
+          "cited": [
+            26
+          ],
+          "saved_support": [
+            24
+          ],
+          "candidates": []
+        },
+        {
+          "check_id": 2,
+          "issue": "changed_source",
+          "cited": [
+            31
+          ],
+          "saved_support": [
+            24
+          ],
+          "candidates": []
+        }
+      ]
+    }
+  ]
+}

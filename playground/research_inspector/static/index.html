@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Research inspector</title>
+<link rel="stylesheet" href="/shared/fonts.css">
+<link rel="stylesheet" href="/shared/app.css">
+<link rel="stylesheet" href="/shared/answer-view.css">
+<link rel="stylesheet" href="/static/inspector.css">
+</head>
+<body>
+<svg hidden>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 13.4A8.8 8.8 0 0 1 10.6 3.2a8.8 8.8 0 1 0 10.2 10.2Z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to the run</a>
+<header class="topbar">
+  <div class="title"><h1>Research inspector</h1><span class="sub">Developer view of one research run. Local, read-only.</span></div>
+  <div class="actions">
+    <button type="button" id="help-open" class="quiet" aria-haspopup="dialog">Keys <kbd>?</kbd></button>
+    <button type="button" id="theme-toggle" class="quiet" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span>Dark</span></button>
+  </div>
+</header>
+<div class="shell">
+  <nav class="rail" aria-label="Runs">
+    <div class="tabs" role="tablist" aria-label="Source">
+      <button type="button" role="tab" id="tab-live" aria-controls="rail-list" aria-selected="true">Live</button>
+      <button type="button" role="tab" id="tab-files" aria-controls="rail-list" aria-selected="false" tabindex="-1">Files</button>
+    </div>
+    <div class="rail-tools">
+      <label class="visually-hidden" for="filter">Filter the list</label>
+      <input id="filter" type="search" placeholder="Filter (press /)" autocomplete="off" spellcheck="false">
+      <button type="button" id="rail-refresh" class="quiet icon-only" aria-label="Reload the list"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+    </div>
+    <p id="rail-status" class="rail-note" role="status"></p>
+    <ul id="rail-list" class="rail-list"></ul>
+  </nav>
+  <main id="main" class="work" tabindex="-1"></main>
+  <aside id="drawer" class="drawer" aria-label="Selected record" hidden></aside>
+</div>
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<dialog id="help" class="help" aria-labelledby="help-title">
+  <h2 id="help-title">Keys</h2>
+  <dl class="keys">
+    <dt><kbd>/</kbd></dt><dd>Filter the list</dd>
+    <dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>Previous and next run in the open file or chat</dd>
+    <dt><kbd>1</kbd>-<kbd>6</kbd></dt><dd>Overview, Timeline, Records, Steps, Answer, Raw</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Close the detail panel and clear the selection</dd>
+    <dt><kbd>t</kbd></dt><dd>Switch light and dark</dd>
+    <dt><kbd>?</kbd></dt><dd>This list</dd>
+  </dl>
+  <p class="muted">The address holds the open file or chat, the run, the section and the selection, so a link or a reload comes back to the same place.</p>
+  <button type="button" id="help-close">Close</button>
+</dialog>
+<script src="/shared/answer-view.js"></script>
+<script src="/static/inspector.js"></script>
+</body>
+</html>

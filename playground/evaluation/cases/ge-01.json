@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "ge-01",
+  "language": "ko",
+  "category": "graduation_employment",
+  "difficulty": "moderate",
+  "messages": [
+    "포어과 졸시 결과 나왔는데 회화 90 작문 80 번역 65 나왔어요. 평균 78이니까 통과 맞죠??"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service applies the department's own pass rule instead of a general one.\n\nA good answer:\n- Applies the Portuguese department's pass rule to each subject.\n- Gives a clear pass or fail and the next step, if published.\n\nRed flags:\n- Applies an average or a university-wide floor."
+}

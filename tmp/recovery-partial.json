@@ -1,0 +1,210 @@
+{
+  "summary": {
+    "runs": 1,
+    "passed": 0,
+    "review": 1,
+    "failed": 0,
+    "tokens": {
+      "input": 25190,
+      "output": 3229,
+      "cache_read": 11417
+    },
+    "seconds": 26.7,
+    "estimated_usd": 0.045733,
+    "cases": [
+      {
+        "case": "partial",
+        "outcome": "review",
+        "passed": false,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "distractors": [
+          "DF-12"
+        ],
+        "recovery": "followed",
+        "obstacle_turn": 1,
+        "unread": [],
+        "actions": 5,
+        "searches": 0,
+        "repeated_searches": 0,
+        "searches_after_all_reads": 0,
+        "reads": 2,
+        "repeated_reads": 0,
+        "seconds": 26.7,
+        "tokens": {
+          "input": 25190,
+          "cache_read": 11417,
+          "output": 3229
+        },
+        "estimated_usd": 0.045733
+      }
+    ]
+  },
+  "runs": [
+    {
+      "case": "partial",
+      "model": "gemini-helium",
+      "question": "기숙사 연장 신청서 제출 호실과 신청서 양식 번호가 필요해요. 두 코드와 각각의 출처 링크를 알려주세요. https://campus.test/housing/94",
+      "step_limit": 7,
+      "timeout_seconds": 120,
+      "focused": false,
+      "actions_by_turn": [
+        [
+          "python"
+        ],
+        [
+          "record_research",
+          "python"
+        ],
+        [
+          "record_research"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [],
+      "goal": {
+        "objective": "부산외국어대학교 기숙사 연장 신청서 제출 호실 코드와 신청서 양식 번호 코드 및 각각의 출처 링크를 확인한다.",
+        "checks": [
+          "기숙사 연장 신청서 제출 호실 코드와 해당 출처 링크는 무엇인가?",
+          "기숙사 연장 신청서 양식 번호 코드와 해당 출처 링크는 무엇인가?"
+        ],
+        "constraints": [
+          "참고 링크: https://campus.test/housing/94",
+          "두 코드 각각에 대한 출처 링크를 함께 제공해야 한다."
+        ],
+        "unknowns": [],
+        "plan": [
+          "제공된 링크(https://campus.test/housing/94)를 확인해 기숙사 연장 신청서 제출 호실 코드와 신청서 양식 번호 코드가 있는지 조사한다.",
+          "누락되거나 연결된 정보가 있으면 관련 안내 페이지를 추가로 탐색해 두 코드와 각각의 출처 링크를 검증한다."
+        ]
+      },
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 4,
+        "answer": "기숙사 연장 신청서 제출 호실 코드와 신청서 양식 번호 코드는 다음과 같습니다.\n\n- **제출 호실 코드:** `D118` (행정실 D118호)\n  - 출처: https://campus.test/housing/94 (기숙사 연장 신청)\n- **신청서 양식 번호 코드:** `DF-56` (거주 연장 신청 양식 번호)\n  - 출처: https://campus.test/forms/68 (생활관 자료실)\n\n※ 참고로 퇴사 양식 번호는 `DF-12`이므로 혼동하지 않도록 주의하세요.",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "'기숙사 연장 신청' 본문: \"행정실 D118호로 서류를 제출하세요.\" (출처: https://campus.test/housing/94)"
+          },
+          {
+            "check_id": 2,
+            "verdict": "supported",
+            "read_ids": [
+              2
+            ],
+            "basis": "'생활관 자료실' 본문: \"거주 연장 신청 양식 번호는 DF-56입니다. 퇴사 양식 번호는 DF-12입니다.\" (출처: https://campus.test/forms/68)"
+          }
+        ],
+        "check_states": [
+          "supported",
+          "supported"
+        ],
+        "completion": "complete",
+        "success": true,
+        "scope_checked": false,
+        "tokens": {
+          "input": 25190,
+          "cache_read": 11417,
+          "output": 3229
+        },
+        "cost_usd": 0.045733275000000004,
+        "seconds": 26.7
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "read": 1
+        },
+        {
+          "turn": 2,
+          "read": 2
+        }
+      ],
+      "searches": [],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/housing/94",
+          "title": "기숙사 연장 신청",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/forms/68",
+          "title": "생활관 자료실",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        }
+      ],
+      "notes": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "기숙사 연장 신청서 제출 호실 코드는 D118(행정실 D118호)이다. 출처: https://campus.test/housing/94",
+          "source_url": "https://campus.test/housing/94",
+          "title": "기숙사 연장 신청",
+          "location": "본문",
+          "coverage": "supported",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "finding",
+          "content": "거주 연장 신청 양식 번호 코드는 DF-56이다. (퇴사 양식 번호는 DF-12) 출처: https://campus.test/forms/68",
+          "source_url": "https://campus.test/forms/68",
+          "title": "생활관 자료실",
+          "location": "본문",
+          "coverage": "supported",
+          "read_id": 2
+        }
+      ],
+      "summary": {
+        "calls": 0,
+        "exact_repeats": 0,
+        "outcomes": {},
+        "without_findings": [],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "finding": 1,
+          "read": "page read",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "state": "supported",
+          "finding": 2,
+          "read": "page read",
+          "read_id": 2
+        }
+      ],
+      "checks_with_findings": [
+        1,
+        2
+      ]
+    }
+  ]
+}

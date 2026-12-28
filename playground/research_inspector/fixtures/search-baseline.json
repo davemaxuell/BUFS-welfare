@@ -1,0 +1,48 @@
+{
+ "date_kst": "2026-12-01",
+ "model": "fixture-model",
+ "scope_check": false,
+ "model_judge": false,
+ "runs": [
+  {
+   "case": "winter",
+   "focused": false,
+   "question": "When can I sign up?",
+   "review": "partial",
+   "steps": 5,
+   "step_limit": 5,
+   "tokens": {
+    "input": 12000,
+    "cache_read": 4000,
+    "output": 900
+   },
+   "estimated_usd": 0.02,
+   "checks": 2,
+   "checks_with_findings": [
+    1
+   ],
+   "calls": 2,
+   "exact_repeats": 0,
+   "attempts": [
+    {
+     "id": 1,
+     "check_id": 1,
+     "query": "winter",
+     "source": "notices",
+     "page": 1,
+     "outcome": "useful",
+     "hit_count": 10
+    },
+    {
+     "id": 2,
+     "check_id": 2,
+     "query": "sign up",
+     "source": "notices",
+     "page": 1,
+     "outcome": "irrelevant",
+     "hit_count": 4
+    }
+   ]
+  }
+ ]
+}

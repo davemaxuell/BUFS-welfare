@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "run_id": "c8f3e20a-4383-401f-a7e5-c51dfe7e15a8",
+  "outcome": "pass",
+  "evidence_outcome": "pass",
+  "note": "Correct procedure, fourth attachment, bank account copy, F104 submission, instructor confirmation and last cancellation date. Read 11 is the actual form. Reads 15 and 14 are the latest notice and refund table. The agent correctly warned that the office may be unavailable on Sunday.",
+  "sources": [
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1172",
+    "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278495_6927.png",
+    "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278497_0033.png",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1155",
+    "https://www.bufs.ac.kr/data/editor/2610/0900bdc96b67f0e8c5db58dd3dc17ac1_1792648186_7441.png"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T05:59:13.033308Z"
+}

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1010" viewBox="0 0 1560 1010" role="img" aria-labelledby="title desc" font-family="IBM Plex Sans KR, Segoe UI, Arial, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">BUFS Welfare · Optional timetable workflow</title>
+  <desc id="desc">A student asks in chat and chooses a sample or enters weekly classes. A button selects a view. Gemini can interpret a question. The timetable and reviewed BUFS calendar give one temporary answer. An optional public calendar search is separate. The example is fictional.</desc>
+  <defs>
+    <style>
+      text { fill: #242822 }
+      .small { font-size: 21px; fill: #535B50 }
+      .label { font-size: 20px; font-weight: 700; letter-spacing: 1.6px }
+      .heading { font-size: 28px; font-weight: 700 }
+      .copy { font-size: 23px; fill: #41493E }
+      .green { fill: #135540 }
+      .gold { fill: #765019 }
+      .light { fill: #FFFFFF }
+      .soft { fill: #CCEBDB }
+      .line { stroke: #697669; stroke-width: 3; fill: none }
+    </style>
+  </defs>
+  <rect width="1560" height="1010" fill="#FFFDF8"/>
+  <g id="brand">
+    <g id="bufs-mark" transform="translate(62 24) scale(0.147)">
+      <path d="M424.68 424.68L0 424.68L0 0L424.68 0Z" fill="#555555"/>
+      <path d="M150.84 156.05C150.84 149.83 147 142.98 139.37 142.98L125.37 142.98L125.37 168.19L139.37 168.19C146.06 168.19 150.84 161.97 150.84 156.05M147.93 111.09C147.93 105.5 145.29 99.57 137.5 99.57L125.37 99.57L125.37 122.76L138.29 122.76C144.35 122.76 147.93 117.94 147.93 111.09M164.42 131.78C178.42 136.14 185.84 147.66 185.84 158.23C185.84 174.72 172.66 189.97 146.53 189.97L82.43 189.97L82.43 168.19L92.39 168.19L92.39 99.57L82.43 99.57L82.43 77.64L143.15 77.64C172.4 77.64 179.37 92.74 179.37 105.96C179.37 116.69 175.78 127.12 164.42 131.78" fill="#FFCB05"/>
+      <path d="M340.07 99.57L340.07 148.43C340.07 179.08 317.2 192.78 288.57 192.78C260.72 192.78 240.03 178.93 240.03 148.43L240.03 99.57L230.23 99.57L230.23 77.64L282.97 77.64L282.97 99.57L273.17 99.57L273.17 146.88C273.17 160.09 276.9 169.28 291.84 169.28C303.66 169.28 308.8 160.26 308.8 146.88L308.8 99.57L298.99 99.57L298.99 77.64L349.87 77.64L349.87 99.57Z" fill="#FFCB05"/>
+      <path d="M135.17 327.35L135.17 349.13L82.43 349.13L82.43 327.35L92.08 327.35L92.08 258.59L82.43 258.59L82.43 236.8L182.93 236.8L183.71 270.88L155.71 271.34L155.24 265.74C154.62 258.74 154.3 258.59 146.68 258.59L125.37 258.59L125.37 283.17L135.33 283.17L135.33 276.16L159.44 276.16L159.44 311.02L135.33 311.02L135.33 303.55L125.37 303.55L125.37 327.35Z" fill="#FFFFFF"/>
+      <path d="M299.03 351.62C289.84 351.62 280.04 348.82 271.17 343.21L271.17 349.13L245.2 349.13L245.2 312.73L272.73 312.73C273.51 322.37 281.13 328.29 290.93 328.29C299.34 328.29 302.13 323.3 302.13 319.57C302.13 313.19 294.2 309.77 283.78 306.66C267.29 301.53 245.04 294.84 245.04 267.76C245.04 255.79 250.02 247.39 257.48 242.09C263.86 237.58 272.73 235.56 281.45 235.56C291.4 235.56 300.89 238.21 305.87 242.41L305.87 236.8L331.69 236.8L331.69 270.73L304.31 270.73C302.13 262.79 296.53 257.81 288.44 257.81C281.91 257.81 278.02 260.92 278.02 265.9C278.02 272.59 286.58 275.86 297.31 279.28C313.8 284.57 336.36 291.41 336.36 315.68C336.36 337.62 320.49 351.62 299.03 351.62" fill="#FFFFFF"/>
+    </g>
+    <text x="144" y="69" font-size="40" font-weight="700">BUFS Welfare</text>
+    <path d="M434 35 V78" fill="none" stroke="#D6D7CC" stroke-width="2"/>
+    <text x="465" y="67" font-size="32" font-weight="500" class="green">Timetable example</text>
+    <text x="1498" y="65" class="small" text-anchor="end">Block 6   /   Web app</text>
+    <path d="M62 110 H1498" fill="none" stroke="#D6D7CC" stroke-width="2"/>
+  </g>
+  <g id="question">
+    <g transform="translate(64 146)" fill="none" stroke="#135540" stroke-width="3">
+      <path d="M5 0 H45 Q52 0 52 8 V29 Q52 36 45 36 H23 L10 47 V36 H6 Q0 36 0 29 V7 Q0 0 5 0Z M12 13 H39 M12 23 H30"/>
+    </g>
+    <text x="140" y="183" font-size="46" font-weight="700">Where is my next class?</text>
+    <text x="1498" y="176" class="copy" text-anchor="end">Student portal   /   Fictional example</text>
+  </g>
+  <g id="handoff">
+    <g transform="translate(62 227)">
+      <rect width="51" height="36" rx="7" fill="#DEF1E6"/>
+      <text x="25.5" y="25.5" text-anchor="middle" class="label green">01</text>
+      <text x="67" y="28" class="heading">Ask in chat</text>
+      <text y="72" class="copy">Ask about your schedule.</text>
+      <text y="110" class="copy">Choose the weekly example.</text>
+    </g>
+    <path d="M487 247 H529 M519 238 L529 247 L519 256" class="line"/>
+    <g transform="translate(567 227)">
+      <rect width="51" height="36" rx="7" fill="#DEF1E6"/>
+      <text x="25.5" y="25.5" text-anchor="middle" class="label green">02</text>
+      <text x="67" y="28" class="heading">Choose a timetable</text>
+      <text y="72" class="copy">Try a sample or enter your classes.</text>
+      <text y="110" class="copy">No university login is needed.</text>
+    </g>
+    <path d="M992 247 H1034 M1024 238 L1034 247 L1024 256" class="line"/>
+    <g transform="translate(1072 227)">
+      <rect width="51" height="36" rx="7" fill="#DEF1E6"/>
+      <text x="25.5" y="25.5" text-anchor="middle" class="label green">03</text>
+      <text x="67" y="28" class="heading">Choose a view</text>
+      <text y="72" class="copy">Tap a button or ask a question.</text>
+      <text y="110" class="copy">Typed questions go to Gemini.</text>
+    </g>
+  </g>
+  <g id="split" class="line">
+    <path d="M1285 354 V369 Q1285 379 1275 379 H422 Q412 379 412 389 V407 M402 397 L412 407 L422 397"/>
+    <path d="M1148 379 V407 M1138 397 L1148 407 L1158 397"/>
+  </g>
+  <g id="private" transform="translate(62 420)">
+    <rect width="700" height="248" rx="20" fill="#E6F4EB" stroke="#C7E3D1" stroke-width="2"/>
+    <g transform="translate(34 30)" stroke="#135540" stroke-width="3" fill="none">
+      <rect x="2" y="16" width="32" height="25" rx="5"/>
+      <path d="M8 16 V10 A10 10 0 0 1 28 10 V16 M18 26 V31"/>
+    </g>
+    <text x="88" y="56" class="label green">PRIVATE   /   TIMETABLE READER</text>
+    <text x="34" y="110" font-size="31" font-weight="700">Which class and room?</text>
+    <text x="34" y="151" class="copy">Find the next start, course and matching room.</text>
+    <path d="M34 178 H666" stroke="#B3D7C3" stroke-width="2"/>
+    <text x="34" y="218" class="copy green" font-weight="600">The schedule stays in this session.</text>
+  </g>
+  <g id="public" transform="translate(798 420)">
+    <rect width="700" height="248" rx="20" fill="#FFF3CE" stroke="#EEDAA0" stroke-width="2"/>
+    <g transform="translate(34 30)" stroke="#805A1B" stroke-width="3" fill="none">
+      <rect x="1" y="6" width="38" height="34" rx="5"/>
+      <path d="M11 1 V11 M29 1 V11 M1 17 H39 M11 26 H13 M20 26 H22 M29 26 H31 M11 33 H13 M20 33 H22"/>
+    </g>
+    <text x="91" y="56" class="label gold">PUBLIC   /   BUFS CALENDAR</text>
+    <text x="34" y="110" font-size="31" font-weight="700">Is it a teaching day?</text>
+    <text x="34" y="151" class="copy">Check term dates, holidays and exam periods.</text>
+    <path d="M34 178 H666" stroke="#E5CE8C" stroke-width="2"/>
+    <text x="34" y="218" class="copy gold" font-weight="600">Uncertain date? Show the weekly slot only.</text>
+  </g>
+  <g id="combine" class="line">
+    <path d="M412 677 V691 Q412 700 422 700 H1138 Q1148 700 1148 691 V677 M780 700 V726 M770 716 L780 726 L790 716"/>
+  </g>
+  <g id="reply" transform="translate(62 739)">
+    <rect width="1436" height="187" rx="20" fill="#124D3B"/>
+    <text x="36" y="44" class="label soft">PRIVATE REPLY   /   FICTIONAL EXAMPLE</text>
+    <text x="36" y="103" class="light" font-size="38" font-weight="700">Next scheduled class  ·  Tue 10:00</text>
+    <text x="36" y="151" class="light" font-size="27">Media Studies   ·   Section 01   ·   B204</text>
+    <path d="M755 31 V156" stroke="#568273" stroke-width="2"/>
+    <text x="793" y="51" class="label soft">SOURCES AND TIME</text>
+    <text x="793" y="101" class="copy light">Sample timetable  +  BUFS academic calendar</text>
+    <text x="793" y="146" class="copy light">Fall 2026   ·   15 September, 09:15 KST</text>
+  </g>
+  <text x="62" y="975" class="small">Optional public search shares only a calendar question about the term.</text>
+  <text x="1498" y="975" class="small green" font-weight="600" text-anchor="end">Disconnect clears the private answer.</text>
+</svg>

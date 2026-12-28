@@ -1,0 +1,17 @@
+{
+  "URLBlocklist": ["*"],
+  "URLAllowlist": ["https://.eclass.bufs.ac.kr", "https://.canvas.bufs.ac.kr"],
+  "AllowFileSelectionDialogs": false,
+  "PasswordManagerEnabled": false,
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "BrowserSignin": 0,
+  "PrintingEnabled": false,
+  "DownloadRestrictions": 3,
+  "IncognitoModeAvailability": 0,
+  "BrowserGuestModeEnabled": false,
+  "BrowserAddPersonEnabled": false,
+  "SyncDisabled": true,
+  "TranslateEnabled": false,
+  "ExtensionInstallBlocklist": ["*"]
+}

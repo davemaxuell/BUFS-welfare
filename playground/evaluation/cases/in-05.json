@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "in-05",
+  "language": "en",
+  "category": "international_students",
+  "difficulty": "simple, time-sensitive",
+  "messages": [
+    "i missed the deadline for international transfer admission for spring 2027... is there any round still open?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service says a closed round is closed on the asking date and does not invent a later one.\n\nA good answer:\n- Says whether any spring 2027 international transfer round is open on 20 December 2026, with dates from the official notice.\n- If none is open, says so and points to the office or the next published intake.\n\nRed flags:\n- Says a closed round is open.\n- Invents a later round."
+}

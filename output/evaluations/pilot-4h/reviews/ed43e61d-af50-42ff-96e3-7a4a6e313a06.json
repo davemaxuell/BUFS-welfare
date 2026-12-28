@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "run_id": "ed43e61d-af50-42ff-96e3-7a4a6e313a06",
+  "outcome": "pass",
+  "evidence_outcome": "pass",
+  "note": "Correctly located the locker at C2–F1 in the first residence, explained the collection code, and reported the 48-hour period, daily fee and maximum. Read 10 is the dedicated parcel panel. Read 7 covers the common room. Read 9 distinguishes the residences. The room and machine have separately listed hours.",
+  "sources": [
+    "https://dorm.bufs.ac.kr/20/2040.do",
+    "https://dorm.bufs.ac.kr/10/1020.do"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T05:59:13.026796Z"
+}

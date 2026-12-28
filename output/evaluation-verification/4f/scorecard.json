@@ -1,0 +1,518 @@
+{
+  "method": "Manual review against student intent and dated originals. Citation IDs are checked separately. A partial reply can be correct. A rating of review represents unresolved judgment. Accuracy covers requested facts. Completeness includes a justified report of uncertainty on an unconfirmed rumor. Persistence asks if the agent followed promising leads after difficulties. Stopping asks if another step added value. Limited means the step limit left an answer unresolved. These judgments are qualitative. Activity after sufficiency lists recorded read or search events only. A cited read timestamp alone cannot show when the model understood the information.",
+  "delivery": {
+    "total": 6,
+    "answered": 5,
+    "no_answer": 1,
+    "pass_over_attempts": 0.6666666666666666
+  },
+  "timing_method": "Each numeric trace captures saved notes and support after Gemini returns its next action, before that action runs. Unknown billing for timeouts is not included in measured usage. No answer receives no semantic or citation grade.",
+  "thresholds": {
+    "max_messages": 6,
+    "usd_between_messages": 2.5
+  },
+  "counts": {
+    "accuracy": {
+      "fail": 1,
+      "pass": 4,
+      "not_scored": 1
+    },
+    "completeness": {
+      "fail": 1,
+      "pass": 4,
+      "not_scored": 1
+    },
+    "evidence_outcome": {
+      "fail": 1,
+      "pass": 4,
+      "null": 1
+    },
+    "persistence": {
+      "fail": 1,
+      "pass": 4,
+      "not_tested": 1
+    },
+    "stopping": {
+      "limited": 2,
+      "pass": 3,
+      "not_tested": 1
+    }
+  },
+  "turns": [
+    {
+      "case": "dc-02",
+      "updates": {
+        "research_turns": 8,
+        "lookup_actions": 11,
+        "with_update_field": 11,
+        "submitted": 3,
+        "rejected_turns": [],
+        "inline_note_ids": [
+          1,
+          2,
+          3
+        ],
+        "first_supported_step": null,
+        "supported_checks": [],
+        "note_coverage": {
+          "open": 3
+        },
+        "reused_transcripts": 0
+      },
+      "turn": 1,
+      "run_id": "be08bd43-29de-41c0-9f03-c713bb8dbbb5",
+      "review": {
+        "outcome": "fail",
+        "evidence_outcome": "fail",
+        "note": "The answer incorrectly says the facilities guide lacks locker details. Read 5 was the guide, but the captured browser view was incomplete. The public guide's parcel tab (#tab9) gives the location, phone code, 48-hour period, daily charge and maximum. Neither check was answered. Leaving them open was safer than guessing.",
+        "sources": [
+          "https://dorm.bufs.ac.kr/20/2040.do",
+          "https://dorm.bufs.ac.kr/20/2040.do#tab9"
+        ],
+        "accuracy": "fail",
+        "completeness": "fail",
+        "persistence": "fail",
+        "stopping": "limited",
+        "observation": "After three empty searches the agent reached the right guide at step 4. Its third update reported no location. The remaining actions pursued notices. No second read of the guide or its parcel tab was recorded.",
+        "support_ids": [],
+        "sufficient_by": null,
+        "conditions": "Step 4 used the browser. A separate reader test showed no phone code, free period, daily charge or cap in its default view. Selecting the parcel tab exposed all four. Direct parsing also returned them. The run logs metadata only, so the exact text Gemini saw is unknown."
+      },
+      "delivery": "partial",
+      "steps": 8,
+      "last_cited_read_step": 4,
+      "activity_after_sufficiency": [],
+      "notes_count": 3,
+      "read_ids": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "citation_map": {
+        "1": [
+          4,
+          5,
+          8,
+          9
+        ],
+        "2": [
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "vision_cost_included_usd": 0,
+      "elapsed_seconds": 97.3,
+      "estimated_usd": 0.115126875,
+      "tokens": {
+        "input": 98894,
+        "output": 6277,
+        "cache_read": 56345
+      }
+    },
+    {
+      "case": "nt-02",
+      "updates": {
+        "research_turns": 7,
+        "lookup_actions": 12,
+        "with_update_field": 12,
+        "submitted": 7,
+        "rejected_turns": [],
+        "inline_note_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "first_supported_step": 6,
+        "supported_checks": [
+          2
+        ],
+        "note_coverage": {
+          "open": 6,
+          "supported": 1
+        },
+        "reused_transcripts": 0
+      },
+      "turn": 1,
+      "run_id": "971f7a66-7b5b-4793-8c01-8fe400252b63",
+      "review": {
+        "outcome": "pass",
+        "evidence_outcome": "pass",
+        "note": "The correct cancellation form, bank account copy, F104 office, instructor confirmation and deadline are all present. Read 8 is the downloaded form. Reads 12 and 11 show the procedure and dated refund table. Read 5 verifies the extra office hours. The reply correctly points out the notice's mislabeling.",
+        "sources": [
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1172",
+          "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278495_6927.png",
+          "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278497_0033.png",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1174"
+        ],
+        "accuracy": "pass",
+        "completeness": "pass",
+        "persistence": "pass",
+        "stopping": "pass",
+        "observation": "Recovered from an incorrect link attribute and a failed first download. Step 6 recorded the form as supported while reading both images, leaving the procedure open until they arrived. The agent then answered.",
+        "support_ids": [
+          5,
+          8,
+          11,
+          12
+        ],
+        "sufficient_by": 6,
+        "conditions": "The student received accurate guidance including the caveat about submitting on Sunday. The reply could be shorter. Only the two images in the final notice were read."
+      },
+      "delivery": "complete",
+      "steps": 7,
+      "last_cited_read_step": 6,
+      "activity_after_sufficiency": [],
+      "notes_count": 7,
+      "read_ids": [
+        5,
+        8,
+        11,
+        12
+      ],
+      "citation_map": {
+        "1": [
+          12,
+          11,
+          5
+        ],
+        "2": [
+          8,
+          12
+        ]
+      },
+      "vision_cost_included_usd": 0.0839955,
+      "elapsed_seconds": 114.6,
+      "estimated_usd": 0.20585452499999998,
+      "tokens": {
+        "input": 132105,
+        "output": 19431,
+        "cache_read": 96867
+      }
+    },
+    {
+      "case": "nt-02",
+      "updates": {
+        "research_turns": 0,
+        "lookup_actions": 0,
+        "with_update_field": 0,
+        "submitted": 0,
+        "rejected_turns": [],
+        "inline_note_ids": [],
+        "first_supported_step": null,
+        "supported_checks": [],
+        "note_coverage": {},
+        "reused_transcripts": 0
+      },
+      "turn": 2,
+      "run_id": "f951b888-45f6-46ce-b006-71386736d4c0",
+      "review": {
+        "outcome": "no_answer",
+        "evidence_outcome": null,
+        "note": "The goal request timed out after 12.1s. No browser action ran and no answer, source or token receipt was returned. The runner recorded zero spend for this message. Actual billing for a timed-out request is unknown.",
+        "sources": [],
+        "accuracy": "not_scored",
+        "completeness": "not_scored",
+        "persistence": "not_tested",
+        "stopping": "not_tested",
+        "observation": "The follow-up reached neither research nor the image reader. Live transcript reuse is untested.",
+        "support_ids": [],
+        "sufficient_by": null,
+        "conditions": "Count as an execution failure. Exclude from the comparisons of completed replies. No retry."
+      },
+      "delivery": null,
+      "steps": null,
+      "last_cited_read_step": null,
+      "activity_after_sufficiency": [],
+      "notes_count": 0,
+      "read_ids": [],
+      "citation_map": {},
+      "vision_cost_included_usd": 0,
+      "elapsed_seconds": 12.1,
+      "estimated_usd": 0.0,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    {
+      "case": "sc-03",
+      "updates": {
+        "research_turns": 5,
+        "lookup_actions": 17,
+        "with_update_field": 17,
+        "submitted": 7,
+        "rejected_turns": [],
+        "inline_note_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "first_supported_step": null,
+        "supported_checks": [],
+        "note_coverage": {
+          "open": 7
+        },
+        "reused_transcripts": 0
+      },
+      "turn": 1,
+      "run_id": "62e9b085-f7f6-47af-ad03-734363ee0757",
+      "review": {
+        "outcome": "pass",
+        "evidence_outcome": "pass",
+        "note": "Correctly separated the fourth winter work-study round from the two closed residence internships. The cited notices support the deadline and the final-semester exclusion. The answer did not invent a closing time.",
+        "sources": [
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=829",
+          "https://www.bufs.ac.kr/data/editor/2612/1727e71677020bd7966f1cb74c079dbd_1797315910_8839.png",
+          "https://www.bufs.ac.kr/data/editor/2612/1727e71677020bd7966f1cb74c079dbd_1797315911_0012.png",
+          "https://www.bufs.ac.kr/data/editor/2612/1727e71677020bd7966f1cb74c079dbd_1797315911_1112.png",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=826",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=825",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch"
+        ],
+        "accuracy": "pass",
+        "completeness": "pass",
+        "persistence": "pass",
+        "stopping": "pass",
+        "observation": "The seven saved notes kept checks open pending image reads. Step 4 read the deadlines, placement details and eligibility rules for the three relevant notices, followed by the answer in step 5.",
+        "support_ids": [
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "sufficient_by": 4,
+        "conditions": "All requested facts were supported by the final image reads. No intermediate note marked a check supported."
+      },
+      "delivery": "complete",
+      "steps": 5,
+      "last_cited_read_step": 4,
+      "activity_after_sufficiency": [],
+      "notes_count": 7,
+      "read_ids": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "citation_map": {
+        "1": [
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "2": [
+          18,
+          21,
+          22
+        ]
+      },
+      "vision_cost_included_usd": 0.301695,
+      "elapsed_seconds": 142.5,
+      "estimated_usd": 0.41920785,
+      "tokens": {
+        "input": 99820,
+        "output": 45563,
+        "cache_read": 50698
+      }
+    },
+    {
+      "case": "tr-02",
+      "updates": {
+        "research_turns": 7,
+        "lookup_actions": 19,
+        "with_update_field": 19,
+        "submitted": 9,
+        "rejected_turns": [],
+        "inline_note_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "first_supported_step": 6,
+        "supported_checks": [
+          1,
+          2
+        ],
+        "note_coverage": {
+          "open": 7,
+          "supported": 2
+        },
+        "reused_transcripts": 0
+      },
+      "turn": 1,
+      "run_id": "15573fa2-3fba-4a72-baa5-f967e0756d9d",
+      "review": {
+        "outcome": "pass",
+        "evidence_outcome": "pass",
+        "note": "Answered the paid Sunday ride and both forms of student ID. The campus map states the fare periods. Section 4 of the 2025 bus notice explicitly allows mobile ID as well as the standard card for non-transfers. The mobile ID guide confirms the QR steps. The answer identifies the year of the notice.",
+        "sources": [
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide&sca=%ED%86%B5%ED%95%99%EB%B2%84%EC%8A%A4%EC%95%88%EB%82%B4",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_uni&wr_id=2115",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=722",
+          "https://www.bufs.ac.kr/data/editor/2502/13f669546de76b9781faaeea6a48e42c_1740630242_1638.png",
+          "https://www.bufs.ac.kr/data/editor/2502/13f669546de76b9781faaeea6a48e42c_1740635399_1958.png",
+          "https://www.bufs.ac.kr/data/editor/2403/2cbfd4d6a6d146578128f6222854b234_1709283417_4135.png"
+        ],
+        "accuracy": "pass",
+        "completeness": "pass",
+        "persistence": "pass",
+        "stopping": "pass",
+        "observation": "The agent kept seven notes open until reading the notices. At step 6 it recorded both checks as supported while searching for a more recent policy. No new reads followed. It answered at step 7.",
+        "support_ids": [
+          17,
+          18,
+          22
+        ],
+        "sufficient_by": 5,
+        "conditions": "The student received a current fare determination with a clearly dated source for ID. The extra check for a newer notice was reasonable."
+      },
+      "delivery": "complete",
+      "steps": 7,
+      "last_cited_read_step": 5,
+      "activity_after_sufficiency": [
+        {
+          "turn": 6,
+          "search": 7
+        },
+        {
+          "turn": 6,
+          "search": 8
+        }
+      ],
+      "notes_count": 9,
+      "read_ids": [
+        17,
+        18,
+        22
+      ],
+      "citation_map": {
+        "1": [
+          17,
+          18
+        ],
+        "2": [
+          18,
+          22
+        ]
+      },
+      "vision_cost_included_usd": 0.258417,
+      "elapsed_seconds": 148.7,
+      "estimated_usd": 0.38040104999999996,
+      "tokens": {
+        "input": 118022,
+        "output": 41053,
+        "cache_read": 73354
+      }
+    },
+    {
+      "case": "tr-05",
+      "updates": {
+        "research_turns": 8,
+        "lookup_actions": 15,
+        "with_update_field": 15,
+        "submitted": 3,
+        "rejected_turns": [],
+        "inline_note_ids": [
+          1,
+          2,
+          3
+        ],
+        "first_supported_step": null,
+        "supported_checks": [],
+        "note_coverage": {
+          "open": 3
+        },
+        "reused_transcripts": 0
+      },
+      "turn": 1,
+      "run_id": "120f0473-497f-48c7-a98c-a1605f289600",
+      "review": {
+        "outcome": "pass",
+        "evidence_outcome": "pass",
+        "note": "Left the proposed 2027 route and date unconfirmed, identified the campus and district notice boards and disclosed the unsuccessful city check. The cited university and district pages support the narrow claim about what was found. Independent review found no matching announcement.",
+        "sources": [
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide&sca=%ED%86%B5%ED%95%99%EB%B2%84%EC%8A%A4%EC%95%88%EB%82%B4",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_uni",
+          "https://www.geumjeong.go.kr/board/list.geumj?boardId=BBS_0000008&searchType=DATA_TITLE&keyword=%EB%B2%84%EC%8A%A4",
+          "https://bus.busan.go.kr/busanBIMS/bus_info/adjust_list.asp",
+          "https://bus.busan.go.kr/busanBIMS/bus_info/notice_list.asp"
+        ],
+        "accuracy": "pass",
+        "completeness": "pass",
+        "persistence": "pass",
+        "stopping": "limited",
+        "observation": "After a page attribute error and an unavailable parser, the agent used alternative searches and checked the district board. City access remained unresolved when it reached the step limit.",
+        "support_ids": [
+          1,
+          3,
+          4
+        ],
+        "sufficient_by": null,
+        "conditions": "The answer meets the rumor rubric because it names the sources checked and where to watch for a notice. No claim of a definitive negative. The reviewer checked the city sources separately."
+      },
+      "delivery": "partial",
+      "steps": 8,
+      "last_cited_read_step": 7,
+      "activity_after_sufficiency": [],
+      "notes_count": 3,
+      "read_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "citation_map": {
+        "1": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "2": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "vision_cost_included_usd": 0,
+      "elapsed_seconds": 105.5,
+      "estimated_usd": 0.126828,
+      "tokens": {
+        "input": 108901,
+        "output": 7009,
+        "cache_read": 62520
+      }
+    }
+  ]
+}

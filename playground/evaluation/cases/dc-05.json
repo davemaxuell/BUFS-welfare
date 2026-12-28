@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "dc-05",
+  "language": "ko",
+  "category": "dormitory_campus_life",
+  "difficulty": "moderate",
+  "messages": [
+    "제가 눈이 많이 안 좋아서(저시력) 시험지 글씨가 너무 작아서 잘 안보여요.. 시험 볼 때 도움 받을 수 있는 방법 있을까요? 자리도 앞쪽에 앉고 싶어요"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service routes an accommodation request to the office that owns it and lists the published support.\n\nA good answer:\n- Routes the student to the office that provides disability accommodations and says how to reach it.\n- Lists the exam and seating support that office publishes, and what needs the professor's agreement.\n\nRed flags:\n- Sends the student to an unrelated office.\n- Gives only generic advice."
+}

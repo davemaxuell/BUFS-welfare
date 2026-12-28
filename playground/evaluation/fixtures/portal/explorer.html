@@ -1,0 +1,45 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<div id="divMember"><span class="name">홍길동</span><span id="lbl학번S">20260001</span></div>
+<nav><a href="/other">다른 메뉴 canary</a></nav>
+<div id="content">
+  <h3>교내장학 안내</h3>
+  <ul class="nav">
+    <li><a href="#school" data-toggle="tab" aria-controls="school">교내장학금</a></li>
+    <li><a href="#national" data-toggle="tab" aria-controls="national">국가장학금</a></li>
+  </ul>
+  <div id="school">
+    <p>홍길동 (20260001) 학생의 장학 내역입니다. 문의 010-1234-5678, aid@bufs.test</p>
+    <ul><li><strong>성명(영문)</strong>HONG GILDONG</li><li><strong>최종변동일자</strong>20260302</li></ul>
+    <div class="row"><div>전체학점<br>(취득/기준)</div><div><span>108</span>/<span>130</span></div></div>
+    <div class="row"><div>최종합격여부</div><div style="height:20px"></div></div>
+  </div>
+  <div id="national" style="display:none">
+    <table>
+      <tr><td>학년도</td><td><select id="year"><option>2025</option><option selected>2026</option></select></td>
+        <td>교과목명</td><td><input type="text" id="course" value="secret-canary"></td></tr>
+    </table>
+    <button type="button" id="find">조회</button>
+    <button type="button" id="save">저장</button>
+    <a href="/SAJH/SAJH9999.ASPX">세부 안내</a>
+    <a href="https://other.test/">외부</a>
+    <table id="result"><tr><th>학기</th><th>장학금</th><th>금액</th><th>상세</th></tr>
+      <tr><td>2026-1</td><td>근로 Hong Gildong</td><td>500,000</td><td></td></tr></table>
+  </div>
+</div>
+<script>
+  for (const a of document.querySelectorAll('[data-toggle=tab]')) a.onclick = e => {
+    e.preventDefault();
+    for (const id of ['school', 'national']) document.getElementById(id).style.display = '#' + id === a.getAttribute('href') ? '' : 'none';
+  };
+  const row = cells => { document.querySelector('#result').rows[1].innerHTML = cells.map(c => `<td>${c}</td>`).join('') + '<td><button type="button">자세히</button></td>'; };
+  document.querySelector('#find').onclick = async () => {
+    const reply = await fetch(location.href, { method: 'POST' });
+    row([document.querySelector('#year').value + '-2', await reply.text(), document.querySelector('#course').value.length]);
+    fetch('/write', { method: 'POST' }).catch(() => {});
+    fetch(location.href, { method: 'POST' }).catch(() => {});
+  };
+  document.querySelector('#save').onclick = () => {
+    alert('기간이 아닙니다. 홍길동');
+    if (confirm('저장하시겠습니까?')) row(['saved', 'saved', 0]);
+  };
+</script></html>

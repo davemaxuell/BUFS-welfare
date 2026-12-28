@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="ko" data-theme="light" data-pointer>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/assets/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/static/assets/icon-192.png">
+<title>브라우저 도우미</title>
+<link rel="stylesheet" href="/static/fonts/fonts.css">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/playground.css">
+<link rel="stylesheet" href="/static/answer-view.css">
+<link rel="stylesheet" href="/static/trace.css">
+<link rel="stylesheet" href="/static/wait-progress.css">
+<link rel="stylesheet" href="/static/portal.css">
+<link rel="stylesheet" href="/static/form-window.css">
+<link rel="stylesheet" href="/static/private-card.css">
+<link rel="stylesheet" href="/static/eclass.css">
+<link rel="stylesheet" href="/static/my-library.css">
+<link rel="stylesheet" href="/static/academic-calendar.css">
+<link rel="stylesheet" href="/static/closing-soon.css">
+<link rel="stylesheet" href="/static/picker.css">
+</head>
+<body>
+<svg hidden>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9m6 0h1M4 17h1m6 0h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+<symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></symbol>
+<symbol id="i-bookmark-fill" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 2 8M3.5 5.5V10H8m4-3v5l3.5 2"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.5M20 4v4.5h-4.5"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7M6 7l.9 12a2 2 0 0 0 2 1.9h6.2a2 2 0 0 0 2-1.9L18 7M10 11v6m4-6v6"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="18.5" cy="12" r="1.1"/></symbol>
+<symbol id="i-pushpin" viewBox="0 0 24 24"><path d="M9 3.5h6l-.8 6.2 3.3 3.3H6.5l3.3-3.3zM12 13v7.5"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h3.8L19.3 8.5a2.1 2.1 0 0 0-3-3L4.8 17zM14 7.8l3.2 3.2"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+<symbol id="i-enlarge" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></symbol>
+<symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
+<symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 9v5m0 3v.1"/></symbol>
+<symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M4 10a1 1 0 0 1 1-1h3l9-4v14l-9-4H5a1 1 0 0 1-1-1zM8 15l1.4 4.3a1 1 0 0 0 1 .7h.9a.8.8 0 0 0 .8-1L11 16.3M20 10v4"/></symbol>
+<symbol id="i-notices" viewBox="0 0 24 24"><path d="M4 4h13v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM17 8h3v11a2 2 0 0 1-2 2h-3M8 8h5M8 12h5M8 16h3"/></symbol>
+<symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="3"/><path d="M4 7h16M4 13h16M7 16h1m8 0h1M7 19v2m10-2v2"/></symbol><symbol id="i-site-www" viewBox="0 0 24 24"><path d="M3 21h18M5 21v-9m14 9v-9M9.5 21v-6h5v6M3 12h18L12 4.5z"/></symbol><symbol id="i-site-portal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.3 1.7-2 3-2s2.4.7 3 2m3-6h3.5M15 14h2.5"/></symbol><symbol id="i-site-eclass" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19.5h20M10.5 8.5v4l3.5-2z"/></symbol><symbol id="i-site-sugang" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 12.5l2 2 4-4"/></symbol><symbol id="i-site-library" viewBox="0 0 24 24"><path d="M12 7C10 5.5 7 5 4 5.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5.5C17 5 14 5.5 12 7zm0 0v13.5"/></symbol><symbol id="i-site-dorm" viewBox="0 0 24 24"><path d="M3 6v13m0-4h18v4m0-4v-2.5A2.5 2.5 0 0 0 18.5 10H11v5"/><circle cx="7" cy="12" r="1.6"/></symbol><symbol id="i-site-enter" viewBox="0 0 24 24"><path d="M2 9.5 12 5l10 4.5L12 14z"/><path d="M6 11.5V16c3.5 2.5 8.5 2.5 12 0v-4.5m4-2V14"/></symbol><symbol id="i-site-oia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.5 5.5 3.5 9s-1.1 6.5-3.5 9c-2.4-2.5-3.5-5.5-3.5-9S9.6 5.5 12 3z"/></symbol>
+<symbol id="i-meal" viewBox="0 0 24 24"><path d="M3 12h18a9 8 0 0 1-18 0zM9 8.5c-.8-1 .8-2 0-3.5M12 8.5c-.8-1 .8-2 0-3.5M15 8.5c-.8-1 .8-2 0-3.5"/></symbol><symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M8.8 13.5 7.5 21l4.5-2.5 4.5 2.5-1.3-7.5"/></symbol><symbol id="i-career" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+</svg>
+<header class="bar">
+<a class="brand" href="/"><img src="/static/assets/bufs-mark.svg" width="26" height="26" alt="" data-t-alt="university"></a>
+<button type="button" class="mini" id="menu-toggle" aria-controls="notice-panel" aria-expanded="true" data-t-label="menu"><svg class="icon" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+<div class="bar-actions">
+<button type="button" class="mini" id="new-question" hidden><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="wide-only" data-t="newQuestion"></span></button>
+<button type="button" class="mini" id="profile-toggle" aria-haspopup="dialog" data-t-label="profile"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg><span class="profile-badge" aria-hidden="true" hidden></span></button>
+<button type="button" class="mini" id="settings-toggle" popovertarget="settings" data-t-label="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+</div>
+</header>
+<div id="settings" class="settings" popover role="dialog" aria-labelledby="settings-title">
+<h2 id="settings-title" data-t="settings"></h2>
+<button type="button" class="switch" id="developer-switch" role="switch" aria-checked="false" aria-labelledby="developer-name" aria-describedby="developer-hint"><span class="switch-text"><span id="developer-name" data-t="developerMode"></span><span class="switch-hint" id="developer-hint" data-t="developerHint"></span></span><span class="switch-track" aria-hidden="true"></span></button>
+<button type="button" class="switch" id="theme-switch" role="switch" aria-checked="false" aria-labelledby="theme-name"><span class="switch-text"><span id="theme-name" data-t="darkTheme"></span></span><span class="switch-track" aria-hidden="true"></span></button>
+<div class="settings-lang"><span class="settings-lang-label" id="lang-name" data-t="interfaceLanguage"></span><div class="lang" role="group" aria-labelledby="lang-name"><button type="button" id="lang-ko" data-lang="ko" lang="ko" aria-pressed="true"><svg class="flag" aria-hidden="true" width="18" height="12" viewBox="-18 -12 36 24"><rect x="-18" y="-12" width="36" height="24" fill="#fff"/><g transform="rotate(33.69)"><circle r="6" fill="#0047A0"/><path fill="#CD2E3A" d="M-6 0A6 6 0 0 1 6 0A3.0 3.0 0 0 0 0 0A3.0 3.0 0 0 1-6 0Z"/></g><g fill="#000"><path transform="rotate(-56.31) translate(0 -11)" d="M-3 -2h6v1h-6zM-3 -0.5h6v1h-6zM-3 1h6v1h-6z"/><path transform="rotate(56.31) translate(0 -11)" d="M-3 -2h2.75v1h-2.75zM0.25 -2h2.75v1h-2.75zM-3 -0.5h6v1h-6zM-3 1h2.75v1h-2.75zM0.25 1h2.75v1h-2.75z"/><path transform="rotate(123.69) translate(0 -11)" d="M-3 -2h2.75v1h-2.75zM0.25 -2h2.75v1h-2.75zM-3 -0.5h2.75v1h-2.75zM0.25 -0.5h2.75v1h-2.75zM-3 1h2.75v1h-2.75zM0.25 1h2.75v1h-2.75z"/><path transform="rotate(236.31) translate(0 -11)" d="M-3 -2h6v1h-6zM-3 -0.5h2.75v1h-2.75zM0.25 -0.5h2.75v1h-2.75zM-3 1h6v1h-6z"/></g></svg><span>한국어</span></button><button type="button" id="lang-en" data-lang="en" lang="en" aria-pressed="false"><svg class="flag" aria-hidden="true" width="18" height="12" viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path fill="#B22234" d="M0 0h30v1.538h-30zM0 3.077h30v1.538h-30zM0 6.154h30v1.538h-30zM0 9.231h30v1.538h-30zM0 12.308h30v1.538h-30zM0 15.385h30v1.538h-30zM0 18.462h30v1.538h-30z"/><rect width="12" height="10.769" fill="#3C3B6E"/><path fill="#fff" d="M1 0.461L1.138 0.887L1.586 0.887L1.224 1.15L1.362 1.575L1 1.312L0.638 1.575L0.776 1.15L0.414 0.887L0.862 0.887zM3 0.461L3.138 0.887L3.586 0.887L3.224 1.15L3.362 1.575L3 1.312L2.638 1.575L2.776 1.15L2.414 0.887L2.862 0.887zM5 0.461L5.138 0.887L5.586 0.887L5.224 1.15L5.362 1.575L5 1.312L4.638 1.575L4.776 1.15L4.414 0.887L4.862 0.887zM7 0.461L7.138 0.887L7.586 0.887L7.224 1.15L7.362 1.575L7 1.312L6.638 1.575L6.776 1.15L6.414 0.887L6.862 0.887zM9 0.461L9.138 0.887L9.586 0.887L9.224 1.15L9.362 1.575L9 1.312L8.638 1.575L8.776 1.15L8.414 0.887L8.862 0.887zM11 0.461L11.138 0.887L11.586 0.887L11.224 1.15L11.362 1.575L11 1.312L10.638 1.575L10.776 1.15L10.414 0.887L10.862 0.887zM2 1.538L2.138 1.963L2.586 1.963L2.224 2.227L2.362 2.652L2 2.389L1.638 2.652L1.776 2.227L1.414 1.963L1.862 1.963zM4 1.538L4.138 1.963L4.586 1.963L4.224 2.227L4.362 2.652L4 2.389L3.638 2.652L3.776 2.227L3.414 1.963L3.862 1.963zM6 1.538L6.138 1.963L6.586 1.963L6.224 2.227L6.362 2.652L6 2.389L5.638 2.652L5.776 2.227L5.414 1.963L5.862 1.963zM8 1.538L8.138 1.963L8.586 1.963L8.224 2.227L8.362 2.652L8 2.389L7.638 2.652L7.776 2.227L7.414 1.963L7.862 1.963zM10 1.538L10.138 1.963L10.586 1.963L10.224 2.227L10.362 2.652L10 2.389L9.638 2.652L9.776 2.227L9.414 1.963L9.862 1.963zM1 2.615L1.138 3.04L1.586 3.04L1.224 3.303L1.362 3.729L1 3.466L0.638 3.729L0.776 3.303L0.414 3.04L0.862 3.04zM3 2.615L3.138 3.04L3.586 3.04L3.224 3.303L3.362 3.729L3 3.466L2.638 3.729L2.776 3.303L2.414 3.04L2.862 3.04zM5 2.615L5.138 3.04L5.586 3.04L5.224 3.303L5.362 3.729L5 3.466L4.638 3.729L4.776 3.303L4.414 3.04L4.862 3.04zM7 2.615L7.138 3.04L7.586 3.04L7.224 3.303L7.362 3.729L7 3.466L6.638 3.729L6.776 3.303L6.414 3.04L6.862 3.04zM9 2.615L9.138 3.04L9.586 3.04L9.224 3.303L9.362 3.729L9 3.466L8.638 3.729L8.776 3.303L8.414 3.04L8.862 3.04zM11 2.615L11.138 3.04L11.586 3.04L11.224 3.303L11.362 3.729L11 3.466L10.638 3.729L10.776 3.303L10.414 3.04L10.862 3.04zM2 3.692L2.138 4.117L2.586 4.117L2.224 4.38L2.362 4.806L2 4.543L1.638 4.806L1.776 4.38L1.414 4.117L1.862 4.117zM4 3.692L4.138 4.117L4.586 4.117L4.224 4.38L4.362 4.806L4 4.543L3.638 4.806L3.776 4.38L3.414 4.117L3.862 4.117zM6 3.692L6.138 4.117L6.586 4.117L6.224 4.38L6.362 4.806L6 4.543L5.638 4.806L5.776 4.38L5.414 4.117L5.862 4.117zM8 3.692L8.138 4.117L8.586 4.117L8.224 4.38L8.362 4.806L8 4.543L7.638 4.806L7.776 4.38L7.414 4.117L7.862 4.117zM10 3.692L10.138 4.117L10.586 4.117L10.224 4.38L10.362 4.806L10 4.543L9.638 4.806L9.776 4.38L9.414 4.117L9.862 4.117zM1 4.769L1.138 5.194L1.586 5.194L1.224 5.457L1.362 5.883L1 5.62L0.638 5.883L0.776 5.457L0.414 5.194L0.862 5.194zM3 4.769L3.138 5.194L3.586 5.194L3.224 5.457L3.362 5.883L3 5.62L2.638 5.883L2.776 5.457L2.414 5.194L2.862 5.194zM5 4.769L5.138 5.194L5.586 5.194L5.224 5.457L5.362 5.883L5 5.62L4.638 5.883L4.776 5.457L4.414 5.194L4.862 5.194zM7 4.769L7.138 5.194L7.586 5.194L7.224 5.457L7.362 5.883L7 5.62L6.638 5.883L6.776 5.457L6.414 5.194L6.862 5.194zM9 4.769L9.138 5.194L9.586 5.194L9.224 5.457L9.362 5.883L9 5.62L8.638 5.883L8.776 5.457L8.414 5.194L8.862 5.194zM11 4.769L11.138 5.194L11.586 5.194L11.224 5.457L11.362 5.883L11 5.62L10.638 5.883L10.776 5.457L10.414 5.194L10.862 5.194zM2 5.846L2.138 6.271L2.586 6.271L2.224 6.534L2.362 6.96L2 6.697L1.638 6.96L1.776 6.534L1.414 6.271L1.862 6.271zM4 5.846L4.138 6.271L4.586 6.271L4.224 6.534L4.362 6.96L4 6.697L3.638 6.96L3.776 6.534L3.414 6.271L3.862 6.271zM6 5.846L6.138 6.271L6.586 6.271L6.224 6.534L6.362 6.96L6 6.697L5.638 6.96L5.776 6.534L5.414 6.271L5.862 6.271zM8 5.846L8.138 6.271L8.586 6.271L8.224 6.534L8.362 6.96L8 6.697L7.638 6.96L7.776 6.534L7.414 6.271L7.862 6.271zM10 5.846L10.138 6.271L10.586 6.271L10.224 6.534L10.362 6.96L10 6.697L9.638 6.96L9.776 6.534L9.414 6.271L9.862 6.271zM1 6.922L1.138 7.348L1.586 7.348L1.224 7.611L1.362 8.037L1 7.774L0.638 8.037L0.776 7.611L0.414 7.348L0.862 7.348zM3 6.922L3.138 7.348L3.586 7.348L3.224 7.611L3.362 8.037L3 7.774L2.638 8.037L2.776 7.611L2.414 7.348L2.862 7.348zM5 6.922L5.138 7.348L5.586 7.348L5.224 7.611L5.362 8.037L5 7.774L4.638 8.037L4.776 7.611L4.414 7.348L4.862 7.348zM7 6.922L7.138 7.348L7.586 7.348L7.224 7.611L7.362 8.037L7 7.774L6.638 8.037L6.776 7.611L6.414 7.348L6.862 7.348zM9 6.922L9.138 7.348L9.586 7.348L9.224 7.611L9.362 8.037L9 7.774L8.638 8.037L8.776 7.611L8.414 7.348L8.862 7.348zM11 6.922L11.138 7.348L11.586 7.348L11.224 7.611L11.362 8.037L11 7.774L10.638 8.037L10.776 7.611L10.414 7.348L10.862 7.348zM2 7.999L2.138 8.425L2.586 8.425L2.224 8.688L2.362 9.114L2 8.851L1.638 9.114L1.776 8.688L1.414 8.425L1.862 8.425zM4 7.999L4.138 8.425L4.586 8.425L4.224 8.688L4.362 9.114L4 8.851L3.638 9.114L3.776 8.688L3.414 8.425L3.862 8.425zM6 7.999L6.138 8.425L6.586 8.425L6.224 8.688L6.362 9.114L6 8.851L5.638 9.114L5.776 8.688L5.414 8.425L5.862 8.425zM8 7.999L8.138 8.425L8.586 8.425L8.224 8.688L8.362 9.114L8 8.851L7.638 9.114L7.776 8.688L7.414 8.425L7.862 8.425zM10 7.999L10.138 8.425L10.586 8.425L10.224 8.688L10.362 9.114L10 8.851L9.638 9.114L9.776 8.688L9.414 8.425L9.862 8.425zM1 9.076L1.138 9.502L1.586 9.502L1.224 9.765L1.362 10.191L1 9.928L0.638 10.191L0.776 9.765L0.414 9.502L0.862 9.502zM3 9.076L3.138 9.502L3.586 9.502L3.224 9.765L3.362 10.191L3 9.928L2.638 10.191L2.776 9.765L2.414 9.502L2.862 9.502zM5 9.076L5.138 9.502L5.586 9.502L5.224 9.765L5.362 10.191L5 9.928L4.638 10.191L4.776 9.765L4.414 9.502L4.862 9.502zM7 9.076L7.138 9.502L7.586 9.502L7.224 9.765L7.362 10.191L7 9.928L6.638 10.191L6.776 9.765L6.414 9.502L6.862 9.502zM9 9.076L9.138 9.502L9.586 9.502L9.224 9.765L9.362 10.191L9 9.928L8.638 10.191L8.776 9.765L8.414 9.502L8.862 9.502zM11 9.076L11.138 9.502L11.586 9.502L11.224 9.765L11.362 10.191L11 9.928L10.638 10.191L10.776 9.765L10.414 9.502L10.862 9.502z"/></svg><span>English</span></button></div></div>
+<button type="button" class="settings-danger" id="delete-all"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span class="rest-text" data-t="deleteAll"></span><span class="armed-text" data-t="confirmDeleteAll"></span></button>
+</div>
+<dialog id="profile" class="profile" aria-labelledby="profile-title">
+<div class="profile-head"><h2 id="profile-title" tabindex="-1" data-t="profile"></h2><button type="button" class="profile-close" id="profile-close" data-t-label="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="profile-body">
+<p class="profile-hint" data-t="profileHint"></p>
+<fieldset id="profile-fields" disabled>
+<div class="profile-who profile-wide"><span class="profile-face" aria-hidden="true"><svg class="icon"><use href="#i-person"/></svg><span class="profile-badge" hidden></span></span>
+<label><span data-t="profileName"></span><input type="text" data-profile="name" maxlength="30" autocomplete="off" enterkeyhint="done"></label></div>
+<div class="profile-field profile-wide" data-pick="department"><label data-t="profileDepartment"></label></div>
+<div class="profile-field" data-pick="entry_year"><label data-t="profileEntryYear"></label></div>
+<div role="group" aria-labelledby="profile-group-label"><span id="profile-group-label" data-t="profileGroup"></span><div class="profile-chips"><span class="chip-pick" aria-hidden="true"></span><button type="button" data-chip="student_group" value="domestic" aria-pressed="false" data-t="groupDomestic"></button><button type="button" data-chip="student_group" value="international" aria-pressed="false" data-t="groupInternational"></button></div></div>
+<div class="profile-wide" role="group" aria-labelledby="profile-year-label"><span id="profile-year-label" data-t="profileYear"></span><div class="profile-chips profile-years"><span class="chip-pick" aria-hidden="true"></span><button type="button" data-chip="year_of_study" value="1" aria-pressed="false" data-t="year1"></button><button type="button" data-chip="year_of_study" value="2" aria-pressed="false" data-t="year2"></button><button type="button" data-chip="year_of_study" value="3" aria-pressed="false" data-t="year3"></button><button type="button" data-chip="year_of_study" value="4" aria-pressed="false" data-t="year4"></button><button type="button" data-chip="year_of_study" value="graduate" aria-pressed="false" data-t="yearGraduate"></button><button type="button" data-chip="year_of_study" value="exchange" aria-pressed="false" data-t="yearExchange"></button></div></div>
+<div id="profile-nationality" class="profile-nationality" inert><div class="profile-field" data-pick="nationality"><label data-t="profileNationality"></label></div></div>
+<h3 class="profile-more profile-wide"><span data-t="profileMore"></span><small data-t="profileMoreHint"></small></h3>
+<div class="profile-wide" role="group" aria-labelledby="profile-interests-label"><span id="profile-interests-label" data-t="profileInterests"></span><div class="profile-many"><button type="button" data-chip="interests" value="scholarships" aria-pressed="false" data-t="interestScholarships"></button><button type="button" data-chip="interests" value="study_abroad" aria-pressed="false" data-t="interestStudyAbroad"></button><button type="button" data-chip="interests" value="careers" aria-pressed="false" data-t="interestCareers"></button><button type="button" data-chip="interests" value="careers_abroad" aria-pressed="false" data-t="interestCareersAbroad"></button><button type="button" data-chip="interests" value="startups" aria-pressed="false" data-t="interestStartups"></button><button type="button" data-chip="interests" value="certificates" aria-pressed="false" data-t="interestCertificates"></button><button type="button" data-chip="interests" value="contests" aria-pressed="false" data-t="interestContests"></button><button type="button" data-chip="interests" value="volunteering" aria-pressed="false" data-t="interestVolunteering"></button><button type="button" data-chip="interests" value="clubs_and_events" aria-pressed="false" data-t="interestClubsAndEvents"></button><button type="button" data-chip="interests" value="campus_jobs" aria-pressed="false" data-t="interestCampusJobs"></button><button type="button" data-chip="interests" value="graduate_school" aria-pressed="false" data-t="interestGraduateSchool"></button><button type="button" data-chip="interests" value="ai_and_digital" aria-pressed="false" data-t="interestAiAndDigital"></button></div></div>
+<div class="profile-field" data-pick="languages_spoken"><label data-t="profileSpeaks"></label></div>
+<div class="profile-field" data-pick="languages_to_learn"><label data-t="profileLearns"></label></div>
+<label class="profile-wide"><span data-t="profileNote"></span><textarea data-profile="note" id="profile-note" rows="2" maxlength="200" autocomplete="off"></textarea></label>
+<div class="profile-foot profile-wide"><p id="profile-status" role="status"></p>
+<button type="button" class="settings-danger" id="clear-profile" hidden><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span class="rest-text" data-t="clearProfile"></span><span class="armed-text" data-t="confirmClearProfile"></span></button></div>
+</fieldset>
+</div>
+</dialog>
+<div id="notice-filter-menu" class="recent-menu filter-menu" popover role="menu" data-t-label="filterNotices"></div>
+<div id="recent-menu" class="recent-menu" popover role="menu" data-t-label="chatActions">
+<button type="button" role="menuitem" data-recent-act="rename"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg><span data-t="renameChat"></span></button>
+<button type="button" role="menuitem" data-recent-act="pin"><svg class="icon" aria-hidden="true"><use href="#i-pushpin"/></svg><span id="recent-pin-text"></span></button>
+<button type="button" role="menuitem" class="recent-menu-danger" data-recent-act="delete"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span class="rest-text" data-t="deleteItem"></span><span class="armed-text" data-t="confirmDeleteLabel"></span></button>
+</div>
+<div class="chat-layout">
+<main id="app" data-task="">
+<h1 class="visually-hidden" data-t="title"></h1>
+<section class="hero" data-home><svg class="visually-hidden" aria-hidden="true" focusable="false"><filter id="campus-glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="500" height="216" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="near"/><feGaussianBlur in="SourceAlpha" stdDeviation="8" result="far"/><feMerge result="spread"><feMergeNode in="far"/><feMergeNode in="near"/></feMerge><feFlood flood-color="#ffd34d" flood-opacity="0.6"/><feComposite in2="spread" operator="in" result="halo"/><feMerge><feMergeNode in="halo"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg><svg class="campus" data-scene="memorial" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="memorial-wing">
+      <path fill="var(--stone)" d="M94 119V67h65l13 18v34Z"/>
+      <path fill="var(--shade)" d="M159 67v52h13V85Z"/>
+      <path fill="var(--glass)" d="M98 58h58v9H98z"/>
+      <path d="M97 58h60m-65 9h69M93 96h39M104 60v5m10-5v5m10-5v5m10-5v5m10-5v5" />
+      <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="butt" d="M102 70v24m10-24v24m10-24v24m10-24v24m10-24v10m10-10v10"/>
+      <path fill="var(--shade)" d="M129 119V83h37v36z"/>
+      <path d="M127 83h30m-27 6h24m-24 18h18m-10-13v8"/>
+    </g>
+    <g id="memorial-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="memorial-grove">
+      <path fill="var(--leaf)" d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+  </defs>
+
+  <!-- Hills and morning light -->
+  <circle class="lit glow" cx="138" cy="46" r="29" fill="var(--accent)"/>
+  <path fill="var(--ridge)" d="M9 118q20-14 35-34Q66 51 88 58q14 4 25-2l32-16q22-12 41 6l56 28 42-19q24-18 43 3l20 14q13-5 24 6l42 40Z"/>
+  <path fill="var(--slope)" d="M16 118q35-38 53-34c25 4 28-21 55-17l128 21q24-20 49-16c24 3 34 22 54 15q21-6 49 31Z"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M53 44h10m7 0h35M78 44a9 9 0 0 1 17 0"/>
+  <g class="soar">
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M100 16q4 0 6 4 2-4 6-4"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M82 25q3 0 4 3 2-3 5-3"/>
+  </g>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M330 55h17m6 0h6"/>
+  <path class="trail" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 5" d="M201 26C244 2 277 52 299 35c13-10-6-18-10-6-7 20 34 18 53-4"/>
+  <g transform="translate(0 4)">
+    <g class="float" stroke="#363832" stroke-width="1.8">
+      <path fill="#ffcb05" d="m340 16 36-12-12 28-10-10Z"/>
+      <path fill="#fff7d3" d="m354 22-2 7 24-25Z"/>
+      <path fill="#e8ac00" d="m352 29 7-4-5-3Z"/>
+    </g>
+  </g>
+
+  <!-- Memorial Hall -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <use href="#memorial-wing"/>
+    <use href="#memorial-wing" transform="translate(420) scale(-1 1)"/>
+    <path fill="var(--shade)" d="M177 57V45q33-25 66 0v12Z"/>
+    <path fill="var(--stone)" d="M175 48q35-17 70 0v10h-70Z"/>
+    <path d="M175 45q35-17 70 0"/>
+    <path fill="var(--glass)" d="M168 74V59q42-17 84 0v15Z"/>
+    <path stroke="var(--stone)" stroke-width="1.6" d="M173 59v12m6-14v14m6-15v15m6-17v17m6-17v17m6-18v18m7-18v18m7-18v18m6-17v17m6-17v17m6-15v15m6-14v14m6-12v12"/>
+    <path fill="var(--stone)" d="M149 112V73h122v39Z"/>
+    <path fill="var(--glass)" d="M161 84h98v28h-98Z"/>
+    <path stroke="var(--shade)" stroke-width="1.2" d="M163 94h94m-47 0v18m-35-18v18m70-18v18"/>
+    <path fill="var(--stone)" d="M159 84h6v28h-6zm25 0h6v28h-6zm8 0h6v28h-6zm30 0h6v28h-6zm8 0h6v28h-6zm25 0h6v28h-6z"/>
+    <path fill="var(--shade)" d="M146 71h128v4H146z"/>
+    <path d="M147 84h126m-118-6h110" stroke-width="1.2"/>
+    <path fill="var(--stone)" d="m133 120 16-9h122l16 9Z"/>
+    <path d="M151 115h118"/>
+  </g>
+
+  <!-- The approach -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <g class="sway"><use href="#memorial-tree" x="84" y="120"/></g>
+    <g class="sway"><use href="#memorial-tree" transform="translate(338 120) scale(1.1)"/></g>
+    <g class="sway"><use href="#memorial-tree" transform="translate(362 120) scale(.75)"/></g>
+    <g fill="var(--accent)">
+      <circle cx="62" cy="95" r="15"/>
+      <circle cx="104" cy="102" r="11"/>
+      <circle cx="312" cy="96" r="15"/>
+    </g>
+    <path d="M62 120V91m-5 6 5 5 6-7m36 21v-16m-4 3 4 4m208 11V92m-6 5 6 6 7-9"/>
+    <g class="rustle"><use href="#memorial-grove" x="26" y="120"/></g>
+    <g class="rustle"><use href="#memorial-grove" transform="translate(391 120) scale(-.85 .8)"/></g>
+    <use href="#memorial-grove" transform="translate(88 120) scale(.65 .56)"/>
+    <g class="rustle"><use href="#memorial-grove" transform="translate(284 120) scale(.7 .55)"/></g>
+    <path d="M5 120h9m6 0h381m6 0h8m-354 7h36m213 0h49m-182 2h67m7 0h7"/>
+  </g>
+</svg>
+<svg class="campus" data-scene="square" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="square-cherry">
+      <path fill="var(--blossom, #f6cbd4)" d="M-12-10c-6-1-6-10 0-11 0-7 9-9 12-4 4-4 12-1 11 5 6 2 5 10-1 10Z"/>
+      <path d="M0 0v-15m0 5-5-5m5 1 4-4"/>
+    </g>
+    <g id="square-grove">
+      <path d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path fill="none" d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+    <g id="square-wing">
+      <path fill="var(--stone)" d="M148 84V61h35v23Z"/>
+      <path fill="var(--glass)" d="M150 55h30v6h-30Z"/>
+      <path stroke="var(--glass)" stroke-width="3" stroke-dasharray="5 3" stroke-linecap="butt" d="M155 66v13m7-13v13m7-13v13m7-13v13"/>
+    </g>
+    <path id="square-petal" d="M0 0q5-6 10-2.5l-1.3 2.5 1.3 2.5q-5 4-10-2.5Z"/>
+  </defs>
+
+  <!-- Geumjeongsan in spring -->
+  <circle class="lit glow" cx="318" cy="52" r="20" fill="var(--accent)"/>
+  <path fill="var(--ridge)" d="M8 118q22-16 40-36 22-24 46-20 16 3 30-6 26-16 44-24 25-12 42-12 17 0 42 12 18 8 44 24 14 9 30 6 24-4 46 20 18 20 40 36Z"/>
+  <path fill="var(--slope)" d="M14 118q26-30 50-34 22-4 36-16 20-12 44 0 14 8 30 8h72q16 0 30-8 24-12 44 0 14 12 36 16 24 4 50 34Z"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M352 56h14m6 0h8"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M38 62h10m6 0h20"/>
+  <g class="soar">
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M358 22q3 0 4 3 2-3 5-3"/>
+  </g>
+  <path class="flap" stroke="currentColor" stroke-width="1.6" d="M375 12q4 0 6 4 2-4 6-4"/>
+  <path class="trail" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 5" d="M168 34C146 18 120 42 94 28"/>
+  <g stroke="var(--outline)" stroke-width="1.4" fill="var(--blossom, #f6cbd4)">
+    <g class="fall"><use href="#square-petal" transform="translate(76 20) rotate(-20)"/></g>
+    <g class="fall"><use href="#square-petal" transform="translate(62 36) rotate(25)"/></g>
+    <g class="fall"><use href="#square-petal" transform="translate(42 24) rotate(-50)"/></g>
+  </g>
+
+  <!-- Memorial Square, Manoh Memorial Hall at its head -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--stone)" d="M88 96V66h48v30Zm196 0V66h48v30Z"/>
+    <path fill="var(--glass)" d="m84 66 8-7h40l8 7Zm196 0 8-7h40l8 7Z"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="butt" d="M95 70v20m10-20v20m10-20v20m10-20v20m170-20v20m10-20v20m10-20v20m10-20v20"/>
+    <use href="#square-wing"/>
+    <use href="#square-wing" transform="translate(420) scale(-1 1)"/>
+    <path fill="var(--shade)" d="M190 54v-6q20-16 40 0v6Z"/>
+    <path fill="var(--stone)" d="M188 51q22-12 44 0v4h-44Z"/>
+    <path fill="var(--glass)" d="M185 65v-9q25-12 50 0v9Z"/>
+    <path stroke="var(--stone)" stroke-width="1.4" d="M190 55v9m7-11v11m7-12v12m6-12v12m6-12v12m7-11v11m7-9v9"/>
+    <path fill="var(--stone)" d="M176 84V66h68v18Z"/>
+    <path fill="var(--glass)" d="M182 71h56v13h-56Z"/>
+    <path fill="var(--stone)" d="M182 71h5v13h-5zm13 0h5v13h-5zm25 0h5v13h-5zm13 0h5v13h-5z"/>
+    <path fill="var(--shade)" d="M174 63h72v3h-72Z"/>
+    <path fill="var(--leaf)" d="m130 96 20-12h120l20 12Z"/>
+    <path stroke="var(--stone)" stroke-width="2.2" d="m146 94 112-9m14 9-112-9m50 0v9"/>
+    <path fill="var(--shade)" d="M108 101v-5h204v5Z"/>
+    <path fill="var(--shade)" d="M100 112v-4h72v4Zm148 0v-4h72v4Z"/>
+    <path fill="var(--stone)" d="m164 120 22-19h48l22 19Z"/>
+    <path stroke-width="1.2" d="M183 104h54m-58 3h62m-65 3h68m-75 5h82m-86 3h90"/>
+    <path stroke-width="1.4" d="M174 112h72"/>
+  </g>
+
+  <!-- Cherry terraces and the approach -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <use href="#square-cherry" transform="translate(140 101) scale(.9)"/>
+    <use href="#square-cherry" transform="translate(280 101) scale(-.9 .9)"/>
+    <g class="sway"><use href="#square-cherry" x="112" y="108"/></g>
+    <g class="sway"><use href="#square-cherry" transform="translate(308 108) scale(-1 1)"/></g>
+    <g class="sway"><use href="#square-cherry" transform="translate(156 112) scale(.8)"/></g>
+    <g class="sway"><use href="#square-cherry" transform="translate(264 112) scale(-.8 .8)"/></g>
+    <g fill="var(--accent)">
+      <use href="#square-grove" transform="translate(140 120) scale(.4 .45)"/>
+      <use href="#square-grove" transform="translate(280 120) scale(-.4 .45)"/>
+    </g>
+    <g class="sway"><use href="#square-cherry" transform="translate(64 120) scale(1.2)"/></g>
+    <g class="sway"><use href="#square-cherry" transform="translate(356 120) scale(-1.15 1.15)"/></g>
+    <g fill="var(--leaf)">
+      <g class="rustle"><use href="#square-grove" x="18" y="120"/></g>
+      <g class="rustle"><use href="#square-grove" transform="translate(402 120) scale(-.85 .8)"/></g>
+      <use href="#square-grove" transform="translate(84 120) scale(.6 .55)"/>
+      <use href="#square-grove" transform="translate(338 120) scale(-.6 .55)"/>
+    </g>
+    <path d="M5 120h9m6 0h381m6 0h8m-354 7h36m213 0h49m-182 2h67m7 0h7"/>
+  </g>
+</svg>
+<svg class="campus" data-scene="library" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="library-block">
+      <path fill="var(--stone)" d="M106 104V62h80v42Z"/>
+      <path fill="var(--shade)" d="M176 62v42h10V62Z"/>
+      <path fill="var(--glass)" d="m100 62 14-12h64l12 12Z"/>
+      <path stroke-width="1.2" d="M104 66h72"/>
+      <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="8 3" stroke-linecap="butt" d="M114 70v30m10-30v30m10-30v30m10-30v30m10-30v30m10-30v30"/>
+    </g>
+    <g id="library-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="library-grove">
+      <path fill="var(--leaf)" d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+  </defs>
+
+  <!-- Geumjeongsan under the moon -->
+  <path class="lit float" fill="var(--accent)" d="M94 16a17 17 0 1 0 14 27 14 14 0 0 1-14-27Z"/>
+  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M404 6 356 48"/>
+  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M14 6 68 30"/>
+  <path fill="var(--ridge)" d="M10 118Q28 98 48 80Q68 62 88 64Q108 66 122 54Q144 34 170 32Q190 30 210 40Q224 47 240 42Q258 36 274 26Q294 14 316 16Q338 18 356 34Q372 48 388 64Q404 84 412 118Z"/>
+  <path fill="var(--slope)" d="M18 118Q40 88 70 82Q96 76 112 64H310Q332 58 352 74Q374 90 404 118Z"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M52 52h18m6 0h12"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M336 46h16m6 0h6"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M150 22v8m-4-4h8"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M266 12v8m-4-4h8"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M330 34v6m-3-3h6"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M30 34v6m-3-3h6"/>
+  <g fill="currentColor">
+    <circle class="lit twinkle" cx="214" cy="24" r="1.4"/>
+    <circle class="lit twinkle" cx="370" cy="16" r="1.4"/>
+    <circle class="lit twinkle" cx="122" cy="12" r="1.4"/>
+  </g>
+
+  <!-- Central Library and Business Tech Center, joined by the glass link -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <use href="#library-block"/>
+    <use href="#library-block" transform="translate(420) scale(-1 1)"/>
+    <path fill="var(--glass)" d="M186 104V82h48v22Z"/>
+    <path fill="var(--glass)" d="m184 82 26-12 26 12Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M198 84v18m24-18v18M188 93h44M210 72v8m-10-4 6 4m14-4-6 4"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="4" stroke-linecap="butt" d="M276 70v8"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="4" stroke-linecap="butt" d="M124 81v8"/>
+    <path class="lit" fill="var(--accent)" stroke-width="1.4" d="M204 104v-9h12v9Z"/>
+    <path class="lit" stroke="var(--accent)" stroke-width="4" stroke-linecap="butt" d="M144 70v8M114 92v8M306 81v8M266 92v8"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="4" stroke-linecap="butt" d="M154 92v8"/>
+    <path fill="var(--shade)" d="M98 120v-16h224v16Z"/>
+    <path stroke-width="1.2" d="M98 108h224"/>
+  </g>
+
+  <!-- The escalator and the walk home -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--glass)" d="M140 120a3.5 3.5 0 0 1 0-7h12l38-16h10a3.5 3.5 0 0 1 0 7h-10l-38 16Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" stroke-dasharray="3 3" d="m157 115 28-12"/>
+    <path d="M261 120v-16m30 16v-16"/>
+    <g fill="var(--accent)">
+      <circle class="lit glow" cx="261" cy="101" r="3"/>
+      <circle class="lit glow" cx="291" cy="101" r="3"/>
+    </g>
+    <g class="sway"><use href="#library-tree" x="80" y="120"/></g>
+    <g class="sway"><use href="#library-tree" transform="translate(344 120) scale(1.1)"/></g>
+    <g class="sway"><use href="#library-tree" transform="translate(366 120) scale(.75)"/></g>
+    <g fill="var(--leaf)">
+      <circle cx="58" cy="95" r="15"/>
+      <circle cx="104" cy="104" r="10"/>
+      <circle cx="320" cy="97" r="14"/>
+    </g>
+    <path d="M58 120V91m-5 6 5 5 6-7m40 21v-16m-4 3 4 4m216 13V93m-6 5 6 6 7-9"/>
+    <g class="rustle"><use href="#library-grove" x="22" y="120"/></g>
+    <g class="rustle"><use href="#library-grove" transform="translate(395 120) scale(-.85 .8)"/></g>
+    <use href="#library-grove" transform="translate(84 120) scale(.65 .56)"/>
+    <use href="#library-grove" transform="translate(288 120) scale(.7 .55)"/>
+    <path d="M5 120h9m6 0h381m6 0h8m-354 7h36m213 0h49m-182 2h67m7 0h7"/>
+  </g>
+</svg>
+<svg class="campus" data-scene="chapel" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="chapel-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="chapel-grove">
+      <path fill="var(--leaf)" d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+    <g id="chapel-flag">
+      <path d="M0 0v-30"/>
+      <path d="M0-29h10l-2 4 2 4H0Z"/>
+    </g>
+  </defs>
+
+  <!-- Geumjeongsan at sunrise -->
+  <circle class="lit glow" cx="340" cy="50" r="22" fill="var(--accent)"/>
+  <path fill="var(--ridge)" d="M8 118Q26 98 42 84 66 62 92 66q16 2 28-8l26-20q16-12 32 0l24 18q14 10 28 0l40-30q16-12 32 2l38 34q16-6 30 8l42 48Z"/>
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--glass)" d="M262 70V58h28v12Z"/>
+    <path fill="var(--shade)" d="M264 58q12-14 24 0Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M268 61v6m5-6v6m6-6v6m5-6v6"/>
+  </g>
+  <path fill="var(--slope)" d="M14 118Q36 90 62 86q28-4 50-14l28-6h110q12 0 24-2 16-2 32 6 24 12 54 14 32 2 50 34Z"/>
+  <g class="soar">
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M352 18q4 0 6 4 2-4 6-4"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M374 28q3 0 4 3 2-3 5-3"/>
+  </g>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M374 52h10m6 0h18"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M22 22h8m6 0h18"/>
+  <path class="trail" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 5" d="M30 48C52 30 70 50 88 38c12-8-2-18-8-8-8 14 26 22 46-5"/>
+  <g class="float">
+    <g stroke="#363832" stroke-width="1.8" transform="translate(-216 4)">
+      <path fill="#ffcb05" d="m340 16 36-12-12 28-10-10Z"/>
+      <path fill="#fff7d3" d="m354 22-2 7 24-25Z"/>
+      <path fill="#e8ac00" d="m352 29 7-4-5-3Z"/>
+    </g>
+  </g>
+
+  <!-- Trinity Hall and the Global Center, stepping up the slope -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--stone)" d="M96 90V62h60v28Z"/>
+    <path fill="var(--glass)" d="m92 62 8-8h52l8 8Z"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="butt" d="M106 66v8m10-8v8m10-8v8m10-8v8m10-8v8"/>
+    <path fill="var(--stone)" d="M66 112V86h84v26Z"/>
+    <path fill="var(--glass)" d="m62 86 8-8h76l8 8Z"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="butt" d="M76 90v20m9-20v20m9-20v20m9-20v20m9-20v20m9-20v20m9-20v20"/>
+    <path fill="var(--stone)" d="M312 110V74h48v36Z"/>
+    <path fill="var(--shade)" d="M360 110V74h8v36Z"/>
+    <path fill="var(--glass)" d="m308 74 8-8h48l6 8Z"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="butt" d="M322 78v18m10-18v18m10-18v18m10-18v18"/>
+  </g>
+
+  <!-- Grace Chapel -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--accent)" d="M168 32v70q34 8 68 0V42Z"/>
+    <path fill="var(--shade)" d="M168 32v70q7 2 13 3V37q-7-1-13-5Z"/>
+    <path stroke="var(--stone)" stroke-width="1.6" d="M185 39v67m34-64v64m12.4-64v62"/>
+    <path stroke="var(--stone)" stroke-width="2.6" stroke-linecap="butt" d="M168 60q34 10 68 0m-68 22q34 10 68 0"/>
+    <path fill="var(--stone)" d="M168 32a34.4 5 8.4 0 1 68 10 34.4 5 8.4 0 1-68-10Z"/>
+    <path fill="var(--stone)" d="M199 44h6v10h8v6h-8v30h-6V60h-8v-6h8Z"/>
+    <path fill="var(--shade)" d="M152 120v-16h100v16Z"/>
+    <path fill="var(--stone)" d="M150 106v-4h104v4Z"/>
+    <path fill="var(--glass)" d="M192 120v-11q10-6 20 0v11Z"/>
+    <path stroke-width="1.2" d="M160 113h24m36 0h24"/>
+  </g>
+
+  <!-- The roundabout and the shuttle -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--leaf)" d="M250 120q1-7 9-7h48q8 0 9 7"/>
+    <g class="flutter"><use href="#chapel-flag" x="262" y="115" fill="var(--accent)"/></g>
+    <g class="flutter"><use href="#chapel-flag" x="276" y="115" fill="var(--stone)"/></g>
+    <g class="flutter"><use href="#chapel-flag" x="290" y="115" fill="var(--glass)"/></g>
+    <g class="flutter"><use href="#chapel-flag" x="304" y="115" fill="var(--shade)"/></g>
+    <g class="stroll back">
+      <g class="bob">
+        <path fill="var(--leaf)" d="M318 116v-14q0-6 6-6h46q4 0 4 4v16Z"/>
+        <path fill="var(--stone)" d="M318 108h56v5h-56Z"/>
+        <path fill="var(--glass)" d="M322 99h9v9h-9Zm14 0h34v6h-34Z"/>
+        <path stroke="var(--stone)" stroke-width="1.4" d="M347 99v6m12-6v6"/>
+        <circle cx="330" cy="117" r="4" fill="var(--glass)"/>
+        <circle cx="362" cy="117" r="4" fill="var(--glass)"/>
+      </g>
+      <path stroke="currentColor" stroke-width="1.6" d="M380 102h8m-4 6h12"/>
+    </g>
+  </g>
+
+  <!-- The approach -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <g class="sway"><use href="#chapel-tree" x="102" y="120"/></g>
+    <g class="sway"><use href="#chapel-tree" transform="translate(404 120) scale(.8)"/></g>
+    <g fill="var(--accent)">
+      <circle cx="48" cy="96" r="14"/>
+      <circle cx="126" cy="104" r="10"/>
+    </g>
+    <path d="M48 120V92m-5 6 5 5 6-7m72 24v-15m-4 3 4 4"/>
+    <g class="rustle"><use href="#chapel-grove" x="16" y="120"/></g>
+    <g class="rustle"><use href="#chapel-grove" transform="translate(90 120) scale(.6 .55)"/></g>
+    <use href="#chapel-grove" transform="translate(416 120) scale(-.42 .45)"/>
+    <path d="M5 120h9m6 0h382m6 0h7M60 127h34m6 0h8m62 2h70m66-2h46"/>
+  </g>
+</svg>
+<svg class="campus" data-scene="field" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="field-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="field-grove">
+      <path d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+    <path id="field-leaf" d="M0 0q5-5 10 0-5 5-10 0Zm0 0h10"/>
+    <g id="field-runner">
+      <circle cx="4" cy="-18" r="3" fill="var(--stone)"/>
+      <path d="M3-14 0-7m0 0 5 2-1 5M0-7l-3 4-5-1M2-12l4 2 3-3M2-12l-4 1-2 3"/>
+    </g>
+  </defs>
+
+  <!-- Geumjeongsan and the rocks of Godangbong -->
+  <circle class="lit glow" cx="100" cy="64" r="22" fill="var(--accent)"/>
+  <path fill="var(--ridge)" d="M8 118Q28 96 50 84q26-14 56-12 30 2 54-10l46-22q18-8 30-14l6-6 4 2 5-9 7 1 4 6 5-1 6 8q14 12 31 19 30 10 56 8 26-2 40 28l14 36Z"/>
+  <path fill="var(--slope)" d="m246 22 5-9 2 10Zm12-8 4 6-5 4Zm9 5 6 8-7 1Z"/>
+  <path fill="var(--slope)" d="M14 118q20-28 56-34 40-4 80-4h140q40-2 72-4 34 0 46 42Z"/>
+  <g class="soar">
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M150 28q3 0 4 3 2-3 5-3"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M162 22q3 0 4 3 2-3 5-3"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M174 16q3 0 4 3 2-3 5-3"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M159 34q3 0 4 3 2-3 5-3"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M171 40q3 0 4 3 2-3 5-3"/>
+  </g>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M20 42h12m6 0h22"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M378 50h10m6 0h14"/>
+  <path class="trail" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 5" d="M286 46c14-10 22 4 34-4 10-7 10-16 22-17"/>
+  <g transform="translate(0 4)">
+    <g class="float" stroke="#363832" stroke-width="1.8">
+      <path fill="#ffcb05" d="m340 16 36-12-12 28-10-10Z"/>
+      <path fill="#fff7d3" d="m354 22-2 7 24-25Z"/>
+      <path fill="#e8ac00" d="m352 29 7-4-5-3Z"/>
+    </g>
+  </g>
+
+  <g stroke="var(--outline)" stroke-width="1.4">
+    <g class="fall"><use href="#field-leaf" transform="translate(300 62) rotate(-30)" fill="var(--accent)"/></g>
+    <g class="fall"><use href="#field-leaf" transform="translate(322 70) rotate(20)" fill="var(--clay, #d8937b)"/></g>
+    <g class="fall"><use href="#field-leaf" transform="translate(280 64) rotate(-50)" fill="var(--clay, #d8937b)"/></g>
+  </g>
+
+  <!-- The hilltop field -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <use href="#field-grove" transform="translate(100 84) scale(.55 .5)" fill="var(--leaf)"/>
+    <use href="#field-grove" transform="translate(150 82) scale(.6 .55)" fill="var(--accent)"/>
+    <use href="#field-grove" transform="translate(214 82) scale(.55 .5)" fill="var(--clay, #d8937b)"/>
+    <use href="#field-grove" transform="translate(268 84) scale(.6 .5)" fill="var(--leaf)"/>
+    <path fill="var(--clay, #d8937b)" d="M76 100a134 20 0 0 1 268 0 134 20 0 0 1-268 0Z"/>
+    <path fill="var(--slope)" d="M96 100a114 13 0 0 1 228 0 114 13 0 0 1-228 0Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M86 100a124 16.5 0 0 1 248 0 124 16.5 0 0 1-248 0"/>
+    <path fill="var(--leaf)" d="M150 90h120l12 20H138Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M210 90v20m-12-10a12 4 0 0 0 24 0 12 4 0 0 0-24 0m-50.4-6H164l-2 12h-21.6m132-12H256l2 12h21.6"/>
+    <g class="stroll"><g class="bob"><use href="#field-runner" transform="translate(168 119) scale(1.1)"/></g></g>
+    <g class="stroll"><g class="bob"><use href="#field-runner" transform="translate(318 94) scale(.7)"/></g></g>
+  </g>
+
+  <!-- Autumn trees -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <g class="sway"><use href="#field-tree" x="90" y="120"/></g>
+    <g class="sway"><use href="#field-tree" transform="translate(388 120) scale(1.1)"/></g>
+    <g fill="var(--accent)">
+      <circle cx="52" cy="95" r="15"/>
+      <circle cx="362" cy="96" r="14"/>
+    </g>
+    <circle cx="336" cy="105" r="10" fill="var(--clay, #d8937b)"/>
+    <path d="M52 120V91m-5 6 5 5 6-7m304 25V93m-6 5 6 6 7-9m-33 25v-14m-4 3 4 4"/>
+    <g fill="var(--leaf)">
+      <g class="rustle"><use href="#field-grove" x="14" y="120"/></g>
+      <g class="rustle"><use href="#field-grove" transform="translate(410 120) scale(-.85 .8)"/></g>
+      <use href="#field-grove" transform="translate(70 120) scale(.6 .55)"/>
+    </g>
+    <path d="M5 120h9m6 0h381m6 0h8M52 127h40m190 0h50m-160 2h66m7 0h7"/>
+  </g>
+</svg>
+<svg class="campus" data-scene="cityview" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="cityview-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="cityview-grove">
+      <path fill="var(--leaf)" d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+    <g id="cityview-pillar">
+      <path fill="var(--clay)" d="M0 120V94h12v26Z"/>
+      <path stroke="var(--stone)" stroke-width="1.2" d="M0 101h12M0 108h12M0 115h12M6 101v7"/>
+      <path fill="var(--stone)" d="M-2 94v-4h16v4Z"/>
+    </g>
+  </defs>
+
+  <!-- Geumjeongsan beyond the city, under the moon, two shooting stars -->
+  <path class="lit float" fill="var(--accent)" d="M346 14a17 17 0 1 1-14 27 14 14 0 0 0 14-27Z"/>
+  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M74 6 128 44"/>
+  <path class="shoot lit"pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M324 4 278 52"/>
+  <path fill="var(--ridge)" d="M8 118C20 100 32 84 52 76S84 62 100 54 124 38 138 38s22 12 40 16 28-2 44-6 24-2 40 4 30 14 54 14 30-2 48 6 30 18 48 46Z"/>
+  <path fill="var(--slope)" d="M14 118Q30 96 56 88Q80 82 100 84H340Q366 82 384 92Q398 102 406 118Z"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M300 52h20m6 0h10"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M22 56h12m6 0h18"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M62 18v8m-4-4h8"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M178 10v8m-4-4h8"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M250 27v6m-3-3h6"/>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M392 26v6m-3-3h6"/>
+  <g fill="currentColor">
+    <circle class="lit twinkle" cx="112" cy="16" r="1.4"/>
+    <circle class="lit twinkle" cx="292" cy="18" r="1.4"/>
+    <circle class="lit twinkle" cx="24" cy="36" r="1.4"/>
+  </g>
+
+  <!-- The apartment towers of Geumjeong-gu, lights on -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--stone)" d="M124 50h28v60h-28ZM190 38h18v72h-18ZM270 54h28v56h-28Z"/>
+    <path fill="var(--shade)" d="M152 50h6v60h-6ZM208 38h5v72h-5ZM264 54h6v56h-6ZM133 50v-5h10v5ZM193 38l3-5h6l3 5ZM279 54v-5h10v5Z"/>
+    <path stroke="var(--glass)" stroke-width="3" stroke-dasharray="5 2.5" stroke-linecap="butt" d="M128 56h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20M274 60h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20"/>
+    <path stroke="var(--glass)" stroke-width="3" stroke-dasharray="5 2" stroke-linecap="butt" d="M193 44h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12"/>
+    <path fill="var(--stone)" d="M100 68h18v42h-18ZM160 64h28v46h-28ZM220 70h28v40h-28ZM316 66h18v44h-18Z"/>
+    <path fill="var(--shade)" d="M118 68h5v42h-5ZM188 64h6v46h-6ZM248 70h6v40h-6ZM311 66h5v44h-5ZM103 68l3-5h6l3 5ZM169 64v-5h10v5ZM229 70v-5h10v5ZM319 66l3-5h6l3 5Z"/>
+    <path stroke="var(--glass)" stroke-width="3" stroke-dasharray="5 2.5" stroke-linecap="butt" d="M164 70h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20M224 76h20m-20 7h20m-20 7h20m-20 7h20m-20 7h20"/>
+    <path stroke="var(--glass)" stroke-width="3" stroke-dasharray="5 2" stroke-linecap="butt" d="M103 74h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12M319 72h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12m-12 7h12"/>
+    <path class="lit" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" d="M128 63h5M193 58h5M274 67h5M281.5 81h5M110 81h5M164 70h5M179 84h5M224 83h5M319 72h5"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" d="M143 77h5"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" d="M200 51h5"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" d="M231.5 76h5"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" d="M326 86h5"/>
+  </g>
+
+  <!-- The wooded slope falling away below the terraces -->
+  <path fill="var(--slope)" d="M14 118Q28 100 52 98H368Q392 100 406 118Z"/>
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <use href="#cityview-grove" transform="translate(84 110) scale(.7)"/>
+    <use href="#cityview-grove" transform="translate(178 110) scale(-.65 .7)"/>
+    <use href="#cityview-grove" transform="translate(170 110) scale(.7 .6)"/>
+    <g class="rustle"><use href="#cityview-grove" transform="translate(268 110) scale(-.7 .7)"/></g>
+    <use href="#cityview-grove" transform="translate(262 110) scale(.65 .75)"/>
+    <use href="#cityview-grove" transform="translate(346 110) scale(-.7 .65)"/>
+  </g>
+
+  <!-- The brick terrace edge, its railing, a lamp and a bench -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--clay)" d="M16 120v-8h388v8Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M16 116h388M34 112v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4M46 116v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4m24-4v4"/>
+    <path fill="var(--stone)" d="M14 112v-3h392v3Z"/>
+    <path stroke-width="1.4" d="M20 100h380M20 100v9m38-9v9m38-9v9m38-9v9m38-9v9m38-9v9m38-9v9m38-9v9m38-9v9m38-9v9m38-9v9"/>
+    <use href="#cityview-pillar" x="144"/>
+    <use href="#cityview-pillar" x="264"/>
+    <path d="M88 116V62"/>
+    <path fill="var(--glass)" d="M84 120v-4h8v4Z"/>
+    <path fill="var(--glass)" d="M82 55h12l-3-4h-6Z"/>
+    <circle class="lit glow" cx="88" cy="60" r="4.5" fill="var(--accent)"/>
+    <path fill="var(--glass)" d="M290 102h36v5h-36Zm-3 10h42v3h-42Z"/>
+    <path d="M293 107v5m30-5v5m-33 3v5m36-5v5"/>
+    <g class="sway"><use href="#cityview-tree" transform="translate(32 120) scale(1.1)"/></g>
+    <g class="sway">
+      <circle cx="56" cy="100" r="12" fill="var(--leaf)"/>
+      <path d="M56 120V96m-4 5 4 4 5-6"/>
+    </g>
+    <g class="rustle"><use href="#cityview-grove" x="8" y="120"/></g>
+    <g class="sway"><use href="#cityview-tree" transform="translate(388 120) scale(1.15)"/></g>
+    <g class="sway">
+      <circle cx="362" cy="100" r="11" fill="var(--leaf)"/>
+      <path d="M362 120V96m-4 5 4 4 5-6"/>
+    </g>
+    <g class="rustle"><use href="#cityview-grove" transform="translate(412 120) scale(-.85 .8)"/></g>
+    <path d="M5 120h9m6 0h381m6 0h8M44 127h30m6 0h12m118 2h62m48-2h50"/>
+  </g>
+</svg>
+<svg class="campus" data-scene="dining" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="dining-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="dining-grove">
+      <path d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path fill="none" d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+    <g id="dining-student">
+      <path fill="var(--accent)" d="M-6-13h4v6h-4Z"/>
+      <circle cx="1" cy="-16" r="2.8" fill="var(--stone)"/>
+      <path d="M0-13-1-6m0 0 3 6m-3-6-3 6M0-11l3 3m-3-3-2 4"/>
+    </g>
+  </defs>
+
+  <!-- Geumjeongsan's rocky ridge at noon -->
+  <circle class="glow lit" cx="84" cy="30" r="18" fill="var(--accent)"/>
+  <path fill="var(--ridge)" d="M8 118Q22 102 36 90Q54 74 76 66Q98 58 116 46L134 34 139 27 144 30 149 25 155 30Q170 34 186 32Q206 29 224 24L234 18 240 10 246 14 252 6 258 11 265 9 272 18Q290 28 308 34Q330 42 348 58Q368 76 386 90Q402 104 412 118Z"/>
+  <path fill="var(--slope)" d="m137 29 2-2 2 6Zm10-2 2-2 3 4-3 2Zm91-15 2-2 1 7Zm12-4 2-2 3 4-4 3Zm12 2 3-1 4 6-5 1Z"/>
+  <path fill="var(--slope)" d="M14 118Q34 94 60 88Q90 80 120 70H300Q336 66 360 82Q384 96 406 118Z"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M22 60h10m6 0h22"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M340 52h14m6 0h20M352 52a8 8 0 0 1 15 0"/>
+  <g class="soar">
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M330 22q3 0 4 3 2-3 5-3"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M346 14q4 0 6 4 2-4 6-4"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M362 26q3 0 4 3 2-3 5-3"/>
+  </g>
+
+  <!-- Memorial Dining Hall, its glass atrium at the door -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--stone)" d="M114 50l6-5h180l6 5Z"/>
+    <path fill="var(--glass)" d="M118 58v-8h184v8Z"/>
+    <path d="M124 52v4m10-4v4m10-4v4m10-4v4m10-4v4m10-4v4m10-4v4m10-4v4m10-4v4m10-4v4m10-4v4m10-4v4m10-4v4m10-4v4m10-4v4m10-4v4m10-4v4m10-4v4"/>
+    <path fill="var(--stone)" d="M116 110V58h188v52Z"/>
+    <path d="M112 58h196"/>
+    <path stroke="var(--shade)" stroke-width="4" stroke-linecap="butt" d="M119 59.5v42m20-42v42m20-42v42m20-42v42m62-42v42m20-42v42m20-42v42m20-42v42"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="butt" d="M124 64v36m10-36v36m10-36v36m10-36v36m10-36v36m10-36v36m72-36v36m10-36v36m10-36v36m10-36v36m10-36v36m10-36v36"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-linecap="butt" d="M200 63v9m10-9v9m10-9v9"/>
+    <path fill="var(--shade)" d="M116 110v-8h188v8Z"/>
+    <path fill="var(--stone)" d="M184 110V74h52v36Z"/>
+    <path fill="var(--shade)" d="M181 76v-4h58v4Z"/>
+    <path fill="var(--glass)" d="M190 81h40v17h-40Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M198 82v15m8-15v15m8-15v15m8-15v15M191 89.5h38"/>
+    <path fill="var(--glass)" d="M192 110v-8h36v8Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M201 103v7m9-7v7m9-7v7"/>
+  </g>
+
+  <!-- The lawn and the lunchtime walk -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--leaf)" d="M100 120l8-10h204l8 10Z"/>
+    <path fill="var(--stone)" d="M194 110h32l8 10h-48Z"/>
+    <g fill="var(--accent)">
+      <use href="#dining-grove" transform="translate(158 111) scale(.34 .36)"/>
+      <use href="#dining-grove" transform="translate(262 111) scale(-.34 .36)"/>
+    </g>
+    <g class="stroll"><g class="bob"><use href="#dining-student" transform="translate(146 120)"/></g></g>
+    <g class="stroll back"><g class="bob"><use href="#dining-student" transform="translate(274 120) scale(-1 1)"/></g></g>
+  </g>
+
+  <!-- Summer trees -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <g class="sway"><use href="#dining-tree" x="94" y="120"/></g>
+    <g class="sway"><use href="#dining-tree" transform="translate(330 120) scale(1.1)"/></g>
+    <g class="sway"><use href="#dining-tree" transform="translate(354 120) scale(.75)"/></g>
+    <g fill="var(--leaf)">
+      <circle cx="56" cy="95" r="15"/>
+      <circle cx="110" cy="104" r="10"/>
+      <circle cx="310" cy="97" r="14"/>
+    </g>
+    <path d="M56 120V91m-5 6 5 5 6-7m48 25v-16m-4 3 4 4m200 9V93m-6 5 6 6 7-9"/>
+    <g fill="var(--leaf)">
+      <g class="rustle"><use href="#dining-grove" x="18" y="120"/></g>
+      <g class="rustle"><use href="#dining-grove" transform="translate(402 120) scale(-.85 .8)"/></g>
+      <use href="#dining-grove" transform="translate(78 120) scale(.65 .56)"/>
+      <g class="rustle"><use href="#dining-grove" transform="translate(282 120) scale(.7 .55)"/></g>
+    </g>
+    <path d="M5 120h9m6 0h381m6 0h8m-354 7h36m213 0h49m-182 2h67m7 0h7"/>
+  </g>
+</svg>
+<svg class="campus" data-scene="dorm" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="dorm-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="dorm-grove">
+      <path fill="var(--leaf)" d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+    <g id="dorm-student">
+      <path d="M0-12.5-1-6m0 0-3.5 6m3.5-6 3 6M0-11l3.5 3.5"/>
+      <path fill="var(--accent)" d="M-6-12.5h4v6h-4Z"/>
+      <circle cx=".5" cy="-16" r="2.6" fill="var(--stone)"/>
+    </g>
+  </defs>
+
+  <!-- Hills at sunset, a shooting star in the darker east -->
+  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M336 2 290 40"/>
+  <circle class="lit glow" cx="70" cy="82" r="18" fill="var(--accent)"/>
+  <path fill="var(--ridge)" d="M8 118Q24 100 40 92Q58 84 78 86Q100 88 118 74Q140 56 170 52Q200 48 224 36Q250 22 282 24Q316 26 338 44Q356 58 372 64Q394 74 404 96L412 118Z"/>
+  <path fill="var(--slope)" d="M14 118Q34 98 60 96Q86 94 106 86H314Q340 80 362 90Q386 100 406 118Z"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M42 76h22m6 0h10"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M344 46h12m6 0h16"/>
+  <g class="soar">
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M96 34q3 0 4 3 2-3 5-3"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M110 24q4 0 6 4 2-4 6-4"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M124 38q3 0 4 3 2-3 5-3"/>
+  </g>
+  <path class="lit twinkle" stroke="currentColor" stroke-width="1.6" d="M372 12v8m-4-4h8"/>
+  <circle class="lit twinkle" cx="346" cy="26" r="1.4" fill="currentColor"/>
+
+  <!-- The Dormitory: three blocks stepping up the slope -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--stone)" d="M116 99V72h38v27Z"/>
+    <path fill="var(--glass)" d="M116 99V72h5v27Z"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="7 1" stroke-linecap="butt" d="M128 76v22m8-22v22m8-22v22"/>
+    <path fill="var(--glass)" d="M116 72V60h38v12Z"/>
+    <path stroke="var(--stone)" stroke-width="1.6" d="M128 63v6m8-6v6m8-6v6"/>
+    <path fill="var(--stone)" d="M112 75v-4h42v4Z"/>
+
+    <path fill="var(--stone)" d="M150 99V56h58v43Z"/>
+    <path fill="var(--glass)" d="M150 99V56h7v43Z"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="7 1" stroke-linecap="butt" d="M165 60v38m10-38v38m10-38v38m10-38v38"/>
+    <path fill="var(--glass)" d="M150 56V42h58v14Z"/>
+    <path stroke="var(--stone)" stroke-width="1.6" d="M165 45v8m10-8v8m10-8v8m10-8v8"/>
+    <path fill="var(--stone)" d="M146 59v-4h62v4Z"/>
+
+    <path fill="var(--shade)" d="M226 24v-4h12v4Zm46 0v-3h14v3Z"/>
+    <path fill="var(--stone)" d="M204 99V40h100v59Z"/>
+    <path fill="var(--glass)" d="M204 99V40h7v59Zm90 0V40h10v59Z"/>
+    <path stroke="var(--glass)" stroke-width="5" stroke-dasharray="7 1" stroke-linecap="butt" d="M225 44v54m11-54v54m11-54v54m11-54v54m11-54v54m11-54v54"/>
+    <path fill="var(--glass)" d="M204 40V24h100v16Z"/>
+    <path stroke="var(--stone)" stroke-width="1.6" d="M225 28v9m11-9v9m11-9v9m11-9v9m11-9v9m11-9v9"/>
+    <path fill="var(--stone)" d="M200 43v-4h108v4Z"/>
+
+    <path class="lit" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" d="M225 52v7M247 76v7M269 92v6M280 44v7M236 84v7"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" d="M258 60v7"/>
+    <path class="lit" stroke="var(--accent)" stroke-width="4" stroke-linecap="butt" d="M195 84v7"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="4" stroke-linecap="butt" d="M175 68v7"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="4" stroke-linecap="butt" d="M136 84v7"/>
+
+    <path fill="var(--glass)" d="M116 110v-8h188v8Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M130 103v6m14-6v6m14-6v6m34-6v6m14-6v6m14-6v6m14-6v6m14-6v6m14-6v6m14-6v6m14-6v6"/>
+    <path class="lit" fill="var(--accent)" stroke-width="1.4" d="M170 110v-7h14v7Z"/>
+    <path fill="var(--stone)" d="M112 102v-3h196v3Z"/>
+    <path fill="var(--shade)" d="M106 120v-10h208v10Z"/>
+  </g>
+
+  <!-- Coming home at dusk -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <use href="#dorm-grove" transform="translate(204 120) scale(.34 .42)"/>
+    <use href="#dorm-grove" transform="translate(270 120) scale(.42 .5)"/>
+    <g class="stroll"><g class="bob"><use href="#dorm-student" transform="translate(148 120) scale(.9)"/></g></g>
+    <g class="stroll back"><g class="bob"><use href="#dorm-student" transform="translate(240 120) scale(-.9 .9)"/></g></g>
+    <path d="M318 120v-18"/>
+    <circle class="lit glow" cx="318" cy="99" r="3" fill="var(--accent)"/>
+    <g class="sway"><use href="#dorm-tree" x="98" y="120"/></g>
+    <g class="sway"><use href="#dorm-tree" transform="translate(338 120) scale(1.1)"/></g>
+    <g class="sway"><use href="#dorm-tree" transform="translate(398 120) scale(.8)"/></g>
+    <g fill="var(--leaf)">
+      <circle cx="56" cy="96" r="15"/>
+      <circle cx="362" cy="99" r="13"/>
+    </g>
+    <path d="M56 120V92m-5 6 5 5 6-7m300 24V95m-6 5 6 6 7-9"/>
+    <g class="rustle"><use href="#dorm-grove" x="16" y="120"/></g>
+    <use href="#dorm-grove" transform="translate(82 120) scale(.6 .55)"/>
+    <g class="rustle"><use href="#dorm-grove" transform="translate(408 120) scale(-.85 .8)"/></g>
+    <path d="M5 120h9m6 0h381m6 0h8M58 127h36m6 0h8m70 2h64m7 0h7m70-2h46"/>
+  </g>
+</svg>
+<svg class="campus" data-scene="gym" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="gym-grove">
+      <path fill="var(--leaf)" d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path fill="var(--stone)" d="M11-11q2-12 15-10 8-13 19-2 16-3 17 12L62-9.8Q59.6-10.5 57.3-16.5 51.1-16.5 45-21.8 39.9-19.8 34.8-23 30.4-18.8 26-19.8 20.9-14.5 15.8-14.5 13.4-9.5 11-9.8Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+    <g id="gym-fir">
+      <path d="M0 0v-7"/>
+      <path fill="var(--leaf)" d="M0-40-7-29h4l-7 11h5l-7 11h24l-7-11h5l-7-11h4Z"/>
+      <path fill="var(--stone)" d="M0-40-3.5-34.5q1.75 1.6 3.5 0 1.75 1.6 3.5 0ZM-3-29l-3.2 5q2.1 1.6 4.1 0 2.1 1.6 4.2 0 2 1.6 4.1 0L3-29Zm-2 11-2.8 4.4q2 1.6 3.9 0 2 1.6 3.9 0 1.9 1.6 3.9 0 1.9 1.6 3.9 0L5-18Z"/>
+    </g>
+    <path id="gym-bare" d="M0 0v-24l-8-12-3-10m3 10-7-4M0-24l7-10 2-12m-2 12 7-4M-4-30l-1-10m8.5 11-1.5-13M0-15l-6-5m6 1 5-4"/>
+    <path id="gym-flake" d="M0-3.5v7m-3-5.25 6 3.5m-6 0 6-3.5"/>
+  </defs>
+
+  <!-- Geumjeongsan under snow, a low winter sun -->
+  <circle class="lit glow" cx="66" cy="66" r="16" fill="var(--accent)"/>
+  <path fill="var(--ridge)" d="M8 118Q30 96 52 82Q76 66 100 62Q120 58 136 46Q150 34 160 30Q172 26 184 34Q198 44 214 42Q236 38 256 28Q280 14 296 14Q312 14 330 30Q350 48 370 60Q396 80 412 118Z"/>
+  <path fill="var(--stone)" d="M278 17.5Q288 14 296 14Q304 14 312.5 18l-3.5 4.5-3-2.5-4 4-4-3.5-4 3.5-4-4-4 3Z"/>
+  <path fill="var(--slope)" d="M14 118Q36 94 64 88Q92 82 112 72H312Q336 66 356 80Q378 96 404 118Z"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M16 46h12m6 0h14"/>
+  <g class="soar">
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M344 36q3 0 4 3 2-3 5-3"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M358 26q4 0 6 4 2-4 6-4"/>
+  </g>
+  <g stroke="currentColor" stroke-width="1.4" fill="currentColor">
+    <g class="fall"><use href="#gym-flake" x="30" y="24"/></g>
+    <g class="fall"><circle cx="104" cy="30" r="1.3"/></g>
+    <g class="fall"><use href="#gym-flake" x="140" y="14"/></g>
+    <g class="fall"><circle cx="204" cy="18" r="1.3"/></g>
+    <g class="fall"><use href="#gym-flake" x="250" y="16"/></g>
+    <g class="fall"><use href="#gym-flake" x="392" y="30"/></g>
+  </g>
+
+  <!-- Gymnasium and Student Hall: the bowed glass front under the university's name -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--glass)" d="M142 60v-4q68-24 136 0v4Z"/>
+    <path fill="var(--stone)" d="M142 56q68-34 136 0-68-24-136 0Z"/>
+    <path fill="var(--glass)" d="M130 58h160v56H130Z"/>
+    <path class="lit" fill="var(--accent)" stroke="none" d="M222 58h12v15.5h-12Zm36 16.8 12 1V88l-12-.9Zm-120 14.3 12-1.1v11.3l-12 .9Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M138 58v56m12-56v56m12-56v56m12-56v56m12-56v56m12-56v56m12-56v56m12-56v56m12-56v56m12-56v56m12-56v56m12-56v56m12-56v56M130 78q80-10 160 0m-160 12q80-9 160 0m-160 11q80-8 160 0"/>
+    <path fill="var(--stone)" d="M128 58q82-12 164 0v8q-82-12-164 0Z"/>
+    <path stroke-width="1.2" d="M156.4 56.8v3.5M159.6 56.5v3.5M162.8 56.2v3.5M166 56v3.5M169.2 55.7v3.5M175.2 55.3v3.5M178.4 55.1v3.5M181.6 55v3.5M184.8 54.8v3.5M188 54.7v3.5M191.2 54.6v3.5M194.4 54.5v3.5M197.6 54.4v3.5M200.8 54.3v3.5M204 54.3v3.5M210 54.3v3.5M213.2 54.3v3.5M219.2 54.3v3.5M222.4 54.4v3.5M225.6 54.5v3.5M228.8 54.6v3.5M232 54.7v3.5M235.2 54.8v3.5M238.4 55v3.5M244.4 55.3v3.5M247.6 55.5v3.5M250.8 55.7v3.5M254 56v3.5M257.2 56.2v3.5M260.4 56.5v3.5M263.6 56.8v3.5"/>
+    <path fill="var(--stone)" d="M106 120V62h26v58Zm182 0V60h28v60Z"/>
+    <path fill="var(--shade)" d="M106 120V62h6v58Zm204 0V60h6v60Z"/>
+    <path fill="var(--glass)" d="M104 62v-4h30v4Zm182-2v-4h32v4Z"/>
+    <path fill="var(--stone)" d="M104 58q0-3 3-3h24q3 0 3 3Zm182-2q0-3 3-3h26q3 0 3 3Z"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="butt" d="M118 68v40m8-40v40"/>
+    <path stroke="var(--glass)" stroke-width="3" stroke-dasharray="8 3" stroke-linecap="butt" d="M296 68v40m8-40v40"/>
+    <path fill="var(--shade)" d="M130 120v-7q80-6 160 0v7Z"/>
+    <path fill="var(--stone)" d="M196 92q0-3 3-3h48q3 0 3 3Z"/>
+    <path fill="var(--stone)" d="M198 120V92h50v28Z"/>
+    <path fill="var(--glass)" d="M203 120V99h40v21Z"/>
+    <path class="lit" fill="var(--accent)" stroke-width="1.4" d="M213 120V99h20v21Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M223 99v21"/>
+  </g>
+
+  <!-- The street lamp and the BUFS banner by the door -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path d="M160 120V68m24 52V88"/>
+    <g class="flutter">
+      <path fill="var(--accent)" d="M161 70h10v28h-10Z"/>
+      <path fill="var(--glass)" stroke-width="1.2" d="M163 73h6v6h-6Z"/>
+      <path stroke-width="1.2" d="M166 83v2.5m0 3v2.5m0 3v2.5"/>
+    </g>
+    <circle class="lit glow" cx="184" cy="85" r="3" fill="var(--accent)"/>
+  </g>
+
+  <!-- Firs, bare trees and hedges under snow -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <g stroke="currentColor">
+      <g class="sway"><use href="#gym-bare" x="90" y="120"/></g>
+      <g class="sway"><use href="#gym-bare" transform="translate(378 120) scale(-1 1)"/></g>
+    </g>
+    <g class="sway"><use href="#gym-fir" transform="translate(38 120) scale(1.1)"/></g>
+    <g class="sway"><use href="#gym-fir" transform="translate(330 120) scale(1.1)"/></g>
+    <g class="rustle"><use href="#gym-grove" x="14" y="120"/></g>
+    <g class="rustle"><use href="#gym-grove" transform="translate(406 120) scale(-.85 .8)"/></g>
+    <use href="#gym-grove" transform="translate(96 120) scale(.6 .55)"/>
+    <g class="rustle"><use href="#gym-grove" transform="translate(296 120) scale(.6 .55)"/></g>
+    <path d="M5 120h9m6 0h381m6 0h8m-354 7h36m213 0h49m-182 2h67m7 0h7"/>
+  </g>
+</svg>
+<svg class="campus" data-scene="headquarters" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="headquarters-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="headquarters-grove">
+      <path fill="var(--leaf)" d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+  </defs>
+
+  <!-- A clear morning over the wooded ridge -->
+  <circle class="glow lit" cx="84" cy="38" r="18" fill="var(--accent)"/>
+  <path fill="var(--ridge)" d="M8 118Q22 100 36 88Q54 72 70 64q10-5 18-12a10 10 0 0 1 14-6a10 10 0 0 1 14-6a10 10 0 0 1 14-6a10 10 0 0 1 14-6a10 10 0 0 1 14-6a10 10 0 0 1 14 3a10 10 0 0 1 14 3a10 10 0 0 1 14 3a10 10 0 0 1 14 3a10 10 0 0 1 14 3a10 10 0 0 1 14 3Q262 44 282 38q24-8 48-6a10 10 0 0 1 14 4a10 10 0 0 1 14 4a10 10 0 0 1 14 4Q390 64 400 88Q408 106 412 118Z"/>
+  <path fill="var(--slope)" d="M14 118Q30 96 54 88Q76 80 98 72H326Q350 74 368 90Q390 106 406 118Z"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M24 28h10m6 0h16"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M178 16h22m6 0h8"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M344 58h10m7 0h30M360 58a8 8 0 0 1 15 0"/>
+  <g class="soar">
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M296 24q4 0 6 4 2-4 6-4"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M312 15q3 0 4 3 2-3 5-3"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M315 32q3 0 4 3 2-3 5-3"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M328 8q3 0 4 3 2-3 5-3"/>
+  </g>
+
+  <!-- University Headquarters: six storeys of cream and white stone, the portico at its centre -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--stone)" d="M110 114V56h200v58Z"/>
+    <path stroke="var(--shade)" stroke-width="4" stroke-linecap="butt" d="M112 56v58m20-58v58m20-58v58m20-58v58m76-58v58m20-58v58m20-58v58m20-58v58"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="7 3.5" stroke-linecap="butt" d="M118.5 59v38.5m7-38.5v38.5m13-38.5v38.5m7-38.5v38.5m13-38.5v38.5m7-38.5v38.5m89-38.5v38.5m7-38.5v38.5m13-38.5v38.5m7-38.5v38.5m13-38.5v38.5m7-38.5v38.5"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-linecap="butt" d="M118.5 104v7m7-7v7m13-7v7m7-7v7m13-7v7m7-7v7m89-7v7m7-7v7m13-7v7m7-7v7m13-7v7m7-7v7"/>
+    <path stroke-width="1.2" d="M110 101h64m72 0h64"/>
+    <path d="M110 114V56h200v58Z"/>
+    <path fill="var(--stone)" d="M174 114V56h72v58Z"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="7 3.5 6 3.5" stroke-linecap="butt" d="M185 59v16.5m10-16.5v16.5m10-16.5v16.5m10-16.5v16.5m10-16.5v16.5m10-16.5v16.5"/>
+    <path fill="var(--glass)" d="M180 114V85h60v29Z"/>
+    <path fill="var(--stone)" d="M183 114V85h6v29Zm16 0V85h6v29Zm16 0V85h6v29Zm16 0V85h6v29Z"/>
+    <path fill="var(--stone)" d="M176 85v-7h68v7Z"/>
+    <path stroke-width="1.2" d="M176 81h68"/>
+    <path fill="var(--stone)" d="M106 56v-4h208v4Z"/>
+    <path fill="var(--stone)" d="M114 52V41h192v11Z"/>
+    <path stroke="var(--glass)" stroke-width="6" stroke-dasharray="6 4" stroke-linecap="butt" d="M117 46.5h186"/>
+    <path fill="var(--glass)" d="m110 41 3-3h194l3 3Z"/>
+    <path fill="var(--shade)" d="M106 120v-6h208v6Z"/>
+    <path fill="var(--stone)" d="m166 120 6-6h76l6 6Z"/>
+    <path stroke-width="1.2" d="M169 117h82"/>
+  </g>
+
+  <!-- Trees and bushes along the front -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <g class="sway"><use href="#headquarters-tree" x="86" y="120"/></g>
+    <g class="sway"><use href="#headquarters-tree" transform="translate(342 120) scale(1.1)"/></g>
+    <g class="sway"><use href="#headquarters-tree" transform="translate(366 120) scale(.75)"/></g>
+    <g fill="var(--accent)">
+      <circle cx="56" cy="95" r="15"/>
+      <circle cx="318" cy="97" r="14"/>
+    </g>
+    <circle cx="104" cy="104" r="10" fill="var(--leaf)"/>
+    <path d="M56 120V91m-5 6 5 5 6-7m48 21v-16m-4 3 4 4m214 13V93m-6 5 6 6 7-9"/>
+    <g class="rustle"><use href="#headquarters-grove" x="20" y="120"/></g>
+    <g class="rustle"><use href="#headquarters-grove" transform="translate(400 120) scale(-.85 .8)"/></g>
+    <use href="#headquarters-grove" transform="translate(84 120) scale(.65 .56)"/>
+    <g class="rustle"><use href="#headquarters-grove" transform="translate(286 120) scale(.7 .55)"/></g>
+    <path d="M5 120h9m6 0h381m6 0h8m-354 7h36m213 0h49m-182 2h67m7 0h7"/>
+  </g>
+</svg>
+<svg class="campus" data-scene="aerial" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="aerial-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="aerial-grove">
+      <path fill="var(--leaf)" d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+    <g id="aerial-student">
+      <path d="M0-12.5-1-6m0 0-3.5 6m3.5-6 3 6M0-11l3.5 3.5"/>
+      <path fill="var(--accent)" d="M-6-12.5h4v6h-4Z"/>
+      <circle cx=".5" cy="-16" r="2.6" fill="var(--stone)"/>
+    </g>
+    <g id="aerial-flag">
+      <path d="M0 0v-16"/>
+      <path d="M0-15.5h7l-1.5 2.75 1.5 2.75H0Z"/>
+    </g>
+  </defs>
+
+  <!-- Geumjeongsan wraps the campus; a clear morning above it -->
+  <circle class="lit glow" cx="52" cy="22" r="13" fill="var(--accent)"/>
+  <path fill="var(--ridge)" d="M8 118Q10 72 24 48Q36 30 56 32Q74 34 92 26Q112 16 134 20Q152 24 170 16Q186 8 202 14Q222 22 246 18Q270 14 292 20Q314 26 336 22Q358 18 376 28Q394 40 402 66Q410 92 412 118Z"/>
+  <path fill="var(--slope)" d="m186 12 4-6 3 7Zm10-1 4-5 3 6Z"/>
+  <path fill="var(--slope)" d="M14 118Q9.1 112 16 108.5Q11.1 102.5 18 99Q13.1 93 20 89.5Q15.1 83.5 22 80Q20.4 72.5 28 72.7Q26.4 65.2 34 65.3Q32.4 57.9 40 58Q43.5 50.9 50 55.3Q53.5 48.2 60 52.7Q63.5 45.5 70 50Q73.8 43.1 80 48Q83.8 41.1 90 46Q93.8 39.1 100 44Q103.8 37.1 110 42Q114.4 35.5 120 41Q124.4 34.5 130 40Q134.4 33.5 140 39Q144.4 32.5 150 38Q154.9 31.9 160 37.8Q164.9 31.6 170 37.5Q174.9 31.4 180 37.3Q184.9 31.1 190 37Q194.6 30.6 200 36.3Q204.6 29.9 210 35.5Q214.6 29.1 220 34.8Q224.6 28.4 230 34Q234.6 27.6 240 33.3Q244.6 26.9 250 32.5Q254.6 26.1 260 31.8Q264.6 25.4 270 31Q275.3 25.3 280 31.5Q285.3 25.8 290 32Q295.3 26.3 300 32.5Q305.3 26.8 310 33Q314.7 26.8 320 32.5Q324.7 26.3 330 32Q334.7 25.8 340 31.5Q344.7 25.3 350 31Q355.8 25.2 361.3 31.3Q367.2 25.5 372.7 31.7Q378.5 25.8 384 32Q391.5 33 388.7 40Q396.2 41 393.3 48Q400.8 49 398 56Q404.9 60.6 400 67.3Q406.9 72 402 78.7Q408.9 83.3 404 90Q410.3 94.2 404.7 99.3Q411 103.6 405.3 108.7Q411.7 112.9 406 118Z"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M80 14h12m6 0h16"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M340 13h18m6 0h10M350 13a7 7 0 0 1 13 0"/>
+  <g class="soar">
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M244 13q3 0 4 3 2-3 5-3"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M258 8q4 0 6 4 2-4 6-4"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M272 15q3 0 4 3 2-3 5-3"/>
+  </g>
+
+  <!-- The road, the car park and the shuttle -->
+  <path stroke="var(--outline)" stroke-width="7.4" d="M273.6 117L286.8 106C290.4 103 295.6 102 301.6 102L351.6 102C361.6 102 366 100 366.8 96C375.6 82 367.2 64 375.2 49"/>
+  <path stroke="var(--stone)" stroke-width="4" d="M273.6 117L286.8 106C290.4 103 295.6 102 301.6 102L351.6 102C361.6 102 366 100 366.8 96C375.6 82 367.2 64 375.2 49"/>
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--shade)" d="M323.6 82 349.6 82 361.6 72 335.6 72Z"/>
+    <path stroke-width="1.2" d="M330.8 81 336.8 76M336.8 81 342.8 76M342.8 81 348.8 76"/>
+    <g class="stroll">
+      <g class="bob">
+        <path fill="var(--accent)" d="M319.6 102.5v-6q0-2 2-2h11q3 0 3 3v5Z"/>
+        <path fill="var(--glass)" stroke-width="1.2" d="M323.6 96.5h8v2.5h-8Z"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- The running track up the slope -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--clay)" d="M317.6 52L353.6 52C365.8 52 381.5 47.1 388.8 41C396.1 34.9 392.2 30 380 30L344 30C331.8 30 316.1 34.9 308.8 41C301.5 47.1 305.4 52 317.6 52Z"/>
+    <path fill="var(--leaf)" d="M321.2 49L357.2 49C366 49 377.5 45.4 382.8 41C388.1 36.6 385.2 33 376.4 33L340.4 33C331.6 33 320.1 36.6 314.8 41C309.5 45.4 312.4 49 321.2 49Z"/>
+    <path stroke="var(--stone)" stroke-width="1.2" d="M339.2 49 358.4 33M353.8 41C355.5 39.6 354.6 38.5 351.8 38.5C349 38.5 345.5 39.6 343.8 41C342.1 42.4 343 43.5 345.8 43.5C348.6 43.5 352.1 42.4 353.8 41"/>
+  </g>
+
+  <!-- The main building: a dome over a columned front, two long wings forming a U up the slope, the terraced lawn and its stair -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--leaf)" d="M142.4 118 208.4 118 228.8 101 222.8 101 238.4 88 184.4 88 168.8 101 162.8 101Z"/>
+    <path stroke-width="1.2" d="M149 112.5 215 112.5M155.6 107 221.6 107M176.6 94.5 230.6 94.5"/>
+    <path fill="var(--stone)" d="M168.4 118 182.4 118 218.4 88 204.4 88Z"/>
+    <path stroke-width="1.2" d="M170.8 116 184.8 116M172.9 114.3 186.9 114.3M177.4 110.5 191.4 110.5M179.5 108.8 193.5 108.8M184 105 198 105M186.1 103.3 200.1 103.3M191.2 99 205.2 99M193.3 97.3 207.3 97.3M199 92.5 213 92.5M201.1 90.8 215.1 90.8"/>
+    <path fill="var(--stone)" d="M154 100 154 85 170 85 170 100Z"/>
+    <path fill="var(--shade)" d="M170 100 170 85 215.6 47 215.6 62Z"/>
+    <path fill="var(--glass)" d="M154 85 170 85 215.6 47 199.6 47Z"/>
+    <path stroke-width="1.2" d="M154 85 166.8 78M170 85 166.8 78M166.8 78 202.8 48M199.6 47 202.8 48M215.6 47 202.8 48"/>
+    <path stroke="var(--glass)" stroke-width="2.2" stroke-dasharray="2.6 2" stroke-linecap="butt" d="M156.5 96 168 96M156.5 91.5 168 91.5"/>
+    <path fill="var(--stone)" d="M186.4 88 186.4 66 236.4 66 236.4 88Z"/>
+    <path fill="var(--shade)" d="M236.4 88 236.4 66 253.2 52 253.2 74Z"/>
+    <path fill="var(--glass)" d="M186.4 66 236.4 66 253.2 52 203.2 52Z"/>
+    <path fill="var(--glass)" d="M192.4 86 192.4 72 230.4 72 230.4 86Z"/>
+    <path stroke="var(--stone)" stroke-width="2.6" stroke-linecap="butt" d="M195.4 86 195.4 72M201.8 86 201.8 72M208.2 86 208.2 72M214.6 86 214.6 72M221 86 221 72M227.4 86 227.4 72"/>
+    <path stroke-width="1.2" d="M186.4 70 236.4 70"/>
+    <path class="lit" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" d="M198.6 84 198.6 79M224.2 79 224.2 74"/>
+    <path fill="var(--glass)" d="M206.8 60V52h26v8q-13 3.5-26 0Z"/>
+    <path stroke="var(--stone)" stroke-width="1.4" d="M210.8 54v5M215.3 54v5M219.8 54v5M224.3 54v5M228.8 54v5"/>
+    <path fill="var(--stone)" d="M205.8 52a14 13 0 0 1 28 0Z"/>
+    <path stroke-width="1.2" d="M213.8 51q1-7 6-11m6 11q-1-7-6-11"/>
+    <path fill="var(--stone)" d="M217.3 39.5v-4h5v4Z"/>
+    <path fill="var(--stone)" d="M224 100 224 85 240 85 240 100Z"/>
+    <path fill="var(--shade)" d="M240 100 240 85 285.6 47 285.6 62Z"/>
+    <path fill="var(--glass)" d="M224 85 240 85 285.6 47 269.6 47Z"/>
+    <path stroke-width="1.2" d="M224 85 236.8 78M240 85 236.8 78M236.8 78 272.8 48M269.6 47 272.8 48M285.6 47 272.8 48"/>
+    <path stroke="var(--glass)" stroke-width="2.2" stroke-dasharray="2.6 2" stroke-linecap="butt" d="M226.5 96 238 96M226.5 91.5 238 91.5"/>
+  </g>
+
+  <!-- The courtyard block -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--stone)" d="M71.2 89 71.2 67 135.2 67 135.2 89Z"/>
+    <path fill="var(--shade)" d="M135.2 89 135.2 67 160.4 46 160.4 68Z"/>
+    <path fill="var(--glass)" d="M71.2 67 135.2 67 160.4 46 96.4 46Z"/>
+    <path stroke="var(--glass)" stroke-width="2.2" stroke-dasharray="2.6 2" stroke-linecap="butt" d="M73.7 85 133.2 85M73.7 80 133.2 80M73.7 75 133.2 75"/>
+    <path fill="var(--shade)" d="M92 60.5 130 60.5 139.6 52.5 101.6 52.5Z"/>
+    <path stroke-width="1.2" d="M71.2 67 92 60.5M135.2 67 130 60.5M160.4 46 139.6 52.5M96.4 46 101.6 52.5"/>
+  </g>
+
+  <!-- Two residence towers stepping up the slope -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--stone)" d="M61.6 97 61.6 41 79.6 41 79.6 97Z"/>
+    <path fill="var(--shade)" d="M79.6 97 79.6 41 89.2 33 89.2 89Z"/>
+    <path fill="var(--glass)" d="M61.6 41 79.6 41 89.2 33 71.2 33Z"/>
+    <path stroke-width="1.2" d="M61.6 41 74.4 32M71.2 33 74.4 32M74.4 32 76.4 32M79.6 41 76.4 32M89.2 33 76.4 32"/>
+    <path stroke="var(--glass)" stroke-width="2.4" stroke-dasharray="3 2" stroke-linecap="butt" d="M66.1 93 66.1 44M70.6 93 70.6 44M75.1 93 75.1 44"/>
+    <path fill="var(--stone)" d="M30.8 106 30.8 56 48.8 56 48.8 106Z"/>
+    <path fill="var(--shade)" d="M48.8 106 48.8 56 58.4 48 58.4 98Z"/>
+    <path fill="var(--glass)" d="M30.8 56 48.8 56 58.4 48 40.4 48Z"/>
+    <path stroke-width="1.2" d="M30.8 56 43.6 47M40.4 48 43.6 47M43.6 47 45.6 47M48.8 56 45.6 47M58.4 48 45.6 47"/>
+    <path stroke="var(--glass)" stroke-width="2.4" stroke-dasharray="3 2" stroke-linecap="butt" d="M35.3 102 35.3 59M39.8 102 39.8 59M44.3 102 44.3 59"/>
+    <path class="lit" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="butt" d="M39.8 77 39.8 74M66.1 58 66.1 55"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="butt" d="M44.3 92 44.3 89"/>
+    <path class="lit blink" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="butt" d="M75.1 73 75.1 70"/>
+  </g>
+
+  <!-- The long hall and its plaza -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--stone)" d="M59.2 114 59.2 101 125.2 101 125.2 114Z"/>
+    <path fill="var(--shade)" d="M125.2 114 125.2 101 140.8 88 140.8 101Z"/>
+    <path fill="var(--glass)" d="M59.2 101 125.2 101 140.8 88 74.8 88Z"/>
+    <path stroke-width="1.2" d="M59.2 101 80 91.5M74.8 88 80 91.5M80 91.5 120 91.5M125.2 101 120 91.5M140.8 88 120 91.5"/>
+    <path stroke="var(--glass)" stroke-width="2.2" stroke-dasharray="2.6 2" stroke-linecap="butt" d="M61.7 110 123.2 110M61.7 105.5 123.2 105.5"/>
+    <path fill="var(--stone)" d="M72.8 98a3.5 3.5 0 0 1 7 0M82.8 98a3.5 3.5 0 0 1 7 0M92.8 98a3.5 3.5 0 0 1 7 0"/>
+    <path fill="var(--shade)" stroke-width="1.7" d="M121.2 119 139.2 119 158.4 103 140.4 103Z"/>
+  </g>
+
+  <!-- The round plaza, its flags and the golden landmark -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <path fill="var(--shade)" d="M252 115C254.7 112.8 253.2 111 248.8 111C244.4 111 238.7 112.8 236 115C233.3 117.2 234.8 119 239.2 119C243.6 119 249.3 117.2 252 115Z"/>
+    <path fill="var(--leaf)" d="M248 115C249.3 113.9 248.6 113 246.4 113C244.2 113 241.3 113.9 240 115C238.7 116.1 239.4 117 241.6 117C243.8 117 246.7 116.1 248 115Z"/>
+    <g class="flutter"><use href="#aerial-flag" x="241" y="111" fill="var(--accent)"/></g>
+    <g class="flutter"><use href="#aerial-flag" x="247" y="111" fill="var(--stone)"/></g>
+    <g class="flutter"><use href="#aerial-flag" x="253" y="111" fill="var(--glass)"/></g>
+    <path fill="var(--accent)" d="M222 107v10.5a4 1.5 0 0 0 8 0V103Z"/>
+    <path fill="var(--accent)" d="M222 107a4.6 2 -27 0 1 8-4 4.6 2 -27 0 1-8 4Z"/>
+    <path stroke-width="1.2" d="M226.5 117v-8"/>
+  </g>
+
+  <!-- A student crossing the lawn -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <g class="stroll"><g class="bob"><use href="#aerial-student" transform="translate(186 115) scale(.6)"/></g></g>
+  </g>
+
+  <!-- The forest along the front -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <g class="sway"><use href="#aerial-tree" transform="translate(30 120) scale(.9)"/></g>
+    <g class="sway"><use href="#aerial-tree" transform="translate(392 120)"/></g>
+    <g class="rustle"><use href="#aerial-grove" transform="translate(10 120) scale(.8 .75)"/></g>
+    <g class="rustle"><use href="#aerial-grove" transform="translate(410 120) scale(-.8 .75)"/></g>
+    <use href="#aerial-grove" transform="translate(258 120) scale(.5 .45)"/>
+    <use href="#aerial-grove" transform="translate(284 90) scale(.42 .4)"/>
+    <use href="#aerial-grove" transform="translate(96 120) scale(.42 .4)"/>
+    <path d="M5 120h9m6 0h381m6 0h8M52 127h40m6 0h8m82 2h64m7 0h7m66-2h46"/>
+  </g>
+</svg><h2 class="hero-title"></h2><p class="intro"></p></section>
+<section id="thread" hidden><div id="turns"></div></section>
+<section class="closing-soon" id="closing-soon" aria-labelledby="closing-title" data-home data-empty>
+<div class="closing-head"><h2 id="closing-title"></h2><button type="button" class="closing-more" id="closing-more" aria-controls="closing-list" aria-expanded="false" hidden></button><button type="button" class="closing-dismiss" id="closing-dismiss"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<ul class="closing-list" id="closing-list"></ul>
+<p class="closing-note" id="closing-note" hidden></p>
+</section>
+<div id="dock" class="dock">
+<div id="message-status" role="status" hidden><span></span> <button class="mini" id="retry" type="button" data-t="retry" hidden></button></div>
+<div id="wait" class="wait" role="status" hidden><div class="wait-card"><div class="wait-text"><p class="wait-line"><span class="wait-dots" aria-hidden="true"><span></span><span></span><span></span></span><span id="work-label"></span><span class="wait-clock" id="clock" aria-live="off"></span></p><p class="wait-detail" id="work-detail" aria-live="off" hidden></p><p class="wait-hint" data-t="watchHint"></p></div><button type="button" id="stop" data-t="stop"></button></div></div>
+<form id="ask" class="composer">
+<label id="ask-label" for="ask-text"></label>
+<div id="ask-notices" class="ask-notices" data-empty></div>
+<textarea id="ask-text" autocomplete="off" rows="2" maxlength="2000" required aria-describedby="ask-info ask-hint"></textarea>
+<div class="composer-row">
+<div class="my-entry" hidden>
+<span id="ask-info"></span>
+</div>
+<button type="submit" disabled><span class="send-label" data-t="send"></span><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></div>
+</form>
+<div id="ask-hint" data-home><button type="button" id="hint-toggle" aria-expanded="false" aria-controls="hint-text"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span data-t="hintToggle"></span><span id="hint-unread" class="hint-unread" data-t="hintUnread" hidden></span></button><p id="hint-text" hidden><span data-t="askHint"></span></p></div>
+<nav data-t-label="officialSites"><ul class="sites"><li><a href="https://www.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteWww"><svg class="icon" aria-hidden="true"><use href="#i-site-www"/></svg></a></li><li><a href="https://m.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="sitePortal"><svg class="icon" aria-hidden="true"><use href="#i-site-portal"/></svg></a></li><li><a href="https://eclass.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteEclass"><svg class="icon" aria-hidden="true"><use href="#i-site-eclass"/></svg></a></li><li><a href="https://sugang.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteSugang"><svg class="icon" aria-hidden="true"><use href="#i-site-sugang"/></svg></a></li><li><a href="https://library.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteLibrary"><svg class="icon" aria-hidden="true"><use href="#i-site-library"/></svg></a></li><li><a href="https://dorm.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteDorm"><svg class="icon" aria-hidden="true"><use href="#i-site-dorm"/></svg></a></li><li><a href="https://enter.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteEnter"><svg class="icon" aria-hidden="true"><use href="#i-site-enter"/></svg></a></li><li><a href="https://oiaglobal.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteOia"><svg class="icon" aria-hidden="true"><use href="#i-site-oia"/></svg></a></li></ul></nav>
+</div>
+<section class="examples" data-home><h2 data-t="examplesLabel"></h2><ul>
+<li><button type="button" data-example=""><svg class="icon" aria-hidden="true"><use href=""/></svg><span></span></button></li>
+<li><button type="button" data-example=""><svg class="icon" aria-hidden="true"><use href=""/></svg><span></span></button></li>
+<li><button type="button" data-example=""><svg class="icon" aria-hidden="true"><use href=""/></svg><span></span></button></li>
+</ul></section>
+<div class="home-sites" data-home><nav data-t-label="officialSites"><ul class="sites"><li><a href="https://www.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteWww"><svg class="icon" aria-hidden="true"><use href="#i-site-www"/></svg></a></li><li><a href="https://m.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="sitePortal"><svg class="icon" aria-hidden="true"><use href="#i-site-portal"/></svg></a></li><li><a href="https://eclass.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteEclass"><svg class="icon" aria-hidden="true"><use href="#i-site-eclass"/></svg></a></li><li><a href="https://sugang.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteSugang"><svg class="icon" aria-hidden="true"><use href="#i-site-sugang"/></svg></a></li><li><a href="https://library.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteLibrary"><svg class="icon" aria-hidden="true"><use href="#i-site-library"/></svg></a></li><li><a href="https://dorm.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteDorm"><svg class="icon" aria-hidden="true"><use href="#i-site-dorm"/></svg></a></li><li><a href="https://enter.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteEnter"><svg class="icon" aria-hidden="true"><use href="#i-site-enter"/></svg></a></li><li><a href="https://oiaglobal.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteOia"><svg class="icon" aria-hidden="true"><use href="#i-site-oia"/></svg></a></li></ul></nav></div>
+<noscript>JavaScript를 켜고 페이지를 새로 고쳐 주세요. / Enable JavaScript and reload the page.</noscript>
+</main>
+<aside class="notice-panel" id="notice-panel">
+<a class="notice-heading new-chat" id="new-chat" href="/" hidden><span class="notice-symbol"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></span><span data-t="newChat"></span></a>
+<details id="recent-disclosure"><summary class="notice-heading"><span class="notice-symbol"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg></span><h2 id="recent-title" data-t="recent"></h2></summary>
+<div class="notice-body">
+<div class="recent-search-bar"><div class="recent-search" role="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="recent-search" maxlength="100" autocomplete="off" spellcheck="false" enterkeyhint="search" data-t-label="searchChats"><button type="button" class="recent-search-clear" id="recent-search-clear" hidden data-t-label="clearSearch"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+<nav id="recent-list" data-t-label="recent"></nav>
+<p class="recent-status" id="recent-status" role="status"></p>
+</div></details>
+<details id="notice-disclosure"><summary class="notice-heading"><span class="notice-symbol"><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg></span><h2 id="notice-heading" data-t="noticesTitle"></h2></summary>
+<div class="notice-body">
+<div class="notice-tabs"><div class="notice-seg" role="group" data-t-label="noticeTabs"><button type="button" class="notice-tab" data-notice-tab="top" aria-pressed="true"><span data-t="tabTop"></span></button><button type="button" class="notice-tab" data-notice-tab="saved" aria-pressed="false"><span id="saved-tab"></span></button></div><button type="button" class="notice-filter" id="notice-filter" popovertarget="notice-filter-menu" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg></button>
+<button type="button" class="notice-filter-on" id="notice-filter-on" hidden><span></span><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<p class="notice-status" role="status" id="notice-status"></p>
+<ol class="notice-list" id="notice-list"></ol>
+<p class="notice-status" role="status" id="saved-status" hidden></p>
+<ol class="notice-list" id="saved-list"></ol>
+<div class="notice-none" id="notice-none" hidden><p role="status"></p><button type="button" id="notice-none-act"></button></div>
+</div></details>
+<details id="calendar-disclosure"><summary class="notice-heading"><span class="notice-symbol"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span><h2 data-t="calendarTitle"></h2></summary>
+<div class="notice-body">
+<div class="calendar-panel" id="calendar">
+<div class="calendar-head"><h3 id="calendar-month" aria-live="polite"></h3><button type="button" id="calendar-today" hidden></button><button type="button" id="calendar-previous"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button><button type="button" id="calendar-next"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+<div class="calendar-days"><span class="calendar-pick" id="calendar-pick" aria-hidden="true"></span><table class="calendar-grid" aria-labelledby="calendar-month"><thead><tr id="calendar-weekdays"></tr></thead><tbody id="calendar-weeks"></tbody></table></div>
+<p class="notice-status" role="status" id="calendar-status"></p>
+<ul class="calendar-events" id="calendar-events"></ul>
+<p class="calendar-note"><span id="calendar-note"></span><a id="calendar-source" target="_blank" rel="noopener noreferrer"></a></p>
+</div></div></details>
+<div class="menu-foot"><button type="button" class="menu-profile" id="menu-profile" aria-haspopup="dialog"><span class="menu-face" aria-hidden="true"><svg class="icon"><use href="#i-person"/></svg><span class="profile-badge" hidden></span></span><span class="menu-name" id="menu-name"></span></button></div></aside>
+</div>
+<section id="portal-session" aria-labelledby="my-title" hidden></section>
+<script src="/static/answer-view.js"></script>
+<script src="/static/trace.js"></script>
+<script src="/static/wait-progress.js"></script>
+<script src="/static/form-window.js"></script>
+<script src="/static/portal-files.js"></script>
+<script src="/static/record-parts.js"></script>
+<script src="/static/student-records.js"></script>
+<script src="/static/private-card.js"></script>
+<script src="/static/eclass.js"></script>
+<script src="/static/my-library.js"></script>
+<script src="/static/portal.js"></script>
+<script src="/static/academic-calendar.js"></script>
+<script src="/static/closing-soon.js"></script>
+<script src="/static/profile-choices.js"></script>
+<script src="/static/picker.js"></script>
+<script src="/static/playground.js"></script>
+</body>
+</html>

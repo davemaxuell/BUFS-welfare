@@ -1,0 +1,780 @@
+"""Run whole questions through the server's driver with scripted agents. Only the model, the network and Chrome are replaced."""
+
+import asyncio
+import io
+import json
+from dataclasses import replace
+from types import SimpleNamespace
+
+import pytest
+from PIL import Image
+from pydantic_ai.messages import BinaryContent, ModelResponse, TextPart
+from pydantic_ai.models import override_allow_model_requests
+from pydantic_ai.models.function import FunctionModel
+from pydantic_ai.usage import RequestUsage
+
+import library_site
+import public_search
+import research_team
+import server
+from answer_images import AnswerImages
+from conversations import Question
+from evidence import CheckAssessment
+from goals import Goal
+from leads import LinkBook
+from research_memory import Note, ResearchBatch, ResearchMemory, SearchAttempt, SourceRead
+from research_progress import LIMIT_NOTICE, ResearchAnswer, limited_delivery
+from research_team import quoted
+from resources import RunLimits
+from sources import Library, Part, Source, SourceError, SourceLink
+
+SITE = 'https://www.example.org/'
+
+
+def page(path, text, *, links=(), extra=(), title=None):
+	url = SITE + path
+	return Source(url, title or path, (Part('page', title or path, url, 'http', text=text), *extra), links=tuple(links))
+
+
+def picture(path):
+	data = io.BytesIO()
+	Image.effect_noise((60, 40), 80).convert('RGB').save(data, 'PNG')
+	return Part('image', 'image 0', SITE + path, '60x40 px', tiles=((data.getvalue(), 'image/png'),), image=data.getvalue())
+
+
+class World:
+	"""Public pages by path, and one scripted reply per agent. Keeps what each agent was shown."""
+
+	def __init__(self, monkeypatch, pages, *, checks=('When is the deadline?',), start=None, hits=()):
+		self.pages, self.checks, self.start, self.hits = (pages, checks, start, list(hits))
+		self.opened, self.seen, self.events, self.handovers = [], [], [], []
+		self.active = self.most_active = 0
+		self.three_at_once = asyncio.Event()
+		self.scout = lambda text: {'open': [], 'searches': []}
+		self.reader = lambda text: finding()
+		self.lead = lambda text, may_ask: answer(read_ids=[1])
+		self.delays = {}
+		monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda _: FunctionModel(self.respond))
+		monkeypatch.setattr(server, 'Library', lambda: self)
+		monkeypatch.setattr(server, 'Browser', lambda *a, **k: pytest.fail('Chrome was started'))
+		monkeypatch.setattr(public_search, 'search_bufs', self.search)
+		monkeypatch.setattr(public_search, 'credentials', lambda: None)
+
+	async def search(self, query, table, page):
+		return [public_search.Hit(path, SITE + path, 'snippet') for path in self.hits]
+
+	async def open(self, url, label=''):
+		path = url.removeprefix(SITE)
+		self.opened.append(path)
+		await asyncio.sleep(0)
+		found = self.pages.get(path)
+		if isinstance(found, Exception):
+			raise found
+		if found is None:
+			raise SourceError('http', 'HTTP 404')
+		return found if isinstance(found, tuple) else (found,)
+
+	async def respond(self, messages, info):
+		name = info.model_request_parameters.output_object.name
+		content = messages[0].parts[0].content
+		pictures = 0 if isinstance(content, str) else sum(isinstance(c, BinaryContent) for c in content)
+		text = content if isinstance(content, str) else '\n'.join(c for c in content if isinstance(c, str))
+		self.seen.append(SimpleNamespace(agent=name, text=text, pictures=pictures, last=str(messages[-1].parts)))
+		self.active += 1
+		self.most_active = max(self.active, self.most_active)
+		if self.active == 3:
+			self.three_at_once.set()
+		try:
+			for path, delay in self.delays.items():
+				if name == 'Reading' and f'\n{SITE}{path}' in text:
+					await asyncio.sleep(delay)
+			await asyncio.sleep(0.01)
+		finally:
+			self.active -= 1
+		if name == 'Goal':
+			value = Goal(objective='Deadline', checks=list(self.checks), constraints=[], unknowns=[], plan=[]).model_dump()
+			value['start'] = self.start
+		elif name == 'Moves':
+			value = self.scout(text)
+		elif name == 'Reading':
+			value = self.reader(text)
+		else:
+			value = self.lead(text, name == 'Step')
+		data = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+		return ModelResponse(parts=[TextPart(data)], usage=RequestUsage(input_tokens=100, output_tokens=10))
+
+	def drive(self, question='When is the deadline?', *, steps=8, limits=None, **options):
+		asked = question if isinstance(question, Question) else Question(question, **options)
+		with override_allow_model_requests(False):
+			return asyncio.run(server.drive(asked, steps, self.events.append, scope_check=False, limits=limits))
+
+	def agents(self, name):
+		return [seen for seen in self.seen if seen.agent == name]
+
+	def reads(self):
+		return [event for event in self.events if isinstance(event, SourceRead)]
+
+
+def finding(
+	quote='until 19 June', *, check=1, part=1, settles=(1,), follow=(), fact='Applications close on 19 June.', browser=None
+):
+	return {
+		'findings': [{'check_id': check, 'part': part, 'quote': quote, 'fact': fact}],
+		'settles': list(settles),
+		'follow': list(follow),
+		'needs_browser': browser,
+	}
+
+
+NOTHING = {'findings': [], 'settles': [], 'follow': [], 'needs_browser': None}
+
+
+def answer(text='It closes on 19 June.', *, read_ids=(), check=1, verdict='supported', images=(), assumed=()):
+	entry = {'check_id': check, 'verdict': verdict, 'read_ids': list(read_ids), 'basis': 'Closes 19 June'}
+	return {'evidence': [entry], 'assumed': list(assumed), 'answer': text, 'images': list(images)}
+
+
+def more(*, open=(), searches=(), browser=None):
+	return {'missing': 'the date', 'open': list(open), 'searches': list(searches), 'browser': browser}
+
+
+def look_for(query='deadline', source='BUFS'):
+	return {'check_id': 1, 'query': query, 'source': source}
+
+
+def links_in(text, path):
+	"""The number an agent sees for a link."""
+	rows = json.loads(text.split('New results (JSON)\n')[1]) if 'New results (JSON)' in text else None
+	rows = rows if rows is not None else json.loads(text.split('Links found but not opened\n')[1].split('\n\n')[0])
+	return next(row['link'] for row in rows if row['url'] == SITE + path)
+
+
+@pytest.fixture
+def searching():
+	return {'open': [], 'searches': [look_for()]}
+
+
+def test_a_searched_notice_is_picked_read_and_answered_without_a_browser(monkeypatch, searching):
+	paths = ['old', 'club', 'menu', 'apply']
+	world = World(monkeypatch, {'apply': page('apply', 'Apply online until 19 June.')}, start=searching, hits=paths)
+	world.scout = lambda text: {'open': [links_in(text, 'apply')], 'searches': []}
+	result = world.drive()
+	assert world.opened == ['apply']
+	assert result['answer'] == 'It closes on 19 June.' and result['completion'] == 'complete' and result['success']
+	assert result['evidence'][0]['read_ids'] == [1] and result['steps'] == 1
+	assert [seen.agent for seen in world.seen] == ['Goal', 'Moves', 'Reading', 'Step']
+	assert 'Apply online until 19 June.' in world.agents('Reading')[0].text
+	search = next(event for event in world.events if isinstance(event, SearchAttempt))
+	assert (search.query, search.hit_count) == ('deadline', 4)
+	note = next(event for event in world.events if isinstance(event, ResearchBatch)).notes[0]
+	assert note.quote == 'until 19 June' and note.coverage == 'supported' and str(world.reads()[0].source_url) == SITE + 'apply'
+	assert result['tokens']['input'] == 400
+
+
+def test_few_results_need_no_choice(monkeypatch, searching):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	assert world.drive()['success'] and not world.agents('Moves')
+
+
+def test_sources_are_read_at_the_same_time_with_ids_in_order(monkeypatch, searching):
+	pages = {name: page(name, f'{name}: until 19 June', extra=[picture(name + '.png')]) for name in 'abc'}
+	world = World(monkeypatch, pages, start=searching, hits='abc')
+	world.reader = lambda text: finding(settles=())
+	world.lead = lambda text, may_ask: answer(read_ids=[1, 3, 5])
+	result = world.drive()
+	assert result['success'] and world.most_active == 3
+	assert [read.id for read in world.reads()] == [1, 2, 3, 4, 5, 6]
+	assert [read.kind for read in world.reads()] == ['page', 'image'] * 3
+
+
+def test_an_answer_cannot_rest_on_words_the_source_does_not_have(monkeypatch, searching):
+	world = World(monkeypatch, {'apply': page('apply', 'Apply online until 9 June.')}, start=searching, hits=['apply'])
+	world.lead = lambda text, may_ask: answer('INVENTED DATE', read_ids=[1])
+	result = world.drive()
+	assert result['completion'] == 'partial' and result['check_states'] == ['open'] and 'INVENTED' not in result['answer']
+	assert len(world.agents('Step')) == 2 and 'check 1 (unverified_source)' in world.agents('Step')[1].last
+	assert 'until 19 June' not in world.agents('Step')[0].text
+
+
+def test_the_lead_may_combine_partial_findings_or_cite_the_better_of_two(monkeypatch, searching):
+	pages = {'a': page('a', 'a: until 19 June'), 'b': page('b', 'b: until 19 June')}
+	world = World(monkeypatch, pages, start=searching, hits='ab')
+	world.lead = lambda text, may_ask: answer(read_ids=[2])
+	result = world.drive()
+	assert result['success'] and result['evidence'][0]['read_ids'] == [2]
+	assert 'read in parallel' in result['evidence'][0]['replacement_reason']
+	world = World(monkeypatch, pages, start=searching, hits='ab')
+	world.reader = lambda text: finding(settles=())
+	world.lead = lambda text, may_ask: answer(read_ids=[1, 2])
+	assert world.drive()['success']
+
+
+def test_attached_notices_are_read_whatever_the_intake_chose(monkeypatch):
+	notice = {'url': SITE + 'notice', 'title': 'Notice', 'board': 'Board', 'text': 'teaser'}
+	world = World(monkeypatch, {'notice': page('notice', 'until 19 June')})
+	assert world.drive(Question('When?', notices=(notice,)))['success']
+	assert world.opened == ['notice']
+
+
+def test_intake_can_send_a_reader_straight_to_a_link_from_the_conversation(monkeypatch):
+	history = [{'role': 'assistant', 'text': f'See [the notice]({SITE}earlier).'}]
+	question = Question('And the deadline?', history=history, approved_history=history)
+	number = LinkBook(question).mentioned[0]
+	world = World(monkeypatch, {'earlier': page('earlier', 'until 19 June')}, start={'open': [number], 'searches': []})
+	assert world.drive(question)['success'] and world.opened == ['earlier']
+
+
+def test_a_reader_follows_links_only_so_far_and_never_twice(monkeypatch, searching):
+	pages = {
+		str(i): page(str(i), f'page {i}', links=[SourceLink('back', SITE + '0'), SourceLink('next', f'{SITE}{i + 1}')])
+		for i in range(9)
+	}
+	world = World(monkeypatch, pages, start=searching, hits='0')
+	world.reader = lambda text: {**NOTHING, 'follow': [1, 2, 99]}
+	world.lead = lambda text, may_ask: answer('Not found.', verdict='open')
+	result = world.drive()
+	assert world.opened == ['0', '1', '2'] and result['completion'] == 'partial' and result['answer'] == 'Not found.'
+	assert links_in(world.agents('Step')[0].text, '3')
+
+
+def test_one_notice_behind_two_addresses_gets_one_reader(monkeypatch, searching):
+	pages = {'a': page('a', 'until 19 June'), 'a?page=2': page('a?page=2', 'until 19 June')}
+	world = World(monkeypatch, pages, start=searching, hits=list(pages))
+	assert world.drive()['success'] and len(world.agents('Reading')) == 1
+
+
+def test_a_settled_answer_does_not_wait_for_a_slow_source(monkeypatch, searching):
+	monkeypatch.setattr(research_team, 'SETTLED_GRACE', 0.05)
+	pages = {'fast': page('fast', 'until 19 June'), 'slow': page('slow', 'until 19 June, slowly')}
+	world = World(monkeypatch, pages, start=searching, hits=['slow', 'fast'])
+	world.delays = {'slow': 2}
+	finished = []
+	world.reader = lambda text: finished.append('slowly' in text) or finding()
+	world.lead = lambda text, may_ask: answer(read_ids=[r.id for r in world.reads() if r.title == 'fast'])
+	assert world.drive()['success'] and world.active == 0
+	assert finished == [False]
+
+
+def test_a_reader_overtaken_by_the_reply_is_still_accounted_for(monkeypatch, searching):
+	monkeypatch.setattr(research_team, 'SETTLED_GRACE', 0.05)
+	pages = {
+		'fast': page('fast', 'until 19 June'),
+		'late': page('late', 'until 19 June, later', links=[SourceLink('x', SITE + 'x')]),
+	}
+	world = World(monkeypatch, pages, start=searching, hits=['late', 'fast'])
+	world.delays = {'late': 0.3}
+	world.reader = lambda text: finding(follow=[1])
+	respond = world.respond
+
+	async def slow_lead(messages, info):
+		if info.model_request_parameters.output_object.name == 'Step':
+			await asyncio.sleep(0.6)
+		return await respond(messages, info)
+
+	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda _: FunctionModel(slow_lead))
+	world.lead = lambda text, may_ask: answer(read_ids=[r.id for r in world.reads() if r.title == 'fast'])
+	result = world.drive(limits=RunLimits())
+	assert result['success'] and result['tokens']['input'] == 400 and 'usage_incomplete' not in result
+	assert world.opened == ['late', 'fast']
+
+
+def test_the_lead_does_not_queue_behind_readers_it_stopped_waiting_for(monkeypatch, searching):
+	monkeypatch.setattr(research_team, 'SETTLED_GRACE', 0.05)
+	monkeypatch.setattr(research_team, 'AGENTS', 2)
+	pages = {'fast': page('fast', 'until 19 June'), 'b': page('b', 'slowly b'), 'c': page('c', 'slowly c')}
+	world = World(monkeypatch, pages, start=searching, hits=['fast', 'b', 'c'])
+	world.delays = {'b': 2, 'c': 2}
+	finished = []
+	world.reader = lambda text: finished.append('slowly' in text) or finding()
+	world.lead = lambda text, may_ask: answer(read_ids=[r.id for r in world.reads() if r.title == 'fast'])
+	assert world.drive()['success'] and finished == [False]
+
+
+def test_a_token_limit_keeps_enough_for_the_reply(monkeypatch, searching):
+	# Every request is 110 tokens. After the intake and one reader, 210 of 430 are left, too few for a reader and a reply.
+	world = World(monkeypatch, {name: page(name, name) for name in 'abc'}, start=searching, hits='abc')
+	world.reader = lambda text: finding('a' if f'\n{SITE}a' in text else 'b', settles=(), follow=())
+	world.lead = lambda text, may_ask: answer(read_ids=[r.id for r in world.reads() if r.title == 'a'])
+	result = world.drive(limits=RunLimits(max_tokens=430))
+	assert result['success'] and len(world.agents('Reading')) == 1 and world.agents('Reply')
+
+
+def test_no_browser_starts_once_a_limit_ended_the_search(monkeypatch, searching):
+	world = World(monkeypatch, {name: page(name, name) for name in 'abc'}, start=searching, hits='abc')
+	world.reader = lambda text: finding('a', settles=())
+	world.lead = lambda text, may_ask: 'not json'
+	result = world.drive(limits=RunLimits(max_tokens=430))
+	assert result['limit_reason'] == 'tokens' and 'Applications close on 19 June.' in result['answer']
+
+
+def test_the_lead_can_ask_again_for_a_source_nobody_read(monkeypatch, searching):
+	hits = ['slow', *(f'other{i}' for i in range(40))]
+	world = World(monkeypatch, {'slow': SourceError('timeout', 'late')}, start=None)
+	world.start = {'open': [], 'searches': [look_for(f'word{i}') for i in range(4)]}
+	pages = iter([hits[i : i + 10] for i in range(0, 40, 10)])
+
+	async def search(query, table, page):
+		return [public_search.Hit(path, SITE + path, '') for path in next(pages)]
+
+	monkeypatch.setattr(public_search, 'search_bufs', search)
+	world.scout = lambda text: {'open': [links_in(text, 'slow')], 'searches': []}
+
+	def lead(text, may_ask):
+		if world.reads()[-1].outcome != 'failed':
+			return answer(read_ids=[2])
+		world.pages['slow'] = page('slow', 'until 19 June')
+		return more(open=[links_in(text, 'slow')])
+
+	world.lead = lead
+	assert world.drive()['success'] and world.opened == ['slow', 'slow']
+
+
+def test_the_lead_can_send_the_team_out_again(monkeypatch, searching):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=None)
+
+	def lead(text, may_ask):
+		if not world.opened:
+			world.hits = ['apply']
+			return more(searches=[look_for()])
+		return answer(read_ids=[1])
+
+	world.lead = lead
+	result = world.drive()
+	assert result['success'] and result['steps'] == 2 and world.opened == ['apply']
+
+
+def test_the_lead_can_doubt_a_check_its_reader_called_settled(monkeypatch, searching):
+	pages = {'old': page('old', 'until 19 June'), 'new': page('new', 'Corrected: until 26 June')}
+	world = World(monkeypatch, pages, start=searching, hits=['old'])
+
+	def lead(text, may_ask):
+		if 'new' not in world.opened:
+			world.hits = ['new']
+			return more(searches=[look_for('correction')])
+		return answer('It closes on 26 June.', read_ids=[2])
+
+	world.reader = lambda text: finding('until 26 June' if 'Corrected' in text else 'until 19 June')
+	world.lead = lead
+	result = world.drive()
+	assert world.opened == ['old', 'new'] and result['success'] and result['evidence'][0]['read_ids'] == [2]
+
+
+def test_a_lead_that_finds_nothing_new_to_try_must_reply(monkeypatch):
+	world = World(monkeypatch, {})
+	world.lead = lambda text, may_ask: more(open=[9999]) if may_ask else answer('I could not confirm it.', verdict='open')
+	result = world.drive()
+	assert [seen.agent for seen in world.seen] == ['Goal', 'Step', 'Reply']
+	assert result['answer'] == 'I could not confirm it.' and result['completion'] == 'partial'
+
+
+def test_the_step_limit_makes_the_lead_reply(monkeypatch, searching):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	world.lead = lambda text, may_ask: more(open=[1]) if may_ask else answer(read_ids=[1])
+	assert world.drive(steps=1)['success'] and world.agents('Reply')
+
+
+def test_time_kept_for_the_reply_ends_a_wave_and_its_findings_survive(monkeypatch, searching):
+	pages = {'fast': page('fast', 'until 19 June'), 'slow': page('slow', 'until 19 June, slowly')}
+	world = World(monkeypatch, pages, start=searching, hits=['fast', 'slow'])
+	world.delays = {'slow': 30}
+	world.reader = lambda text: finding(settles=())
+	world.lead = lambda text, may_ask: answer(read_ids=[r.id for r in world.reads() if r.title == 'fast'])
+	result = world.drive(limits=RunLimits(max_seconds=4))
+	assert result['success'] and 1.5 < result['seconds'] < 4 and world.agents('Reply')
+
+
+def test_a_hung_lead_still_leaves_the_student_the_confirmed_facts(monkeypatch, searching):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	respond = world.respond
+
+	async def hang(messages, info):
+		if info.model_request_parameters.output_object.name in ('Step', 'Reply'):
+			await asyncio.sleep(30)
+		return await respond(messages, info)
+
+	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda _: FunctionModel(hang))
+	result = world.drive(limits=RunLimits(max_seconds=2))
+	assert result['limit_reason'] == 'time' and result['check_states'] == ['supported']
+	assert 'Applications close on 19 June.' in result['answer'] and SITE + 'apply' in result['answer']
+
+
+def test_a_broken_source_or_reader_costs_only_itself(monkeypatch, searching):
+	pages = {'good': page('good', 'until 19 June'), 'odd': page('odd', 'something else'), 'crash': RuntimeError('parser')}
+	world = World(monkeypatch, pages, start={'open': [], 'searches': [look_for(), look_for('forms')]})
+	batches = iter([['gone', 'odd'], ['good', 'crash']])
+
+	async def search(query, table, page):
+		return [public_search.Hit(path, SITE + path, '') for path in next(batches)]
+
+	monkeypatch.setattr(public_search, 'search_bufs', search)
+	world.scout = lambda text: {'open': [links_in(text, path) for path in ('gone', 'odd', 'good', 'crash')], 'searches': []}
+	world.reader = lambda text: 'not json' if f'\n{SITE}odd' in text else finding(settles=())
+	world.lead = lambda text, may_ask: answer(read_ids=[r.id for r in world.reads() if r.title == 'good'])
+	assert world.drive()['success']
+	told = world.agents('Step')[0].text
+	assert 'gone: could not be opened (http)' in told and 'odd: opened but nobody read it' in told
+	assert {read.title for read in world.reads() if read.outcome == 'failed'} == {'gone', 'crash'}
+
+
+def test_an_address_nobody_listed_is_sent_back_once(monkeypatch, searching):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	replies = iter(['Apply at https://invented.example/form.', f'Apply at {SITE}apply.'])
+	world.lead = lambda text, may_ask: answer(next(replies), read_ids=[1])
+	result = world.drive()
+	assert result['success'] and result['answer'] == f'Apply at {SITE}apply.'
+	assert 'https://invented.example/form' in world.agents('Step')[1].last
+
+
+@pytest.mark.parametrize('other_reply', ['not json', 'the same'])
+def test_an_invented_address_never_reaches_the_student(monkeypatch, searching, other_reply):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	wrong = answer('Use [the form](https://invented.example/form?id=1) or https://invented.example/form.', read_ids=[1])
+	replies = iter([wrong, wrong if other_reply == 'the same' else other_reply])
+	world.lead = lambda text, may_ask: next(replies)
+	result = world.drive()
+	assert result['success'] and result['answer'] == 'Use the form or .'
+
+
+@pytest.mark.parametrize(
+	('written', 'told'),
+	[
+		('신청은 {apply}에서 하세요.', '신청은 {apply}에서 하세요.'),
+		('**{apply}**, `{apply}` or _{apply}_.', '**{apply}**, `{apply}` or _{apply}_.'),
+		('See [[Form 4] here]({apply}2).', 'See [Form 4] here.'),
+		('See {apply}2 or {apply}.', 'See  or {apply}.'),
+	],
+)
+def test_listed_addresses_survive_whatever_is_written_around_them(monkeypatch, searching, written, told):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	world.lead = lambda text, may_ask: answer(written.format(apply=SITE + 'apply'), read_ids=[1])
+	assert world.drive()['answer'] == told.format(apply=SITE + 'apply')
+
+
+def test_a_file_is_linked_by_the_page_that_offers_it(monkeypatch, searching):
+	form = Part('document', 'form.hwp', SITE + 'download?no=3', 'hwp', text='Withdrawal form')
+	world = World(monkeypatch, {'notice': page('notice', 'See the form.', extra=[form])}, start=searching, hits=['notice'])
+	world.reader = lambda text: finding('Withdrawal form', part=2)
+	world.lead = lambda text, may_ask: 'not json'
+	result = world.drive(limits=RunLimits(max_tokens=330))
+	assert 'download' not in world.agents('Reply')[0].text and SITE + 'notice' in world.agents('Reply')[0].text
+	assert 'download' not in result['answer'] and SITE + 'notice' in result['answer']
+
+
+@pytest.mark.parametrize('limits', [RunLimits(max_tokens=450), RunLimits(max_seconds=4)])
+def test_a_repair_cannot_cost_the_student_a_finished_reply(monkeypatch, searching, limits):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	respond, asked = world.respond, []
+
+	async def slow_repair(messages, info):
+		if info.model_request_parameters.output_object.name in ('Step', 'Reply'):
+			asked.append(len(messages))
+			if len(messages) > 1:
+				await asyncio.sleep(30)
+			reply = await respond(messages, info)
+			return replace(reply, usage=RequestUsage(input_tokens=300, output_tokens=10))
+		return await respond(messages, info)
+
+	monkeypatch.setattr(server.ChatGoogle, 'pydantic_model', lambda _: FunctionModel(slow_repair))
+	world.lead = lambda text, may_ask: answer(read_ids=[1], assumed=['Today is a weekday'])
+	result = world.drive(limits=limits)
+	assert result['answer'] == 'It closes on 19 June.' and result['success'] and asked[0] == 1
+
+
+def test_the_lead_knows_which_pictures_it_was_not_given(monkeypatch, searching):
+	big = picture('a.png')
+	extra = [replace(big, url=SITE + name, tiles=big.tiles * 7) for name in ('a.png', 'b.png')]
+	world = World(monkeypatch, {'poster': page('poster', '[image 0]', extra=extra)}, start=searching, hits=['poster'])
+	world.reader = lambda text: {**finding(part=2), 'findings': [*finding(part=2)['findings'], *finding(part=3)['findings']]}
+	world.lead = lambda text, may_ask: answer(read_ids=[2])
+	assert world.drive()['success']
+	lead = world.agents('Step')[0]
+	assert lead.pictures == 7 and lead.text.count('"picture_attached":true') == lead.text.count('"picture_attached":false') == 1
+
+
+def test_the_blocks_of_a_reply_become_lines(monkeypatch, searching):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	blocks = [
+		'Yes, until **19 June**.',
+		'**Steps**',
+		'1. Fill in the form.',
+		'   - Sign it.',
+		'2. Hand it in.',
+		' ',
+		'Good luck!',
+		'| Day | Refund |',
+		'|---|---|',
+		'| 1 | 2/3 |',
+	]
+	world.lead = lambda text, may_ask: answer(blocks, read_ids=[1])
+	assert world.drive()['answer'] == (
+		'Yes, until **19 June**.\n\n**Steps**\n\n1. Fill in the form.\n   - Sign it.\n2. Hand it in.\n\nGood luck!\n\n'
+		'| Day | Refund |\n|---|---|\n| 1 | 2/3 |'
+	)
+
+
+def test_the_lead_must_look_up_what_it_takes_for_granted(monkeypatch, searching):
+	pages = {'fare': page('fare', 'Free during the winter session.'), 'dates': page('dates', 'Winter session from 21 December')}
+	world = World(monkeypatch, pages, start=searching, hits=['fare'])
+	world.reader = lambda text: finding('winter session', settles=())
+	replies = iter(
+		[answer(read_ids=[1], assumed=['Today is outside the winter session']), more(searches=[look_for('winter session')])]
+	)
+
+	def lead(text, may_ask):
+		world.hits = ['dates']
+		return next(replies, None) or answer('Free today.', read_ids=[1, 2])
+
+	world.lead = lead
+	result = world.drive()
+	assert result['answer'] == 'Free today.' and world.opened == ['fare', 'dates']
+	assert 'Today is outside the winter session' in world.agents('Step')[1].last
+
+
+def test_an_empty_reply_is_asked_for_again(monkeypatch, searching):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	replies = iter([[' '], ['It closes on 19 June.']])
+	world.lead = lambda text, may_ask: answer(next(replies), read_ids=[1])
+	assert world.drive()['answer'] == 'It closes on 19 June.'
+
+
+def test_a_picture_fact_is_shown_to_the_lead_and_can_be_shown_to_the_student(monkeypatch, searching):
+	poster = page('poster', '[image 0]', extra=[picture('poster.png')])
+	world = World(monkeypatch, {'poster': poster}, start=searching, hits=['poster'])
+	world.reader = lambda text: finding('19 June', part=2)
+	world.lead = lambda text, may_ask: answer(read_ids=[2], images=[{'read_id': 2, 'caption': 'Schedule'}])
+	question = Question('When?', answer_images=AnswerImages())
+	assert world.drive(question)['success']
+	assert world.agents('Reading')[0].pictures == 1 and world.agents('Step')[0].pictures == 1
+	assert '"available_for_display":true' in world.agents('Step')[0].text
+	assert [image.source_url for image in question.answer_images.selected] == [SITE + 'poster.png']
+
+
+@pytest.mark.parametrize('failed', [False, True])
+def test_the_browser_agent_takes_over_with_what_the_team_knows(monkeypatch, searching, failed):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	world.reader = lambda text: finding(settles=(), browser='Press the schedule tab.')
+	seen = []
+
+	async def browse(question, intake, max_steps, on_step, model, memory, meter, handover):
+		seen.append((max_steps, handover))
+		delivered = ResearchAnswer(
+			answer='19 June.', evidence=[CheckAssessment(check_id=1, verdict='supported', read_ids=[1], basis='19 June')]
+		)
+		usage = {'input': 50, 'cache_read': 0, 'output': 5}
+		return SimpleNamespace(status='completed', structured_output=delivered, success=True, steps=3, usage=usage), {}
+
+	errand = more(browser={'link': 1, 'need': 'Press the schedule tab.'})
+	world.lead = lambda text, may_ask: 'not json' if failed else errand
+	monkeypatch.setattr(server, '_browse', browse)
+	result = world.drive()
+	steps, handover = seen[0]
+	assert steps == 7 and 'Applications close on 19 June.' in handover and '"read_id":1' in handover
+	assert ('Press the schedule tab.' in handover.split('\n\n')[-1]) is not failed
+	assert result['success'] and result['steps'] == 4 and result['tokens']['input'] == (400 if failed else 300) + 50
+
+
+def test_stop_cancels_every_agent(monkeypatch, searching):
+	world = World(monkeypatch, {name: page(name, name) for name in 'abc'}, start=searching, hits='abc')
+	world.delays = dict.fromkeys('abc', 30)
+
+	async def run():
+		job = asyncio.create_task(server.drive(Question('When?'), 8, world.events.append, scope_check=False))
+		async with asyncio.timeout(5):
+			await world.three_at_once.wait()
+		job.cancel()
+		await asyncio.gather(job, return_exceptions=True)
+		return [task for task in asyncio.all_tasks() if task is not asyncio.current_task()]
+
+	with override_allow_model_requests(False):
+		assert asyncio.run(run()) == [] and world.active == 0
+
+
+@pytest.mark.parametrize(
+	('quote', 'text', 'stands'),
+	[
+		('신청기간: 3. 2.(월) ~ 3. 6.(금)', '| 신청기간 | 3.2.(월)~3.6.(금) |', True),
+		('Fee … 50,000 won', 'Fee for residents: **50,000** won', True),
+		('Fee: 50,000 won\nDue 19 June', 'Fee: 50,000 won (residents)\nDue 19 June', True),
+		('until 19 June', 'until 9 June', False),
+		('until 1 June', 'until 1 June 2026', True),
+		('due 2026.1.1', 'due 2026. 1. 12', False),
+		('3.5학점', '35학점 이상', False),
+		('신청 … 가능', '신청 기간이 지나면 환불 불가능', False),
+		('051-509-5146', '문의처051-509-5146', True),
+		('12원', '12,000원', False),
+		('000원 환불', '50,000원 환불', False),
+		('5%', '2.5%', False),
+		('30까지', '10:30까지', False),
+		('12.21', '2026.12.21.(월)', True),
+		('3학년', '1,2,3학년', True),
+		('50,000원', '수업료 50,000원(학점당)', True),
+		('5차 모집 안내 | 2026. 12. 21', '[5차 모집 안내](https://www.example.org/?id=832) | 2026. 12. 21', True),
+		('50,000 won … Fee and more', 'Fee 50,000 won', False),
+		('…', 'anything', False),
+		('', 'anything', False),
+	],
+)
+def test_a_quote_matches_its_words_not_its_layout(quote, text, stands):
+	assert quoted(quote, text) is stands
+
+
+def test_a_file_name_is_evidence_of_which_file_it_is(monkeypatch, searching):
+	form = Part('document', '[Form 4] Withdrawal.hwp', SITE + 'form4', 'hwp', text='Name, student number')
+	world = World(monkeypatch, {'notice': page('notice', 'Use form 3.', extra=[form])}, start=searching, hits=['notice'])
+	world.reader = lambda text: finding('[Form 4] Withdrawal.hwp', part=2, fact='Form 4 is the withdrawal form.')
+	world.lead = lambda text, may_ask: answer('Use form 4.', read_ids=[2])
+	assert world.drive()['success']
+
+
+def test_a_forced_stop_gives_every_confirmed_fact_of_a_check():
+	memory = ResearchMemory(['How and when?'])
+	for i in (1, 2):
+		memory.reads.append(
+			SourceRead(id=i, kind='page', outcome='read', source_url=f'{SITE}{i}', detail='http')  # type: ignore[arg-type]
+		)
+	notes = [
+		Note(check_id=1, kind='finding', content=text, read_id=read, coverage=coverage)
+		for text, read, coverage in [('Apply online.', 1, 'supported'), ('By 19 June.', 2, 'supported'), ('An aside.', 2, None)]
+	]
+	memory.public_facts.update(memory.record(notes, lambda _: None)['ids'])
+	reply = limited_delivery(memory, 'time', 'en')
+	assert reply['check_states'] == ['supported'] and 'Apply online.' in reply['answer'] and 'By 19 June.' in reply['answer']
+	assert 'An aside.' not in reply['answer']
+
+
+@pytest.mark.parametrize('source', ['words', 'picture'])
+def test_a_fact_only_one_reader_vouches_for_is_told_as_unchecked(monkeypatch, searching, source):
+	poster = page('poster', 'until 19 June', extra=[picture('poster.png')])
+	world = World(monkeypatch, {'poster': poster}, start=searching, hits=['poster'])
+	world.reader = lambda text: finding(part=2) if source == 'picture' else finding(settles=())
+	world.lead = lambda text, may_ask: 'not json'
+	result = world.drive(limits=RunLimits(max_tokens=330))
+	assert result['check_states'] == ['open'] and LIMIT_NOTICE['en']['unchecked'] in result['answer']
+	assert f'Applications close on 19 June.\n{SITE}poster' in result['answer']
+
+
+RESULTS = 'https://library.bufs.ac.kr/search/i-discovery?all=TOPIK'
+BOOK = 'https://library.bufs.ac.kr/search/detail/1479345'
+OTHER = 'https://library.bufs.ac.kr/search/detail/2000001'
+BOOKS = (
+	library_site.Entry('TOPIK I 완벽 대비', '3층 · 418.24 김12 · 대출중', OTHER),
+	library_site.Entry('TOPIK II 쓰기', '4층 · 418.24 박34 · 대출가능', BOOK),
+)
+
+
+def shelves(monkeypatch, result=None, *, hits=()):
+	"""A world whose first search is the library's, read by the real page reader from a faked library."""
+	found = result or library_site.LibraryPage(RESULTS, '중앙도서관 검색', BOOKS)
+
+	async def read(get, url):
+		if isinstance(found, Exception):
+			raise found
+		return found
+
+	searches = [look_for('TOPIK', library_site.SOURCE), *([look_for()] if hits else [])]
+	world = World(monkeypatch, {}, start={'open': [], 'searches': searches}, hits=hits)
+	monkeypatch.setattr(library_site, 'reads', lambda url: url == RESULTS)
+	monkeypatch.setattr(library_site, 'read', read)
+	monkeypatch.setattr(library_site, 'results_url', lambda query: RESULTS)
+	opened = world.opened
+
+	class Desk(Library):
+		async def open(self, url, label=''):
+			if url != RESULTS:
+				return await world.open(url, label)
+			opened.append(url)
+			return await super().open(url, label)
+
+	monkeypatch.setattr(server, 'Library', Desk)
+	return world
+
+
+def test_a_library_search_is_answered_with_the_books_own_link(monkeypatch):
+	world = shelves(monkeypatch)
+	world.reader = lambda text: finding('4층 · 418.24 박34 · 대출가능', part=2, fact='TOPIK II 쓰기 can be borrowed.')
+	world.lead = lambda text, may_ask: answer(f'[TOPIK II 쓰기]({BOOK}) is on floor 4.', read_ids=[2])
+	result = world.drive('Is there a TOPIK book I can borrow today?')
+	assert result['success'] and result['answer'] == f'[TOPIK II 쓰기]({BOOK}) is on floor 4.'
+	assert [(str(read.source_url), read.title) for read in world.reads()] == [(OTHER, BOOKS[0].label), (BOOK, BOOKS[1].label)]
+	assert f'"url":"{BOOK}"' in world.agents('Step')[0].text
+	assert world.opened == [RESULTS] and not world.agents('Moves')
+
+
+def test_a_quote_cannot_join_two_books(monkeypatch):
+	world = shelves(monkeypatch)
+	world.reader = lambda text: finding('TOPIK I 완벽 대비 … 대출가능', part=1)
+	world.lead = lambda text, may_ask: answer('TOPIK I can be borrowed.', read_ids=[1])
+	result = world.drive()
+	assert result['check_states'] == ['open'] and 'can be borrowed' not in result['answer']
+
+
+def test_a_book_link_that_was_never_listed_is_removed(monkeypatch):
+	world = shelves(monkeypatch)
+	short = BOOK[:-2]
+	world.reader = lambda text: finding('대출가능', part=2)
+	world.lead = lambda text, may_ask: answer(f'[one]({BOOK}) and [two]({short}) at https://library.bufs.ac.kr', read_ids=[2])
+	assert world.drive()['answer'] == f'[one]({BOOK}) and two at '
+
+
+@pytest.mark.parametrize(
+	('written', 'unlisted'),
+	[
+		(f'{BOOK}에서 확인해요.', []),
+		(f'**{BOOK}**.', []),
+		('https://www.bufs.ac.kr', []),
+		(BOOK[:-2], [BOOK[:-2]]),
+		('https://library.bufs.ac.kr/search', ['https://library.bufs.ac.kr/search']),
+		('https://a.test/board.php', ['https://a.test/board.php']),
+	],
+)
+def test_an_address_is_listed_only_as_a_whole(written, unlisted):
+	listed = f'{{"url":"{BOOK}"}} https://www.bufs.ac.kr/ https://a.test/board.php?wr_id=1'
+	assert research_team._unlisted(written, listed) == unlisted
+
+
+def test_removing_a_short_address_leaves_the_longer_ones_whole():
+	written = 'Home https://a.test. Book [here](https://a.test/book?id=1) https://a.test/book'
+	assert research_team._without(written, ['https://a.test']) == (
+		'Home . Book [here](https://a.test/book?id=1) https://a.test/book'
+	)
+
+
+def test_a_library_page_that_cannot_be_read_is_a_gap_not_an_empty_search(monkeypatch):
+	world = shelves(monkeypatch, library_site.Unreadable('not the page'))
+	world.lead = lambda text, may_ask: answer('I could not read the library.', verdict='open')
+	result = world.drive()
+	lead = world.agents('Step')[0].text
+	assert result['completion'] == 'partial' and 'could not be opened (unreadable)' in lead
+	assert [e.outcome for e in world.events if isinstance(e, SearchAttempt)] == ['results']
+	assert [read.outcome for read in world.reads()] == ['failed'] and not world.agents('Reading')
+
+
+def test_the_librarys_page_is_read_though_the_scout_passes_over_it(monkeypatch):
+	world = shelves(monkeypatch, hits=['old', 'club', 'menu', 'apply'])
+	world.reader = lambda text: finding('대출가능', part=2)
+	world.lead = lambda text, may_ask: answer(read_ids=[2])
+	assert world.drive()['success'] and world.opened == [RESULTS]
+	scout = world.agents('Moves')[0].text
+	offered = scout.split('New results (JSON)\n')[1]
+	assert RESULTS not in offered and SITE + 'apply' in offered and '중앙도서관 검색' not in offered
+
+
+def test_an_ordinary_page_still_links_its_files_and_pictures_by_the_page(monkeypatch, searching):
+	form = Part('document', 'form.hwp', SITE + 'download?file=1', 'hwp', text='until 19 June')
+	world = World(monkeypatch, {'apply': page('apply', 'See the form.', extra=[form])}, start=searching, hits=['apply'])
+	world.reader = lambda text: finding(part=2)
+	world.lead = lambda text, may_ask: answer(read_ids=[2])
+	assert world.drive()['success']
+	assert f'"read_id":2,"kind":"document","title":"form.hwp","url":"{SITE}apply"' in world.agents('Step')[0].text
+
+
+def test_the_scout_is_not_asked_when_every_search_had_one_result(monkeypatch):
+	world = shelves(monkeypatch)
+	orders = [look_for(f'TOPIK {i}', library_site.SOURCE) for i in range(4)]
+	world.start = {'open': [], 'searches': orders}
+	pages = {f'{RESULTS}&n={i}' for i in range(4)}
+	monkeypatch.setattr(library_site, 'reads', lambda url: url in pages)
+	monkeypatch.setattr(library_site, 'results_url', lambda query: f'{RESULTS}&n={query[-1]}')
+	world.lead = lambda text, may_ask: answer(verdict='open')
+	world.drive()
+	assert not world.agents('Moves')

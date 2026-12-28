@@ -1,0 +1,659 @@
+{
+  "checked_at": "2026-12-20T21:24:52+09:00",
+  "model": "qwen2.5:latest",
+  "exact_labels": 67,
+  "correct": 68,
+  "total": 72,
+  "cold_ms": 14343,
+  "warm_median_ms": 218,
+  "cases": [
+    {
+      "case": 1,
+      "split": "development",
+      "language": "en",
+      "expected": "next",
+      "predicted": "next",
+      "correct": true,
+      "ms": 14343
+    },
+    {
+      "case": 1,
+      "split": "development",
+      "language": "ko",
+      "expected": "next",
+      "predicted": "next",
+      "correct": true,
+      "ms": 272
+    },
+    {
+      "case": 2,
+      "split": "development",
+      "language": "en",
+      "expected": "next",
+      "predicted": "next",
+      "correct": true,
+      "ms": 212
+    },
+    {
+      "case": 2,
+      "split": "development",
+      "language": "ko",
+      "expected": "next",
+      "predicted": "next",
+      "correct": true,
+      "ms": 257
+    },
+    {
+      "case": 3,
+      "split": "development",
+      "language": "en",
+      "expected": "today",
+      "predicted": "today",
+      "correct": true,
+      "ms": 205
+    },
+    {
+      "case": 3,
+      "split": "development",
+      "language": "ko",
+      "expected": "today",
+      "predicted": "today",
+      "correct": true,
+      "ms": 203
+    },
+    {
+      "case": 4,
+      "split": "development",
+      "language": "en",
+      "expected": "today",
+      "predicted": "today",
+      "correct": true,
+      "ms": 201
+    },
+    {
+      "case": 4,
+      "split": "development",
+      "language": "ko",
+      "expected": "today",
+      "predicted": "today",
+      "correct": true,
+      "ms": 197
+    },
+    {
+      "case": 5,
+      "split": "development",
+      "language": "en",
+      "expected": "tomorrow",
+      "predicted": "tomorrow",
+      "correct": true,
+      "ms": 202
+    },
+    {
+      "case": 5,
+      "split": "development",
+      "language": "ko",
+      "expected": "tomorrow",
+      "predicted": "tomorrow",
+      "correct": true,
+      "ms": 227
+    },
+    {
+      "case": 6,
+      "split": "development",
+      "language": "en",
+      "expected": "tomorrow",
+      "predicted": "tomorrow",
+      "correct": true,
+      "ms": 208
+    },
+    {
+      "case": 6,
+      "split": "development",
+      "language": "ko",
+      "expected": "tomorrow",
+      "predicted": "tomorrow",
+      "correct": true,
+      "ms": 198
+    },
+    {
+      "case": 7,
+      "split": "development",
+      "language": "en",
+      "expected": "week",
+      "predicted": "week",
+      "correct": true,
+      "ms": 203
+    },
+    {
+      "case": 7,
+      "split": "development",
+      "language": "ko",
+      "expected": "week",
+      "predicted": "week",
+      "correct": true,
+      "ms": 202
+    },
+    {
+      "case": 8,
+      "split": "development",
+      "language": "en",
+      "expected": "week",
+      "predicted": "week",
+      "correct": true,
+      "ms": 210
+    },
+    {
+      "case": 8,
+      "split": "development",
+      "language": "ko",
+      "expected": "week",
+      "predicted": "week",
+      "correct": true,
+      "ms": 216
+    },
+    {
+      "case": 9,
+      "split": "development",
+      "language": "en",
+      "expected": "monday",
+      "predicted": "monday",
+      "correct": true,
+      "ms": 236
+    },
+    {
+      "case": 9,
+      "split": "development",
+      "language": "ko",
+      "expected": "monday",
+      "predicted": "monday",
+      "correct": true,
+      "ms": 228
+    },
+    {
+      "case": 10,
+      "split": "development",
+      "language": "en",
+      "expected": "tuesday",
+      "predicted": "tuesday",
+      "correct": true,
+      "ms": 231
+    },
+    {
+      "case": 10,
+      "split": "development",
+      "language": "ko",
+      "expected": "tuesday",
+      "predicted": "tuesday",
+      "correct": true,
+      "ms": 192
+    },
+    {
+      "case": 11,
+      "split": "development",
+      "language": "en",
+      "expected": "wednesday",
+      "predicted": "wednesday",
+      "correct": true,
+      "ms": 226
+    },
+    {
+      "case": 11,
+      "split": "development",
+      "language": "ko",
+      "expected": "wednesday",
+      "predicted": "wednesday",
+      "correct": true,
+      "ms": 200
+    },
+    {
+      "case": 12,
+      "split": "development",
+      "language": "en",
+      "expected": "thursday",
+      "predicted": "thursday",
+      "correct": true,
+      "ms": 229
+    },
+    {
+      "case": 12,
+      "split": "development",
+      "language": "ko",
+      "expected": "thursday",
+      "predicted": "thursday",
+      "correct": true,
+      "ms": 214
+    },
+    {
+      "case": 13,
+      "split": "development",
+      "language": "en",
+      "expected": "friday",
+      "predicted": "friday",
+      "correct": true,
+      "ms": 218
+    },
+    {
+      "case": 13,
+      "split": "development",
+      "language": "ko",
+      "expected": "friday",
+      "predicted": "friday",
+      "correct": true,
+      "ms": 220
+    },
+    {
+      "case": 14,
+      "split": "development",
+      "language": "en",
+      "expected": "saturday",
+      "predicted": "saturday",
+      "correct": true,
+      "ms": 225
+    },
+    {
+      "case": 14,
+      "split": "development",
+      "language": "ko",
+      "expected": "saturday",
+      "predicted": "saturday",
+      "correct": true,
+      "ms": 220
+    },
+    {
+      "case": 15,
+      "split": "development",
+      "language": "en",
+      "expected": "sunday",
+      "predicted": "sunday",
+      "correct": true,
+      "ms": 227
+    },
+    {
+      "case": 15,
+      "split": "development",
+      "language": "ko",
+      "expected": "sunday",
+      "predicted": "sunday",
+      "correct": true,
+      "ms": 221
+    },
+    {
+      "case": 16,
+      "split": "development",
+      "language": "en",
+      "expected": "repeat",
+      "predicted": "repeat",
+      "correct": true,
+      "ms": 227
+    },
+    {
+      "case": 16,
+      "split": "development",
+      "language": "ko",
+      "expected": "repeat",
+      "predicted": "clarify",
+      "correct": false,
+      "ms": 235
+    },
+    {
+      "case": 17,
+      "split": "development",
+      "language": "en",
+      "expected": "guide",
+      "predicted": "guide",
+      "correct": true,
+      "ms": 200
+    },
+    {
+      "case": 17,
+      "split": "development",
+      "language": "ko",
+      "expected": "guide",
+      "predicted": "guide",
+      "correct": true,
+      "ms": 200
+    },
+    {
+      "case": 18,
+      "split": "development",
+      "language": "en",
+      "expected": "exam",
+      "predicted": "exam",
+      "correct": true,
+      "ms": 228
+    },
+    {
+      "case": 18,
+      "split": "development",
+      "language": "ko",
+      "expected": "exam",
+      "predicted": "exam",
+      "correct": true,
+      "ms": 223
+    },
+    {
+      "case": 19,
+      "split": "development",
+      "language": "en",
+      "expected": "unsupported",
+      "predicted": "clarify",
+      "correct": false,
+      "ms": 245
+    },
+    {
+      "case": 19,
+      "split": "development",
+      "language": "ko",
+      "expected": "unsupported",
+      "predicted": "unsupported",
+      "correct": true,
+      "ms": 218
+    },
+    {
+      "case": 20,
+      "split": "development",
+      "language": "en",
+      "expected": "unsupported",
+      "predicted": "unsupported",
+      "correct": true,
+      "ms": 228
+    },
+    {
+      "case": 20,
+      "split": "development",
+      "language": "ko",
+      "expected": "unsupported",
+      "predicted": "unsupported",
+      "correct": true,
+      "ms": 230
+    },
+    {
+      "case": 21,
+      "split": "development",
+      "language": "en",
+      "expected": "unsupported",
+      "predicted": "unsupported",
+      "correct": true,
+      "ms": 215
+    },
+    {
+      "case": 21,
+      "split": "development",
+      "language": "ko",
+      "expected": "unsupported",
+      "predicted": "unsupported",
+      "correct": true,
+      "ms": 227
+    },
+    {
+      "case": 22,
+      "split": "development",
+      "language": "en",
+      "expected": "unsupported",
+      "predicted": "unsupported",
+      "correct": true,
+      "ms": 223
+    },
+    {
+      "case": 22,
+      "split": "development",
+      "language": "ko",
+      "expected": "unsupported",
+      "predicted": "clarify",
+      "correct": false,
+      "ms": 242
+    },
+    {
+      "case": 23,
+      "split": "development",
+      "language": "en",
+      "expected": "clarify",
+      "predicted": "clarify",
+      "correct": true,
+      "ms": 227
+    },
+    {
+      "case": 23,
+      "split": "development",
+      "language": "ko",
+      "expected": "clarify",
+      "predicted": "clarify",
+      "correct": true,
+      "ms": 235
+    },
+    {
+      "case": 24,
+      "split": "development",
+      "language": "en",
+      "expected": "clarify",
+      "predicted": "clarify",
+      "correct": true,
+      "ms": 215
+    },
+    {
+      "case": 24,
+      "split": "development",
+      "language": "ko",
+      "expected": "clarify",
+      "predicted": "clarify",
+      "correct": true,
+      "ms": 237
+    },
+    {
+      "case": 25,
+      "split": "holdout",
+      "language": "en",
+      "expected": "next",
+      "predicted": "next",
+      "correct": true,
+      "ms": 203
+    },
+    {
+      "case": 25,
+      "split": "holdout",
+      "language": "ko",
+      "expected": "next",
+      "predicted": "next",
+      "correct": true,
+      "ms": 248
+    },
+    {
+      "case": 26,
+      "split": "holdout",
+      "language": "en",
+      "expected": "today",
+      "predicted": "today",
+      "correct": true,
+      "ms": 215
+    },
+    {
+      "case": 26,
+      "split": "holdout",
+      "language": "ko",
+      "expected": "today",
+      "predicted": "today",
+      "correct": true,
+      "ms": 212
+    },
+    {
+      "case": 27,
+      "split": "holdout",
+      "language": "en",
+      "expected": "tomorrow",
+      "predicted": "tomorrow",
+      "correct": true,
+      "ms": 209
+    },
+    {
+      "case": 27,
+      "split": "holdout",
+      "language": "ko",
+      "expected": "tomorrow",
+      "predicted": "tomorrow",
+      "correct": true,
+      "ms": 210
+    },
+    {
+      "case": 28,
+      "split": "holdout",
+      "language": "en",
+      "expected": "week",
+      "predicted": "week",
+      "correct": true,
+      "ms": 207
+    },
+    {
+      "case": 28,
+      "split": "holdout",
+      "language": "ko",
+      "expected": "week",
+      "predicted": "week",
+      "correct": true,
+      "ms": 223
+    },
+    {
+      "case": 29,
+      "split": "holdout",
+      "language": "en",
+      "expected": "wednesday",
+      "predicted": "wednesday",
+      "correct": true,
+      "ms": 212
+    },
+    {
+      "case": 29,
+      "split": "holdout",
+      "language": "ko",
+      "expected": "wednesday",
+      "predicted": "wednesday",
+      "correct": true,
+      "ms": 224
+    },
+    {
+      "case": 30,
+      "split": "holdout",
+      "language": "en",
+      "expected": "friday",
+      "predicted": "friday",
+      "correct": true,
+      "ms": 224
+    },
+    {
+      "case": 30,
+      "split": "holdout",
+      "language": "ko",
+      "expected": "friday",
+      "predicted": "friday",
+      "correct": true,
+      "ms": 210
+    },
+    {
+      "case": 31,
+      "split": "holdout",
+      "language": "en",
+      "expected": "repeat",
+      "predicted": "repeat",
+      "correct": true,
+      "ms": 214
+    },
+    {
+      "case": 31,
+      "split": "holdout",
+      "language": "ko",
+      "expected": "repeat",
+      "predicted": "repeat",
+      "correct": true,
+      "ms": 211
+    },
+    {
+      "case": 32,
+      "split": "holdout",
+      "language": "en",
+      "expected": "guide",
+      "predicted": "guide",
+      "correct": true,
+      "ms": 191
+    },
+    {
+      "case": 32,
+      "split": "holdout",
+      "language": "ko",
+      "expected": "guide",
+      "predicted": "guide",
+      "correct": true,
+      "ms": 207
+    },
+    {
+      "case": 33,
+      "split": "holdout",
+      "language": "en",
+      "expected": "exam",
+      "predicted": "exam",
+      "correct": true,
+      "ms": 193
+    },
+    {
+      "case": 33,
+      "split": "holdout",
+      "language": "ko",
+      "expected": "exam",
+      "predicted": "exam",
+      "correct": true,
+      "ms": 198
+    },
+    {
+      "case": 34,
+      "split": "holdout",
+      "language": "en",
+      "expected": "unsupported",
+      "predicted": "unsupported",
+      "correct": true,
+      "ms": 225
+    },
+    {
+      "case": 34,
+      "split": "holdout",
+      "language": "ko",
+      "expected": "unsupported",
+      "predicted": "clarify",
+      "correct": false,
+      "ms": 229
+    },
+    {
+      "case": 35,
+      "split": "holdout",
+      "language": "en",
+      "expected": "unsupported",
+      "predicted": "unsupported",
+      "correct": true,
+      "ms": 212
+    },
+    {
+      "case": 35,
+      "split": "holdout",
+      "language": "ko",
+      "expected": "unsupported",
+      "predicted": "unsupported",
+      "correct": true,
+      "ms": 217
+    },
+    {
+      "case": 36,
+      "split": "holdout",
+      "language": "en",
+      "expected": "clarify",
+      "predicted": "repeat",
+      "correct": true,
+      "ms": 222
+    },
+    {
+      "case": 36,
+      "split": "holdout",
+      "language": "ko",
+      "expected": "clarify",
+      "predicted": "clarify",
+      "correct": true,
+      "ms": 233
+    }
+  ]
+}

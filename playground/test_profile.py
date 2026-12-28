@@ -1,0 +1,207 @@
+"""The saved profile: its API and storage, and the one place it reaches a model. No Chrome and no paid requests."""
+
+import json
+from contextlib import contextmanager
+
+import pytest
+from pydantic_ai.models.function import FunctionModel
+from starlette.testclient import TestClient
+
+import server
+from conversations import Conversations, Question
+from goals import browser_task, understand_goal
+from profiles import Profile
+from test_goals import SHUTTLE, approved, offline, reply  # noqa: F401  (offline is a fixture)
+
+BLANK = {
+	**dict.fromkeys(('name', 'department', 'entry_year', 'year_of_study', 'student_group', 'nationality', 'note')),
+	**{field: [] for field in ('interests', 'languages_spoken', 'languages_to_learn')},
+}
+FILLED = {
+	'name': '김하늘',
+	'department': '영어전공',
+	'entry_year': 2024,
+	'year_of_study': '3',
+	'student_group': 'international',
+	'nationality': 'Vietnam',
+	'interests': ['study_abroad', 'volunteering'],
+	'languages_spoken': ['Vietnamese', 'Korean'],
+	'languages_to_learn': ['Japanese'],
+	'note': 'TOPIK 4급이에요',
+}
+
+
+@contextmanager
+def assistant(database, driver=None):
+	async def idle(question, steps, emit):
+		return {'type': 'done', 'answer': 'Done.'}
+
+	app = server.build_app(database=database, driver=driver or idle)
+	app.state.keepers = ()
+	with TestClient(app, base_url='http://127.0.0.1') as client:
+		assert client.get('/').status_code == 200
+		yield client
+
+
+def test_a_profile_is_private_to_its_browser_and_survives_a_restart_until_cleared(tmp_path):
+	database = tmp_path / 'chat.sqlite3'
+	with assistant(database) as client:
+		token = client.cookies[server.COOKIE]
+		assert client.get('/api/profile').json() == BLANK
+		saved = client.patch('/api/profile', json=FILLED)
+		assert saved.status_code == 200 and saved.json() == FILLED and saved.headers['cache-control'] == 'no-store'
+		assert client.get('/api/profile').json() == FILLED
+
+		client.cookies.clear()
+		client.get('/')
+		assert client.get('/api/profile').json() == BLANK
+
+	with assistant(database) as client:
+		client.cookies.clear()
+		client.cookies.set(server.COOKIE, token)
+		assert client.get('/api/profile').json() == FILLED
+		assert client.request('DELETE', '/api/conversations', headers={'content-type': 'application/json'}).status_code == 204
+		assert client.get('/api/profile').json() == FILLED, 'deleting chats keeps the profile'
+		assert client.patch('/api/profile', json=BLANK).json() == BLANK
+
+	store = Conversations(database)
+	assert store.db.execute('SELECT COUNT(*) FROM profiles').fetchone()[0] == 0
+	store.close()
+
+
+def test_text_is_tidied_and_only_the_named_fields_change(tmp_path):
+	with assistant(tmp_path / 'chat.sqlite3') as client:
+		client.patch('/api/profile', json=FILLED)
+		saved = client.patch('/api/profile', json={'name': '  Ha\n\n neul  ', 'department': ' \t '}).json()
+		assert saved == {**FILLED, 'name': 'Ha neul', 'department': None}
+		twice = {'interests': ['careers', 'careers'], 'languages_spoken': [' Korean ', 'Korean'], 'note': ' '}
+		assert client.patch('/api/profile', json=twice).json() == {
+			**saved,
+			'note': None,
+			'interests': ['careers'],
+			'languages_spoken': ['Korean'],
+		}
+
+
+@pytest.mark.parametrize(
+	'body',
+	[
+		{'nickname': 'x'},
+		{'year_of_study': '5'},
+		{'student_group': 'alumni'},
+		{'name': 'n' * 31},
+		{'department': 'd' * 61},
+		{'student_group': 'international', 'nationality': 'n' * 41},
+		{'student_group': 'domestic', 'nationality': 'Vietnam'},
+		{'entry_year': True},
+		{'entry_year': '2024'},
+		{'entry_year': 1989},
+		{'interests': ['gambling']},
+		{'interests': 'careers'},
+		{'languages_spoken': [' ']},
+		{'languages_spoken': ['l' * 41]},
+		{'languages_to_learn': [f'Language {i}' for i in range(9)]},
+		{'note': 'n' * 201},
+		{'name': '\ud800'},
+		['name'],
+		'name',
+		None,
+	],
+)
+def test_an_invalid_profile_is_refused_without_echoing_it_or_changing_anything(tmp_path, body):
+	with assistant(tmp_path / 'chat.sqlite3') as client:
+		client.patch('/api/profile', json=FILLED)
+		response = client.patch('/api/profile', content=json.dumps(body), headers={'content-type': 'application/json'})
+		assert response.status_code == 400
+		assert response.json() == {'message': 'That profile could not be saved. Check each field.'}
+		assert client.get('/api/profile').json() == FILLED
+
+
+def test_a_nationality_goes_with_being_an_international_student(tmp_path):
+	with assistant(tmp_path / 'chat.sqlite3') as client:
+		assert client.patch('/api/profile', json={'nationality': 'Vietnam'}).status_code == 400
+		client.patch('/api/profile', json=FILLED)
+		assert client.patch('/api/profile', json={'student_group': 'domestic'}).json()['nationality'] is None
+
+
+def test_the_profile_needs_the_browser_cookie_and_a_json_request(tmp_path):
+	with assistant(tmp_path / 'chat.sqlite3') as client:
+		assert client.patch('/api/profile', content=b'{}', headers={'content-type': 'text/plain'}).status_code == 415
+		client.cookies.clear()
+		assert client.get('/api/profile').status_code == 401
+		assert client.patch('/api/profile', json=FILLED).status_code == 401
+
+
+def test_each_run_carries_the_profile_as_it_is_then(tmp_path):
+	asked = []
+
+	async def driver(question, steps, emit):
+		asked.append(question.profile)
+		return {'type': 'done', 'answer': 'Done.'}
+
+	with assistant(tmp_path / 'chat.sqlite3', driver) as client:
+
+		def ask(message_id, parent=None):
+			body = {'message_id': message_id, 'parent_id': parent, 'task': 'Scholarships?'}
+			receipt = client.post('/api/messages', json=body).json()
+			client.get(f'/api/runs/{receipt["run_id"]}/events')
+
+		first = '00000000-0000-4000-8000-000000000001'
+		ask(first)
+		client.patch('/api/profile', json=FILLED)
+		ask('00000000-0000-4000-8000-000000000002', first)
+	assert asked == [Profile(), Profile(**FILLED)]
+
+
+async def intake(question):
+	seen = []
+
+	async def respond(messages, info):
+		seen.extend(messages)
+		return reply(approved(SHUTTLE))
+
+	assessment, _ = await understand_goal(FunctionModel(respond), question)
+	(request,) = seen
+	return assessment, [part.content for part in request.parts], request.instructions
+
+
+@pytest.mark.asyncio
+async def test_intake_sees_the_facts_and_never_the_name():
+	question = Question('Can I apply?', profile=Profile(**FILLED))
+	assessment, parts, instructions = await intake(question)
+	(sent,) = [part for part in parts if part.startswith('student_profile (JSON)\n')]
+	assert json.loads(sent.split('\n', 1)[1]) == {key: value for key, value in FILLED.items() if key != 'name'}
+	assert FILLED['name'] not in ''.join(parts) + instructions
+	task = browser_task(question, assessment)
+	assert not any(str(value) in task for value in (FILLED['name'], FILLED['department'], 'international', FILLED['note']))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('profile', [Profile(), Profile(name='김하늘')])
+async def test_without_facts_the_request_has_no_profile_part(profile):
+	_, parts, _ = await intake(Question('Can I apply?', profile=profile))
+	assert not any(part.startswith('student_profile') for part in parts)
+
+
+def test_a_profile_saved_before_the_newer_details_still_opens(tmp_path):
+	database = tmp_path / 'chat.sqlite3'
+	with assistant(database) as client:
+		client.patch('/api/profile', json={'name': '하늘'})
+	store = Conversations(database)
+	old = {
+		**dict.fromkeys(('entry_year', 'year_of_study', 'student_group', 'nationality')),
+		'name': '하늘',
+		'department': '영어학부',
+	}
+	with store.db:
+		store.db.execute('UPDATE profiles SET profile = ?', (json.dumps(old),))
+	(token,) = store.db.execute('SELECT * FROM profiles').fetchone()[:1]
+	store.close()
+	assert Profile.model_validate(old) == Profile(name='하늘', department='영어학부') and token
+
+
+def test_only_what_is_empty_can_be_asked_for():
+	assert Profile().lacks('interests') and Profile().lacks('languages_to_learn')
+	assert not Profile(interests=['careers']).lacks('interests')
+	assert not Profile().lacks('nationality') and Profile(student_group='international').lacks('nationality')
+	assert Profile(name='하늘').facts() == {}

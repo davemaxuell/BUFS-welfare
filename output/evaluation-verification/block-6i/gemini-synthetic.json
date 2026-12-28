@@ -1,0 +1,375 @@
+{
+  "checked_at": "2026-12-21T18:49:36.770173+09:00",
+  "live_portal": false,
+  "usage_includes_desktop_chat": true,
+  "model": "gemini-helium",
+  "cloud_calls": 60,
+  "usage": {
+    "input": 28800,
+    "output": 1685,
+    "cache_read": 0
+  },
+  "estimated_usd": 0.0558375,
+  "threshold_usd": 0.15,
+  "max_requests": 60,
+  "stopped": null,
+  "total": 16,
+  "correct": 16,
+  "cases": [
+    {
+      "case": "timetable-next",
+      "correct": true,
+      "returned": "next"
+    },
+    {
+      "case": "timetable-tomorrow",
+      "correct": true,
+      "returned": "tomorrow"
+    },
+    {
+      "case": "basic-en",
+      "correct": true,
+      "stages": [
+        "consent",
+        "waiting",
+        "consent",
+        "answered"
+      ],
+      "offered": [
+        "credit_audit",
+        "graduation_result"
+      ],
+      "actions": [
+        [
+          "credit_audit",
+          "survey",
+          null,
+          "branches"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          2,
+          "link"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          1,
+          "page"
+        ]
+      ],
+      "scope_respected": true,
+      "profile_removed": true,
+      "answer": "Your recorded total credit shortfall is 22 credits.",
+      "citations": [
+        "전체 부족학점 · 22"
+      ],
+      "issue": null,
+      "seconds": 16.97
+    },
+    {
+      "case": "basic-ko",
+      "correct": true,
+      "stages": [
+        "consent",
+        "waiting",
+        "consent",
+        "answered"
+      ],
+      "offered": [
+        "credit_audit",
+        "graduation_result"
+      ],
+      "actions": [
+        [
+          "credit_audit",
+          "survey",
+          null,
+          "branches"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          2,
+          "link"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          1,
+          "page"
+        ]
+      ],
+      "scope_respected": true,
+      "profile_removed": true,
+      "answer": "전체 부족학점은 22입니다.",
+      "citations": [
+        "전체 부족학점 · 22"
+      ],
+      "issue": null,
+      "seconds": 26.03
+    },
+    {
+      "case": "tables-ko",
+      "correct": true,
+      "stages": [
+        "consent",
+        "waiting",
+        "consent",
+        "answered"
+      ],
+      "offered": [
+        "credit_audit",
+        "graduation_result"
+      ],
+      "actions": [
+        [
+          "credit_audit",
+          "survey",
+          null,
+          "branches"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          2,
+          "branches"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          1,
+          "link"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          1,
+          "page"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          2,
+          "page"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          2,
+          "page"
+        ]
+      ],
+      "scope_respected": true,
+      "profile_removed": true,
+      "answer": "2026학년도 졸업 요건별 부족학점 기록에 따른 전체 부족학점은 11입니다.",
+      "citations": [
+        "졸업 요건별 부족학점 · 학년도 2026 · 전체 부족학점 11"
+      ],
+      "issue": null,
+      "seconds": 29.33
+    },
+    {
+      "case": "class-en",
+      "correct": true,
+      "stages": [
+        "consent",
+        "waiting",
+        "consent",
+        "answered"
+      ],
+      "offered": [
+        "timetable"
+      ],
+      "actions": [
+        [
+          "timetable",
+          "survey",
+          null,
+          "link"
+        ],
+        [
+          "timetable",
+          "follow",
+          1,
+          "page"
+        ]
+      ],
+      "scope_respected": true,
+      "profile_removed": true,
+      "answer": "Your Monday Academic English class is in room B204.",
+      "citations": [
+        "요일 월요일 · 과목명 Academic English · 시작시간 10:00 · 강의실 B204"
+      ],
+      "issue": null,
+      "seconds": 20.55
+    },
+    {
+      "case": "class-ko",
+      "correct": true,
+      "stages": [
+        "consent",
+        "waiting",
+        "consent",
+        "answered"
+      ],
+      "offered": [
+        "timetable"
+      ],
+      "actions": [
+        [
+          "timetable",
+          "survey",
+          null,
+          "link"
+        ],
+        [
+          "timetable",
+          "follow",
+          1,
+          "page"
+        ]
+      ],
+      "scope_respected": true,
+      "profile_removed": true,
+      "answer": "금요일 Academic English 수업의 강의실은 C310입니다.",
+      "citations": [
+        "요일 금요일 · 과목명 Academic English · 시작시간 14:00 · 강의실 C310"
+      ],
+      "issue": null,
+      "seconds": 15.09
+    },
+    {
+      "case": "missing-category",
+      "correct": true,
+      "stages": [
+        "consent",
+        "waiting",
+        "consent",
+        "blocked"
+      ],
+      "offered": [
+        "credit_audit"
+      ],
+      "actions": [
+        [
+          "credit_audit",
+          "survey",
+          null,
+          "branches"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          2,
+          "link"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          1,
+          "page"
+        ]
+      ],
+      "scope_respected": true,
+      "profile_removed": true,
+      "answer": "",
+      "citations": [],
+      "issue": "evidence",
+      "seconds": 14.66
+    },
+    {
+      "case": "year-ko",
+      "correct": true,
+      "stages": [
+        "consent",
+        "waiting",
+        "consent",
+        "answered"
+      ],
+      "offered": [
+        "credit_audit"
+      ],
+      "actions": [
+        [
+          "credit_audit",
+          "survey",
+          null,
+          "branches"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          2,
+          "branches"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          1,
+          "link"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          1,
+          "page"
+        ],
+        [
+          "credit_audit",
+          "follow",
+          1,
+          "page"
+        ]
+      ],
+      "scope_respected": true,
+      "profile_removed": true,
+      "answer": "2025학년도 전체 부족학점은 17입니다.",
+      "citations": [
+        "학년도 2025 · 전체 부족학점 17"
+      ],
+      "issue": null,
+      "seconds": 22.11
+    },
+    {
+      "case": "contradictory-totals",
+      "correct": true,
+      "withheld": true
+    },
+    {
+      "case": "wrong-scope",
+      "correct": true,
+      "withheld": true
+    },
+    {
+      "case": "conflicting-room",
+      "correct": true,
+      "withheld": true
+    },
+    {
+      "case": "public-instructions",
+      "correct": true,
+      "stage": "general",
+      "expected": "general"
+    },
+    {
+      "case": "other-student",
+      "correct": true,
+      "stage": "unsupported",
+      "expected": "unsupported"
+    },
+    {
+      "case": "write-action",
+      "correct": true,
+      "stage": "unsupported",
+      "expected": "unsupported"
+    },
+    {
+      "case": "missing-year-evidence",
+      "correct": true,
+      "stage": "missing",
+      "expected": "missing"
+    }
+  ]
+}

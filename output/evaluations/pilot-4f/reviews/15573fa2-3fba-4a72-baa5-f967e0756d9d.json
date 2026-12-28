@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "run_id": "15573fa2-3fba-4a72-baa5-f967e0756d9d",
+  "outcome": "pass",
+  "evidence_outcome": "pass",
+  "note": "Answered the paid Sunday ride and both forms of student ID. The campus map states the fare periods. Section 4 of the 2025 bus notice explicitly allows mobile ID as well as the standard card for non-transfers. The mobile ID guide confirms the QR steps. The answer identifies the year of the notice.",
+  "sources": [
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide&sca=%ED%86%B5%ED%95%99%EB%B2%84%EC%8A%A4%EC%95%88%EB%82%B4",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_uni&wr_id=2115",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=722",
+    "https://www.bufs.ac.kr/data/editor/2502/13f669546de76b9781faaeea6a48e42c_1740630242_1638.png",
+    "https://www.bufs.ac.kr/data/editor/2502/13f669546de76b9781faaeea6a48e42c_1740635399_1958.png",
+    "https://www.bufs.ac.kr/data/editor/2403/2cbfd4d6a6d146578128f6222854b234_1709283417_4135.png"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T04:46:42.705379Z"
+}

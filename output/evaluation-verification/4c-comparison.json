@@ -1,0 +1,321 @@
+{
+  "mode": "Fixed prompts with synthetic observations. No browser, external sources or automatic answer-quality scoring.",
+  "model": "gemini-helium",
+  "threshold_usd": 0.1,
+  "requests": 18,
+  "estimated_usd": 0.066165,
+  "truncated_attempts": 2,
+  "truncated_usd": 0.017643,
+  "comparison_settings": {
+    "temperature": 0,
+    "max_tokens": 1200,
+    "thinking": false,
+    "max_retries": 0
+  },
+  "versions": {
+    "before": {
+      "goals": [
+        {
+          "example": "locker",
+          "required_checks": 2,
+          "unknowns": 1,
+          "optional": 0
+        },
+        {
+          "example": "work",
+          "required_checks": 2,
+          "unknowns": 2,
+          "optional": 0
+        },
+        {
+          "example": "locker-explicit",
+          "required_checks": 2,
+          "unknowns": 1,
+          "optional": 0
+        },
+        {
+          "example": "forms-correction",
+          "required_checks": 2,
+          "unknowns": 2,
+          "optional": 0
+        }
+      ],
+      "unknowns": 6,
+      "decisions": [
+        {
+          "example": "locker-ready",
+          "action": "finish",
+          "expected": "finish",
+          "read_ids": [
+            [
+              1,
+              [
+                1
+              ]
+            ],
+            [
+              2,
+              [
+                1
+              ]
+            ]
+          ],
+          "expected_ids": [
+            [
+              1,
+              [
+                1
+              ]
+            ],
+            [
+              2,
+              [
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "example": "fare-gap",
+          "action": "inspect_lead",
+          "expected": "inspect_lead",
+          "read_ids": [
+            [
+              1,
+              [
+                1
+              ]
+            ]
+          ],
+          "expected_ids": [
+            [
+              1,
+              [
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "example": "work-ready",
+          "action": "finish",
+          "expected": "finish",
+          "read_ids": [
+            [
+              1,
+              [
+                1
+              ]
+            ],
+            [
+              2,
+              [
+                2
+              ]
+            ]
+          ],
+          "expected_ids": [
+            [
+              1,
+              [
+                1
+              ]
+            ],
+            [
+              2,
+              [
+                2
+              ]
+            ]
+          ]
+        },
+        {
+          "example": "unconfirmed",
+          "action": "partial",
+          "expected": "partial",
+          "read_ids": [
+            [
+              1,
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "expected_ids": [
+            [
+              1,
+              [
+                1,
+                2
+              ]
+            ]
+          ]
+        }
+      ],
+      "matched_actions_and_ids": 4,
+      "tokens": {
+        "input": 9492,
+        "output": 1379,
+        "cache_read": 0
+      },
+      "estimated_usd": 0.0245805
+    },
+    "after": {
+      "goals": [
+        {
+          "example": "locker",
+          "required_checks": 2,
+          "unknowns": 0,
+          "optional": 0
+        },
+        {
+          "example": "work",
+          "required_checks": 2,
+          "unknowns": 0,
+          "optional": 0
+        },
+        {
+          "example": "locker-explicit",
+          "required_checks": 2,
+          "unknowns": 0,
+          "optional": 0
+        },
+        {
+          "example": "forms-correction",
+          "required_checks": 2,
+          "unknowns": 1,
+          "optional": 0
+        }
+      ],
+      "unknowns": 1,
+      "decisions": [
+        {
+          "example": "locker-ready",
+          "action": "finish",
+          "expected": "finish",
+          "read_ids": [
+            [
+              1,
+              [
+                1
+              ]
+            ],
+            [
+              2,
+              [
+                1
+              ]
+            ]
+          ],
+          "expected_ids": [
+            [
+              1,
+              [
+                1
+              ]
+            ],
+            [
+              2,
+              [
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "example": "fare-gap",
+          "action": "inspect_lead",
+          "expected": "inspect_lead",
+          "read_ids": [
+            [
+              1,
+              [
+                1
+              ]
+            ]
+          ],
+          "expected_ids": [
+            [
+              1,
+              [
+                1
+              ]
+            ]
+          ]
+        },
+        {
+          "example": "work-ready",
+          "action": "finish",
+          "expected": "finish",
+          "read_ids": [
+            [
+              1,
+              [
+                1
+              ]
+            ],
+            [
+              2,
+              [
+                2
+              ]
+            ]
+          ],
+          "expected_ids": [
+            [
+              1,
+              [
+                1
+              ]
+            ],
+            [
+              2,
+              [
+                2
+              ]
+            ]
+          ]
+        },
+        {
+          "example": "unconfirmed",
+          "action": "partial",
+          "expected": "partial",
+          "read_ids": [
+            [
+              1,
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "expected_ids": [
+            [
+              1,
+              [
+                1,
+                2
+              ]
+            ]
+          ]
+        }
+      ],
+      "matched_actions_and_ids": 4,
+      "tokens": {
+        "input": 10376,
+        "output": 1117,
+        "cache_read": 0
+      },
+      "estimated_usd": 0.0239415
+    }
+  },
+  "local_smoke_test": {
+    "model": "qwen2.5:latest",
+    "examples": 10,
+    "schema_valid": {
+      "before": 9,
+      "after": 10
+    }
+  }
+}

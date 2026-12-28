@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8">
+<main>
+  <h1>학업성적사정표</h1>
+  <table>
+    <tr><td>전체 부족학점</td><td>22</td></tr>
+    <tr><td>전공 부족학점</td><td>5</td></tr>
+  </table>
+  <button type="button" aria-label="다음 페이지" onclick="
+    const button=this;
+    setTimeout(() => {
+      document.querySelector('table').rows[1].innerHTML='<td>신청학점</td><td>12</td>';
+      button.disabled=true;
+    }, 250)">›</button>
+  <button type="button" onclick="location.href='/download'">출력</button>
+</main>

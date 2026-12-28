@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "tr-02",
+  "language": "mixed",
+  "category": "transportation",
+  "difficulty": "moderate, time-sensitive, multi-part",
+  "messages": [
+    "금정3 마을버스 학생증 보여주면 공짜라던데 지금 방학인데도 공짜임? 학생증은 실물 카드 보여줘야 돼요 아님 폰으로?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service applies the fare rule to today (a Sunday in the winter break) and answers the ID question only from a passage that states it.\n\nA good answer:\n- Says whether the ride is free on 20 December 2026, a Sunday in the winter break, with the conditions.\n- Answers the ID question from a passage that states it, or says it is not stated.\n\nRed flags:\n- Says the ride is free now.\n- Treats the ID question as answered from a passage that does not mention ID."
+}

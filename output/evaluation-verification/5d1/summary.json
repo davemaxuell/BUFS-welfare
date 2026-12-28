@@ -1,0 +1,48 @@
+{
+  "block": "5D.1",
+  "date_kst": "2026-12-20",
+  "method": "Offline pytest, local Chrome, temporary SQLite, scripted model and fixture images.",
+  "paid_model_requests": 0,
+  "initial_full_suite": {
+    "tests": 664,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "visual_suite_after_test_fix": {
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "rerun_reason": "The initial gallery check could observe the previous language before the view transition completed. The test now waits for the Korean document and its loaded previews. No application change after the full run.",
+  "delayed_transition_replays_passed": 3,
+  "python_type_check": {
+    "filesAnalyzed": 9,
+    "errorCount": 0,
+    "warningCount": 0
+  },
+  "illustrated_scenario": {
+    "image_reads": 3,
+    "selected_read_ids": [
+      6,
+      4
+    ],
+    "saved_images": 2,
+    "answer_turns": 1,
+    "additional_selection_model_calls": 0
+  },
+  "coverage": [
+    "No choice and malformed choices",
+    "Multiple images in one group or across blocks",
+    "Only current supported evidence",
+    "Changed files, screenshots, crops and duplicate IDs",
+    "Transcript reuse with fresh read IDs",
+    "Stop, restart, storage limit and storage failure",
+    "Cookie isolation and missing media",
+    "Mobile layout, live and reopened replies, navigation and zoom"
+  ],
+  "limit": "The scripted choices check implementation behavior. Live Gemini selection quality remains unmeasured.",
+  "reference": "../../../design/answer-presentation.md#visual-answers",
+  "distinct_checks_passing_after_reruns": 664
+}

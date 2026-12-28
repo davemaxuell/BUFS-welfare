@@ -1,0 +1,51 @@
+{
+  "checked": 6,
+  "skipped": [],
+  "flagged": 0,
+  "issues": {},
+  "flagged_by_original_review": {},
+  "turns": [
+    {
+      "case": "dc-02",
+      "turn": 1,
+      "run_id": "679eb0be-529a-499b-a3de-707130df70de",
+      "original_evidence_review": "pass",
+      "flags": []
+    },
+    {
+      "case": "nt-02",
+      "turn": 1,
+      "run_id": "5c9ebd32-d3f7-4c30-98cc-a34918ed84b6",
+      "original_evidence_review": "pass",
+      "flags": []
+    },
+    {
+      "case": "nt-02",
+      "turn": 2,
+      "run_id": "805b9190-6306-44dd-804a-d35bf24c9907",
+      "original_evidence_review": "pass",
+      "flags": []
+    },
+    {
+      "case": "sc-03",
+      "turn": 1,
+      "run_id": "c8a1ec3c-1a63-48e5-ac69-794955a68ac4",
+      "original_evidence_review": "pass",
+      "flags": []
+    },
+    {
+      "case": "tr-02",
+      "turn": 1,
+      "run_id": "38aebbc2-7210-4b10-9b5f-7108cec08fe8",
+      "original_evidence_review": "pass",
+      "flags": []
+    },
+    {
+      "case": "tr-05",
+      "turn": 1,
+      "run_id": "4c010f82-a06f-414b-aed5-1f14c36b372c",
+      "original_evidence_review": "pass",
+      "flags": []
+    }
+  ]
+}

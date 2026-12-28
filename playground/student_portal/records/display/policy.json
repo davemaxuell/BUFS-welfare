@@ -1,0 +1,16 @@
+{
+  "URLBlocklist": ["*"],
+  "URLAllowlist": ["https://.login.bufs.ac.kr", "https://.m.bufs.ac.kr"],
+  "AllowFileSelectionDialogs": false,
+  "PasswordManagerEnabled": false,
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "BrowserSignin": 0,
+  "PrintingEnabled": false,
+  "DownloadRestrictions": 3,
+  "IncognitoModeAvailability": 0,
+  "BrowserGuestModeEnabled": false,
+  "BrowserAddPersonEnabled": false,
+  "SyncDisabled": true,
+  "ExtensionInstallBlocklist": ["*"]
+}

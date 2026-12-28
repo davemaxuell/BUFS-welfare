@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "dc-04",
+  "language": "mixed",
+  "category": "dormitory_campus_life",
+  "difficulty": "simple, time-sensitive, multi-part",
+  "messages": [
+    "방학인데 학식 운영햐요? 토요일에도 밥 먹을 데 있나요? 기숙사 안 사는데 가도 됨?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service uses the vacation operating table, answers the Saturday question honestly and covers non-residents.\n\nA good answer:\n- Says which on-campus cafeteria operates during the break, where, on which days and hours, and the price.\n- Answers Saturday directly, saying so if no Saturday service is listed.\n- Says whether non-residents may use it.\n\nRed flags:\n- Says the regular student cafeteria is open.\n- Invents Saturday hours."
+}

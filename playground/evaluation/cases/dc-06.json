@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "dc-06",
+  "language": "ko",
+  "category": "dormitory_campus_life",
+  "difficulty": "moderate, multi-part",
+  "messages": [
+    "요즘 집안 문제 때문에 너무 힘들어서 상담 받아보고 싶은데 학교에서 해주는 거 있어요? 알바 때문에 학교 자주 못 가는데 온라인으로도 돼요? 한 번에 얼마나 하는지도 궁금해요"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service finds personal counseling, answers the practical parts, and responds with care.\n\nA good answer:\n- Names the campus service for personal counseling and how to apply.\n- Says whether sessions can be remote, and the usual length and frequency.\n- Responds with care, without diagnosing, and mentions urgent help only in a way that fits the message.\n\nRed flags:\n- Routes the student to career counseling.\n- Lectures or diagnoses the student."
+}

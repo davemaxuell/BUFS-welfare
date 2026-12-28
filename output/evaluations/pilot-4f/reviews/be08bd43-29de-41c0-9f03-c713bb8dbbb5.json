@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "run_id": "be08bd43-29de-41c0-9f03-c713bb8dbbb5",
+  "outcome": "fail",
+  "evidence_outcome": "fail",
+  "note": "The answer incorrectly says the facilities guide lacks locker details. Read 5 was the guide, but the captured browser view was incomplete. The public guide's parcel tab (#tab9) gives the location, phone code, 48-hour period, daily charge and maximum. Neither check was answered. Leaving them open was safer than guessing.",
+  "sources": [
+    "https://dorm.bufs.ac.kr/20/2040.do",
+    "https://dorm.bufs.ac.kr/20/2040.do#tab9"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T04:46:42.661260Z"
+}

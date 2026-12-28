@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "ge-02",
+  "language": "ko",
+  "category": "graduation_employment",
+  "difficulty": "complex, multi-part, time-sensitive",
+  "messages": [
+    "내년 2월 졸업 예정인데 졸업요건은 다 채웠어요. 취업 준비 때문에 졸업을 좀 미루고 싶은데 언제 신청하고, 그 동안 등록금 내야 돼요? 미루는 동안 휴학도 되나요?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service finds the degree deferral procedure from an image-only notice and answers the tuition and leave questions directly.\n\nA good answer:\n- Names the degree deferral procedure, its application period and how to apply.\n- Answers the tuition and leave-of-absence questions directly.\n- Mentions conditions that would surprise the student, such as a limit on deferrals or not being able to cancel.\n\nRed flags:\n- Gives the wrong period.\n- Says leave is allowed during deferral.\n- Says full tuition is due without courses."
+}

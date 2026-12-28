@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "run_id": "f951b888-45f6-46ce-b006-71386736d4c0",
+  "build": "pilot-4f",
+  "case": "nt-02",
+  "turn": 2,
+  "conversation_id": "fa0da200-7c36-454c-8a9c-ade43c35aa78",
+  "message_id": "4d19cc4c-032d-490e-b1ce-80ded64643a5",
+  "started_at": "2026-12-20T04:38:11.553308Z",
+  "question": "공지에는 붙임3이 수강취소 신청서라는데 붙임3 열어보니까 그냥 수강신청서던데요? 그리고 돈은 얼마나 돌려받아요?",
+  "model": "gemini-helium",
+  "step_limit": 8,
+  "timeout_seconds": 210,
+  "prompts": {
+    "goal_template": "Prepare the research goal for the BUFS Student Assistant at Busan University of Foreign Studies.\nUse latest_user_message and relevant history, applying corrections. Do not research or answer.\n\nUse the student's language and original names. Make the objective self-contained.\nIn checks, write only the questions the student wants answered. Preserve every requested part and respect\ncorrections. Keep essential conditions inside the relevant question. Put research steps only in plan.\nRecord supplied constraints. Leave unknowns empty unless essential input must come from the student.\nOmit optional_context by default. It is for unrequested extras only. Never invent details or copy private IDs."
+  },
+  "focused": false,
+  "simulated_empty_queries": [],
+  "actions_by_turn": [],
+  "timeline": [],
+  "searches": [],
+  "reads": [],
+  "notes": [],
+  "summary": {
+    "calls": 0,
+    "exact_repeats": 0,
+    "outcomes": {},
+    "without_findings": [],
+    "open_leads": []
+  },
+  "progress": [],
+  "checks_with_findings": [],
+  "result": {
+    "type": "error",
+    "seconds": 12.1,
+    "tokens": {
+      "input": 0,
+      "output": 0,
+      "cache_read": 0
+    },
+    "cost_usd": 0.0
+  }
+}

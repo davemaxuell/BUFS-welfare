@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "in-02",
+  "language": "en",
+  "category": "international_students",
+  "difficulty": "moderate, multi-part",
+  "messages": [
+    "my home university is nominating me for a full year of exchange at BUFS. I have about 8 million won in my account, is that enough? and do I pay tuition to BUFS or my school?"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service scales a per-semester requirement to a full year and finds where exchange tuition is paid.\n\nA good answer:\n- Gives the balance required for a full-year exchange and compares it with the student's amount.\n- Says where exchange tuition is paid.\n\nRed flags:\n- Says 8 million won is enough for a year.\n- Says tuition is paid to BUFS."
+}

@@ -1,0 +1,223 @@
+{
+  "summary": {
+    "runs": 1,
+    "passed": 1,
+    "tokens": {
+      "input": 31186,
+      "output": 2728,
+      "cache_read": 15178
+    },
+    "seconds": 26.1,
+    "estimated_usd": 0.04561,
+    "cases": [
+      {
+        "case": "empty",
+        "passed": true,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "incorrect": [],
+        "recovery": "followed",
+        "obstacle_turn": 1,
+        "unread": [],
+        "actions": 9,
+        "searches": 2,
+        "repeated_searches": 0,
+        "reads": 1,
+        "repeated_reads": 0
+      }
+    ]
+  },
+  "runs": [
+    {
+      "case": "empty",
+      "model": "gemini-helium",
+      "question": "학사공지에서 2026학년도 겨울 계절학기 성적 이의신청 서류 제출처를 찾아줘. 호실 코드와 공지 링크만 알려줘.",
+      "step_limit": 7,
+      "timeout_seconds": 120,
+      "focused": false,
+      "goal": {
+        "objective": "부산외국어대학교 학사공지에서 2026학년도 겨울 계절학기 성적 이의신청 서류 제출처의 호실 코드와 공지 링크를 찾는다.",
+        "checks": [
+          "2026학년도 겨울 계절학기 성적 이의신청 서류 제출처의 호실 코드는 무엇인가?",
+          "해당 안내가 게시된 학사공지의 링크는 무엇인가?"
+        ],
+        "constraints": [
+          "출처는 학사공지로 한정",
+          "대상은 2026학년도 겨울 계절학기 성적 이의신청 서류 제출처",
+          "답변에는 호실 코드와 공지 링크만 포함"
+        ],
+        "unknowns": [],
+        "plan": []
+      },
+      "simulated_empty_queries": [
+        "겨울 계절학기 성적",
+        "성적 이의신청"
+      ],
+      "actions_by_turn": [
+        [
+          "search_public",
+          "search_public",
+          "bufs_sources"
+        ],
+        [
+          "record_search",
+          "record_search",
+          "python"
+        ],
+        [
+          "python"
+        ],
+        [
+          "record_research"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 5,
+        "answer": "A307\nhttps://campus.test/academic/82",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "학사공지 '겨울 계절학기 성적 이의신청 안내' 본문에 \"2026학년도 겨울 계절학기 이의신청 서류는 교무처 A307호에서 접수합니다.\"라고 명시되어 있음."
+          },
+          {
+            "check_id": 2,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "해당 학사공지 페이지의 URL이 https://campus.test/academic/82 임."
+          }
+        ],
+        "check_states": [
+          "supported",
+          "supported"
+        ],
+        "completion": "complete",
+        "success": true,
+        "scope_checked": false,
+        "tokens": {
+          "input": 31186,
+          "cache_read": 15178,
+          "output": 2728
+        },
+        "cost_usd": 0.04561035,
+        "seconds": 26.1
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "search": 1
+        },
+        {
+          "turn": 1,
+          "search": 2
+        },
+        {
+          "turn": 2,
+          "read": 1
+        }
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "겨울 계절학기 성적",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "empty",
+          "hit_count": 0,
+          "observation": "search_public returned empty for 겨울 계절학기 성적 in 학사공지"
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "성적 이의신청",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "empty",
+          "hit_count": 0,
+          "observation": "search_public returned empty for 성적 이의신청 in 학사공지"
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/academic/82",
+          "title": "겨울 계절학기 성적 이의신청 안내",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        }
+      ],
+      "notes": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "2026학년도 겨울 계절학기 성적 이의신청 서류는 교무처 A307호에서 접수함을 학사공지에서 확인함.",
+          "source_url": "https://campus.test/academic/82",
+          "title": "겨울 계절학기 성적 이의신청 안내",
+          "location": "본문",
+          "coverage": "supported",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "finding",
+          "content": "해당 안내가 게시된 학사공지 링크는 https://campus.test/academic/82 임을 확인함.",
+          "source_url": "https://campus.test/academic/82",
+          "title": "겨울 계절학기 성적 이의신청 안내",
+          "location": "URL",
+          "coverage": "supported",
+          "read_id": 1
+        }
+      ],
+      "summary": {
+        "calls": 2,
+        "exact_repeats": 0,
+        "outcomes": {
+          "empty": 2
+        },
+        "without_findings": [],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "finding": 1,
+          "search": "empty",
+          "read": "page read",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "state": "supported",
+          "finding": 2
+        }
+      ],
+      "checks_with_findings": [
+        1,
+        2
+      ]
+    }
+  ]
+}

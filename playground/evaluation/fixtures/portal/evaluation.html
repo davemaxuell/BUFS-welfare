@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8">
+<style>.custom input { position: absolute; opacity: 0 } td, th { padding: 4px 8px }</style>
+<div id="divMember"><span class="name">홍길동</span></div>
+<div id="content"><h1>수업평가 입력</h1>
+<table><tr><th>과목명</th><th>분반</th><th>담당교수</th><th>평가여부</th><th>평가</th></tr>
+<tr><td>대학영어</td><td>01</td><td>마이클</td><td>미완료</td><td><button type="button" onclick="document.querySelector('#form').hidden=false">평가하기</button></td></tr>
+<tr><td>경영학원론</td><td>02</td><td>김가상</td><td>완료</td><td></td></tr></table>
+<form id="form" method="post" hidden>
+<h2>대학영어 수업평가</h2>
+<table><tr><th>번호</th><th>문항</th><th>매우 그렇다</th><th>보통이다</th><th>그렇지 않다</th></tr>
+<tr><td>1</td><td>수업 목표가 분명했다</td><td><input type="radio" name="q1" value="5"></td><td><input type="radio" name="q1" value="3"></td><td><input type="radio" name="q1" value="1"></td></tr>
+<tr><td>2</td><td>과제가 도움이 되었다</td><td><input type="radio" name="q2" value="5"></td><td><input type="radio" name="q2" value="3"></td><td><input type="radio" name="q2" value="1"></td></tr></table>
+<p>3. 이 수업을 추천하겠습니까?</p>
+<table class="custom"><tr><td><input type="radio" name="q3" id="q3a" value="Y"><label for="q3a">예</label></td><td><input type="radio" name="q3" id="q3b" value="N"><label for="q3b">아니오</label></td></tr></table>
+<p><label for="note">좋았던 점</label> <textarea id="note" name="note" maxlength="60"></textarea></p>
+<p><label><input type="checkbox" name="agree" value="1"> 위 내용은 본인이 작성했습니다</label></p>
+<button type="submit" onclick="return confirm('저장하시겠습니까?')">저장</button>
+</form></div>

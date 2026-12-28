@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "run_id": "5c9ebd32-d3f7-4c30-98cc-a34918ed84b6",
+  "outcome": "pass",
+  "evidence_outcome": "pass",
+  "note": "The answer locates the cancellation form, refund-account copy, F104 office, instructor confirmation, and cutoff. Read 12 is the downloaded form. Reads 17 and 15 show the office and refund dates, also supported by read 18. The optional winter-hours detail checks out separately in notice 1174 but has no direct citation.",
+  "sources": [
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1172",
+    "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278495_6927.png",
+    "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278497_0033.png",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1155",
+    "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1174"
+  ],
+  "reviewer": "Codex · independent source check",
+  "reviewed_at": "2026-12-20T03:03:17.187513Z"
+}

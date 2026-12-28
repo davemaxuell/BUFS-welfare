@@ -1,0 +1,180 @@
+{
+  "runs": 6,
+  "cases": 5,
+  "status": {
+    "completed": 5,
+    "error": 1
+  },
+  "completion": {
+    "partial": 2,
+    "complete": 3,
+    "none": 1
+  },
+  "reviews": {
+    "fail": 1,
+    "pass": 4,
+    "unreviewed": 1
+  },
+  "evidence_reviews": {
+    "fail": 1,
+    "pass": 4,
+    "unreviewed": 1
+  },
+  "decided_reviews": 5,
+  "review_pass_rate": 0.8,
+  "complete_but_failed_review": 0,
+  "partial_but_passed_review": 1,
+  "latency_seconds": {
+    "measured": 6,
+    "median": 110.05,
+    "p95": 148.7
+  },
+  "usage": {
+    "known_tokens": 677075,
+    "known_cost_usd": 1.2474183,
+    "unknown_token_runs": 0,
+    "unknown_cost_runs": 0,
+    "input": 557742,
+    "output": 119333,
+    "cached_in_input": 339784,
+    "vision_in_total": {
+      "reported_runs": 3,
+      "input": 31855,
+      "output": 79510,
+      "cached_in_input": 0
+    }
+  },
+  "research": {
+    "searches": 31,
+    "exact_tool_repeats": 0,
+    "reads": 77,
+    "usable_reads": 53,
+    "image_reads": 15
+  },
+  "verdicts": {
+    "open": 4,
+    "supported": 6
+  },
+  "turns": [
+    {
+      "case": "dc-02",
+      "turn": 1,
+      "run_id": "be08bd43-29de-41c0-9f03-c713bb8dbbb5",
+      "build": "pilot-4f",
+      "variant": null,
+      "status": "completed",
+      "completion": "partial",
+      "review": "fail",
+      "evidence_review": "fail",
+      "steps": 8,
+      "seconds": 97.3,
+      "cost_usd": 0.115126875,
+      "tokens": 105171,
+      "searches": 3,
+      "exact_tool_repeats": 0,
+      "reads": 9,
+      "usable_reads": 9,
+      "image_reads": 0
+    },
+    {
+      "case": "nt-02",
+      "turn": 1,
+      "run_id": "971f7a66-7b5b-4793-8c01-8fe400252b63",
+      "build": "pilot-4f",
+      "variant": null,
+      "status": "completed",
+      "completion": "complete",
+      "review": "pass",
+      "evidence_review": "pass",
+      "steps": 7,
+      "seconds": 114.6,
+      "cost_usd": 0.20585452499999998,
+      "tokens": 151536,
+      "searches": 5,
+      "exact_tool_repeats": 0,
+      "reads": 12,
+      "usable_reads": 9,
+      "image_reads": 2
+    },
+    {
+      "case": "nt-02",
+      "turn": 2,
+      "run_id": "f951b888-45f6-46ce-b006-71386736d4c0",
+      "build": "pilot-4f",
+      "variant": null,
+      "status": "error",
+      "completion": null,
+      "review": "unreviewed",
+      "evidence_review": "unreviewed",
+      "steps": null,
+      "seconds": 12.1,
+      "cost_usd": 0.0,
+      "tokens": 0,
+      "searches": 0,
+      "exact_tool_repeats": 0,
+      "reads": 0,
+      "usable_reads": 0,
+      "image_reads": 0
+    },
+    {
+      "case": "sc-03",
+      "turn": 1,
+      "run_id": "62e9b085-f7f6-47af-ad03-734363ee0757",
+      "build": "pilot-4f",
+      "variant": null,
+      "status": "completed",
+      "completion": "complete",
+      "review": "pass",
+      "evidence_review": "pass",
+      "steps": 5,
+      "seconds": 142.5,
+      "cost_usd": 0.41920785,
+      "tokens": 145383,
+      "searches": 6,
+      "exact_tool_repeats": 0,
+      "reads": 30,
+      "usable_reads": 16,
+      "image_reads": 7
+    },
+    {
+      "case": "tr-02",
+      "turn": 1,
+      "run_id": "15573fa2-3fba-4a72-baa5-f967e0756d9d",
+      "build": "pilot-4f",
+      "variant": null,
+      "status": "completed",
+      "completion": "complete",
+      "review": "pass",
+      "evidence_review": "pass",
+      "steps": 7,
+      "seconds": 148.7,
+      "cost_usd": 0.38040104999999996,
+      "tokens": 159075,
+      "searches": 8,
+      "exact_tool_repeats": 0,
+      "reads": 22,
+      "usable_reads": 15,
+      "image_reads": 6
+    },
+    {
+      "case": "tr-05",
+      "turn": 1,
+      "run_id": "120f0473-497f-48c7-a98c-a1605f289600",
+      "build": "pilot-4f",
+      "variant": null,
+      "status": "completed",
+      "completion": "partial",
+      "review": "pass",
+      "evidence_review": "pass",
+      "steps": 8,
+      "seconds": 105.5,
+      "cost_usd": 0.126828,
+      "tokens": 115910,
+      "searches": 9,
+      "exact_tool_repeats": 0,
+      "reads": 4,
+      "usable_reads": 4,
+      "image_reads": 0
+    }
+  ]
+}

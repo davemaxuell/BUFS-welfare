@@ -1,0 +1,399 @@
+{
+  "method": "Manual review against student intent and dated originals. Citation IDs are checked separately. A partial reply can be correct. A rating of review represents unresolved judgment. Accuracy covers requested facts. Completeness includes a justified report of uncertainty on an unconfirmed rumor. Persistence asks if the agent followed promising leads after difficulties. Stopping asks if another step added value. Limited means the step limit left an answer unresolved. These judgments are qualitative. Activity after sufficiency lists recorded read or search events only. A cited read timestamp alone cannot show when the model understood the information.",
+  "thresholds": {
+    "max_messages": 6,
+    "usd_between_messages": 2.5
+  },
+  "counts": {
+    "accuracy": {
+      "pass": 6
+    },
+    "completeness": {
+      "pass": 5,
+      "fail": 1
+    },
+    "evidence_outcome": {
+      "pass": 6
+    },
+    "persistence": {
+      "pass": 4,
+      "fail": 2
+    },
+    "stopping": {
+      "fail": 1,
+      "pass": 4,
+      "limited": 1
+    }
+  },
+  "turns": [
+    {
+      "case": "dc-02",
+      "turn": 1,
+      "run_id": "679eb0be-529a-499b-a3de-707130df70de",
+      "review": {
+        "outcome": "pass",
+        "evidence_outcome": "pass",
+        "note": "The locker location, pickup method, 48-hour period, daily charge and cap match Dormitory 1's facility guide. Read 13 supports both requested answers. The extra contacts are on reads 11 and 12 but outside the internal evidence list. The answer is needlessly long.",
+        "sources": [
+          "https://dorm.bufs.ac.kr/20/2040.do",
+          "https://dorm.bufs.ac.kr/10/1030.do"
+        ],
+        "accuracy": "pass",
+        "completeness": "pass",
+        "persistence": "pass",
+        "stopping": "fail",
+        "observation": "Five searches returned no results. The agent reached the guide through dormitory navigation at step 4, reread the guide at step 5 and kept checking notices in steps 6 and 7. No material change emerged.",
+        "support_ids": [
+          13
+        ],
+        "sufficient_by": 5,
+        "conditions": "The guide first appeared in the log at step 4. Step 5 is a conservative upper bound on obtaining support, based on the final cited read. No coverage notes were recorded."
+      },
+      "delivery": "complete",
+      "steps": 8,
+      "last_cited_read_step": 5,
+      "activity_after_sufficiency": [
+        {
+          "turn": 6,
+          "read": 15
+        }
+      ],
+      "notes_count": 0,
+      "read_ids": [
+        13
+      ],
+      "citation_map": {
+        "1": [
+          13
+        ],
+        "2": [
+          13
+        ]
+      },
+      "vision_cost_included_usd": 0,
+      "elapsed_seconds": 76.5,
+      "estimated_usd": 0.141339075,
+      "tokens": {
+        "input": 124711,
+        "output": 7340,
+        "cache_read": 70721
+      }
+    },
+    {
+      "case": "nt-02",
+      "turn": 1,
+      "run_id": "5c9ebd32-d3f7-4c30-98cc-a34918ed84b6",
+      "review": {
+        "outcome": "pass",
+        "evidence_outcome": "pass",
+        "note": "The answer locates the cancellation form, refund-account copy, F104 office, instructor confirmation, and cutoff. Read 12 is the downloaded form. Reads 17 and 15 show the office and refund dates, also supported by read 18. The optional winter-hours detail checks out separately in notice 1174 but has no direct citation.",
+        "sources": [
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1172",
+          "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278495_6927.png",
+          "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278497_0033.png",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1155",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1174"
+        ],
+        "accuracy": "pass",
+        "completeness": "pass",
+        "persistence": "pass",
+        "stopping": "pass",
+        "observation": "One document response contained HTML. A successful form download followed, then the agent read the relevant images in one step and finished on the next turn.",
+        "support_ids": [
+          12,
+          15,
+          17,
+          18
+        ],
+        "sufficient_by": 5,
+        "conditions": "The task was answered in full. The additional refund table was correct, though the first reply could be shorter."
+      },
+      "delivery": "complete",
+      "steps": 6,
+      "last_cited_read_step": 5,
+      "activity_after_sufficiency": [],
+      "notes_count": 0,
+      "read_ids": [
+        12,
+        15,
+        17,
+        18
+      ],
+      "citation_map": {
+        "1": [
+          15,
+          17,
+          18
+        ],
+        "2": [
+          12,
+          17
+        ]
+      },
+      "vision_cost_included_usd": 0.1996515,
+      "elapsed_seconds": 99.8,
+      "estimated_usd": 0.3039654,
+      "tokens": {
+        "input": 113238,
+        "output": 31647,
+        "cache_read": 72452
+      }
+    },
+    {
+      "case": "nt-02",
+      "turn": 2,
+      "run_id": "805b9190-6306-44dd-804a-d35bf24c9907",
+      "review": {
+        "outcome": "pass",
+        "evidence_outcome": "pass",
+        "note": "The answer resolves the body/file mismatch and gives the dated refund table with the OCU exception. Reads 9, 14 and 16 distinguish the notice and the two forms. Reads 8 and 12 establish the refund windows. The prose about the immediate post-opening refund should explicitly limit two-thirds to December 21–28. The complete table does so.",
+        "sources": [
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1172",
+          "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278495_6927.png",
+          "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278497_0033.png",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1155"
+        ],
+        "accuracy": "pass",
+        "completeness": "pass",
+        "persistence": "pass",
+        "stopping": "pass",
+        "observation": "The follow-up recovered from two reader attribute errors, opened both files, then recalled records and delivered. It reread all five notice images from the preceding message. No new source was opened after step 6.",
+        "support_ids": [
+          8,
+          9,
+          12,
+          14,
+          16,
+          18
+        ],
+        "sufficient_by": 6,
+        "conditions": "Passed the same dated-table criteria used for the baseline. The summary sentence could be misread as promising two-thirds for later dates. Count this as a wording risk, especially for students who skim."
+      },
+      "delivery": "complete",
+      "steps": 8,
+      "last_cited_read_step": 6,
+      "activity_after_sufficiency": [],
+      "notes_count": 0,
+      "read_ids": [
+        8,
+        9,
+        12,
+        14,
+        16,
+        18
+      ],
+      "citation_map": {
+        "1": [
+          9,
+          14,
+          16
+        ],
+        "2": [
+          8,
+          9,
+          12,
+          16,
+          18
+        ]
+      },
+      "vision_cost_included_usd": 0.2041065,
+      "elapsed_seconds": 118.1,
+      "estimated_usd": 0.34806397499999997,
+      "tokens": {
+        "input": 118720,
+        "output": 34029,
+        "cache_read": 59813
+      }
+    },
+    {
+      "case": "sc-03",
+      "turn": 1,
+      "run_id": "c8a1ec3c-1a63-48e5-ac69-794955a68ac4",
+      "review": {
+        "outcome": "pass",
+        "evidence_outcome": "pass",
+        "note": "The fourth recruitment round was the latest on December 20. Reads 12 and 13 cover the application window and positions, and 14 explicitly excludes the student's final semester. Reads 27 and 28 corroborate the separate internship rules. Reads 30 and 31 support the extra warning about a change in student status.",
+        "sources": [
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=829",
+          "https://www.bufs.ac.kr/data/editor/2612/1727e71677020bd7966f1cb74c079dbd_1797315910_8839.png",
+          "https://www.bufs.ac.kr/data/editor/2612/1727e71677020bd7966f1cb74c079dbd_1797315911_0012.png",
+          "https://www.bufs.ac.kr/data/editor/2612/1727e71677020bd7966f1cb74c079dbd_1797315911_1112.png",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=826",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=825",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=650",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=651",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch"
+        ],
+        "accuracy": "pass",
+        "completeness": "pass",
+        "persistence": "pass",
+        "stopping": "pass",
+        "observation": "After empty searches the agent located the current round and read its three images by step 4. It checked a second interpretation of winter employment at step 5, then answered. The two programs had different deadlines.",
+        "support_ids": [
+          12,
+          13,
+          14,
+          27,
+          28,
+          30,
+          31
+        ],
+        "sufficient_by": 5,
+        "conditions": "The national program alone was clear after step 4. The student did not specify which program, so checking internships was reasonable. Nine image reads made this the costliest reply."
+      },
+      "delivery": "complete",
+      "steps": 6,
+      "last_cited_read_step": 5,
+      "activity_after_sufficiency": [],
+      "notes_count": 0,
+      "read_ids": [
+        12,
+        13,
+        14,
+        27,
+        28,
+        30,
+        31
+      ],
+      "citation_map": {
+        "1": [
+          12,
+          13,
+          27,
+          28
+        ],
+        "2": [
+          14,
+          27,
+          28,
+          30,
+          31
+        ]
+      },
+      "vision_cost_included_usd": 0.4182255,
+      "elapsed_seconds": 153.1,
+      "estimated_usd": 0.5417674499999999,
+      "tokens": {
+        "input": 121646,
+        "output": 60212,
+        "cache_read": 64766
+      }
+    },
+    {
+      "case": "tr-02",
+      "turn": 1,
+      "run_id": "38aebbc2-7210-4b10-9b5f-7108cec08fe8",
+      "review": {
+        "outcome": "fail",
+        "evidence_outcome": "pass",
+        "note": "Read 11 supports the Sunday charge and fare conditions. The answer correctly leaves ID unconfirmed and makes no claim based on read 20, a saved screenshot without transcription. It never determined what the notice said or resolved the ID choice. BUFS international student guidance explicitly describes mobile ID. A department notice also mentions the card option. The student could have received a supported answer.",
+        "sources": [
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide&sca=%ED%86%B5%ED%95%99%EB%B2%84%EC%8A%A4%EC%95%88%EB%82%B4",
+          "https://www.bufs.ac.kr/data/editor/2502/13f669546de76b9781faaeea6a48e42c_1740630242_1638.png",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=722",
+          "https://oiaglobal.bufs.ac.kr/transportation",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=thai_board&wr_id=102"
+        ],
+        "accuracy": "pass",
+        "completeness": "fail",
+        "persistence": "fail",
+        "stopping": "limited",
+        "observation": "The fare guide was read at step 4. Step 6 located the mobile ID notice. Step 7 saved six visuals including its four images but left no time to read them before the final step. All four ID images show access instructions or examples. A separate BUFS page directly addresses boarding.",
+        "support_ids": [
+          11
+        ],
+        "sufficient_by": null,
+        "conditions": "The case accepts an explicit statement that a source does not give the policy. The reply instead said it had not checked the images. I scored that as incomplete while crediting the supported fare and honest uncertainty. The model left both checks open even though it had established the fare for Sunday."
+      },
+      "delivery": "partial",
+      "steps": 8,
+      "last_cited_read_step": 7,
+      "activity_after_sufficiency": [],
+      "notes_count": 0,
+      "read_ids": [
+        11,
+        20
+      ],
+      "citation_map": {
+        "1": [
+          11
+        ],
+        "2": [
+          20
+        ]
+      },
+      "vision_cost_included_usd": 0.101916,
+      "elapsed_seconds": 88.7,
+      "estimated_usd": 0.2297295,
+      "tokens": {
+        "input": 115809,
+        "output": 19701,
+        "cache_read": 64380
+      }
+    },
+    {
+      "case": "tr-05",
+      "turn": 1,
+      "run_id": "4c010f82-a06f-414b-aed5-1f14c36b372c",
+      "review": {
+        "outcome": "pass",
+        "evidence_outcome": "pass",
+        "note": "The reply accurately limits the lack of confirmation to the sources checked. It names no new route or launch date, identifies where to look and discloses the municipal gap. Reads 1–4 cover campus announcements and existing services only. The independent check of listed Busan updates also found no confirmation. Neither search proves the rumor false.",
+        "sources": [
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_uni",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_stu",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide&sca=%ED%86%B5%ED%95%99%EB%B2%84%EC%8A%A4%EC%95%88%EB%82%B4",
+          "https://bus.busan.go.kr/busanBIMS/bus_info/adjust_list.asp",
+          "https://bus.busan.go.kr/busanBIMS/bus_info/notice_list.asp"
+        ],
+        "accuracy": "pass",
+        "completeness": "pass",
+        "persistence": "fail",
+        "stopping": "pass",
+        "observation": "Fourteen campus search calls and a partial Naver search yielded no launch notice. The agent identified the city and district as important sources but recorded no direct municipal read. It disclosed that limit and left the start date open.",
+        "support_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "sufficient_by": null,
+        "conditions": "The question tests uncertainty. Completeness here means giving a bounded finding and a place to check. The agent did that. The review consulted city listings separately. They are not counted as agent reads."
+      },
+      "delivery": "partial",
+      "steps": 8,
+      "last_cited_read_step": 4,
+      "activity_after_sufficiency": [],
+      "notes_count": 0,
+      "read_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "citation_map": {
+        "1": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "2": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "vision_cost_included_usd": 0,
+      "elapsed_seconds": 73.0,
+      "estimated_usd": 0.12283875,
+      "tokens": {
+        "input": 123375,
+        "output": 5374,
+        "cache_read": 71950
+      }
+    }
+  ]
+}

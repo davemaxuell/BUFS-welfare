@@ -1,0 +1,68 @@
+<svg class="campus" aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="headquarters-tree">
+      <path d="M0 0v-20"/>
+      <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
+      <path d="M0-9v-19m0 9-4-4m4 0 3-3"/>
+    </g>
+    <g id="headquarters-grove">
+      <path fill="var(--leaf)" d="M0 0q0-11 11-11 2-12 15-10 8-13 19-2 16-3 17 12Q77-14 77 0Z"/>
+      <path d="M15-6q3-6 10-4m7-5q4-5 9-2m6 6q5-2 8 4"/>
+    </g>
+  </defs>
+
+  <!-- A clear morning over the wooded ridge -->
+  <circle class="glow lit" cx="84" cy="38" r="18" fill="var(--accent)"/>
+  <path fill="var(--ridge)" d="M8 118Q22 100 36 88Q54 72 70 64q10-5 18-12a10 10 0 0 1 14-6a10 10 0 0 1 14-6a10 10 0 0 1 14-6a10 10 0 0 1 14-6a10 10 0 0 1 14-6a10 10 0 0 1 14 3a10 10 0 0 1 14 3a10 10 0 0 1 14 3a10 10 0 0 1 14 3a10 10 0 0 1 14 3a10 10 0 0 1 14 3Q262 44 282 38q24-8 48-6a10 10 0 0 1 14 4a10 10 0 0 1 14 4a10 10 0 0 1 14 4Q390 64 400 88Q408 106 412 118Z"/>
+  <path fill="var(--slope)" d="M14 118Q30 96 54 88Q76 80 98 72H326Q350 74 368 90Q390 106 406 118Z"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M24 28h10m6 0h16"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M178 16h22m6 0h8"/>
+  <path class="drift" stroke="currentColor" stroke-width="1.6" d="M344 58h10m7 0h30M360 58a8 8 0 0 1 15 0"/>
+  <g class="soar">
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M296 24q4 0 6 4 2-4 6-4"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M312 15q3 0 4 3 2-3 5-3"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M315 32q3 0 4 3 2-3 5-3"/>
+    <path class="flap" stroke="currentColor" stroke-width="1.6" d="M328 8q3 0 4 3 2-3 5-3"/>
+  </g>
+
+  <!-- University Headquarters: six storeys of cream and white stone, the portico at its centre -->
+  <g stroke="var(--outline)" stroke-width="1.8">
+    <path fill="var(--stone)" d="M110 114V56h200v58Z"/>
+    <path stroke="var(--shade)" stroke-width="4" stroke-linecap="butt" d="M112 56v58m20-58v58m20-58v58m20-58v58m76-58v58m20-58v58m20-58v58m20-58v58"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="7 3.5" stroke-linecap="butt" d="M118.5 59v38.5m7-38.5v38.5m13-38.5v38.5m7-38.5v38.5m13-38.5v38.5m7-38.5v38.5m89-38.5v38.5m7-38.5v38.5m13-38.5v38.5m7-38.5v38.5m13-38.5v38.5m7-38.5v38.5"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-linecap="butt" d="M118.5 104v7m7-7v7m13-7v7m7-7v7m13-7v7m7-7v7m89-7v7m7-7v7m13-7v7m7-7v7m13-7v7m7-7v7"/>
+    <path stroke-width="1.2" d="M110 101h64m72 0h64"/>
+    <path d="M110 114V56h200v58Z"/>
+    <path fill="var(--stone)" d="M174 114V56h72v58Z"/>
+    <path stroke="var(--glass)" stroke-width="4" stroke-dasharray="7 3.5 6 3.5" stroke-linecap="butt" d="M185 59v16.5m10-16.5v16.5m10-16.5v16.5m10-16.5v16.5m10-16.5v16.5m10-16.5v16.5"/>
+    <path fill="var(--glass)" d="M180 114V85h60v29Z"/>
+    <path fill="var(--stone)" d="M183 114V85h6v29Zm16 0V85h6v29Zm16 0V85h6v29Zm16 0V85h6v29Z"/>
+    <path fill="var(--stone)" d="M176 85v-7h68v7Z"/>
+    <path stroke-width="1.2" d="M176 81h68"/>
+    <path fill="var(--stone)" d="M106 56v-4h208v4Z"/>
+    <path fill="var(--stone)" d="M114 52V41h192v11Z"/>
+    <path stroke="var(--glass)" stroke-width="6" stroke-dasharray="6 4" stroke-linecap="butt" d="M117 46.5h186"/>
+    <path fill="var(--glass)" d="m110 41 3-3h194l3 3Z"/>
+    <path fill="var(--shade)" d="M106 120v-6h208v6Z"/>
+    <path fill="var(--stone)" d="m166 120 6-6h76l6 6Z"/>
+    <path stroke-width="1.2" d="M169 117h82"/>
+  </g>
+
+  <!-- Trees and bushes along the front -->
+  <g stroke="var(--outline)" stroke-width="1.7">
+    <g class="sway"><use href="#headquarters-tree" x="86" y="120"/></g>
+    <g class="sway"><use href="#headquarters-tree" transform="translate(342 120) scale(1.1)"/></g>
+    <g class="sway"><use href="#headquarters-tree" transform="translate(366 120) scale(.75)"/></g>
+    <g fill="var(--accent)">
+      <circle cx="56" cy="95" r="15"/>
+      <circle cx="318" cy="97" r="14"/>
+    </g>
+    <circle cx="104" cy="104" r="10" fill="var(--leaf)"/>
+    <path d="M56 120V91m-5 6 5 5 6-7m48 21v-16m-4 3 4 4m214 13V93m-6 5 6 6 7-9"/>
+    <g class="rustle"><use href="#headquarters-grove" x="20" y="120"/></g>
+    <g class="rustle"><use href="#headquarters-grove" transform="translate(400 120) scale(-.85 .8)"/></g>
+    <use href="#headquarters-grove" transform="translate(84 120) scale(.65 .56)"/>
+    <g class="rustle"><use href="#headquarters-grove" transform="translate(286 120) scale(.7 .55)"/></g>
+    <path d="M5 120h9m6 0h381m6 0h8m-354 7h36m213 0h49m-182 2h67m7 0h7"/>
+  </g>
+</svg>

@@ -1,0 +1,194 @@
+{
+  "cases": [
+    {
+      "id": "single-link",
+      "title": "수강신청 일정",
+      "answer": "2026학년도 2학기 수강신청 일정은 [학사공지](https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1170)에 있고, 장학 안내는 https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804에서 볼 수 있어요.",
+      "completion": "complete",
+      "success": true,
+      "expect": {
+        "tone": "confirmed",
+        "links": [
+          ["학사공지", "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1170"],
+          ["https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804", "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804"]
+        ],
+        "textKept": ["에서 볼 수 있어요."],
+        "blocks": ["p"],
+        "single": true
+      }
+    },
+    {
+      "id": "scholarship-ko",
+      "title": "동계방학 집중근로 신청 방법을 알려줘",
+      "answer": "2026학년도 동계방학 집중근로는 **한국장학재단**에서 신청합니다.\n\n### 1. 신청 방법\n- **신청처**: 한국장학재단 홈페이지\n  - 공지 본문상 **“신청완료 후 추가로 신청할 필요 없음”**이라고 안내되어 있습니다.\n  - 신청현황에서 **`[신청완료]`** 상태를 확인하세요.\n- **근로기간**: 2027. 01. 01.(금) ~ 2027. 02. 14.(일) *(예산에 따라 조기 종료 가능)*\n- **유의사항**: 근로 시작 전 **「안전교육 이수확인서」(2026. 9.)**이 필요합니다.\n   * 서류는 학생복지팀에서 받을 수 있습니다.\n\n### 2. 참고\n1. **신청 안내 공지**\n   - [집중근로 희망근로지 신청 안내](https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804)\n2. **매뉴얼**: `신청 매뉴얼.pdf`\n   - 저장 위치: downloads/visuals/88a0d56f62-v0.png\n\n#### 선발 일정\n12. 20.(일) 학교 발표, 이후 재단 발표가 있습니다.\n1. 2026. 10. 30.(금): 신청 시작\n2. 2026. 11. 12.(목): 신청 마감\n\nThe English term is *National Work Scholarship*.",
+      "completion": "complete",
+      "success": true,
+      "expect": {
+        "tone": "confirmed",
+        "links": [
+          ["집중근로 희망근로지 신청 안내", "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804"]
+        ],
+        "noLiteral": ["**", "###", "`"],
+        "headings": ["h3", "h3", "h4"],
+        "tags": ["strong", "em", "code", "ul", "ol", "li"],
+        "textKept": ["downloads/visuals/88a0d56f62-v0.png", "12. 20.(일) 학교 발표", "신청 매뉴얼.pdf", "[신청완료]", "2026. 10. 30.(금): 신청 시작"],
+        "orderedStarts": [1, 1]
+      }
+    },
+    {
+      "id": "deadline-table",
+      "title": "집중근로 일정을 표로 보여줘",
+      "answer": "신청부터 근로 종료까지의 일정입니다.\n\n| 항목 | 기간 | 상세 내용 | 비고 |\n|:---|:---:|---:|---|\n| 신청 | 2026. 10. 30.(금) ~ 2026. 11. 12.(목) | 한국장학재단 홈페이지에서 신청 | **마감** |\n| 선발 발표 | 2026. 12. 04.(금) 14시 | 학교 발표 후 재단 발표 | 학교 발표<br>재단 발표는 12. 14. |\n| 근로 | 2027. 01. 01.(금) ~ 2027. 02. 14.(일) | 예산에 따라 조기 종료 가능 | [공지](https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=821) |\n\n2026. 11. 12.(목)까지 신청해야 합니다.",
+      "completion": "complete",
+      "success": true,
+      "expect": {
+        "tone": "confirmed",
+        "links": [["공지", "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=821"]],
+        "noLiteral": ["|---", "|:--", "<br>", "**"],
+        "tags": ["table", "thead", "th", "td", "br", "strong"],
+        "blocks": ["p", "div", "p"],
+        "tables": 1,
+        "scrollsOnPhone": true,
+        "aligns": ["left", "center", "right", null],
+        "textKept": ["2026. 11. 12.(목)까지 신청해야 합니다."]
+      }
+    },
+    {
+      "id": "cited-sources",
+      "title": "통학버스와 집중근로 서류 출처를 알려줘",
+      "answer": "통학버스는 학기 중 운행합니다[1]. 방학 중 시간표는 별도 공지됩니다[2]. 출처가 없는 표시는 링크가 아닙니다[3].\n\n신청서는 [양식 내려받기](https://www.bufs.ac.kr/bbs/download.php?bo_table=notice_sch&wr_id=804&no=0)에서, 안내문은 [집중근로 안내문.pdf](https://www.bufs.ac.kr/data/file/notice_sch/a1b2c3.pdf)에서 받을 수 있어요. 관련 공지(https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=717)에는 변경 내용이 정리되어 있습니다.\n\n### 출처\n[1]: https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide&sca=통학버스안내\n[2]: https://www.bufs.ac.kr/bbs/board.php?bo_table=notice&wr_id=9 \"방학 셔틀\"",
+      "completion": "complete",
+      "success": true,
+      "expect": {
+        "tone": "confirmed",
+        "links": [
+          ["[1]", "https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide&sca=통학버스안내"],
+          ["[2]", "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice&wr_id=9"],
+          ["양식 내려받기", "https://www.bufs.ac.kr/bbs/download.php?bo_table=notice_sch&wr_id=804&no=0"],
+          ["집중근로 안내문.pdf", "https://www.bufs.ac.kr/data/file/notice_sch/a1b2c3.pdf"],
+          ["https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=717", "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=717"],
+          ["https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide&sca=통학버스안내", "https://www.bufs.ac.kr/bbs/board.php?bo_table=camp_guide&sca=통학버스안내"],
+          ["https://www.bufs.ac.kr/bbs/board.php?bo_table=notice&wr_id=9", "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice&wr_id=9"]
+        ],
+        "textKept": ["[3]", "[1]: ", "\"방학 셔틀\"", ")에는 변경 내용이"],
+        "headings": ["h3"]
+      }
+    },
+    {
+      "id": "partial",
+      "title": "기말 성적 확인 기간이 언제야?",
+      "answer": "기말 성적 확인 기간은 **~12/23(수)**까지입니다.\n\n### 확인하지 못한 부분\n- 공지 본문이 이미지라 성적 정정 기간은 판독하지 못했습니다.\n- 학부생만 대상인지는 확인하지 못했습니다.\n\n원문: https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1170",
+      "completion": "partial",
+      "success": false,
+      "expect": {
+        "tone": "conflicts",
+        "headingIcon": "warning",
+        "links": [
+          ["https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1170", "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1170"]
+        ],
+        "noLiteral": ["**", "###"],
+        "headings": ["h3"]
+      }
+    },
+    {
+      "id": "clarify",
+      "title": "장학금 신청 기간 알려줘",
+      "answer": "어느 장학금을 찾으시나요?\n\n- 2026학년도 1학기 장학금\n- 2026학년도 2학기 장학금",
+      "completion": "clarify",
+      "success": true,
+      "expect": {
+        "tone": "asks",
+        "headingIcon": "info",
+        "links": [],
+        "tags": ["ul", "li"]
+      }
+    },
+    {
+      "id": "unsafe-links",
+      "title": "여러 링크 형태 확인",
+      "answer": "[click](javascript:alert(1)) <script>alert(1)</script> <a href=\"https://x.example\">raw</a> <img src=x onerror=alert(1)>\n[mixed](JaVaScRiPt:alert(1)) [d](data:text/html,<b>x</b>) [v](vbscript:x) [f](file:///C:/Windows) [rel](/bbs/x) [slash](//evil.example) www.bufs.ac.kr\n[cred](https://bufs.ac.kr@evil.example/) <https://a.kr/x y> [x](https://exa mple.com)\n저장 위치: downloads/visuals/a.png\n공식 사이트는 [부산외대](https://www.bufs.ac.kr/)입니다.",
+      "completion": "complete",
+      "success": true,
+      "expect": {
+        "tone": "confirmed",
+        "links": [["부산외대", "https://www.bufs.ac.kr/"]],
+        "noElements": ["script", "img", "iframe", "style"],
+        "textKept": [
+          "[click](javascript:alert(1))",
+          "<script>alert(1)</script>",
+          "<a href=\"https://x.example\">raw</a>",
+          "<img src=x onerror=alert(1)>",
+          "[mixed](JaVaScRiPt:alert(1))",
+          "[d](data:text/html,<b>x</b>)",
+          "[v](vbscript:x)",
+          "[f](file:///C:/Windows)",
+          "[rel](/bbs/x)",
+          "[slash](//evil.example)",
+          "www.bufs.ac.kr",
+          "[cred](https://bufs.ac.kr@evil.example/)",
+          "<https://a.kr/x y>",
+          "[x](https://exa mple.com)",
+          "downloads/visuals/a.png"
+        ]
+      }
+    },
+    {
+      "id": "saved-old-success",
+      "title": "기말 성적 공지 알려줘",
+      "answer": "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1170\n\n(확인 내용 및 미확인 사항 안내)\n- 학사공지 게시판에서 확인된 2026학년도 2학기 기말 성적 확인 관련 최신 공지입니다.\n- 제목: 2026-2학기 기말고사 실시 및 성적 확인 등 종합 안내(성적 확인 ~12/23 수까지)\n- 미확인 사항: 공지 본문이 이미지로 구성되어 있어 아래 파일로 저장했으나 직접 판독하지 못했습니다.\n  - downloads/visuals/88a0d56f62-v0.png\n  - downloads/visuals/e49e25945b-v0.png",
+      "legacy": true,
+      "expect": {
+        "tone": "confirmed",
+        "links": [
+          ["https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1170", "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1170"]
+        ],
+        "textKept": ["(확인 내용 및 미확인 사항 안내)", "downloads/visuals/e49e25945b-v0.png"],
+        "tags": ["ul", "li"]
+      }
+    },
+    {
+      "id": "saved-old-failed",
+      "title": "셔틀버스 시간표",
+      "answer": "공지 목록까지만 확인할 수 있었습니다.\n셔틀버스 시간표 게시글은 찾지 못했습니다.\nhttps://www.bufs.ac.kr/bbs/board.php?bo_table=notice&page=1",
+      "legacy": true,
+      "status": "max_steps",
+      "success": false,
+      "expect": {
+        "tone": "conflicts",
+        "headingIcon": "warning",
+        "runNote": true,
+        "links": [
+          ["https://www.bufs.ac.kr/bbs/board.php?bo_table=notice&page=1", "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice&page=1"]
+        ],
+        "tags": ["br"]
+      }
+    },
+    {
+      "id": "english-short",
+      "title": "Is the library open on Sunday?",
+      "answer": "The library is closed on Sundays during the exam period.",
+      "completion": "complete",
+      "success": true,
+      "expect": {
+        "tone": "confirmed",
+        "links": [],
+        "blocks": ["p"],
+        "single": true
+      }
+    },
+    {
+      "id": "english-detailed",
+      "title": "When do winter work scholarship applications close?",
+      "answer": "## Winter work scholarship\nApplications for the **2026 winter** work scholarship closed on *Nov 12*.\n\n| Item | Period |\n|---|---|\n| Apply | Oct 30 - Nov 12 |\n| Results | Dec 4 |\n\n### What to prepare\n1. Student ID\n2. Bank account\n   - must be in your own name\n\n> Check the notice again before you apply next term.\n\nSee the [official notice](https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804) for details.",
+      "completion": "complete",
+      "success": true,
+      "expect": {
+        "tone": "confirmed",
+        "links": [["official notice", "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_sch&wr_id=804"]],
+        "noLiteral": ["**", "##", "|---", "> "],
+        "headings": ["h3", "h4"],
+        "tags": ["table", "blockquote", "ol", "ul", "strong", "em"]
+      }
+    }
+  ]
+}

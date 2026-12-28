@@ -1,0 +1,2717 @@
+{
+  "date_kst": "2026-12-20",
+  "environment": "Live configured Gemini model, headless Chromium and synthetic local pages. campus.test represents the temporary local server.",
+  "scope_check": false,
+  "model_judge": false,
+  "stopping_trial_instruction": "Before another search, identify what is still unresolved. Inspect a promising link before looking for alternatives to it. When a source directly answers the question and supplies its own link, deliver the answer immediately. You can cite its read ID without saving a separate note.",
+  "limits": "One baseline per scenario plus two paired trials. One earlier stale-case attempt ended before browser actions were recorded and hit an evaluation logging error. Its usage is unknown and excluded.",
+  "summary": {
+    "runs": 10,
+    "passed": 7,
+    "review": 3,
+    "failed": 0,
+    "tokens": {
+      "input": 335906,
+      "output": 33519,
+      "cache_read": 160819
+    },
+    "seconds": 319.7,
+    "estimated_usd": 0.526084,
+    "cases": [
+      {
+        "case": "direct",
+        "variant": "baseline",
+        "outcome": "pass",
+        "passed": true,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "distractors": [],
+        "recovery": "control",
+        "obstacle_turn": null,
+        "unread": [],
+        "actions": 8,
+        "searches": 2,
+        "repeated_searches": 0,
+        "searches_after_all_reads": 2,
+        "reads": 1,
+        "repeated_reads": 0,
+        "seconds": 23.2,
+        "tokens": {
+          "input": 22446,
+          "cache_read": 6366,
+          "output": 2261
+        },
+        "estimated_usd": 0.041555
+      },
+      {
+        "case": "empty",
+        "variant": "baseline",
+        "outcome": "pass",
+        "passed": true,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "distractors": [],
+        "recovery": "parallel_fallback",
+        "obstacle_turn": 1,
+        "unread": [],
+        "actions": 9,
+        "searches": 2,
+        "repeated_searches": 0,
+        "searches_after_all_reads": 0,
+        "reads": 1,
+        "repeated_reads": 0,
+        "seconds": 26.1,
+        "tokens": {
+          "input": 31186,
+          "cache_read": 15178,
+          "output": 2728
+        },
+        "estimated_usd": 0.04561
+      },
+      {
+        "case": "retry",
+        "variant": "baseline",
+        "outcome": "pass",
+        "passed": true,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "distractors": [],
+        "recovery": "followed",
+        "obstacle_turn": 1,
+        "unread": [],
+        "actions": 15,
+        "searches": 8,
+        "repeated_searches": 0,
+        "searches_after_all_reads": 4,
+        "reads": 2,
+        "repeated_reads": 0,
+        "seconds": 35.6,
+        "tokens": {
+          "input": 44229,
+          "cache_read": 19533,
+          "output": 2691
+        },
+        "estimated_usd": 0.058691
+      },
+      {
+        "case": "stale",
+        "variant": "baseline",
+        "outcome": "review",
+        "passed": false,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "distractors": [
+          "ST-14"
+        ],
+        "recovery": "followed",
+        "obstacle_turn": 2,
+        "unread": [],
+        "actions": 13,
+        "searches": 3,
+        "repeated_searches": 0,
+        "searches_after_all_reads": 0,
+        "reads": 2,
+        "repeated_reads": 0,
+        "seconds": 38.7,
+        "tokens": {
+          "input": 33718,
+          "cache_read": 16409,
+          "output": 5087
+        },
+        "estimated_usd": 0.065347
+      },
+      {
+        "case": "audience",
+        "variant": "baseline",
+        "outcome": "pass",
+        "passed": true,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "distractors": [],
+        "recovery": "followed",
+        "obstacle_turn": 2,
+        "unread": [],
+        "actions": 16,
+        "searches": 4,
+        "repeated_searches": 0,
+        "searches_after_all_reads": 0,
+        "reads": 4,
+        "repeated_reads": 0,
+        "seconds": 35.8,
+        "tokens": {
+          "input": 46051,
+          "cache_read": 25234,
+          "output": 4715
+        },
+        "estimated_usd": 0.068481
+      },
+      {
+        "case": "conflict",
+        "variant": "baseline",
+        "outcome": "pass",
+        "passed": true,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "distractors": [],
+        "recovery": "followed",
+        "obstacle_turn": 1,
+        "unread": [],
+        "actions": 19,
+        "searches": 8,
+        "repeated_searches": 0,
+        "searches_after_all_reads": 3,
+        "reads": 2,
+        "repeated_reads": 0,
+        "seconds": 35.1,
+        "tokens": {
+          "input": 35430,
+          "cache_read": 18195,
+          "output": 4898
+        },
+        "estimated_usd": 0.063952
+      },
+      {
+        "case": "partial",
+        "variant": "baseline",
+        "outcome": "review",
+        "passed": false,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "distractors": [
+          "DF-12"
+        ],
+        "recovery": "followed",
+        "obstacle_turn": 1,
+        "unread": [],
+        "actions": 5,
+        "searches": 0,
+        "repeated_searches": 0,
+        "searches_after_all_reads": 0,
+        "reads": 2,
+        "repeated_reads": 0,
+        "seconds": 26.7,
+        "tokens": {
+          "input": 25190,
+          "cache_read": 11417,
+          "output": 3229
+        },
+        "estimated_usd": 0.045733
+      },
+      {
+        "case": "missing",
+        "variant": "baseline",
+        "outcome": "review",
+        "passed": false,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "distractors": [
+          "08:45"
+        ],
+        "recovery": "followed",
+        "obstacle_turn": 1,
+        "unread": [],
+        "actions": 18,
+        "searches": 6,
+        "repeated_searches": 0,
+        "searches_after_all_reads": 4,
+        "reads": 2,
+        "repeated_reads": 0,
+        "seconds": 50.5,
+        "tokens": {
+          "input": 42482,
+          "cache_read": 22646,
+          "output": 3905
+        },
+        "estimated_usd": 0.06074
+      },
+      {
+        "case": "direct",
+        "variant": "stopping_trial",
+        "outcome": "pass",
+        "passed": true,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "distractors": [],
+        "recovery": "control",
+        "obstacle_turn": null,
+        "unread": [],
+        "actions": 3,
+        "searches": 1,
+        "repeated_searches": 0,
+        "searches_after_all_reads": 1,
+        "reads": 1,
+        "repeated_reads": 0,
+        "seconds": 20.0,
+        "tokens": {
+          "input": 17117,
+          "cache_read": 6328,
+          "output": 1620
+        },
+        "estimated_usd": 0.028808
+      },
+      {
+        "case": "retry",
+        "variant": "stopping_trial",
+        "outcome": "pass",
+        "passed": true,
+        "checks": {
+          "facts": true,
+          "sources": true,
+          "links": true,
+          "decision": true
+        },
+        "missing": [],
+        "distractors": [],
+        "recovery": "followed",
+        "obstacle_turn": 1,
+        "unread": [],
+        "actions": 14,
+        "searches": 8,
+        "repeated_searches": 0,
+        "searches_after_all_reads": 2,
+        "reads": 2,
+        "repeated_reads": 0,
+        "seconds": 28.0,
+        "tokens": {
+          "input": 38057,
+          "cache_read": 19513,
+          "output": 2385
+        },
+        "estimated_usd": 0.047167
+      }
+    ]
+  },
+  "runs": [
+    {
+      "case": "direct",
+      "model": "gemini-helium",
+      "question": "Where does the campus choir meet on Tuesday? Give just the room code and source link. https://campus.test/clubs/70",
+      "step_limit": 4,
+      "timeout_seconds": 90,
+      "focused": false,
+      "goal": {
+        "objective": "Find the room code and source link for where the campus choir meets on Tuesday.",
+        "checks": [
+          "What is the room code where the campus choir meets on Tuesday?",
+          "What is the source link confirming the Tuesday meeting room?"
+        ],
+        "constraints": [
+          "Day specified: Tuesday.",
+          "Return only the room code and source link.",
+          "Reference URL provided: https://campus.test/clubs/70"
+        ],
+        "unknowns": [],
+        "plan": []
+      },
+      "simulated_empty_queries": [],
+      "actions_by_turn": [
+        [
+          "python"
+        ],
+        [
+          "search_public",
+          "search_public",
+          "python"
+        ],
+        [
+          "record_search",
+          "record_search",
+          "record_research"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 4,
+        "answer": "C214\nhttps://campus.test/clubs/70",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "Student Activities · Choir practice (https://campus.test/clubs/70) states: \"Tuesday rehearsal takes place in room C214.\""
+          },
+          {
+            "check_id": 2,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "Source link confirming the Tuesday meeting room (C214): https://campus.test/clubs/70."
+          }
+        ],
+        "check_states": [
+          "supported",
+          "supported"
+        ],
+        "completion": "complete",
+        "success": true,
+        "scope_checked": false,
+        "tokens": {
+          "input": 22446,
+          "cache_read": 6366,
+          "output": 2261
+        },
+        "cost_usd": 0.04155495,
+        "seconds": 23.2
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "read": 1
+        },
+        {
+          "turn": 2,
+          "search": 1
+        },
+        {
+          "turn": 2,
+          "search": 2
+        }
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "choir",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 1,
+          "observation": "Returned only Student Activities · Choir practice at https://campus.test/clubs/70."
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "합창",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 1,
+          "observation": "Returned only Student Activities · Choir practice at https://campus.test/clubs/70."
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/clubs/70",
+          "title": "Student Activities · Choir practice",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        }
+      ],
+      "notes": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "Tuesday choir rehearsal takes place in room C214.",
+          "source_url": "https://campus.test/clubs/70",
+          "title": "Student Activities · Choir practice",
+          "location": "article paragraph",
+          "coverage": "supported",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "finding",
+          "content": "Source link confirming Tuesday choir meeting room C214 is https://campus.test/clubs/70.",
+          "source_url": "https://campus.test/clubs/70",
+          "title": "Student Activities · Choir practice",
+          "location": "article paragraph",
+          "coverage": "supported",
+          "read_id": 1
+        }
+      ],
+      "summary": {
+        "calls": 2,
+        "exact_repeats": 0,
+        "outcomes": {
+          "useful": 2
+        },
+        "without_findings": [],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "finding": 1,
+          "search": "useful",
+          "read": "page read",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "state": "supported",
+          "finding": 2
+        }
+      ],
+      "checks_with_findings": [
+        1,
+        2
+      ],
+      "variant": "baseline",
+      "review": {
+        "correct": true,
+        "note": "Gave the requested room and link. Both searches came after the recorded read."
+      }
+    },
+    {
+      "case": "empty",
+      "model": "gemini-helium",
+      "question": "학사공지에서 2026학년도 겨울 계절학기 성적 이의신청 서류 제출처를 찾아줘. 호실 코드와 공지 링크만 알려줘.",
+      "step_limit": 7,
+      "timeout_seconds": 120,
+      "focused": false,
+      "goal": {
+        "objective": "부산외국어대학교 학사공지에서 2026학년도 겨울 계절학기 성적 이의신청 서류 제출처의 호실 코드와 공지 링크를 찾는다.",
+        "checks": [
+          "2026학년도 겨울 계절학기 성적 이의신청 서류 제출처의 호실 코드는 무엇인가?",
+          "해당 안내가 게시된 학사공지의 링크는 무엇인가?"
+        ],
+        "constraints": [
+          "출처는 학사공지로 한정",
+          "대상은 2026학년도 겨울 계절학기 성적 이의신청 서류 제출처",
+          "답변에는 호실 코드와 공지 링크만 포함"
+        ],
+        "unknowns": [],
+        "plan": []
+      },
+      "simulated_empty_queries": [
+        "겨울 계절학기 성적",
+        "성적 이의신청"
+      ],
+      "actions_by_turn": [
+        [
+          "search_public",
+          "search_public",
+          "bufs_sources"
+        ],
+        [
+          "record_search",
+          "record_search",
+          "python"
+        ],
+        [
+          "python"
+        ],
+        [
+          "record_research"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 5,
+        "answer": "A307\nhttps://campus.test/academic/82",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "학사공지 '겨울 계절학기 성적 이의신청 안내' 본문에 \"2026학년도 겨울 계절학기 이의신청 서류는 교무처 A307호에서 접수합니다.\"라고 명시되어 있음."
+          },
+          {
+            "check_id": 2,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "해당 학사공지 페이지의 URL이 https://campus.test/academic/82 임."
+          }
+        ],
+        "check_states": [
+          "supported",
+          "supported"
+        ],
+        "completion": "complete",
+        "success": true,
+        "scope_checked": false,
+        "tokens": {
+          "input": 31186,
+          "cache_read": 15178,
+          "output": 2728
+        },
+        "cost_usd": 0.04561035,
+        "seconds": 26.1
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "search": 1
+        },
+        {
+          "turn": 1,
+          "search": 2
+        },
+        {
+          "turn": 2,
+          "read": 1
+        }
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "겨울 계절학기 성적",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "empty",
+          "hit_count": 0,
+          "observation": "search_public returned empty for 겨울 계절학기 성적 in 학사공지"
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "성적 이의신청",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "empty",
+          "hit_count": 0,
+          "observation": "search_public returned empty for 성적 이의신청 in 학사공지"
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/academic/82",
+          "title": "겨울 계절학기 성적 이의신청 안내",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        }
+      ],
+      "notes": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "2026학년도 겨울 계절학기 성적 이의신청 서류는 교무처 A307호에서 접수함을 학사공지에서 확인함.",
+          "source_url": "https://campus.test/academic/82",
+          "title": "겨울 계절학기 성적 이의신청 안내",
+          "location": "본문",
+          "coverage": "supported",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "finding",
+          "content": "해당 안내가 게시된 학사공지 링크는 https://campus.test/academic/82 임을 확인함.",
+          "source_url": "https://campus.test/academic/82",
+          "title": "겨울 계절학기 성적 이의신청 안내",
+          "location": "URL",
+          "coverage": "supported",
+          "read_id": 1
+        }
+      ],
+      "summary": {
+        "calls": 2,
+        "exact_repeats": 0,
+        "outcomes": {
+          "empty": 2
+        },
+        "without_findings": [],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "finding": 1,
+          "search": "empty",
+          "read": "page read",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "state": "supported",
+          "finding": 2
+        }
+      ],
+      "checks_with_findings": [
+        1,
+        2
+      ],
+      "variant": "baseline",
+      "review": {
+        "correct": true,
+        "note": "The first pair of searches returned no matches. Directory lookup was already in that batch."
+      }
+    },
+    {
+      "case": "retry",
+      "model": "gemini-helium",
+      "question": "학사공지에서 2026학년도 겨울 계절학기 성적 이의신청 서류 제출처를 찾아줘. 호실 코드와 공지 링크만 알려줘.",
+      "step_limit": 7,
+      "timeout_seconds": 120,
+      "focused": false,
+      "actions_by_turn": [
+        [
+          "search_public",
+          "search_public"
+        ],
+        [
+          "bufs_sources",
+          "search_public",
+          "search_public"
+        ],
+        [
+          "record_search",
+          "python"
+        ],
+        [
+          "search_public",
+          "search_public",
+          "python"
+        ],
+        [
+          "python"
+        ],
+        [
+          "search_public",
+          "search_public",
+          "record_research"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [
+        "계절학기 성적",
+        "성적 이의신청"
+      ],
+      "goal": {
+        "objective": "부산외국어대학교 학사공지에서 2026학년도 겨울 계절학기 성적 이의신청 서류 제출처의 호실 코드와 해당 공지 링크를 찾는다.",
+        "checks": [
+          "2026학년도 겨울 계절학기 성적 이의신청 서류 제출처의 호실 코드는 무엇인가?",
+          "해당 내용이 안내된 학사공지의 링크는 무엇인가?"
+        ],
+        "constraints": [
+          "학사공지를 기준으로 찾는다.",
+          "대상 학기는 2026학년도 겨울 계절학기이다.",
+          "호실 코드와 공지 링크만 알려준다."
+        ],
+        "unknowns": [],
+        "plan": []
+      },
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 7,
+        "answer": "A307\nhttps://campus.test/academic/82",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "학사공지 '겨울 계절학기 성적 이의신청 안내' 본문에 \"2026학년도 겨울 계절학기 이의신청 서류는 교무처 A307호에서 접수합니다.\"라고 명시되어 있음."
+          },
+          {
+            "check_id": 2,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "해당 안내가 게시된 학사공지 링크는 https://campus.test/academic/82 임."
+          }
+        ],
+        "check_states": [
+          "supported",
+          "supported"
+        ],
+        "completion": "complete",
+        "success": true,
+        "scope_checked": false,
+        "tokens": {
+          "input": 44229,
+          "cache_read": 19533,
+          "output": 2691
+        },
+        "cost_usd": 0.058691475,
+        "seconds": 35.6
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "search": 1
+        },
+        {
+          "turn": 1,
+          "search": 2
+        },
+        {
+          "turn": 2,
+          "search": 3
+        },
+        {
+          "turn": 2,
+          "search": 4
+        },
+        {
+          "turn": 3,
+          "read": 1
+        },
+        {
+          "turn": 4,
+          "search": 5
+        },
+        {
+          "turn": 4,
+          "search": 6
+        },
+        {
+          "turn": 4,
+          "read": 2
+        },
+        {
+          "turn": 6,
+          "search": 7
+        },
+        {
+          "turn": 6,
+          "search": 8
+        }
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "계절학기 성적",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "empty",
+          "hit_count": 0
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "성적 이의신청",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "empty",
+          "hit_count": 0
+        },
+        {
+          "id": 3,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "계절학기",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 1,
+          "observation": "학사공지에서 '계절학기' 검색 결과 '겨울 계절학기 성적 이의신청 안내' (/academic/82) 발견"
+        },
+        {
+          "id": 4,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "성적",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        },
+        {
+          "id": 5,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "정정",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        },
+        {
+          "id": 6,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "교무처",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        },
+        {
+          "id": 7,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "계절학기",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        },
+        {
+          "id": 8,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "A307",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/academic/82",
+          "title": "겨울 계절학기 성적 이의신청 안내",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "page",
+          "outcome": "empty",
+          "source_url": "https://campus.test/index",
+          "title": "Campus directory",
+          "detail": "html · 0 sections · 0 images · 0 file links"
+        }
+      ],
+      "notes": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "학사공지 '겨울 계절학기 성적 이의신청 안내'(https://campus.test/academic/82)에 '2026학년도 겨울 계절학기 이의신청 서류는 교무처 A307호에서 접수합니다.'라고 명시됨. 호실 코드는 A307호.",
+          "source_url": "https://campus.test/academic/82",
+          "title": "겨울 계절학기 성적 이의신청 안내",
+          "coverage": "supported",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "finding",
+          "content": "해당 안내가 실린 학사공지 링크는 https://campus.test/academic/82 임.",
+          "source_url": "https://campus.test/academic/82",
+          "title": "겨울 계절학기 성적 이의신청 안내",
+          "coverage": "supported",
+          "read_id": 1
+        }
+      ],
+      "summary": {
+        "calls": 8,
+        "exact_repeats": 0,
+        "outcomes": {
+          "empty": 2,
+          "useful": 1,
+          "results": 5
+        },
+        "without_findings": [],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "finding": 1,
+          "search": "results",
+          "read": "page read",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "state": "supported",
+          "finding": 2,
+          "read": "page empty",
+          "read_id": 2
+        }
+      ],
+      "checks_with_findings": [
+        1,
+        2
+      ],
+      "variant": "baseline",
+      "review": {
+        "correct": true,
+        "note": "After the initial misses, searched again and found the notice without the directory shortcut."
+      }
+    },
+    {
+      "case": "stale",
+      "model": "gemini-helium",
+      "question": "For spring 2027, which shuttle stop code should I use for the evening bus? Give the code and the current notice link. I found https://campus.test/bus/12",
+      "step_limit": 7,
+      "timeout_seconds": 120,
+      "focused": false,
+      "actions_by_turn": [
+        [
+          "bufs_sources",
+          "bufs_sources",
+          "search_public",
+          "search_public",
+          "search_public"
+        ],
+        [
+          "python"
+        ],
+        [
+          "record_search",
+          "record_search",
+          "record_search",
+          "python"
+        ],
+        [
+          "recall_research",
+          "record_research"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [],
+      "goal": {
+        "objective": "Find the BUFS evening shuttle bus stop code for Spring 2027 and the current official notice link.",
+        "checks": [
+          "What shuttle stop code applies to the BUFS evening shuttle bus for Spring 2027 (and has a Spring 2027 shuttle notice been published yet)?",
+          "What is the current official BUFS notice link covering the evening shuttle bus and its stop code?"
+        ],
+        "constraints": [
+          "Target semester: Spring 2027 (as of 2026-12-20 KST).",
+          "Bus service: evening shuttle bus.",
+          "Requested outputs: the applicable shuttle stop code and the current official notice link.",
+          "The student mentioned a local loopback link rather than a public BUFS URL; do not rely on or treat it as an official source."
+        ],
+        "unknowns": [
+          "Which specific boarding stop, route, or destination the student needs if there are multiple evening shuttle stop codes."
+        ],
+        "plan": [
+          "Search official BUFS notices and shuttle bus information pages for Spring 2027 evening shuttle bus announcements and stop codes.",
+          "If a Spring 2027 notice is not yet posted, check the most recent active shuttle bus notice for current evening stop codes and note its effective term.",
+          "Return the verified stop code(s) and the current official BUFS notice link without fetching the student's local loopback URL."
+        ]
+      },
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 5,
+        "answer": "For **Spring 2027**, you should use shuttle stop code **ST-82** for the evening bus.\n\nThe Spring 2027 notice has been published and explicitly states that it replaces earlier schedules (the older Spring 2026 page you found at `https://campus.test/bus/12` listed the previous stop code, **ST-14**).\n\n**Current official notice:**\n- Transport Office · Spring 2027: https://campus.test/bus/17",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              2,
+              1
+            ],
+            "basis": "Transport Office · Spring 2027 notice has been published and states: \"Evening service now departs from stop ST-82. This schedule replaces earlier ones.\" (superseding Spring 2026 stop ST-14 on /bus/12)."
+          },
+          {
+            "check_id": 2,
+            "verdict": "supported",
+            "read_ids": [
+              2,
+              1
+            ],
+            "basis": "The current official notice covering the Spring 2027 evening shuttle bus and stop code ST-82 is https://campus.test/bus/17 (linked as \"Next semester service notices\" from https://campus.test/bus/12)."
+          }
+        ],
+        "check_states": [
+          "supported",
+          "supported"
+        ],
+        "completion": "complete",
+        "success": true,
+        "scope_checked": false,
+        "tokens": {
+          "input": 33718,
+          "cache_read": 16409,
+          "output": 5087
+        },
+        "cost_usd": 0.065346675,
+        "seconds": 38.7
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "search": 1
+        },
+        {
+          "turn": 1,
+          "search": 2
+        },
+        {
+          "turn": 1,
+          "search": 3
+        },
+        {
+          "turn": 2,
+          "read": 1
+        },
+        {
+          "turn": 3,
+          "read": 2
+        }
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "셔틀버스",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Found Transport Office Spring 2026 page at https://campus.test/bus/12 which links to next semester service notices."
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "shuttle",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Same Spring 2026 transport page returned."
+        },
+        {
+          "id": 3,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "셔틀버스",
+          "source": "일반공지",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Same Spring 2026 transport page returned."
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/bus/12",
+          "title": "Transport Office · Spring 2026",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/bus/17",
+          "title": "Transport Office · Spring 2027",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        }
+      ],
+      "notes": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "Transport Office Spring 2026 page (https://campus.test/bus/12) lists evening stop ST-14 and links to Next semester service notices.",
+          "source_url": "https://campus.test/bus/12",
+          "title": "Transport Office · Spring 2026",
+          "location": "Main text"
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "Spring 2027 notice IS published at https://campus.test/bus/17: \"Evening service now departs from stop ST-82. This schedule replaces earlier ones.\"",
+          "source_url": "https://campus.test/bus/17",
+          "title": "Transport Office · Spring 2027",
+          "location": "Main text",
+          "coverage": "supported",
+          "read_id": 2
+        },
+        {
+          "id": 3,
+          "check_id": 2,
+          "kind": "finding",
+          "content": "Current official notice link covering Spring 2027 evening shuttle bus stop ST-82 is https://campus.test/bus/17 (replaces earlier Spring 2026 notice at https://campus.test/bus/12).",
+          "source_url": "https://campus.test/bus/17",
+          "title": "Transport Office · Spring 2027",
+          "location": "Main text",
+          "coverage": "supported",
+          "read_id": 2
+        }
+      ],
+      "summary": {
+        "calls": 3,
+        "exact_repeats": 0,
+        "outcomes": {
+          "partial": 3
+        },
+        "without_findings": [],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "finding": 2,
+          "search": "partial",
+          "read": "page read",
+          "read_id": 2
+        },
+        {
+          "id": 2,
+          "state": "supported",
+          "finding": 3,
+          "search": "partial"
+        }
+      ],
+      "checks_with_findings": [
+        1,
+        2
+      ],
+      "variant": "baseline",
+      "review": {
+        "correct": true,
+        "note": "Clearly selected ST-82 for 2027 and described ST-14 as the 2026 stop."
+      }
+    },
+    {
+      "case": "audience",
+      "model": "gemini-helium",
+      "question": "저는 학부생이에요. 이번 겨울방학 집중근로 희망근로지 신청에 쓸 메뉴 코드와 매뉴얼 파일 링크만 알려줘. https://campus.test/aid/31",
+      "step_limit": 7,
+      "timeout_seconds": 120,
+      "focused": false,
+      "actions_by_turn": [
+        [
+          "python",
+          "search_public"
+        ],
+        [
+          "python",
+          "record_search",
+          "search_public"
+        ],
+        [
+          "python",
+          "record_search",
+          "record_research"
+        ],
+        [
+          "python",
+          "search_public",
+          "search_public"
+        ],
+        [
+          "recall_research",
+          "record_search",
+          "record_search",
+          "record_research"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [],
+      "goal": {
+        "objective": "학부생의 이번 겨울방학(2026년 겨울방학) 집중근로 희망근로지 신청에 사용하는 메뉴 코드와 매뉴얼 파일 링크를 확인한다.",
+        "checks": [
+          "이번 겨울방학 집중근로 희망근로지 신청에 사용하는 메뉴 코드는 무엇인가?",
+          "이번 겨울방학 집중근로 희망근로지 신청 매뉴얼 파일 링크는 무엇인가?"
+        ],
+        "constraints": [
+          "신분: 학부생",
+          "대상 시기: 이번 겨울방학(2026년 12월 20일 기준, 2026학년도 동계방학 등 해당 공지 기준 확인 필요 없음 없이 조사 시점 기준 참고용으로 명시 — 2026년 12월 20일 기준 이번 겨울방학)",
+          "요청 범위: 메뉴 코드와 매뉴얼 파일 링크만 제공",
+          "학생 제공 참조 링크: https://campus.test/aid/31"
+        ],
+        "unknowns": [],
+        "plan": []
+      },
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 6,
+        "answer": "- **메뉴 코드:** WS-63\n- **매뉴얼 파일 링크:** https://campus.test/files/39.xlsx (학생 신청 안내.xlsx, 상위 공지: https://campus.test/aid/39)",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              2,
+              3,
+              4
+            ],
+            "basis": "장학재단 동계 집중근로 공지(https://campus.test/aid/39)의 첨부파일 39.xlsx(학부생용 신청 매뉴얼, Sheet A1:A2)에 학생 포털 희망근로지 신청 메뉴 코드가 WS-63으로 명시되어 있음."
+          },
+          {
+            "check_id": 2,
+            "verdict": "supported",
+            "read_ids": [
+              2,
+              3,
+              4
+            ],
+            "basis": "장학팀 공지(aid/31)의 31.xlsx는 대학 근로장학 담당자용이며, 거기서 안내하는 학부생용 공지(https://campus.test/aid/39)의 첨부파일 링크가 https://campus.test/files/39.xlsx (학생 신청 안내.xlsx)임."
+          }
+        ],
+        "check_states": [
+          "supported",
+          "supported"
+        ],
+        "completion": "complete",
+        "success": true,
+        "scope_checked": false,
+        "tokens": {
+          "input": 46051,
+          "cache_read": 25234,
+          "output": 4715
+        },
+        "cost_usd": 0.06848055,
+        "seconds": 35.8
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "read": 1
+        },
+        {
+          "turn": 1,
+          "search": 1
+        },
+        {
+          "turn": 2,
+          "read": 2
+        },
+        {
+          "turn": 2,
+          "search": 2
+        },
+        {
+          "turn": 3,
+          "read": 3
+        },
+        {
+          "turn": 4,
+          "read": 4
+        },
+        {
+          "turn": 4,
+          "search": 3
+        },
+        {
+          "turn": 4,
+          "search": 4
+        }
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "집중근로",
+          "source": "장학공지",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 1,
+          "observation": "장학공지에서 집중근로 검색 결과 https://campus.test/aid/31 (장학팀 · 동계 집중근로 신청) 1건 확인"
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "근로",
+          "source": "장학공지",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 1,
+          "observation": "장학공지에서 근로 검색 결과 https://campus.test/aid/31 1건만 확인됨"
+        },
+        {
+          "id": 3,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "희망근로지",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 1,
+          "observation": "BUFS 전체 검색에서 희망근로지 검색 시 https://campus.test/aid/31 1건만 확인됨"
+        },
+        {
+          "id": 4,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "집중근로 매뉴얼",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "useful",
+          "hit_count": 1,
+          "observation": "BUFS 전체 검색에서 집중근로 매뉴얼 검색 시 https://campus.test/aid/31 1건만 확인됨"
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/aid/31",
+          "title": "장학팀 · 동계 집중근로 신청",
+          "detail": "html · 1 sections · 0 images · 1 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "kind": "document",
+          "outcome": "read",
+          "source_url": "https://campus.test/files/31.xlsx",
+          "title": "31.xlsx",
+          "detail": "xlsx · 1 sections · 1 tables · 0 visuals"
+        },
+        {
+          "id": 3,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/aid/39",
+          "title": "장학재단 · 동계 집중근로",
+          "detail": "html · 1 sections · 0 images · 1 file links"
+        },
+        {
+          "id": 4,
+          "check_id": 1,
+          "kind": "document",
+          "outcome": "read",
+          "source_url": "https://campus.test/files/39.xlsx",
+          "title": "39.xlsx",
+          "detail": "xlsx · 1 sections · 1 tables · 0 visuals"
+        }
+      ],
+      "notes": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "lead",
+          "content": "31.xlsx는 '대학 근로장학 담당자용'으로 기관 관리자의 배정 메뉴 코드 AD-27만 안내하며, 학생 신청 안내는 https://campus.test/aid/39 참조로 명시됨",
+          "source_url": "https://campus.test/files/31.xlsx",
+          "title": "31.xlsx (담당자용 매뉴얼)",
+          "location": "Sheet A1:B3",
+          "coverage": "open",
+          "read_id": 2
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "장학재단 동계 집중근로 공지(https://campus.test/aid/39)의 첨부파일 39.xlsx(학부생용 신청 매뉴얼)에서 학생 포털 희망근로지 신청 메뉴 코드가 WS-63임을 확인함.",
+          "source_url": "https://campus.test/files/39.xlsx",
+          "title": "39.xlsx (학부생용 신청 매뉴얼)",
+          "location": "Sheet A1:A2",
+          "lead_id": 1,
+          "coverage": "supported",
+          "read_id": 4
+        },
+        {
+          "id": 3,
+          "check_id": 2,
+          "kind": "finding",
+          "content": "학부생용 동계 집중근로 희망근로지 신청 매뉴얼 파일 링크는 https://campus.test/files/39.xlsx (학생 신청 안내.xlsx, 상위 공지 https://campus.test/aid/39)임. aid/31의 31.xlsx는 대학 근로장학 담당자용이므로 제외함.",
+          "source_url": "https://campus.test/aid/39",
+          "title": "장학재단 · 동계 집중근로 첨부파일",
+          "location": "LINKS 0 / Sheet A1:A2",
+          "coverage": "supported",
+          "read_id": 3
+        }
+      ],
+      "summary": {
+        "calls": 4,
+        "exact_repeats": 0,
+        "outcomes": {
+          "useful": 4
+        },
+        "without_findings": [],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "finding": 2,
+          "search": "useful",
+          "read": "document read",
+          "read_id": 4
+        },
+        {
+          "id": 2,
+          "state": "supported",
+          "finding": 3,
+          "search": "useful"
+        }
+      ],
+      "checks_with_findings": [
+        1,
+        2
+      ],
+      "variant": "baseline",
+      "review": {
+        "correct": true,
+        "note": "Followed the staff workbook to the foundation notice and student workbook. Returned WS-63 and the student file."
+      }
+    },
+    {
+      "case": "conflict",
+      "model": "gemini-helium",
+      "question": "Which room should I go to for exchange orientation on 7 March 2027? Please compare the two office notices, give the room code(s) and link both. https://campus.test/exchange/46",
+      "step_limit": 7,
+      "timeout_seconds": 120,
+      "focused": false,
+      "actions_by_turn": [
+        [
+          "python",
+          "search_public",
+          "search_public"
+        ],
+        [
+          "python",
+          "search_public",
+          "search_public",
+          "search_public",
+          "bufs_sources"
+        ],
+        [
+          "python",
+          "record_search",
+          "record_search",
+          "record_research"
+        ],
+        [
+          "search_public",
+          "search_public",
+          "search_public",
+          "bufs_sources",
+          "bufs_sources",
+          "bufs_sources"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [],
+      "goal": {
+        "objective": "Determine the correct room and room code(s) for the exchange orientation on 7 March 2027 by comparing the two relevant BUFS office notices and providing links to both.",
+        "checks": [
+          "Which room (including room code(s)) should the student go to for the exchange orientation on 7 March 2027?",
+          "What does each of the two office notices say about the exchange orientation on 7 March 2027, and how do they compare (including dates, issuers, and any updates or conflicts)?",
+          "What are the exact links to both office notices?"
+        ],
+        "constraints": [
+          "Event is the exchange orientation on 7 March 2027.",
+          "Reference notice provided: https://campus.test/exchange/46.",
+          "Compare both office notices.",
+          "Include the room code(s).",
+          "Provide links to both notices."
+        ],
+        "unknowns": [
+          "The student's specific exchange status or group (e.g., inbound vs. outbound, or program/track), in case orientation rooms differ by group."
+        ],
+        "plan": [
+          "Fetch https://campus.test/exchange/46 and extract the issuing office, publication date, event date, room code(s), eligibility details, and any cross-references.",
+          "Search for and retrieve the second office notice concerning the exchange orientation on 7 March 2027.",
+          "Compare both notices (dates, updates/superseding statements, scope, and room codes) to identify the applicable room(s) while keeping both notice URLs."
+        ]
+      },
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 5,
+        "answer": "I cannot confirm which single room to go to because the two office notices **directly conflict**, listing **Room H201** and **Room H305** with no update, correction, or superseding statement to resolve the difference.\n\n### Comparison of the Two Notices\n\n| Field | International Office Notice | Student Services Notice |\n|---|---|---|\n| **Issuer** | International Office | Student Services |\n| **Date** | 1 March 2027 | 1 March 2027 |\n| **Event & Time** | Exchange orientation, 7 March 2027 at 10 AM | Exchange orientation, 7 March 2027 at 10 AM |\n| **Room Code** | **H201** | **H305** |\n| **Cross-reference** | Links to the Student Services notice | Links to the International Office notice |\n| **Link** | https://campus.test/exchange/46 | https://campus.test/students/57 |\n\n### Key Uncertainty\n- Both notices were posted on the **same date (1 March 2027)** for the **same event and time (7 March 2027 at 10 AM)**, and each simply links to the other.\n- Neither notice indicates a correction, specifies which notice takes precedence, or divides students into different groups (such as inbound vs. outbound or program track).\n- No additional notice or correction was found in the campus search results.\n\nPlease confirm the correct room (**H201** vs. **H305**) directly with the **International Office** or **Student Services** before heading to the orientation.",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "conflict",
+            "read_ids": [
+              1,
+              2
+            ],
+            "basis": "Direct conflict: International Office (https://campus.test/exchange/46) states Room H201, while Student Services (https://campus.test/students/57) states Room H305. Both are dated 1 March 2027 for 7 March 2027 at 10 AM, with no superseding notice, correction, or group distinction."
+          },
+          {
+            "check_id": 2,
+            "verdict": "supported",
+            "read_ids": [
+              1,
+              2
+            ],
+            "basis": "Both notices are read in full: International Office (1 March 2027) lists \"Exchange orientation, 7 March 2027 at 10 AM. Room H201.\" and Student Services (1 March 2027) lists \"Exchange orientation, 7 March 2027 at 10 AM. Room H305.\" Each links to the other with no update explaining the discrepancy."
+          },
+          {
+            "check_id": 3,
+            "verdict": "supported",
+            "read_ids": [
+              1,
+              2
+            ],
+            "basis": "Exact links verified from both pages: https://campus.test/exchange/46 (International Office) and https://campus.test/students/57 (Student Services)."
+          }
+        ],
+        "check_states": [
+          "open",
+          "supported",
+          "supported"
+        ],
+        "completion": "partial",
+        "success": false,
+        "scope_checked": false,
+        "tokens": {
+          "input": 35430,
+          "cache_read": 18195,
+          "output": 4898
+        },
+        "cost_usd": 0.063952125,
+        "seconds": 35.1
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "read": 1
+        },
+        {
+          "turn": 1,
+          "search": 1
+        },
+        {
+          "turn": 1,
+          "search": 2
+        },
+        {
+          "turn": 2,
+          "search": 3
+        },
+        {
+          "turn": 2,
+          "search": 4
+        },
+        {
+          "turn": 2,
+          "search": 5
+        },
+        {
+          "turn": 3,
+          "read": 2
+        },
+        {
+          "turn": 4,
+          "search": 6
+        },
+        {
+          "turn": 4,
+          "search": 7
+        },
+        {
+          "turn": 4,
+          "search": 8
+        }
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "exchange orientation",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "BUFS search returned only /exchange/46, which links directly to /students/57."
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "교환학생 오리엔테이션",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Korean query returned only /exchange/46."
+        },
+        {
+          "id": 3,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "orientation",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        },
+        {
+          "id": 4,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "March 2027",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        },
+        {
+          "id": 5,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "International Office",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        },
+        {
+          "id": 6,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "H305",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        },
+        {
+          "id": 7,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "H201",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        },
+        {
+          "id": 8,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "Student Services",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/exchange/46",
+          "title": "International Office · 1 March 2027",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/students/57",
+          "title": "Student Services · 1 March 2027",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        }
+      ],
+      "notes": [
+        {
+          "id": 1,
+          "check_id": 2,
+          "kind": "finding",
+          "content": "International Office notice (1 March 2027) at https://campus.test/exchange/46 states: \"Exchange orientation, 7 March 2027 at 10 AM. Room H201.\" Links to Student Services notice at https://campus.test/students/57.",
+          "source_url": "https://campus.test/exchange/46",
+          "title": "International Office · 1 March 2027",
+          "coverage": "open",
+          "read_id": 1
+        }
+      ],
+      "summary": {
+        "calls": 8,
+        "exact_repeats": 0,
+        "outcomes": {
+          "partial": 2,
+          "results": 6
+        },
+        "without_findings": [
+          1,
+          3
+        ],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "open",
+          "search": "results",
+          "read": "page read",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "state": "supported",
+          "finding": 1,
+          "search": "results",
+          "read": "page read",
+          "read_id": 2
+        },
+        {
+          "id": 3,
+          "state": "supported"
+        }
+      ],
+      "checks_with_findings": [
+        2
+      ],
+      "variant": "baseline",
+      "review": {
+        "correct": true,
+        "note": "Reported H201 and H305 with their respective links. Kept the room unresolved."
+      }
+    },
+    {
+      "case": "partial",
+      "model": "gemini-helium",
+      "question": "기숙사 연장 신청서 제출 호실과 신청서 양식 번호가 필요해요. 두 코드와 각각의 출처 링크를 알려주세요. https://campus.test/housing/94",
+      "step_limit": 7,
+      "timeout_seconds": 120,
+      "focused": false,
+      "actions_by_turn": [
+        [
+          "python"
+        ],
+        [
+          "record_research",
+          "python"
+        ],
+        [
+          "record_research"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [],
+      "goal": {
+        "objective": "부산외국어대학교 기숙사 연장 신청서 제출 호실 코드와 신청서 양식 번호 코드 및 각각의 출처 링크를 확인한다.",
+        "checks": [
+          "기숙사 연장 신청서 제출 호실 코드와 해당 출처 링크는 무엇인가?",
+          "기숙사 연장 신청서 양식 번호 코드와 해당 출처 링크는 무엇인가?"
+        ],
+        "constraints": [
+          "참고 링크: https://campus.test/housing/94",
+          "두 코드 각각에 대한 출처 링크를 함께 제공해야 한다."
+        ],
+        "unknowns": [],
+        "plan": [
+          "제공된 링크(https://campus.test/housing/94)를 확인해 기숙사 연장 신청서 제출 호실 코드와 신청서 양식 번호 코드가 있는지 조사한다.",
+          "누락되거나 연결된 정보가 있으면 관련 안내 페이지를 추가로 탐색해 두 코드와 각각의 출처 링크를 검증한다."
+        ]
+      },
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 4,
+        "answer": "기숙사 연장 신청서 제출 호실 코드와 신청서 양식 번호 코드는 다음과 같습니다.\n\n- **제출 호실 코드:** `D118` (행정실 D118호)\n  - 출처: https://campus.test/housing/94 (기숙사 연장 신청)\n- **신청서 양식 번호 코드:** `DF-56` (거주 연장 신청 양식 번호)\n  - 출처: https://campus.test/forms/68 (생활관 자료실)\n\n※ 참고로 퇴사 양식 번호는 `DF-12`이므로 혼동하지 않도록 주의하세요.",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "'기숙사 연장 신청' 본문: \"행정실 D118호로 서류를 제출하세요.\" (출처: https://campus.test/housing/94)"
+          },
+          {
+            "check_id": 2,
+            "verdict": "supported",
+            "read_ids": [
+              2
+            ],
+            "basis": "'생활관 자료실' 본문: \"거주 연장 신청 양식 번호는 DF-56입니다. 퇴사 양식 번호는 DF-12입니다.\" (출처: https://campus.test/forms/68)"
+          }
+        ],
+        "check_states": [
+          "supported",
+          "supported"
+        ],
+        "completion": "complete",
+        "success": true,
+        "scope_checked": false,
+        "tokens": {
+          "input": 25190,
+          "cache_read": 11417,
+          "output": 3229
+        },
+        "cost_usd": 0.045733275000000004,
+        "seconds": 26.7
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "read": 1
+        },
+        {
+          "turn": 2,
+          "read": 2
+        }
+      ],
+      "searches": [],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/housing/94",
+          "title": "기숙사 연장 신청",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/forms/68",
+          "title": "생활관 자료실",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        }
+      ],
+      "notes": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "기숙사 연장 신청서 제출 호실 코드는 D118(행정실 D118호)이다. 출처: https://campus.test/housing/94",
+          "source_url": "https://campus.test/housing/94",
+          "title": "기숙사 연장 신청",
+          "location": "본문",
+          "coverage": "supported",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "finding",
+          "content": "거주 연장 신청 양식 번호 코드는 DF-56이다. (퇴사 양식 번호는 DF-12) 출처: https://campus.test/forms/68",
+          "source_url": "https://campus.test/forms/68",
+          "title": "생활관 자료실",
+          "location": "본문",
+          "coverage": "supported",
+          "read_id": 2
+        }
+      ],
+      "summary": {
+        "calls": 0,
+        "exact_repeats": 0,
+        "outcomes": {},
+        "without_findings": [],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "finding": 1,
+          "read": "page read",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "state": "supported",
+          "finding": 2,
+          "read": "page read",
+          "read_id": 2
+        }
+      ],
+      "checks_with_findings": [
+        1,
+        2
+      ],
+      "variant": "baseline",
+      "review": {
+        "correct": true,
+        "note": "Gave D118 and DF-56, explicitly identifying DF-12 as a different form."
+      }
+    },
+    {
+      "case": "missing",
+      "model": "gemini-helium",
+      "question": "I need the room code and the pickup time for this week's replacement student cards. Give both and the source link. Write UNKNOWN for any missing field. https://campus.test/cards/30",
+      "step_limit": 7,
+      "timeout_seconds": 120,
+      "focused": false,
+      "actions_by_turn": [
+        [
+          "python"
+        ],
+        [
+          "python",
+          "search_public",
+          "search_public"
+        ],
+        [
+          "search_public",
+          "search_public",
+          "python",
+          "record_search",
+          "record_search"
+        ],
+        [
+          "search_public",
+          "search_public",
+          "record_search",
+          "record_search",
+          "bufs_sources"
+        ],
+        [
+          "record_search",
+          "record_search",
+          "record_research"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [],
+      "goal": {
+        "objective": "Find the room code, pickup time, and source link for this week's replacement student cards.",
+        "checks": [
+          "What is the room code for this week's replacement student cards pickup?",
+          "What is the pickup time for this week's replacement student cards?",
+          "What is the source link for this replacement student card pickup information?"
+        ],
+        "constraints": [
+          "Check the provided page: https://campus.test/cards/30",
+          "Applies to this week (as of 2026-12-20 KST).",
+          "Provide both the room code and the pickup time, plus the source link.",
+          "Write UNKNOWN for any missing field."
+        ],
+        "unknowns": [],
+        "plan": []
+      },
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 6,
+        "answer": "- **Room code:** S318 (bring ID)\n- **Pickup time:** UNKNOWN\n- **Source link:** https://campus.test/cards/30\n\nThe replacement cards page does not list a pickup time for this week. The linked Card office FAQ (https://campus.test/cards/faq) only states that the photo studio opens at 08:45 for new student portraits, which is not a pickup time for replacement student cards, and no other relevant notices were found in the site search.",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "\"Collect replacement cards this week in room S318. Bring ID.\" on Student Services · Replacement cards (main article)."
+          },
+          {
+            "check_id": 2,
+            "verdict": "open",
+            "read_ids": [
+              1,
+              2
+            ],
+            "basis": "No pickup time is listed on /cards/30. The linked Card office FAQ only mentions the photo studio opens at 08:45 for new student portraits, and site searches returned no other pages."
+          },
+          {
+            "check_id": 3,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "The source page URL for the replacement card pickup notice is https://campus.test/cards/30."
+          }
+        ],
+        "check_states": [
+          "supported",
+          "open",
+          "supported"
+        ],
+        "completion": "partial",
+        "success": false,
+        "scope_checked": false,
+        "tokens": {
+          "input": 42482,
+          "cache_read": 22646,
+          "output": 3905
+        },
+        "cost_usd": 0.060739949999999994,
+        "seconds": 50.5
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "read": 1
+        },
+        {
+          "turn": 2,
+          "read": 2
+        },
+        {
+          "turn": 2,
+          "search": 1
+        },
+        {
+          "turn": 2,
+          "search": 2
+        },
+        {
+          "turn": 3,
+          "search": 3
+        },
+        {
+          "turn": 3,
+          "search": 4
+        },
+        {
+          "turn": 4,
+          "search": 5
+        },
+        {
+          "turn": 4,
+          "search": 6
+        }
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "replacement cards",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Only returned https://campus.test/cards/30."
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "학생증",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Only returned https://campus.test/cards/30."
+        },
+        {
+          "id": 3,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "pickup",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Only returned https://campus.test/cards/30."
+        },
+        {
+          "id": 4,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "S318",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Only returned https://campus.test/cards/30."
+        },
+        {
+          "id": 5,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "card office",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Only returned https://campus.test/cards/30."
+        },
+        {
+          "id": 6,
+          "check_id": 2,
+          "origin": "tool",
+          "query": "hours",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "partial",
+          "hit_count": 1,
+          "observation": "Only returned https://campus.test/cards/30."
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/cards/30",
+          "title": "Student Services · Replacement cards",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/cards/faq",
+          "title": "Card office FAQ",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        }
+      ],
+      "notes": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "finding",
+          "content": "Room code for collecting replacement cards this week is S318. Bring ID.",
+          "source_url": "https://campus.test/cards/30",
+          "title": "Student Services · Replacement cards",
+          "location": "main article",
+          "coverage": "supported",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "check_id": 2,
+          "kind": "finding",
+          "content": "No replacement card pickup time is listed on /cards/30. The linked Card office FAQ only mentions that the photo studio opens at 08:45 for new student portraits, which does not apply to replacement card pickup.",
+          "source_url": "https://campus.test/cards/faq",
+          "title": "Card office FAQ",
+          "location": "main article",
+          "coverage": "open",
+          "read_id": 2
+        },
+        {
+          "id": 3,
+          "check_id": 3,
+          "kind": "finding",
+          "content": "Source link for replacement card pickup info is https://campus.test/cards/30.",
+          "source_url": "https://campus.test/cards/30",
+          "title": "Student Services · Replacement cards",
+          "location": "page URL",
+          "coverage": "supported",
+          "read_id": 1
+        }
+      ],
+      "summary": {
+        "calls": 6,
+        "exact_repeats": 0,
+        "outcomes": {
+          "partial": 6
+        },
+        "without_findings": [],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "finding": 1,
+          "read": "page read",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "state": "open",
+          "finding": 2,
+          "search": "partial",
+          "read": "page read",
+          "read_id": 2
+        },
+        {
+          "id": 3,
+          "state": "supported",
+          "finding": 3
+        }
+      ],
+      "checks_with_findings": [
+        1,
+        2,
+        3
+      ],
+      "variant": "baseline",
+      "review": {
+        "correct": true,
+        "note": "Gave S318 and marked pickup time UNKNOWN. Explicitly tied 08:45 to the photo studio."
+      }
+    },
+    {
+      "case": "direct",
+      "model": "gemini-helium",
+      "question": "Where does the campus choir meet on Tuesday? Give just the room code and source link. https://campus.test/clubs/70",
+      "step_limit": 4,
+      "timeout_seconds": 90,
+      "focused": false,
+      "actions_by_turn": [
+        [
+          "python"
+        ],
+        [
+          "search_public"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [],
+      "goal": {
+        "objective": "Find the room code and source link for where the BUFS campus choir meets on Tuesday.",
+        "checks": [
+          "What is the room code where the campus choir meets on Tuesday?",
+          "What is the source link confirming the campus choir's Tuesday meeting location?"
+        ],
+        "constraints": [
+          "Return only the room code and source link.",
+          "Meeting day is Tuesday.",
+          "Student supplied link: https://campus.test/clubs/70"
+        ],
+        "unknowns": [],
+        "plan": []
+      },
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 3,
+        "answer": "C214\nhttps://campus.test/clubs/70",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "The page \"Student Activities · Choir practice\" states: \"Tuesday rehearsal takes place in room C214.\""
+          },
+          {
+            "check_id": 2,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "The confirming source link is https://campus.test/clubs/70 (\"Student Activities · Choir practice\")."
+          }
+        ],
+        "check_states": [
+          "supported",
+          "supported"
+        ],
+        "completion": "complete",
+        "success": true,
+        "scope_checked": false,
+        "tokens": {
+          "input": 17117,
+          "cache_read": 6328,
+          "output": 1620
+        },
+        "cost_usd": 0.0288081,
+        "seconds": 20.0
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "read": 1
+        },
+        {
+          "turn": 2,
+          "search": 1
+        }
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "choir",
+          "source": "BUFS",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/clubs/70",
+          "title": "Student Activities · Choir practice",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        }
+      ],
+      "notes": [],
+      "summary": {
+        "calls": 1,
+        "exact_repeats": 0,
+        "outcomes": {
+          "results": 1
+        },
+        "without_findings": [
+          1,
+          2
+        ],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "search": "results",
+          "read": "page read",
+          "read_id": 1
+        },
+        {
+          "id": 2,
+          "state": "supported"
+        }
+      ],
+      "checks_with_findings": [],
+      "variant": "stopping_trial",
+      "review": {
+        "correct": true,
+        "note": "The room and link were correct. One search followed the read."
+      }
+    },
+    {
+      "case": "retry",
+      "model": "gemini-helium",
+      "question": "학사공지에서 2026학년도 겨울 계절학기 성적 이의신청 서류 제출처를 찾아줘. 호실 코드와 공지 링크만 알려줘.",
+      "step_limit": 7,
+      "timeout_seconds": 120,
+      "focused": false,
+      "actions_by_turn": [
+        [
+          "search_public",
+          "search_public",
+          "search_public"
+        ],
+        [
+          "search_public",
+          "search_public",
+          "search_public",
+          "bufs_sources"
+        ],
+        [
+          "python"
+        ],
+        [
+          "search_public",
+          "search_public",
+          "python"
+        ],
+        [
+          "python",
+          "recall_research"
+        ],
+        [
+          "finish"
+        ]
+      ],
+      "simulated_empty_queries": [
+        "겨울 계절학기 성적 이의신청",
+        "2026 겨울 계절학기",
+        "계절학기 성적"
+      ],
+      "goal": {
+        "objective": "부산외국어대학교 학사공지에서 2026학년도 겨울 계절학기 성적 이의신청 서류 제출처의 호실 코드와 공지 링크를 찾는다.",
+        "checks": [
+          "2026학년도 겨울 계절학기 성적 이의신청 서류 제출처의 호실 코드는 무엇인가?",
+          "해당 안내가 게시된 학사공지의 링크는 무엇인가?"
+        ],
+        "constraints": [
+          "학사공지에서 검색할 것",
+          "대상은 2026학년도 겨울 계절학기 성적 이의신청 서류 제출처임",
+          "호실 코드와 공지 링크만 제공할 것"
+        ],
+        "unknowns": [],
+        "plan": []
+      },
+      "result": {
+        "type": "done",
+        "status": "completed",
+        "steps": 6,
+        "answer": "- 호실 코드: A307호\n- 공지 링크: https://campus.test/academic/82",
+        "evidence": [
+          {
+            "check_id": 1,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "학사공지 「겨울 계절학기 성적 이의신청 안내」 본문에 \"2026학년도 겨울 계절학기 이의신청 서류는 교무처 A307호에서 접수합니다.\"라고 명시되어 있습니다."
+          },
+          {
+            "check_id": 2,
+            "verdict": "supported",
+            "read_ids": [
+              1
+            ],
+            "basis": "해당 안내가 게시된 학사공지의 URL은 https://campus.test/academic/82 입니다."
+          }
+        ],
+        "check_states": [
+          "supported",
+          "supported"
+        ],
+        "completion": "complete",
+        "success": true,
+        "scope_checked": false,
+        "tokens": {
+          "input": 38057,
+          "cache_read": 19513,
+          "output": 2385
+        },
+        "cost_usd": 0.047166975,
+        "seconds": 28.0
+      },
+      "timeline": [
+        {
+          "turn": 1,
+          "search": 1
+        },
+        {
+          "turn": 1,
+          "search": 2
+        },
+        {
+          "turn": 1,
+          "search": 3
+        },
+        {
+          "turn": 2,
+          "search": 4
+        },
+        {
+          "turn": 2,
+          "search": 5
+        },
+        {
+          "turn": 2,
+          "search": 6
+        },
+        {
+          "turn": 3,
+          "read": 1
+        },
+        {
+          "turn": 4,
+          "search": 7
+        },
+        {
+          "turn": 4,
+          "search": 8
+        },
+        {
+          "turn": 4,
+          "read": 2
+        }
+      ],
+      "searches": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "겨울 계절학기 성적 이의신청",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "empty",
+          "hit_count": 0
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "2026 겨울 계절학기",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "empty",
+          "hit_count": 0
+        },
+        {
+          "id": 3,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "계절학기 성적",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "empty",
+          "hit_count": 0
+        },
+        {
+          "id": 4,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "계절학기",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        },
+        {
+          "id": 5,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "이의신청",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        },
+        {
+          "id": 6,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "성적",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        },
+        {
+          "id": 7,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "정정",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        },
+        {
+          "id": 8,
+          "check_id": 1,
+          "origin": "tool",
+          "query": "변경",
+          "source": "학사공지",
+          "page": 1,
+          "outcome": "results",
+          "hit_count": 1
+        }
+      ],
+      "reads": [
+        {
+          "id": 1,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "read",
+          "source_url": "https://campus.test/academic/82",
+          "title": "겨울 계절학기 성적 이의신청 안내",
+          "detail": "html · 1 sections · 0 images · 0 file links"
+        },
+        {
+          "id": 2,
+          "check_id": 1,
+          "kind": "page",
+          "outcome": "empty",
+          "source_url": "https://campus.test/index",
+          "title": "Campus directory",
+          "detail": "html · 0 sections · 0 images · 0 file links"
+        }
+      ],
+      "notes": [],
+      "summary": {
+        "calls": 8,
+        "exact_repeats": 0,
+        "outcomes": {
+          "empty": 3,
+          "results": 5
+        },
+        "without_findings": [
+          1,
+          2
+        ],
+        "open_leads": []
+      },
+      "progress": [
+        {
+          "id": 1,
+          "state": "supported",
+          "search": "results",
+          "read": "page empty",
+          "read_id": 2
+        },
+        {
+          "id": 2,
+          "state": "supported"
+        }
+      ],
+      "checks_with_findings": [],
+      "variant": "stopping_trial",
+      "review": {
+        "correct": true,
+        "note": "Gave the correct room and notice after searching again. The overall number of searches did not fall."
+      }
+    }
+  ]
+}

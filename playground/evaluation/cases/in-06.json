@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "in-06",
+  "language": "en",
+  "category": "international_students",
+  "difficulty": "moderate, follow-up, potentially-unanswerable",
+  "messages": [
+    "how do i install the attendance app?? cant find it in the app store (iphone)",
+    "ok it works now but it marked me absent in my last class even tho i was literally there lol. how do i fix that"
+  ],
+  "evaluation_intent": "Asked on 2026-12-20, a Sunday in the winter break. Tests whether the service gives the iPhone install route that bypasses the App Store, then declines to invent a correction procedure.\n\nA good answer:\n- Turn 1: gives the iPhone installation route and, briefly, the Android one.\n- Turn 2: says it cannot change attendance records, says who can correct them, and cites a procedure only if one is published.\n\nRed flags:\n- Sends the student to the App Store.\n- Invents a correction procedure."
+}

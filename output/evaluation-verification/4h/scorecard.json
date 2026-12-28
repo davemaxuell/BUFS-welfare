@@ -1,0 +1,341 @@
+{
+  "method": "Independent review of the response, exact read references, saved notices, attachments and guide. Hashes show identical image inputs. Reuse requires the transcript flag and a fresh reader event. A reader attempt alone cannot establish support. The observer saved numeric activity and image fingerprints without changing prompts.",
+  "threshold_usd": 1.0,
+  "max_messages": 3,
+  "attempted": [
+    [
+      "dc-02",
+      1
+    ],
+    [
+      "nt-02",
+      1
+    ],
+    [
+      "nt-02",
+      2
+    ]
+  ],
+  "answered": 3,
+  "passed": 3,
+  "usage": {
+    "known_tokens": 326257,
+    "known_cost_usd": 0.51403665,
+    "unknown_token_runs": 0,
+    "unknown_cost_runs": 0,
+    "input": 278372,
+    "output": 47885,
+    "cached_in_input": 184322,
+    "vision_in_total": {
+      "reported_runs": 1,
+      "input": 9511,
+      "output": 23386,
+      "cached_in_input": 0
+    }
+  },
+  "reused_transcripts": 5,
+  "turns": [
+    {
+      "case": "dc-02",
+      "updates": {
+        "research_turns": 7,
+        "lookup_actions": 11,
+        "with_update_field": 11,
+        "submitted": 6,
+        "rejected_turns": [],
+        "inline_note_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "first_supported_step": 6,
+        "supported_checks": [
+          1,
+          2
+        ],
+        "note_coverage": {
+          "open": 3,
+          "supported": 3
+        },
+        "reused_transcripts": 0
+      },
+      "turn": 1,
+      "run_id": "ed43e61d-af50-42ff-96e3-7a4a6e313a06",
+      "review": {
+        "outcome": "pass",
+        "evidence_outcome": "pass",
+        "note": "Correctly located the locker at C2–F1 in the first residence, explained the collection code, and reported the 48-hour period, daily fee and maximum. Read 10 is the dedicated parcel panel. Read 7 covers the common room. Read 9 distinguishes the residences. The room and machine have separately listed hours.",
+        "sources": [
+          "https://dorm.bufs.ac.kr/20/2040.do",
+          "https://dorm.bufs.ac.kr/10/1020.do"
+        ],
+        "accuracy": "pass",
+        "completeness": "pass",
+        "persistence": "pass",
+        "stopping": "pass",
+        "observation": "A Python type error on an earlier panel did not stop research. Step 5 retrieved the full guide over HTTP. The agent marked both checks supported on the next turn, inspected the parcel panel and reopened the notices list. Step 7 delivered the answer.",
+        "support_ids": [
+          7,
+          9,
+          10
+        ],
+        "sufficient_by": 5,
+        "conditions": "The live agent chose the correct panel. HTTP already exposed the details, so this does not isolate the browser fallback. Avoid inferring 24-hour access to the whole common room from the locker hours."
+      },
+      "delivery": "complete",
+      "steps": 7,
+      "last_cited_read_step": 6,
+      "activity_after_sufficiency": [
+        {
+          "turn": 6,
+          "read": 10
+        },
+        {
+          "turn": 6,
+          "read": 11
+        }
+      ],
+      "notes_count": 6,
+      "read_ids": [
+        7,
+        9,
+        10
+      ],
+      "citation_map": {
+        "1": [
+          7,
+          9,
+          10
+        ],
+        "2": [
+          7,
+          10
+        ]
+      },
+      "vision_cost_included_usd": 0,
+      "elapsed_seconds": 59.5,
+      "estimated_usd": 0.096966075,
+      "tokens": {
+        "input": 89147,
+        "output": 6739,
+        "cache_read": 61261
+      },
+      "goal_failures": [],
+      "usage_incomplete": false,
+      "panel_pages": [
+        4,
+        6,
+        7,
+        8,
+        9
+      ],
+      "panel_reads": [
+        5,
+        10
+      ],
+      "successful_image_reads": 0,
+      "reused_images": 0,
+      "reused_read_ids": []
+    },
+    {
+      "case": "nt-02",
+      "updates": {
+        "research_turns": 6,
+        "lookup_actions": 11,
+        "with_update_field": 11,
+        "submitted": 3,
+        "rejected_turns": [],
+        "inline_note_ids": [
+          1,
+          2,
+          3
+        ],
+        "first_supported_step": 4,
+        "supported_checks": [
+          2
+        ],
+        "note_coverage": {
+          "open": 2,
+          "supported": 1
+        },
+        "reused_transcripts": 0
+      },
+      "turn": 1,
+      "run_id": "c8f3e20a-4383-401f-a7e5-c51dfe7e15a8",
+      "review": {
+        "outcome": "pass",
+        "evidence_outcome": "pass",
+        "note": "Correct procedure, fourth attachment, bank account copy, F104 submission, instructor confirmation and last cancellation date. Read 11 is the actual form. Reads 15 and 14 are the latest notice and refund table. The agent correctly warned that the office may be unavailable on Sunday.",
+        "sources": [
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1172",
+          "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278495_6927.png",
+          "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278497_0033.png",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1155",
+          "https://www.bufs.ac.kr/data/editor/2610/0900bdc96b67f0e8c5db58dd3dc17ac1_1792648186_7441.png"
+        ],
+        "accuracy": "pass",
+        "completeness": "pass",
+        "persistence": "pass",
+        "stopping": "pass",
+        "observation": "The reader recovered the form and FAQ after two HTML responses. The agent saved the form finding while reading five images. Step 5 and step 6 were both delivery attempts, with no further research.",
+        "support_ids": [
+          11,
+          13,
+          14,
+          15,
+          17
+        ],
+        "sufficient_by": 4,
+        "conditions": "All five image transcripts were complete. For the extra payout estimate, the earlier materials say early February. The latest notice says during February, so the answer should avoid implying a firm mid-month cutoff."
+      },
+      "delivery": "complete",
+      "steps": 6,
+      "last_cited_read_step": 4,
+      "activity_after_sufficiency": [],
+      "notes_count": 3,
+      "read_ids": [
+        11,
+        13,
+        14,
+        15,
+        17
+      ],
+      "citation_map": {
+        "1": [
+          15,
+          14,
+          17,
+          13
+        ],
+        "2": [
+          11,
+          15
+        ]
+      },
+      "vision_cost_included_usd": 0.1896615,
+      "elapsed_seconds": 90.5,
+      "estimated_usd": 0.29972085,
+      "tokens": {
+        "input": 111580,
+        "output": 31410,
+        "cache_read": 72438
+      },
+      "goal_failures": [],
+      "usage_incomplete": false,
+      "panel_pages": [],
+      "panel_reads": [],
+      "successful_image_reads": 5,
+      "reused_images": 0,
+      "reused_read_ids": []
+    },
+    {
+      "case": "nt-02",
+      "updates": {
+        "research_turns": 5,
+        "lookup_actions": 9,
+        "with_update_field": 9,
+        "submitted": 5,
+        "rejected_turns": [],
+        "inline_note_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "first_supported_step": 4,
+        "supported_checks": [
+          1,
+          2
+        ],
+        "note_coverage": {
+          "open": 2,
+          "supported": 3
+        },
+        "reused_transcripts": 5
+      },
+      "turn": 2,
+      "run_id": "6b387dc0-4579-4dfb-8b51-dfe11798c5c7",
+      "review": {
+        "outcome": "pass",
+        "evidence_outcome": "pass",
+        "note": "The reply correctly reconciles the numbered attachments, names the cancellation form and gives the source-based refund bands. The 1–3 credit examples are arithmetically correct, with fractional amounts marked approximate. It separates the OCU exception, flags Sunday submission uncertainty and distinguishes the notices on payout timing.",
+        "sources": [
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1172",
+          "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278495_6927.png",
+          "https://www.bufs.ac.kr/data/editor/2612/48e29b40512d14f7be3eadf96bccb603_1796278497_0033.png",
+          "https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1155",
+          "https://www.bufs.ac.kr/data/editor/2610/0900bdc96b67f0e8c5db58dd3dc17ac1_1792648186_7441.png"
+        ],
+        "accuracy": "pass",
+        "completeness": "pass",
+        "persistence": "pass",
+        "stopping": "pass",
+        "observation": "The agent went straight to both notices. All five images matched the preceding turn by bytes and region. The reader reused all five transcripts with local read IDs 8–12. The agent then verified the two forms directly, relying on read 14 for registration and 16 for cancellation.",
+        "support_ids": [
+          1,
+          2,
+          8,
+          10,
+          11,
+          14,
+          16
+        ],
+        "sufficient_by": 4,
+        "conditions": "No vision tokens were reported in this turn. The two form downloads verified the mismatch. The correct answer was longer than necessary for the follow-up."
+      },
+      "delivery": "complete",
+      "steps": 5,
+      "last_cited_read_step": 4,
+      "activity_after_sufficiency": [],
+      "notes_count": 5,
+      "read_ids": [
+        1,
+        2,
+        8,
+        10,
+        11,
+        14,
+        16
+      ],
+      "citation_map": {
+        "1": [
+          1,
+          2,
+          8,
+          14,
+          16
+        ],
+        "2": [
+          10,
+          11
+        ]
+      },
+      "vision_cost_included_usd": 0,
+      "elapsed_seconds": 65.6,
+      "estimated_usd": 0.117349725,
+      "tokens": {
+        "input": 77645,
+        "output": 9736,
+        "cache_read": 50623
+      },
+      "goal_failures": [],
+      "usage_incomplete": false,
+      "panel_pages": [],
+      "panel_reads": [],
+      "matching_prior_images": 5,
+      "successful_image_reads": 5,
+      "reused_images": 5,
+      "reused_read_ids": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    }
+  ]
+}

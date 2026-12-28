@@ -1,0 +1,38 @@
+{
+  "method": "Separate reader test of the same public guide. This is not the original model view.",
+  "http": {
+    "url": "https://dorm.bufs.ac.kr/20/2040.do",
+    "sections": 1,
+    "images": 11,
+    "mentions_C2_and_F1": true,
+    "phone_code": true,
+    "free_period": true,
+    "rate": true,
+    "cap": true,
+    "mentions_locker": true
+  },
+  "initial": {
+    "url": "https://dorm.bufs.ac.kr/20/2040.do",
+    "sections": 2,
+    "images": 1,
+    "mentions_C2_and_F1": true,
+    "phone_code": false,
+    "free_period": false,
+    "rate": false,
+    "cap": false,
+    "mentions_locker": false,
+    "visible": false
+  },
+  "opened_locker_tab": {
+    "url": "https://dorm.bufs.ac.kr/20/2040.do",
+    "sections": 2,
+    "images": 1,
+    "mentions_C2_and_F1": true,
+    "phone_code": true,
+    "free_period": true,
+    "rate": true,
+    "cap": true,
+    "mentions_locker": true,
+    "visible": true
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "checked": 5,
+  "skipped": [
+    {
+      "case": "nt-02",
+      "turn": 2,
+      "run_id": "f951b888-45f6-46ce-b006-71386736d4c0",
+      "reason": "no_completed_assessment"
+    }
+  ],
+  "flagged": 0,
+  "issues": {},
+  "flagged_by_original_review": {},
+  "turns": [
+    {
+      "case": "dc-02",
+      "turn": 1,
+      "run_id": "be08bd43-29de-41c0-9f03-c713bb8dbbb5",
+      "original_evidence_review": "fail",
+      "flags": []
+    },
+    {
+      "case": "nt-02",
+      "turn": 1,
+      "run_id": "971f7a66-7b5b-4793-8c01-8fe400252b63",
+      "original_evidence_review": "pass",
+      "flags": []
+    },
+    {
+      "case": "sc-03",
+      "turn": 1,
+      "run_id": "62e9b085-f7f6-47af-ad03-734363ee0757",
+      "original_evidence_review": "pass",
+      "flags": []
+    },
+    {
+      "case": "tr-02",
+      "turn": 1,
+      "run_id": "15573fa2-3fba-4a72-baa5-f967e0756d9d",
+      "original_evidence_review": "pass",
+      "flags": []
+    },
+    {
+      "case": "tr-05",
+      "turn": 1,
+      "run_id": "120f0473-497f-48c7-a98c-a1605f289600",
+      "original_evidence_review": "pass",
+      "flags": []
+    }
+  ]
+}
