@@ -1,12 +1,12 @@
 # The restructuring of December 2026
 
-This page says what was done on 28 and 29 December 2026, how it was checked, and what was left open. For the structure of today, read [Architecture](../../architecture/overview.md). For the reasons, read [One application with a folder for each feature](../../decisions/modular-monolith.md).
+This page says what was done on 28 and 29 December 2026, how it was checked, and what was left open. For the structure of today, read [Architecture](../../architecture/overview.md). For the reasons, read [One application with a folder for each feature](../../decisions/modular-monolith.md). The [README](../../../README.md#find-your-way) shows the folders, and [Add a feature](../../how-to/add-a-feature.md) shows how the next one is made.
 
 | Page | What it holds |
 | --- | --- |
 | [Old and new places](old-and-new-places.md) | Where each old file is now |
 | [Checklist](checklist.md) | The ten phases of the work, with what each one ended in |
-| [`decision-log.tsv`](decision-log.tsv) | Each decision with its reason, its evidence and its result, in the order of the days. The paths in it belong to a temporary folder that no longer exists. |
+| [`decision-log.tsv`](decision-log.tsv) | Each decision with its reason, its evidence and its result, in the order of the days. The paths and the commit numbers in it belong to a temporary working copy that no longer exists. |
 
 ## The goal
 
@@ -27,7 +27,7 @@ The owner wanted a project that a new developer or an AI agent understands quick
 2. **A way back.** A full copy of the project, with a checksum for each file.
 3. **A measure.** 3,470 tests, 432 recorded answers of the server, 48 fingerprints of the texts that go to Gemini, and pictures of the page, all from the old state.
 4. **The app in its own environment**, with browser-use fixed at one commit.
-5. **Moves by a script**, from the table. Moves and changes of logic were separate commits.
+5. **Moves by a script**, from the table. Moves and changes of logic were separate commits. This repository holds them as four: the old state, the moves alone, the new structure, and the documents.
 6. **Shared parts taken out** of the features: the private sessions, the private browser, the database, the queue and the parts of the page.
 7. **Tests, images, documents.**
 8. **Checks against the measure**, then reviews by several AI models that had not written the change.
@@ -48,6 +48,7 @@ Nothing that a student sees. These things differ inside.
 | Images | `bufs-portal:11`, `bufs-eclass:2`, `bufs-library:2` | `bufs-portal:12`, `bufs-browser:1`, `bufs-eclass:3`, `bufs-library:3` |
 | Keys | `browser-use/.env` | `.env` |
 | Saved data | `playground/data/` | `data/`, same files |
+| `NOTICES_HOME`, `BROWSER_USE_LOGGING_LEVEL`, `BROWSER_USE_SETUP_LOGGING` | Counted only in the environment | Count in `.env` too, because the server reads that file earlier |
 
 All other addresses, the commands of the private cards, the prompts, the limits and the format of the saved data are the same.
 
@@ -73,9 +74,9 @@ Everything ran offline, with made-up keys, made-up students and stand-ins for Ge
 | `start.bat` with stand-ins for `uv` and `docker` | 11 situations | The same steps, words and exit codes |
 | Free evaluation commands | 5 outputs | The same 5 outputs |
 | Ruff | 21 remarks, 20 files not formatted | 2 remarks (ASYNC110), every file formatted |
-| Pyright | 1,088 errors | 345 |
+| Pyright, without the tests | About 360 errors | About 345 |
 | Circles between modules | Not measured | None in `app/` |
-| Installation | | Tried on a full copy, with the way back, also after two commits, with a failure at the last step, and with an open editor |
+| Installation | | Tried on a full copy, with a failure at the last step and with an open editor. In the project itself, all 1,229 old files were found again with the same content |
 
 A program planted 25 mistakes in a copy, such as a forbidden import or a dead link. The tests in `tests/architecture/` named all of them.
 
@@ -85,10 +86,23 @@ The images were built from the final code. Nine tests used the real containers, 
 
 Nine AI reviewers of four model families then read the result. Seven looked for mistakes in the server, the privacy rules, the installation, the page, the documents and the comments, and one of them did 14 typical tasks as a newcomer. Two tried to refute what the others had found. Of 37 findings they confirmed 35. None changes what a student sees. All 37 were corrected, most of them in the documents.
 
+After the installation, three more reviewers looked at the way back and at this report. The way back could not go on after a stop in the middle, and in one case it could have deleted the last copy of the keys. It was not needed so far. A new program took its place, with 28 tests on made-up projects. One of them stops it at each of 222 file operations and runs it again. It was not tried on a full copy of the project.
+
 ## What was not checked
 
 - A real sign-in to the student portal, e-Class or the library, and a real answer of Gemini. Both need an account or money, and the owner decides about them.
 - The service on another computer or on Linux. Only the images run on Linux.
+- `start.bat` with the real `uv` and the real Docker together. It ran with stand-ins. Its parts ran for real: the four images were built with the same commands, and the app was started with `uv`.
+- The paid evaluation commands.
+
+## What stays on the owner's computer
+
+Beside the project folder is the folder `BUFS-welfare-backup-2026-12-28`. It is private, because it holds saved chats and keys.
+
+- It is a full copy of the project from before the work.
+- Its folder `replaced-on-2026-12-29` holds the replaced folders, a copy of the saved chats of that day, and `HOW-TO-GO-BACK.txt`, which explains the way back in two steps.
+
+Delete it when the new structure has proven itself. The checkout in `third_party/browser-use/` can go then too. Until then it also holds a copy of the keys, so a new key belongs in both places.
 
 ## Known before, and unchanged
 

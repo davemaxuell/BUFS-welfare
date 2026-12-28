@@ -4,7 +4,7 @@ Whole copies of other projects that somebody needs beside this one. Git ignores 
 
 ## browser-use
 
-The folder `browser-use/` is a checkout of [browser-use](https://github.com/browser-use/browser-use). It is a Git repository of its own, with its own history and with local changes to its `pyproject.toml` and its `uv.lock`. Until December 2026 the service ran in the environment of this checkout. It is kept so that nothing of that time is lost. You may not have it, and you do not need it.
+The folder `browser-use/` is a checkout of [browser-use](https://github.com/browser-use/browser-use). It is a Git repository of its own, with its own history and with local changes to its `pyproject.toml` and its `uv.lock`. Until December 2026 the service ran in the environment of this checkout. It is kept so that nothing of that time is lost. You may not have it, and you do not need it. Only the way back to the old structure needs it, on the computer where the app was before that month.
 
 - **Never share or upload this folder.** It may still hold an old `.env` with real keys. The keys of the service belong in the `.env` of the project folder.
 - Do not change it for the service. A change here has no effect on the app.

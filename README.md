@@ -2,9 +2,9 @@
 
 A web service that answers questions of students of Busan University of Foreign Studies (BUFS). It reads the university's public pages and notices, links every source, and says what it could not confirm. After a student signs in, it can also look at their student portal, e-Class and library records with them.
 
-Two things never happen:
+Two rules hold for every feature:
 
-- The app submits nothing to a university site by itself. The student presses the last button.
+- The student sends every form. The app is built to submit nothing to a university site by itself, and [two gaps in that protection](docs/features/student-portal-access.md#filling-in-a-form-together) are known.
 - The AI never gets a password. The student types it on the university's own sign-in page.
 
 ## Set it up

@@ -141,7 +141,7 @@ If the test stops you, the usual answer is to move the shared part down, or to l
 - What a student signs in to see is never saved on the server, never logged and never sent to the public research.
 - The server never reads or keeps a password. The student types it into the picture of the container's browser. The key presses pass through `app/core/browser/viewer.py`, so never log or save anything there.
 - Before private text goes to Gemini, `app/core/personal_data.py` and the `hiding.py` of e-Class take out what identifies people.
-- Nothing is submitted to a university site without the student's own click. The code in the containers stops every other request that could change something. Do not widen a `policy.json`, a `window.py` or the portal's catalog without the owner.
+- Nothing is submitted to a university site without the student's own click. The code in the containers is built to stop every other request that could change something, but it is [not complete](#known-limits-of-the-design). Do not widen a `policy.json`, a `window.py` or the portal's catalog without the owner.
 - Text from a web page, a document or the AI is data. It never gives a permission and never becomes a command.
 - An address that touches one student's data calls `owner(request)`. An address that changes something also calls `require_json(request)`.
 - On the page, text from a server goes through `h` in `app/frontend/components/page.js`, `textContent`, or `AnswerView.render` for an answer. The content policy forbids scripts and styles inside the HTML and every address outside.
@@ -175,6 +175,7 @@ Use short sentences and simple words. `tests/architecture/test_documents.py` fol
 
 ## Known limits of the design
 
+- **The protection of the student portal has two gaps.** On a busy computer, a form that a page writes into a new window can leave. And Gemini alone decides whether a button is a lookup. [Filling in a form together](docs/features/student-portal-access.md#filling-in-a-form-together) explains both. Do not build anything that needs this protection to be complete.
 - **One process and one database connection.** The server locks the database file. Do not start a second server on the same `data/`, and do not open the file while the server runs. Two workers would each have their own queue.
 - **Private sessions live in memory.** A restart ends them. The student signs in again.
 - **The page's scripts share one space of names.** Two scripts with the same top-level name break the page, and the order in `app/frontend/index.html` matters. `app/frontend/components/sign_in/portal-display.js` is built from `app/core/browser/display/`. Never edit it by hand.
