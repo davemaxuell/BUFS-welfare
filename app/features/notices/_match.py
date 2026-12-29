@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 
 from app.core.ai.model import chat_model, estimate_cost
 from app.core.clock import KST
+from app.core.spending import payer
 
 from ._state import HOME, NoticeKey, Pick, load
 
@@ -80,6 +81,8 @@ async def ask_gemini(facts: dict, picks: list[Pick], today: date) -> Chosen:
 	usage = result.usage
 	cost = estimate_cost({'input': usage.input_tokens, 'cache_read': usage.cache_read_tokens, 'output': usage.output_tokens})
 	logger.info('compared %d notices with a profile, $%.4f', len(picks), cost)
+	if student := payer():
+		student.pay(cost)
 	return result.output
 
 
@@ -100,9 +103,10 @@ class Matcher:
 		self._ask = ask
 		self._compared: dict[str, _Compared] = {}
 
-	async def labels(self, facts: dict, now: datetime | None = None) -> dict[NoticeKey, Label]:
+	async def labels(self, facts: dict, now: datetime | None = None, *, ask: bool = True) -> dict[NoticeKey, Label]:
 		"""The notices to label, in lineup order. No details, no request. A label is an extra, so when the model fails the
-		notices it was asked about go unlabelled, and the next call asks about them again."""
+		notices it was asked about go unlabelled, and the next call asks about them again. Without ask, only what is already
+		known gets a label."""
 		if not facts:
 			return {}
 		today = (now or datetime.now(KST)).astimezone(KST).date()
@@ -115,7 +119,7 @@ class Matcher:
 		async with compared.lock:
 			compared.labels = {row: label for row, label in compared.labels.items() if row in lineup}
 			new = {row: pick for row, pick in lineup.items() if row not in compared.labels}
-			if new:
+			if new and ask:
 				try:
 					chosen = await self._ask(facts, list(new.values()), today)
 				except Exception as e:

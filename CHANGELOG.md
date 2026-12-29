@@ -16,6 +16,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
+- **A limit for what a day may cost.** One amount for each student and one for all together. A server with a public address starts with 1 and 5 dollars. At the limit the page says when the next question is possible, and everything that needs no Gemini goes on. See [the amount for one day](docs/features/research-reliability.md#the-amount-for-one-day).
 - Tests that check the structure: who imports whom, what each image holds, whether every address of the page exists, and whether every link in the documents works.
 - [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), this page, a page for each feature, and pages about the architecture.
 - A local Git repository.

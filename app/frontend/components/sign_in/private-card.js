@@ -176,6 +176,8 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
       if (!isCurrent()) return;
       if (['401', '409', '503'].includes(error.message)) return ui.expired(session, error);
       const retrying = card.failed?.(action, data);
+      // The words are back in the field. Trying again does not help before midnight, so no button offers it.
+      if (error.limit) return void status.append(words()[error.limit]);
       status.append(t('No response yet. ', '응답을 받지 못했어요. '), button('record-retry', t('Try again', '다시 시도'), () => {
         retrying?.();
         send(action, data, messageId);

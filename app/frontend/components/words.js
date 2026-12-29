@@ -53,6 +53,8 @@ const WORDS = {
     queued: '앞선 작업이 끝나기를 기다리는 중…',
     queuePlace: (position) => `검색 대기 순서 ${position}번째`,
     queueFull: '검색 대기열이 가득 찼어요. 잠시 후 다시 보내 주세요.',
+    limitStudent: '오늘 물어볼 수 있는 만큼 모두 물어보셨어요. 자정이 지나면 다시 물어볼 수 있어요.',
+    limitEveryone: '오늘은 다른 학생들과 함께 쓰는 질문 한도를 모두 썼어요. 자정이 지나면 다시 물어볼 수 있어요.',
     liveStats: (step, tokens, cost) => `단계 ${step} · 토큰 ${tokens}\n예상 비용 ${cost}`,
     inFlight: '응답 대기 중',
     incomplete: '확인된 사용량만 표시',
@@ -314,6 +316,8 @@ const WORDS = {
     queued: 'Waiting for the previous search…',
     queuePlace: (position) => `Queue position ${position}`,
     queueFull: 'The search queue is full. Please try again shortly.',
+    limitStudent: 'You’ve asked as much as you can today. You can ask again after midnight, Korean time.',
+    limitEveryone: 'Today’s questions for all students together are used up. You can ask again after midnight, Korean time.',
     liveStats: (step, tokens, cost) => `Step ${step} · ${tokens} tokens\nEst. cost ${cost}`,
     inFlight: 'Awaiting response',
     incomplete: 'Reported usage only',
@@ -557,6 +561,9 @@ const PLAIN = {
 };
 
 /** The four voices, made once, so a voice is the same object every time and `paintTurns` can tell a new one by identity. */
+/** Which word says whose amount for today is used up, by the name that the server sends. */
+const LIMIT_WORDS = { student: 'limitStudent', everyone: 'limitEveryone' };
+
 const VOICES = Object.fromEntries(Object.entries(WORDS).map(([lang, developer]) => [lang, { developer, student: { ...developer, ...PLAIN[lang] } }]));
 for (const [lang, plain] of Object.entries(PLAIN)) {
   for (const [key, value] of Object.entries(plain)) {

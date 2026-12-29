@@ -2,7 +2,7 @@
 
 Formerly Block 5.
 
-This page explains how the service counts usage, who waits, and what a student gets when a limit is reached. The code is in `app/research/limits.py`, `app/core/queue.py`, `app/features/chat/runs.py` and `limited_delivery` in `app/research/agents/progress.py`. The tests are `tests/research/test_run_limits.py` and `tests/features/chat/test_run_queue.py`.
+This page explains how the service counts usage, who waits, and what a student gets when a limit is reached. The code is in `app/research/limits.py`, `app/core/spending.py`, `app/core/queue.py`, `app/features/chat/runs.py` and `limited_delivery` in `app/research/agents/progress.py`. The tests are `tests/research/test_run_limits.py`, `tests/core/test_spending.py` and `tests/features/chat/test_run_queue.py`.
 
 [Research](research.md) · [Research workflow](../architecture/research-workflow.md) · [Settings and limits](../architecture/settings-and-limits.md) · [Offline checks](../archive/evaluation/evidence/evaluation-verification/5abc/summary.json)
 
@@ -44,6 +44,25 @@ Both limits are off unless the operator sets them. The meter checks them between
 ## When a limit is reached before the reply
 
 The server writes the reply from saved notes and makes no other model call. It checks the facts that were written for the student against their sources again, and lists those that hold. For each other check it lists up to four quoted findings separately as unchecked, with their links. Private notes and disputed claims stay out. The reply names the limit and counts as partial.
+
+## The amount for one day
+
+`Spending` in `app/core/spending.py` adds up what every student has cost since midnight in Korea. There is one amount for each student and one for everybody together. A server with a public address always has both, 1 and 5 dollars unless the owner chooses others. On the owner's own computer they are off.
+
+| | What happens when an amount is used up |
+| --- | --- |
+| A new question | It is refused, in the chat and in every private card. The page says when the next one is possible, and the words stay in the field. |
+| A question that has started | It is finished. So a day can end a little above the amount. |
+| A private card that is open | It goes on with what was asked, for example a form that is half filled in. At twice the amount it ends as well, as if Gemini did not answer. |
+| e-Class after the sign-in | All dates appear. The summaries of the notices and the dates from course plans are missing, and the card says so. |
+| The labels of the notices | Those that are known stay. New ones wait. |
+| Everything without Gemini | Nothing changes. These are the notices, the calendar, saved chats, the library card, the buttons of the timetable and every sign-in. |
+
+- **What counts.** The tokens that Gemini reports, with the prices in `app/core/ai/model.py`. It is an estimate and not the bill. A new question also counts one cent at once, because a request that is cut off never reports its cost.
+- **What does not count.** The notice service, which has 1 dollar a day of its own, and the calendar, which asks about once a month.
+- **Who a student is.** Without accounts it is the browser. Somebody who deletes the cookie starts again at zero, and only the amount for everybody stops them.
+
+The log says once when the amount for everybody is used up. The database keeps the amounts of the current day only.
 
 ## Offline verification
 

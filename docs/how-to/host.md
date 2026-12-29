@@ -33,6 +33,8 @@ uv run python -m app.main --max-usd 0.5
 
 With this address set, the server listens on every network of the computer. It accepts requests only for that host name, and the cookie travels only over HTTPS. Do not use `--no-scope-check`. Choose `--max-usd` yourself. It is a limit for one question, and the value here is only an example.
 
+**Choose what a day may cost.** Without another choice one student can cost 1 dollar a day and all students together 5 dollars. Six measured public questions cost [0.16 dollars on average](../decisions/research-team.md), so that is about six questions for one student and thirty for all. `BUFS_DAILY_USD_PER_STUDENT` and `BUFS_DAILY_USD` change the amounts. [The amount for one day](../features/research-reliability.md#the-amount-for-one-day) says what counts and what goes on when it is used up.
+
 **Run one server process only.** The process locks the database, so a second one does not start. Running questions and private sessions live in its memory. Do not start several workers of a web server, and do not open the database with another program while the server runs.
 
 The app has no program that starts it again after a crash or a reboot. Use the one of your system.

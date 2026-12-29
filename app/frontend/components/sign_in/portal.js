@@ -40,10 +40,9 @@
     });
     if (!res.ok) {
       const error = new Error(String(res.status));
-      if ([401, 409, 503].includes(res.status)) {
-        const code = (await res.json().catch(() => null))?.error;
-        if (['unconfirmed', 'signed_out', 'browser_error', 'restricted'].includes(code)) error.reason = code;
-      }
+      const { error: code, limit } = await res.json().catch(() => null) ?? {};
+      if (['unconfirmed', 'signed_out', 'browser_error', 'restricted'].includes(code)) error.reason = code;
+      error.limit = LIMIT_WORDS[limit];
       throw error;
     }
     return res.json();
@@ -237,7 +236,10 @@
    */
   async function searchPublic(session, question, id, begun) {
     const response = await post('/api/messages', { message_id: id, task: question });
-    if (!response.ok) throw new Error();
+    if (!response.ok) {
+      const { limit } = await response.json().catch(() => null) ?? {};
+      throw Object.assign(new Error(), { limit: LIMIT_WORDS[limit] });
+    }
     const receipt = await response.json();
     if (session !== current) return null;
     begun?.(receipt);
@@ -264,8 +266,9 @@
           ? AnswerView.render(event.answer, { labels: words().answerView, icon, runId: receipt.run_id, images: event.images })
           : line('my-note', t('I couldn’t confirm this from the public pages.', '공개 자료로는 확인하지 못했어요.'));
         box.replaceChildren(answer, line('my-meta', link('/t/' + receipt.message_id, t('See it in your chats, with sources', '일반 대화에서 출처와 함께 보기'))));
-      } catch {
+      } catch (error) {
         if (session !== current) return;
+        if (error.limit) return void box.replaceChildren(line('my-note', words()[error.limit]));
         box.replaceChildren(line('my-note', t('The public search didn’t work this time.', '이번에는 공개 자료를 찾아보지 못했어요.')),
           button('', t('Try again', '다시 찾아보기'), look));
       }
@@ -296,9 +299,9 @@
           link('/t/' + receipt.message_id, t('View public answer and sources', '일반 대화와 출처 보기')));
         if (attach && event.success) result.append(button('record-attach',
           t('Use this public guidance', '이 안내를 참고하기'), () => attach(receipt.message_id)));
-      } catch {
+      } catch (error) {
         if (session !== current) return;
-        result.textContent = t('Public search unavailable.', '공개 검색을 사용할 수 없어요.');
+        result.textContent = words()[error.limit] ?? t('Public search unavailable.', '공개 검색을 사용할 수 없어요.');
         search.disabled = false;
       }
     });

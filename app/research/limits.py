@@ -16,6 +16,7 @@ from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import RequestUsage
 
 from app.core.ai.model import estimate_cost
+from app.core.spending import payer
 
 DEFAULT_STEPS = 30
 STEPS_LIMIT = 100
@@ -78,6 +79,8 @@ class RunMeter:
 		self.incomplete = False
 		self.last_research: dict[str, int] | None = None
 		self.final_reason: Limit | None = None
+		# Kept from the start, because the browser agent can start tasks that do not know the student any more.
+		self.payer = payer()
 		# A spend-limited run checks the receipt of one call before admitting another, even for concurrent images.
 		self.gate = asyncio.Lock() if limits.max_tokens is not None or limits.max_usd is not None else None
 
@@ -192,6 +195,8 @@ class RunMeter:
 				self.stages[stage][key] += reported[key]
 			if stage == 'research':
 				self.last_research = reported
+			if self.payer:
+				self.payer.pay(estimate_cost(reported))
 		self.emit()
 
 

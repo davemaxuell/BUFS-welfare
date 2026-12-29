@@ -26,6 +26,7 @@ from app.core.browser.viewer import private_display, viewer_page
 from app.core.database import connect
 from app.core.queue import validate_capacity
 from app.core.sessions import api as private_api
+from app.core.spending import HOSTED_LIMITS, DailyLimits, Spending
 from app.core.web_policy import FreshStatic, error_response, index
 from app.features.academic_calendar import academic, holidays
 from app.features.academic_calendar.routes import calendar
@@ -79,6 +80,7 @@ def build_app(
 	private_interpreter: Interpreter | None = None,
 	scope_check: bool = True,
 	limits: RunLimits = RunLimits(),
+	daily_limits: DailyLimits = DailyLimits(),
 	workers: int = DEFAULT_WORKERS,
 	queue_size: int = DEFAULT_QUEUE_SIZE,
 ) -> Starlette:
@@ -140,6 +142,7 @@ def build_app(
 	app.state.database = database
 	app.state.private_interpreter = GeminiInterpreter() if private_interpreter is None else private_interpreter
 	app.state.driver = driver if driver is not None else partial(drive, scope_check=scope_check, limits=limits)
+	app.state.daily_limits = daily_limits
 	app.state.workers = workers
 	app.state.queue_size = queue_size
 	# The first two make paid requests and all three use the network, so tests put () here.
@@ -153,7 +156,14 @@ def build_app(
 async def lifespan(app: Starlette):
 	with contextlib.closing(connect(app.state.database)) as db:
 		app.state.profiles = Profiles(db)
-		app.state.runs = Runs(Conversations(db), app.state.driver, workers=app.state.workers, queue_size=app.state.queue_size)
+		app.state.spending = Spending(db, app.state.daily_limits)
+		app.state.runs = Runs(
+			Conversations(db),
+			app.state.driver,
+			spending=app.state.spending,
+			workers=app.state.workers,
+			queue_size=app.state.queue_size,
+		)
 		for name in ('notices', 'calendar'):
 			log = logging.getLogger(name)
 			log.setLevel(logging.INFO)
@@ -199,16 +209,32 @@ def main():
 	)
 	parser.add_argument('--max-tokens', type=int, help='Input plus output threshold per message.')
 	parser.add_argument('--max-usd', type=float, help='Estimated USD threshold per message, checked between model requests.')
+	parser.add_argument(
+		'--daily-usd-per-student',
+		type=float,
+		default=os.getenv('BUFS_DAILY_USD_PER_STUDENT') or None,
+		help='Estimated USD a day for one student (with a public origin 1, else no limit).',
+	)
+	parser.add_argument(
+		'--daily-usd',
+		type=float,
+		default=os.getenv('BUFS_DAILY_USD') or None,
+		help='Estimated USD a day for all students together (with a public origin 5, else no limit).',
+	)
 	parser.add_argument('--workers', type=int, default=DEFAULT_WORKERS, help='Concurrent chat browser slots in this process.')
 	parser.add_argument('--queue-size', type=int, default=DEFAULT_QUEUE_SIZE, help='Maximum waiting messages.')
 	args = parser.parse_args()
 	try:
 		limits = RunLimits(max_seconds=args.max_seconds, max_tokens=args.max_tokens, max_usd=args.max_usd)
+		usual = HOSTED_LIMITS if args.public_origin else DailyLimits()
+		chosen = {'student': args.daily_usd_per_student, 'everyone': args.daily_usd}
+		daily_limits = DailyLimits(**usual.model_dump() | {whose: usd for whose, usd in chosen.items() if usd is not None})
 		app = build_app(
 			public_origin=args.public_origin,
 			portal_demo=args.portal_demo,
 			scope_check=not args.no_scope_check,
 			limits=limits,
+			daily_limits=daily_limits,
 			workers=args.workers,
 			queue_size=args.queue_size,
 		)

@@ -8,6 +8,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response, StreamingResponse
 
 from app.core.queue import QueueFull
+from app.core.spending import DailyLimitReached
 from app.core.web_policy import NO_STORE, owner, parse_id, require_json
 from app.features.notices import Unreachable as NoticeUnreachable
 from app.research.limits import DEFAULT_STEPS, STEPS_LIMIT
@@ -134,6 +135,10 @@ async def submit(request: Request) -> Response:
 		raise HTTPException(400, str(error)) from error
 	except Conflict as error:
 		raise HTTPException(409, str(error)) from error
+	except DailyLimitReached as error:
+		return JSONResponse(
+			{'message': 'The daily amount for new questions is used up.', 'limit': error.whose}, status_code=429, headers=NO_STORE
+		)
 	except QueueFull as error:
 		raise HTTPException(
 			429, 'The search queue is full. Please try again shortly.', headers={**NO_STORE, 'Retry-After': '5'}

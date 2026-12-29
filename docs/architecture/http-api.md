@@ -51,7 +51,7 @@ The language of the page travels in `Accept-Language`. The answer holds the thre
 | 200 | This message was accepted before. The IDs are the first ones. |
 | 400 | Something in the request is wrong. With `reason` `gone`, `notice_keys` names every attached notice that was removed from its site. |
 | 409 | The same `message_id` with another content, a parent that is not the latest message, or a turn to repeat that is still running |
-| 429 | The queue is full. `Retry-After` is 5 seconds. |
+| 429 | The queue is full. `Retry-After` is 5 seconds. With `limit`, the amount of the day is used up instead, for this `student` or for `everyone`. |
 | 503 | With `reason` `unreachable`, the site of an attached notice did not answer. |
 
 A result keeps `queue_seconds` apart from the active `seconds`. A run that met a limit can return `completion: partial` with a `limit_reason`. With `usage_incomplete`, the totals hold only the usage that was reported.
@@ -116,6 +116,7 @@ Opening a card, `status` and `confirm` answer with `status`, `source` and `expir
 | 413 | `size` | The body is larger than 64 KiB. |
 | 415 | `format` | The body is not JSON. |
 | 429 | `busy` | The server has no free place for another session, or another command of this session is still running. |
+| 429 | `limit` | A new question, but the amount of the day is used up. `limit` says for whom, `student` or `everyone`. The session goes on. |
 | 503 | `browser_error` | The browser in the container failed. |
 | 503 | `unavailable` | A step failed for another reason. The answer does not say which. |
 

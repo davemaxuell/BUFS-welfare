@@ -265,7 +265,8 @@ async function send(again = false) {
       return openQuestion(false, 'changed');
     }
     if (response.status === 429) {
-      state.issue = 'queueFull';
+      const { limit } = await response.json().catch(() => ({}));
+      state.issue = LIMIT_WORDS[limit] ?? 'queueFull';
     } else if (response.status === 400 || response.status === 503) {
       const { reason, notice_keys } = await response.json().catch(() => ({}));
       if (reason === 'gone') state.goneNotices = notice_keys;

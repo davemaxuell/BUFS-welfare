@@ -18,10 +18,14 @@ A limit stands once in the server code, in the file named here. A few have a cop
 | `--max-seconds` | 210 | Working time for one question. The last 30 seconds are kept for the reply, or half of the time if that is less. |
 | `--max-tokens` | None | Input and output of one question |
 | `--max-usd` | None | Estimated cost of one question, with the prices in `app/core/ai/model.py` |
+| `--daily-usd-per-student` | `BUFS_DAILY_USD_PER_STUDENT`, or 1 with a public origin, else none | Estimated cost of one student in one day in Korea |
+| `--daily-usd` | `BUFS_DAILY_USD`, or 5 with a public origin, else none | The same for all students together. 0 stops every new question. |
 | `--workers` | 2 | Questions at the same time |
 | `--queue-size` | 8 | Questions that may wait. The next one gets 429. |
 
 The limits for tokens and dollars are checked **between requests to Gemini**, so one request can go past them. With either limit set, the readers work one after another, and replies take longer. The notice service and the evaluations have limits of their own.
+
+[The amount for one day](../features/research-reliability.md#the-amount-for-one-day) says what a student notices when a daily amount is used up.
 
 ## Environment variables
 
@@ -35,7 +39,7 @@ They can stand in the environment or in `.env` in the project folder. The enviro
 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | `app/tools/web_tools/search.py` | Both together switch the Naver search on. |
 | `NOTICES_HOME` | `app/features/notices/_state.py` | Another folder for the notices. The default is `data/notices`. |
 | `CALENDAR_HOME` | `app/features/academic_calendar/academic.py` | Another folder for the dates. The default is `data/calendar`. |
-| `PORT`, `BUFS_PUBLIC_ORIGIN`, `BUFS_PORTAL_DEMO` | `app/main.py` | See the options above. |
+| `PORT`, `BUFS_PUBLIC_ORIGIN`, `BUFS_PORTAL_DEMO`, `BUFS_DAILY_USD_PER_STUDENT`, `BUFS_DAILY_USD` | `app/main.py` | See the options above. |
 
 `app/core/ai/model.py` loads `.env` when the server starts. `NOTICES_HOME` and `CALENDAR_HOME` are read through `env` in `app/config.py`, because their modules can load earlier.
 
@@ -78,6 +82,9 @@ The package browser-use reads more names of its own, which start with `BROWSER_U
 
 | Limit | Value | Owner |
 | --- | --- | --- |
+| `HOSTED_LIMITS` | $1.00 a day for one student and $5.00 for all, on a server with a public origin | `app/core/spending.py` |
+| `START_USD` | A new question counts $0.01 at once | `app/core/spending.py` |
+| `OPEN_CARD_TIMES` | An open private card ends at twice the amount | `app/core/spending.py` |
 | No constant | One running question for each browser, whatever `--workers` says | `Queue._available` in `app/core/queue.py` |
 | `MAX_TASK_CHARS` | 4,000 characters in a question | `app/features/chat/routes.py` |
 | `MAX_TITLE_CHARS` | 80 characters in the title of a chat | `app/features/chat/routes.py` |
@@ -125,7 +132,7 @@ The document reader has [limits of its own](../../app/tools/document_reader/READ
 | `PLACES` | 10 shown and 15 kept for www.bufs.ac.kr, 5 and 8 for the library | `app/features/notices/_state.py` |
 | `LOOKBACK` | A post older than 30 days is never new | `app/features/notices/_state.py` |
 | `UNDATED_DAYS` | A notice without a deadline closes after 45 days | `app/features/notices/_state.py`, and `UNDATED` in `app/frontend/features/home/closing-soon.js` |
-| `DAILY_BUDGET_USD` | $1.00 a day in Korea for reading and rating new notices. The labels for one student (`_match.py`) are paid too and do not count. | `app/features/notices/_state.py` |
+| `DAILY_BUDGET_USD` | $1.00 a day in Korea for reading and rating new notices. The labels for one student (`_match.py`) count for that student instead. | `app/features/notices/_state.py` |
 | `TICK_EVERY` | 10 minutes | `app/features/notices/_keeper.py` |
 | `READ_BOARD_EVERY`, `READ_BOARD_MAX` | Each board every hour. After failures the wait doubles, up to 6 hours. | `app/features/notices/_keeper.py` |
 | `WATCH_SHOWN_EVERY`, `WATCH_STANDBY_EVERY` | 2 hours for a shown notice, 6 for one that stands by | `app/features/notices/_keeper.py` |
