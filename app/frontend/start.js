@@ -18,7 +18,12 @@ window.addEventListener('popstate', () => location.reload());
 window.addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
 // The privacy page has deleted everything, so this page may not go on showing it.
 new BroadcastChannel('forget').onmessage = () => {
-  try { sessionStorage.clear(); } catch {}
+  // A tab that nobody sees can be slow and save something a moment too late. On its way out it would save the seen notices again.
+  store.write = () => {};
+  try {
+    for (const name of Object.keys(localStorage)) if (name.startsWith('playground.')) localStorage.removeItem(name);
+    sessionStorage.clear();
+  } catch {}
   location.replace('/');
 };
 window.addEventListener('portal-composer', () => paintComposer(words(), viewOf()));

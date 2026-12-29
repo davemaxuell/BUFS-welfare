@@ -10,6 +10,7 @@ import logging
 import mimetypes
 import os
 import webbrowser
+from collections import deque
 from functools import partial
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -155,6 +156,8 @@ def build_app(
 	app.state.daily_limits = daily_limits
 	app.state.invitation_code = invitation_code
 	app.state.contact = contact
+	# Browsers under whose cookie everything was deleted. The mark has to outlive only what is already on its way.
+	app.state.forgotten = deque(maxlen=1000)
 	app.state.workers = workers
 	app.state.queue_size = queue_size
 	# The first two make paid requests and all three use the network, so tests put () here.
@@ -180,11 +183,19 @@ async def lifespan(app: Starlette):
 
 		async def forget(browser: str, owner: str):
 			"""What each feature has saved about a student. The amount of the day stays, because it also counts for everybody."""
-			app.state.private_sessions.clear(browser)
-			await app.state.runs.delete_all(owner)
-			app.state.profiles.save(owner, Profile())
-			app.state.invitations.forget(owner)
-			write_back(db)
+			# The browser is unknown from the first moment. Otherwise a question from another tab, or one that still waits for the
+			# page of a notice, could be saved after all, and nobody could reach it any more.
+			app.state.forgotten.append(browser)
+			try:
+				app.state.private_sessions.clear(browser)
+				await app.state.runs.delete_all(owner)
+				app.state.profiles.save(owner, Profile())
+				app.state.invitations.forget(owner)
+				write_back(db)
+			except BaseException:
+				# What is left can be deleted only with the same cookie.
+				app.state.forgotten.remove(browser)
+				raise
 
 		app.state.forget = forget
 		for name in ('notices', 'calendar'):

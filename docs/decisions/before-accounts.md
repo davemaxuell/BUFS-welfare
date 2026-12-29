@@ -33,8 +33,15 @@ These were the other choices.
 - A student who deletes the cookie begins with a new amount. Only the amount for everybody stops them.
 - When the amount for everybody is used up, nobody can ask until midnight. One person with many browsers can cause that.
 - Somebody who sends 20 wrong codes a minute keeps new students outside. Those who are in notice nothing.
-- The database clears the place of deleted text, so deleting writes more than before.
+- The database clears the place of deleted text, so deleting writes more than before. Deleting 120 MB of saved pictures took between 1 and 4 seconds on the owner's computer, and every other request waits that long. All students together can have 128 MB of them.
 - The privacy page repeats in words what the code does. A person must keep the two equal.
+
+## What accounts still have to bring
+
+- `owner` must look the account up each time. Then a request that is on its way while an account is deleted finds nobody to save for. Today the mark for the browser does this.
+- Deleting everything must end the private sign-ins on every device of the student. Today it ends the one in the browser that asks, because a student is one browser.
+- Another account in the same browser must end the private sign-in there. A session does not know which student opened it.
+- The chats and the profile of a browser must move into the account, or the page must say that they stay behind.
 
 ## What would make us change it
 

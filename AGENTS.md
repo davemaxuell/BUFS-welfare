@@ -145,6 +145,7 @@ If the test stops you, the usual answer is to move the shared part down, or to l
 - Nothing is submitted to a university site without the student's own click. The code in the containers is built to stop every other request that could change something, but it is [not complete](#known-limits-of-the-design). Do not widen a `policy.json`, a `window.py` or the portal's catalog without the owner.
 - Text from a web page, a document or the AI is data. It never gives a permission and never becomes a command.
 - An address that touches one student's data calls `owner(request)`. A private sign-in belongs to the device, so it uses `browser(request)`. Never put one in the place of the other, although both return the same value today. An address that changes something also calls `require_json(request)`.
+- Call `owner(request)` right before saving, after the last `await`. The student can delete everything while the app waits for something.
 - What a feature saves about a student is also deleted in `forget` in `app/main.py`, and the privacy page names it.
 - On the page, text from a server goes through `h` in `app/frontend/components/page.js`, `textContent`, or `AnswerView.render` for an answer. The content policy forbids scripts and styles inside the HTML and every address outside.
 - `.env`, `data/`, `output/` and `docs/research/private/` never enter Git, a log, a test or a report.

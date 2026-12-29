@@ -11,7 +11,7 @@ from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from app.core.sessions.connections import Expired
 from app.core.sessions.visit import THEIRS
-from app.core.web_policy import COOKIE, browser
+from app.core.web_policy import browser, known
 
 VIEW = Path(__file__).with_name('display') / 'index.html'
 
@@ -96,7 +96,7 @@ def on_show(flow) -> bool:
 
 
 async def private_display(socket: WebSocket):
-	if not socket.cookies.get(COOKIE):
+	if not known(socket):
 		await socket.close(code=1008)
 		return
 	await display(socket, browser(socket))

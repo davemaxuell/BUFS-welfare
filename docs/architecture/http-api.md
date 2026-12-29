@@ -89,7 +89,7 @@ These are in [`app/features/account/routes.py`](../../app/features/account/route
 | Address | What it does |
 | --- | --- |
 | `POST /api/invitation` | Give the invitation code as `code`. 204 lets this browser in, 403 means that the code is wrong. After 20 wrong ones within a minute it answers 429, for everybody. |
-| `DELETE /api/me` | Delete everything that is saved about this student, end the private sign-in, and delete the cookie. It answers 204, also when nothing was saved. |
+| `DELETE /api/me` | Delete everything that is saved about this student, end the private sign-in, and delete the cookie. It answers 204, also when nothing was saved. From the first moment every other address treats the old cookie like none, also for a request that is already on its way. |
 
 ## Private cards
 

@@ -48,16 +48,20 @@ The page cannot know everything. The company that hosts the server and the time 
 The button asks for a second press within 4 seconds.
 
 1. The page sends `DELETE /api/me`.
-2. `forget` in `app/main.py` ends the private sign-in, stops a running question, and deletes the chats, the profile and the invitation.
-3. The database writes the change into its file at once. The text is then neither in the file nor in [the log beside it](../architecture/data-and-storage.md#deleted-text).
-4. The server deletes the cookie. The page removes every saved name that begins with `playground.`, and tells the other open tabs to start again.
+2. `forget` in `app/main.py` first marks this browser as unknown. From then on `browser` and `owner` answer 401 for its cookie. So nothing is saved afterwards for a question from another tab, or for one that still waits for the page of a notice.
+3. It ends the private sign-in, stops a running question, and deletes the chats, the profile and the invitation.
+4. The database writes the change into its file at once. The text is then neither in the file nor in [the log beside it](../architecture/data-and-storage.md#deleted-text).
+5. The server deletes the cookie. The page removes every saved name that begins with `playground.`, and tells the other open tabs. Each of them does the same, because a slow tab can have saved something a moment later. Then it starts again.
 
-If the server fails, the page says so and keeps what is in the browser.
+If the server fails, the page says so and keeps what is in the browser. The server then knows the browser again, so the student can press the button once more.
+
+The marks are in memory only. The last 1000 are enough, because a mark has to outlive only the requests that are already on their way.
 
 Three things stay. The amount that the student has cost today stays beside the hash of the cookie, because it also counts for everybody together. What Gemini received cannot be taken back. A backup of `data/` keeps the text until the owner deletes the backup.
 
 ## Save something new about a student
 
-1. Delete it in `forget` in `app/main.py`.
-2. Let the made-up student in `tests/features/account/test_forget_me.py` save it. The test fails as long as a table stays empty.
-3. Name it on the privacy page, in both languages.
+1. Call `owner(request)` right before saving, after the last `await`. The student can delete everything while the app waits for something.
+2. Delete it in `forget` in `app/main.py`.
+3. Let the made-up student in `tests/features/account/test_forget_me.py` save it. The test fails as long as a table stays empty.
+4. Name it on the privacy page, in both languages.

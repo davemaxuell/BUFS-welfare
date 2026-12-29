@@ -16,7 +16,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app import config
-from app.core.web_policy import COOKIE, NO_STORE, owner, page
+from app.core.web_policy import NO_STORE, known, owner, page
 
 SHORTEST = 8
 # Everybody shares this count, because behind a proxy all requests come from one address.
@@ -96,5 +96,5 @@ class Door:
 	@staticmethod
 	def _invited(scope: Scope) -> bool:
 		connection = HTTPConnection(scope)
-		who = owner(connection) if connection.cookies.get(COOKIE) else None
+		who = owner(connection) if known(connection) else None
 		return scope['app'].state.invitations.admits(who)

@@ -1,7 +1,10 @@
 """A student deletes everything that the app has saved about them. No Chrome."""
 
+import asyncio
+import contextlib
 from uuid import uuid4
 
+import httpx
 import pytest
 from starlette.testclient import TestClient
 
@@ -10,7 +13,7 @@ from app.main import build_app
 from app.research.evidence.answer_images import AnswerImage
 from app.research.memory.notes import ResearchBatch, SearchAttempt
 from tests.support.chat_page import assert_absent_from_disk
-from tests.support.private import request_private
+from tests.support.private import BASE, request_private
 from tests.support.research import FARE, GOAL, READ, question
 
 CODE = 'Spring-2027'
@@ -33,8 +36,25 @@ async def thorough(asked, steps, emit):
 def client(tmp_path):
 	app = build_app(database=tmp_path / 'chats.sqlite3', driver=thorough, invitation_code=CODE)
 	app.state.keepers = ()
-	with TestClient(app, base_url='http://127.0.0.1', headers={'Origin': 'http://127.0.0.1'}) as client:
+	with TestClient(app, base_url=BASE, headers={'Origin': BASE}) as client:
 		yield client
+
+
+@contextlib.asynccontextmanager
+async def two_tabs(tmp_path, driver, **options):
+	"""One browser with two tabs, whose requests can overlap. Yields the app too."""
+	app = build_app(database=tmp_path / 'chats.sqlite3', driver=driver, **options)
+	app.state.keepers = ()
+	as_page = {'transport': httpx.ASGITransport(app), 'base_url': BASE, 'headers': {'Origin': BASE}}
+	async with app.router.lifespan_context(app), httpx.AsyncClient(**as_page) as one:
+		await one.get('/')
+		async with httpx.AsyncClient(**as_page, cookies=one.cookies) as other:
+			yield app, one, other
+
+
+def saved(app):
+	db = app.state.runs.store.db
+	return [table for table in ('turns', 'profiles', 'invitations') if db.execute(f'SELECT 1 FROM {table}').fetchone()]
 
 
 def new_student(client):
@@ -92,16 +112,99 @@ def test_a_private_sign_in_ends_with_it(client):
 	assert client.request('DELETE', '/api/me', headers=JSON).status_code == 204
 	assert not client.app.state.private_sessions.active
 	client.cookies.set(COOKIE, student)
-	assert client.post('/api/invitation', json={'code': CODE}).status_code == 204
 	assert request_private(client, 'status', proof).status_code == 401
 
 
 def test_deleting_twice_or_without_anything_saved_changes_nothing(client):
-	new_student(client)
-	for _ in range(2):
+	student = new_student(client)
+	for cookie in (None, None, student, str(uuid4())):
+		if cookie:
+			client.cookies.set(COOKIE, cookie)
 		assert client.request('DELETE', '/api/me', headers=JSON).status_code == 204
-	client.cookies.set(COOKIE, str(uuid4()))
+
+
+def test_the_old_cookie_opens_nothing_any_more_and_the_page_gives_a_new_one(client):
+	client.app.state.invitations.code = None
+	student = new_student(client)
 	assert client.request('DELETE', '/api/me', headers=JSON).status_code == 204
+	client.cookies.set(COOKIE, student)
+	assert client.get('/api/conversations').status_code == 401
+	assert client.patch('/api/profile', json={'note': 'back again'}).status_code == 401
+	assert client.get('/').headers['set-cookie'].startswith(f'{COOKIE}=')
+
+
+def test_after_a_failure_the_same_browser_can_try_again(client, monkeypatch):
+	def broken(*args):
+		raise RuntimeError('a full disk')
+
+	new_student(client)
+	with monkeypatch.context() as failing:
+		failing.setattr(client.app.state.profiles, 'save', broken)
+		with pytest.raises(RuntimeError, match='a full disk'):
+			client.request('DELETE', '/api/me', headers=JSON)
+	assert client.get('/api/profile').json()['note'] == 'leftover note'
+	assert client.request('DELETE', '/api/me', headers=JSON).status_code == 204
+	assert not client.portal.call(saved, client.app)
+
+
+@pytest.mark.asyncio
+async def test_what_another_tab_starts_during_the_deletion_is_refused(tmp_path):
+	asked, stopping, stopped = asyncio.Queue(), asyncio.Event(), asyncio.Event()
+
+	async def drive(asking, steps, emit):
+		asked.put_nowait(asking.text)
+		try:
+			await asyncio.Event().wait()
+		finally:
+			stopping.set()
+			await stopped.wait()
+
+	async with two_tabs(tmp_path, drive) as (app, one, other):
+		assert (await one.post('/api/messages', json=question('running'))).status_code == 201
+		assert await asked.get() == 'running'
+		deleting = asyncio.create_task(one.request('DELETE', '/api/me', headers=JSON))
+		await stopping.wait()
+		for address, body in [('/api/messages', question('late')), ('/api/portal', {'op': 'start', 'source': 'pine'})]:
+			assert (await other.post(address, json=body)).status_code == 401
+		stopped.set()
+		assert (await deleting).status_code == 204
+		assert asked.empty() and not saved(app) and not app.state.private_sessions.active
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('late', ['a question with a notice', 'a profile', 'the invitation code'])
+async def test_what_was_on_its_way_when_the_student_deleted_is_not_saved_afterwards(tmp_path, late):
+	begun, go_on = asyncio.Event(), asyncio.Event()
+
+	async def drive(asking, steps, emit):
+		raise AssertionError('nobody waits for this answer')
+
+	async def look_up_notice(key):
+		begun.set()
+		await go_on.wait()
+		return {'key': key, 'url': 'https://www.bufs.ac.kr/1', 'title': 'One', 'board': 'Academic'}
+
+	async def slowly(line):
+		yield line[:5]
+		begun.set()
+		await go_on.wait()
+		yield line[5:]
+
+	code = CODE if late == 'the invitation code' else None
+	async with two_tabs(tmp_path, drive, invitation_code=code) as (app, one, other):
+		app.state.notice_background = look_up_notice
+		if late == 'a profile':
+			sending = other.patch('/api/profile', content=slowly(b'{"note": "leftover"}'), headers=JSON)
+		elif code:
+			sending = other.post('/api/invitation', content=slowly(b'{"code": "Spring-2027"}'), headers=JSON)
+		else:
+			sending = other.post('/api/messages', json=question('leftover') | {'notice_keys': ['fake.a:1']})
+		sending = asyncio.create_task(sending)
+		await begun.wait()
+		assert (await one.request('DELETE', '/api/me', headers=JSON)).status_code == 204
+		go_on.set()
+		assert (await sending).status_code == 401
+		assert not saved(app)
 
 
 def test_another_site_cannot_delete_for_the_student(client):

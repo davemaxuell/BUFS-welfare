@@ -6,14 +6,14 @@ from starlette.websockets import WebSocket
 
 from app.core.browser.viewer import both_ways, connect
 from app.core.sessions.visit import THEIRS
-from app.core.web_policy import COOKIE, browser
+from app.core.web_policy import browser, known
 from app.features.student_portal.container.hatch import CHUNK, following, from_browser, from_student, pack, unpack
 
 from .workflow import Records
 
 
 async def private_files(socket):
-	if not socket.cookies.get(COOKIE):
+	if not known(socket):
 		await socket.close(code=1008)
 		return
 	await files(socket, browser(socket))

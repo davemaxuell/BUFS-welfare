@@ -21,16 +21,25 @@ PAGE_POLICY = (
 )
 
 
+def known(request: HTTPConnection) -> str | None:
+	"""The hash of this browser's cookie. None without a cookie, and None once everything under it was deleted."""
+	token = request.cookies.get(COOKIE)
+	number = hashlib.sha256(token.encode()).hexdigest() if token else None
+	return None if number in request.app.state.forgotten else number
+
+
 def browser(request: HTTPConnection) -> str:
 	"""This one browser. A private session belongs to it, so a sign-in on one device can never be reached from another."""
-	token = request.cookies.get(COOKIE)
-	if not token:
-		raise HTTPException(401, 'Open the assistant in this browser with cookies enabled.')
-	return hashlib.sha256(token.encode()).hexdigest()
+	if number := known(request):
+		return number
+	raise HTTPException(401, 'Open the assistant in this browser with cookies enabled.')
 
 
 def owner(request: HTTPConnection) -> str:
-	"""The student, to whom chats and the profile belong. There are no accounts yet, so every browser is a student of its own."""
+	"""The student, to whom chats and the profile belong. There are no accounts yet, so every browser is a student of its own.
+
+	Whoever saves something asks this right before, and not before waiting for the rest of a request or for another site. The
+	student can delete everything in the meantime."""
 	return browser(request)
 
 
@@ -70,7 +79,7 @@ async def error_response(request: Request, error: Exception) -> Response:
 def page(request: Request, file: Path) -> Response:
 	"""A page of the app, with what it may load. A new browser gets the cookie by which every later request knows it."""
 	response = FileResponse(file, headers={'Content-Security-Policy': PAGE_POLICY, **NO_STORE})
-	if not request.cookies.get(COOKIE):
+	if not known(request):
 		response.set_cookie(
 			COOKIE,
 			secrets.token_urlsafe(32),

@@ -8,6 +8,7 @@ from app import main
 from app.features.notices import routes as notices_routes
 from tests.support.chat_page import click, idle_driver, serve_app, submit, wait_for
 from tests.support.chrome import another_tab
+from tests.support.notices import notice
 
 pytestmark = pytest.mark.browser
 
@@ -36,6 +37,12 @@ def shows(tab, text, selector='body'):
 
 def give(tab, code):
 	tab.js(f'document.querySelector("#code").value = {json.dumps(code)}; document.querySelector("#door").requestSubmit()')
+
+
+def back_in(tab, condition):
+	"""The student goes back to this tab. Chrome gives a page that nobody sees little time, up to half a minute on a busy computer."""
+	tab.send('Page.bringToFront')
+	wait_for(tab, condition)
 
 
 def chats(tab):
@@ -81,8 +88,36 @@ def test_two_presses_delete_everything_here_on_the_server_and_in_the_open_chat(a
 			assert privacy.js("localStorage.getItem('playground.saved')") is None
 			assert privacy.js("localStorage.getItem('of-another-program')") == 'stays'
 			assert privacy.js('document.querySelector("#ko .forget button").disabled')
-			wait_for(tab, f'location.pathname === "/" && {CHAT} && !document.body.innerText.includes("a question to forget")')
+			back_in(tab, f'location.pathname === "/" && {CHAT} && !document.body.innerText.includes("a question to forget")')
 			assert chats(tab) == 0
+
+
+def test_an_open_chat_does_not_save_the_seen_notices_again_as_it_leaves(app, tab, monkeypatch):
+	shown = [notice(1, 'One')]
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': shown, 'checking': False})
+	with serve_app(app) as base:
+		tab.goto(base, CHAT)
+		wait_for(tab, 'looked')
+		# The page that comes afterwards has nothing to show, so whatever is saved then comes from this one.
+		shown.clear()
+		tab.js('window.before = true')
+		with another_tab(tab, f'{base}privacy#ko') as privacy:
+			click(privacy, '#ko .forget button')
+			click(privacy, '#ko .forget button')
+			wait_for(privacy, '!document.querySelector("#ko .forget [data-when=done]").hidden')
+			back_in(tab, f'!window.before && {CHAT}')
+			assert tab.js("localStorage.getItem('playground.seen')") is None
+
+
+def test_an_open_chat_removes_what_it_saved_after_everything_was_deleted(app, tab):
+	"""A tab behind another one can be slow. It then notices late that nobody looks at it any more, and saves what was seen."""
+	with serve_app(app) as base:
+		tab.goto(base, CHAT)
+		tab.js("window.before = true; localStorage.setItem('playground.saved', '[]')")
+		with another_tab(tab, f'{base}privacy#ko') as privacy:
+			privacy.js("new BroadcastChannel('forget').postMessage('everything')")
+			back_in(tab, f'!window.before && {CHAT}')
+			assert tab.js("localStorage.getItem('playground.saved')") is None
 
 
 def test_one_press_deletes_nothing_and_the_button_forgets_it(app, tab):
