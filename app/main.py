@@ -31,8 +31,7 @@ from app.core.spending import HOSTED_LIMITS, DailyLimits, Spending
 from app.core.web_policy import FreshStatic, error_response, index
 from app.features.academic_calendar import academic, holidays
 from app.features.academic_calendar.routes import calendar
-from app.features.account.invitation import Door, Invitations, check_code
-from app.features.account.routes import enter, forget_me, privacy
+from app.features.account.routes import forget_me, privacy
 from app.features.chat.conversations import Conversations, NotFound
 from app.features.chat.routes import (
 	answer_image,
@@ -85,14 +84,11 @@ def build_app(
 	scope_check: bool = True,
 	limits: RunLimits = RunLimits(),
 	daily_limits: DailyLimits = DailyLimits(),
-	invitation_code: str | None = None,
 	contact: str | None = None,
 	workers: int = DEFAULT_WORKERS,
 	queue_size: int = DEFAULT_QUEUE_SIZE,
 ) -> Starlette:
 	validate_capacity(workers, queue_size)
-	if invitation_code is not None:
-		check_code(invitation_code)
 	hosts = ['127.0.0.1', 'localhost']
 	if public_origin is not None:
 		site = urlsplit(public_origin)
@@ -136,11 +132,10 @@ def build_app(
 			Route('/api/calendar', calendar),
 			Route('/api/profile', read_profile),
 			Route('/api/profile', change_profile, methods=['PATCH']),
-			Route('/api/invitation', enter, methods=['POST']),
 			Route('/api/me', forget_me, methods=['DELETE']),
 			Mount('/static', FreshStatic(directory=config.FRONTEND)),
 		],
-		middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=hosts, www_redirect=False), Middleware(Door)],
+		middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=hosts, www_redirect=False)],
 		exception_handlers={NotFound: error_response, HTTPException: error_response},
 		lifespan=lifespan,
 	)
@@ -154,7 +149,6 @@ def build_app(
 	app.state.private_interpreter = GeminiInterpreter() if private_interpreter is None else private_interpreter
 	app.state.driver = driver if driver is not None else partial(drive, scope_check=scope_check, limits=limits)
 	app.state.daily_limits = daily_limits
-	app.state.invitation_code = invitation_code
 	app.state.contact = contact
 	# Browsers under whose cookie everything was deleted. The mark has to outlive only what is already on its way.
 	app.state.forgotten = deque(maxlen=1000)
@@ -171,7 +165,6 @@ def build_app(
 async def lifespan(app: Starlette):
 	with contextlib.closing(connect(app.state.database)) as db:
 		app.state.profiles = Profiles(db)
-		app.state.invitations = Invitations(db, app.state.invitation_code)
 		app.state.spending = Spending(db, app.state.daily_limits)
 		app.state.runs = Runs(
 			Conversations(db),
@@ -190,7 +183,6 @@ async def lifespan(app: Starlette):
 				app.state.private_sessions.clear(browser)
 				await app.state.runs.delete_all(owner)
 				app.state.profiles.save(owner, Profile())
-				app.state.invitations.forget(owner)
 				write_back(db)
 			except BaseException:
 				# What is left can be deleted only with the same cookie.
@@ -269,8 +261,6 @@ def main():
 			scope_check=not args.no_scope_check,
 			limits=limits,
 			daily_limits=daily_limits,
-			# Not an option, because the options of a program can be read by others on the same computer.
-			invitation_code=os.getenv('BUFS_INVITE_CODE'),
 			contact=os.getenv('BUFS_CONTACT') or None,
 			workers=args.workers,
 			queue_size=args.queue_size,

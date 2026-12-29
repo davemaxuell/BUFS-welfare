@@ -6,7 +6,7 @@ Everything that the server keeps is in the folder `data/` of the project. It hol
 
 | File | What it holds | Owner | If it is missing |
 | --- | --- | --- | --- |
-| `data/conversations.sqlite3` | Chats, pictures of answers, profiles, invitations, and what each student has cost today, in SQLite | `app/core/database.py` opens it. `app/features/chat/conversations.py`, `app/features/profile/store.py`, `app/features/account/invitation.py` and `app/core/spending.py` own the tables. | The server makes an empty one. All chats and profiles are gone. |
+| `data/conversations.sqlite3` | Chats, pictures of answers, profiles, and what each student has cost today, in SQLite | `app/core/database.py` opens it. `app/features/chat/conversations.py`, `app/features/profile/store.py` and `app/core/spending.py` own the tables. | The server makes an empty one. All chats and profiles are gone. |
 | `data/conversations.sqlite3-wal` | The latest changes to the database, while the server runs | SQLite | Normal after a clean stop. After a crash it holds changes that are nowhere else. |
 | `data/notices/state.json` | The notices on the panel, those that wait, every post seen in the last 30 days, and the money spent | `app/features/notices/_state.py` | The state is empty. The next round reads all boards and **pays** again to judge the posts of the last 30 days. |
 | `data/notices/state.tmp` | A draft of that file | `app/features/notices/_state.py` | Normal |
@@ -94,10 +94,6 @@ erDiagram
         TEXT owner PK
         TEXT profile "JSON"
     }
-    invitations {
-        TEXT owner PK
-        TEXT code "a hash of the code that was given"
-    }
     spending {
         TEXT day PK
         TEXT owner PK
@@ -110,7 +106,6 @@ erDiagram
     turns ||--o{ answer_images : "run_id"
     chats |o..|{ turns : "same chat, no foreign key"
     profiles |o..o{ turns : "same owner, no foreign key"
-    invitations |o..o{ turns : "same owner, no foreign key"
     spending |o..o{ turns : "same owner, no foreign key"
 ```
 
@@ -118,7 +113,6 @@ erDiagram
 - `chats` has a row only for a chat that was renamed or pinned.
 - `owner` is the SHA-256 hash of the cookie. The cookie itself is never saved.
 - `parent_id` can be used once for each owner, so a chat never branches.
-- `invitations` has a row for each browser that gave the invitation code.
 - `spending` holds the estimated cost of the current day in Korea. The rows of an earlier day go when the next cost is written.
 
 Chats stay until the student deletes them. Deleting a chat removes its rows from every table. A profile stays until the student clears it. Pictures share 128 MiB, and the oldest galleries go first.

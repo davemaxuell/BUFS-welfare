@@ -16,7 +16,6 @@ from tests.support.chat_page import assert_absent_from_disk
 from tests.support.private import BASE, request_private
 from tests.support.research import FARE, GOAL, READ, question
 
-CODE = 'Spring-2027'
 MARKS = ('leftover', '남은 글')
 JSON = {'content-type': 'application/json'}
 
@@ -34,16 +33,16 @@ async def thorough(asked, steps, emit):
 
 @pytest.fixture
 def client(tmp_path):
-	app = build_app(database=tmp_path / 'chats.sqlite3', driver=thorough, invitation_code=CODE)
+	app = build_app(database=tmp_path / 'chats.sqlite3', driver=thorough)
 	app.state.keepers = ()
 	with TestClient(app, base_url=BASE, headers={'Origin': BASE}) as client:
 		yield client
 
 
 @contextlib.asynccontextmanager
-async def two_tabs(tmp_path, driver, **options):
+async def two_tabs(tmp_path, driver):
 	"""One browser with two tabs, whose requests can overlap. Yields the app too."""
-	app = build_app(database=tmp_path / 'chats.sqlite3', driver=driver, **options)
+	app = build_app(database=tmp_path / 'chats.sqlite3', driver=driver)
 	app.state.keepers = ()
 	as_page = {'transport': httpx.ASGITransport(app), 'base_url': BASE, 'headers': {'Origin': BASE}}
 	async with app.router.lifespan_context(app), httpx.AsyncClient(**as_page) as one:
@@ -54,14 +53,13 @@ async def two_tabs(tmp_path, driver, **options):
 
 def saved(app):
 	db = app.state.runs.store.db
-	return [table for table in ('turns', 'profiles', 'invitations') if db.execute(f'SELECT 1 FROM {table}').fetchone()]
+	return [table for table in ('turns', 'profiles') if db.execute(f'SELECT 1 FROM {table}').fetchone()]
 
 
 def new_student(client):
-	"""A browser that has given the code, saved a profile and named a chat. Returns its cookie."""
+	"""A browser that has saved a profile and named a chat. Returns its cookie."""
 	client.cookies.clear()
 	client.get('/')
-	assert client.post('/api/invitation', json={'code': CODE}).status_code == 204
 	assert client.patch('/api/profile', json={'name': '남은 글', 'note': 'leftover note'}).status_code == 200
 	chat = client.post('/api/messages', json=question('leftover question, 남은 글')).json()
 	assert 'leftover answer' in client.get(f'/api/runs/{chat["run_id"]}/events').text
@@ -124,7 +122,6 @@ def test_deleting_twice_or_without_anything_saved_changes_nothing(client):
 
 
 def test_the_old_cookie_opens_nothing_any_more_and_the_page_gives_a_new_one(client):
-	client.app.state.invitations.code = None
 	student = new_student(client)
 	assert client.request('DELETE', '/api/me', headers=JSON).status_code == 204
 	client.cookies.set(COOKIE, student)
@@ -172,7 +169,7 @@ async def test_what_another_tab_starts_during_the_deletion_is_refused(tmp_path):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize('late', ['a question with a notice', 'a profile', 'the invitation code'])
+@pytest.mark.parametrize('late', ['a question with a notice', 'a profile'])
 async def test_what_was_on_its_way_when_the_student_deleted_is_not_saved_afterwards(tmp_path, late):
 	begun, go_on = asyncio.Event(), asyncio.Event()
 
@@ -190,13 +187,10 @@ async def test_what_was_on_its_way_when_the_student_deleted_is_not_saved_afterwa
 		await go_on.wait()
 		yield line[5:]
 
-	code = CODE if late == 'the invitation code' else None
-	async with two_tabs(tmp_path, drive, invitation_code=code) as (app, one, other):
+	async with two_tabs(tmp_path, drive) as (app, one, other):
 		app.state.notice_background = look_up_notice
 		if late == 'a profile':
 			sending = other.patch('/api/profile', content=slowly(b'{"note": "leftover"}'), headers=JSON)
-		elif code:
-			sending = other.post('/api/invitation', content=slowly(b'{"code": "Spring-2027"}'), headers=JSON)
 		else:
 			sending = other.post('/api/messages', json=question('leftover') | {'notice_keys': ['fake.a:1']})
 		sending = asyncio.create_task(sending)
@@ -214,11 +208,3 @@ def test_another_site_cannot_delete_for_the_student(client):
 	client.app.state.public_origin = 'https://assistant.example.edu'
 	assert client.request('DELETE', '/api/me', headers=JSON).status_code == 403
 	assert rows(client) == before
-
-
-def test_a_student_whose_code_is_no_longer_good_can_still_delete(client):
-	new_student(client)
-	client.app.state.invitations.code = 'the hash of another code'
-	assert client.get('/api/profile').status_code == 401
-	assert client.request('DELETE', '/api/me', headers=JSON).status_code == 204
-	assert rows(client)['turns'] == rows(client)['profiles'] == rows(client)['invitations'] == 0

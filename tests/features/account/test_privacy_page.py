@@ -2,7 +2,6 @@
 
 import re
 
-import pytest
 from starlette.testclient import TestClient
 
 from app.features.account.privacy import PAGE, PART
@@ -22,8 +21,8 @@ def page(folder, **options):
 	return answer
 
 
-def test_it_can_be_read_without_an_invitation_and_leaves_no_cookie(tmp_path):
-	answer = page(tmp_path, invitation_code='Spring-2027')
+def test_it_can_be_read_without_a_cookie_and_leaves_none(tmp_path):
+	answer = page(tmp_path)
 	assert '개인정보 안내' in answer.text
 	assert 'set-cookie' not in answer.headers and "default-src 'none'" in answer.headers['content-security-policy']
 
@@ -39,12 +38,6 @@ def test_it_names_the_other_companies_only_when_they_get_something(tmp_path, mon
 	assert '<dt>네이버</dt>' in both and '<dt>Naver</dt>' in both and both.count('<dt>browser-use</dt>') == 2
 
 
-def test_it_speaks_of_the_invitation_code_only_when_there_is_one(tmp_path):
-	assert '초대 코드' not in page(tmp_path).text
-	text = page(tmp_path, invitation_code='Spring-2027').text
-	assert text.count('초대 코드') == 2 and text.count('invitation code') == 2
-
-
 def test_the_contact_is_shown_as_text_and_a_missing_one_is_admitted(tmp_path):
 	assert '아직 등록된 연락처가 없어요' in page(tmp_path).text
 	text = page(tmp_path, contact='Ms. <b>Kim</b> & co, help@example.edu').text
@@ -52,10 +45,9 @@ def test_the_contact_is_shown_as_text_and_a_missing_one_is_admitted(tmp_path):
 	assert '아직 등록된 연락처가 없어요' not in text and '{contact}' not in text
 
 
-@pytest.mark.parametrize('code', [None, 'Spring-2027'])
-def test_no_mark_of_an_optional_part_reaches_the_student(tmp_path, code):
-	assert '<!--if' not in page(tmp_path, invitation_code=code).text
-	assert '<!--end' not in page(tmp_path, invitation_code=code).text
+def test_no_mark_of_an_optional_part_reaches_the_student(tmp_path):
+	text = page(tmp_path).text
+	assert '<!--if' not in text and '<!--end' not in text
 
 
 def test_both_languages_say_the_same_things():

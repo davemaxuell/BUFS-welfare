@@ -39,10 +39,6 @@
 <dd>프로필 창에 직접 적은 것만 저장해요. 답변과 공지를 나에게 맞추는 데 써요. 직접 지울 때까지 남아요.</dd>
 <dt>이 브라우저의 번호</dt>
 <dd>계정이 없어서, 브라우저마다 임의의 번호를 쿠키로 드려요. 서버에는 그 번호를 되돌릴 수 없게 바꾼 값만 있어요. 어느 대화가 누구의 것인지 구분하는 데 써요.</dd>
-<!--if invitation-->
-<dt>초대 코드를 넣었다는 표시</dt>
-<dd>코드를 다시 묻지 않으려고 저장해요. 모두 지우기를 누르면 함께 지워져요.</dd>
-<!--end invitation-->
 <dt>오늘 쓴 AI 비용</dt>
 <dd>하루에 쓸 수 있는 양을 지키려고 이 브라우저의 바꾼 값 옆에 금액만 적어 둬요. 날짜가 바뀐 뒤 누군가 다시 질문하면 지워져요.</dd>
 </dl>
@@ -82,7 +78,7 @@
 <p>서버의 대화와 프로필, 이 브라우저의 설정과 저장해 둔 공지, 쿠키를 모두 지워요. 열려 있는 로그인도 끝나요. 되돌릴 수 없어요.</p>
 <div class="forget">
 <button type="button"><span data-when="rest failed">저장된 것 모두 지우기</span><span data-when="sure" hidden>정말 모두 지울까요?</span><span data-when="working" hidden>지우고 있어요</span><span data-when="done" hidden>모두 지웠어요</span></button>
-<p role="status"><span data-when="done" hidden>이제 저장된 것이 없어요. 이 창을 닫아도 돼요.<!--if invitation--> 다시 쓰려면 초대 코드를 한 번 더 넣어 주세요.<!--end invitation--></span><span data-when="failed" hidden>지우지 못했어요. 잠시 뒤에 다시 눌러 주세요.</span></p>
+<p role="status"><span data-when="done" hidden>이제 저장된 것이 없어요. 이 창을 닫아도 돼요.</span><span data-when="failed" hidden>지우지 못했어요. 잠시 뒤에 다시 눌러 주세요.</span></p>
 </div>
 <noscript><p>이 단추를 쓰려면 JavaScript를 켜 주세요.</p></noscript>
 <ul>
@@ -123,10 +119,6 @@
 <dd>Only what you enter in the profile window. It fits answers and notices to you. It stays until you delete it.</dd>
 <dt>A number for this browser</dt>
 <dd>There are no accounts, so each browser gets a random number in a cookie. The server keeps only a scrambled form that cannot be turned back. It tells whose chat is whose.</dd>
-<!--if invitation-->
-<dt>That you gave the invitation code</dt>
-<dd>So that you are not asked again. Deleting everything removes this too.</dd>
-<!--end invitation-->
 <dt>What the AI has cost today</dt>
 <dd>Only the amount, beside the scrambled form of the number, to keep to a daily limit. It is removed when somebody asks a question on a later day.</dd>
 </dl>
@@ -166,7 +158,7 @@
 <p>This deletes your chats and profile on the server, and the settings, saved notices, and cookie in this browser. It also ends an open sign-in. It cannot be undone.</p>
 <div class="forget">
 <button type="button"><span data-when="rest failed">Delete everything saved</span><span data-when="sure" hidden>Really delete everything?</span><span data-when="working" hidden>Deleting</span><span data-when="done" hidden>Everything is deleted</span></button>
-<p role="status"><span data-when="done" hidden>Nothing is saved any more. You can close this window.<!--if invitation--> To use the assistant again, enter the invitation code once more.<!--end invitation--></span><span data-when="failed" hidden>Couldn’t delete it. Please try again in a moment.</span></p>
+<p role="status"><span data-when="done" hidden>Nothing is saved any more. You can close this window.</span><span data-when="failed" hidden>Couldn’t delete it. Please try again in a moment.</span></p>
 </div>
 <noscript><p>Turn on JavaScript to use this button.</p></noscript>
 <ul>

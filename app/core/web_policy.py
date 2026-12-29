@@ -2,7 +2,6 @@
 
 import hashlib
 import secrets
-from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -76,9 +75,9 @@ async def error_response(request: Request, error: Exception) -> Response:
 	return JSONResponse({'message': 'Question not found.'}, status_code=404, headers=NO_STORE)
 
 
-def page(request: Request, file: Path) -> Response:
-	"""A page of the app, with what it may load. A new browser gets the cookie by which every later request knows it."""
-	response = FileResponse(file, headers={'Content-Security-Policy': PAGE_POLICY, **NO_STORE})
+async def index(request: Request) -> Response:
+	"""The page, with what it may load. A new browser gets the cookie by which every later request knows it."""
+	response = FileResponse(config.FRONTEND / 'index.html', headers={'Content-Security-Policy': PAGE_POLICY, **NO_STORE})
 	if not known(request):
 		response.set_cookie(
 			COOKIE,
@@ -89,7 +88,3 @@ def page(request: Request, file: Path) -> Response:
 			secure=bool(request.app.state.public_origin) or request.url.scheme == 'https',
 		)
 	return response
-
-
-async def index(request: Request) -> Response:
-	return page(request, config.FRONTEND / 'index.html')

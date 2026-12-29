@@ -23,7 +23,6 @@ A feature has its tests in `tests/features/<feature>` and the tests of its part 
 | You changed | Run also |
 | --- | --- |
 | `app/features/profile/` | `tests/features/chat tests/research tests/features/student_portal` |
-| `app/features/account/` | `tests/core`. The door stands before every address. |
 | `app/features/notices/` | `tests/features/chat tests/research tests/e2e/academic_calendar` |
 | `app/features/student_portal/container/catalog.py` | `tests/research` |
 | `commands.py` of a private card, or a new command | `tests/core` |

@@ -1,4 +1,4 @@
-"""The page that asks for the invitation code, and the privacy page with its delete button. In a real headless browser."""
+"""The privacy page with its delete button, in a real headless browser."""
 
 import json
 
@@ -12,7 +12,6 @@ from tests.support.notices import notice
 
 pytestmark = pytest.mark.browser
 
-CODE = 'Spring-2027'
 CHAT = '!!document.querySelector("#ask-text")'
 
 
@@ -35,10 +34,6 @@ def shows(tab, text, selector='body'):
 	wait_for(tab, f'document.querySelector({json.dumps(selector)})?.innerText.includes({json.dumps(text)})')
 
 
-def give(tab, code):
-	tab.js(f'document.querySelector("#code").value = {json.dumps(code)}; document.querySelector("#door").requestSubmit()')
-
-
 def back_in(tab, condition):
 	"""The student goes back to this tab. Chrome gives a page that nobody sees little time, up to half a minute on a busy computer."""
 	tab.send('Page.bringToFront')
@@ -47,27 +42,6 @@ def back_in(tab, condition):
 
 def chats(tab):
 	return tab.js("fetch('/api/conversations').then((r) => r.json()).then((list) => list.length)")
-
-
-def test_the_right_code_opens_the_page_that_the_student_wanted(app, tab):
-	app.state.invitation_code = CODE
-	with serve_app(app) as base:
-		tab.goto(f'{base}?from=a-friend', '!!document.querySelector("#door")')
-		give(tab, 'not the code')
-		shows(tab, '코드가 맞지 않아요', '#door-note')
-		shows(tab, 'That code isn’t right', '#door-note')
-		give(tab, ' spring-2027')
-		wait_for(tab, CHAT)
-		assert tab.js('location.search') == '?from=a-friend' and chats(tab) == 0
-
-
-def test_a_browser_without_cookies_is_told_what_to_do(app, tab):
-	app.state.invitation_code = CODE
-	with serve_app(app) as base:
-		tab.goto(base, '!!document.querySelector("#door")')
-		tab.send('Network.clearBrowserCookies')
-		give(tab, CODE)
-		shows(tab, '쿠키를 켠 뒤', '#door-note')
 
 
 def test_two_presses_delete_everything_here_on_the_server_and_in_the_open_chat(app, tab):

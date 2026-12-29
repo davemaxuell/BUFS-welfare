@@ -23,7 +23,6 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 - **A limit for what a day may cost.** One amount for each student and one for all together. A server with a public address starts with 1 and 5 dollars. At the limit the page says when the next question is possible, and everything that needs no Gemini goes on. See [the amount for one day](docs/features/research-reliability.md#the-amount-for-one-day).
 - **A privacy page with one button that deletes everything.** It says what is saved, who receives it and what stays on the device, in Korean and in English. The settings and the usage note link it. See [Account](docs/features/account.md).
-- **An invitation code for a first trial.** With `BUFS_INVITE_CODE` on the server, only browsers that gave the code come in. Without it nothing changes. See [Host the service](docs/how-to/host.md#let-in-only-invited-students).
 - Tests that check the structure: who imports whom, what each image holds, whether every address of the page exists, and whether every link in the documents works.
 - [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), this page, a page for each feature, and pages about the architecture.
 - A local Git repository.

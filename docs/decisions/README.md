@@ -6,7 +6,7 @@ A decision record says why the project is built the way it is. Read the record b
 
 | Record | Date | What was decided |
 | --- | --- | --- |
-| [What stands before accounts](before-accounts.md) | 29 Dec 2026 | An amount for each day, an invitation code, one button that deletes everything, and private sign-ins that stay on their device |
+| [What stands before accounts](before-accounts.md) | 29 Dec 2026 | An amount for each day, one button that deletes everything, and private sign-ins that stay on their device |
 | [One application with a folder for each feature](modular-monolith.md) | 29 Dec 2026 | One Python application, clear borders between its parts, and a test that keeps them |
 | [The project owns its environment](own-project.md) | 29 Dec 2026 | Its own `pyproject.toml` and `uv.lock`, with browser-use fixed to one commit |
 | [One database file](one-database-file.md) | 29 Dec 2026 | SQLite, one connection and one server process |

@@ -76,9 +76,9 @@ An import opens no browser and no saved data. `tests/architecture/test_startup.p
 
 `build_app` puts the app together and starts nothing.
 
-1. It checks the numbers of workers and of waiting places, the invitation code, and the public origin. The code needs 8 characters. The origin must be HTTPS, with a host name and no path. A wrong value stops the start with a message.
+1. It checks the numbers of workers and of waiting places, and the public origin. The origin must be HTTPS, with a host name and no path. A wrong value stops the start with a message.
 2. It sets the media types of `.js`, `.css` and `.svg`. Windows takes them from the registry, and there they are often wrong.
-3. It lists every address with its function, and accepts requests for the own host name only. With an invitation code, `Door` stands behind that check.
+3. It lists every address with its function, and accepts requests for the own host name only.
 4. It fills `app.state`. The functions behind the addresses find everything they need there.
 
 The commands of the private cards are joined in `PRIVATE_COMMANDS` while the module is imported. Two commands with the same name stop the server there.
@@ -90,14 +90,13 @@ The commands of the private cards are joined in `PRIVATE_COMMANDS` while the mod
 | `workers`, `queue_size` | The size of the queue | `build_app` |
 | `public_origin` | The outside address, or `None` | `build_app` |
 | `daily_limits` | What a day may cost | `build_app` |
-| `invitation_code`, `contact` | The code, and whom a student can ask, or `None` | `build_app` |
+| `contact` | Whom a student can ask, or `None` | `build_app` |
 | `portal_factory`, `eclass_factory`, `library_factory` | What opens a private browser. With `--portal-demo` it is a made-up one. | `build_app` |
 | `private_commands` | The commands of `POST /api/portal` | `build_app` |
 | `private_interpreter` | Private requests to Gemini | `build_app` |
 | `keepers` | The background tasks | `build_app` |
 | `notice_background`, `matcher` | The text of an attached notice, and the labels for one student | `build_app` |
 | `profiles` | The saved profiles | `lifespan` |
-| `invitations` | Who has given the invitation code | `lifespan` |
 | `spending` | What each student has cost today | `lifespan` |
 | `forget` | The function that deletes everything about one student | `lifespan` |
 | `runs` | The questions that wait or run, with `runs.store` for the saved chats | `lifespan` |
@@ -106,7 +105,7 @@ The commands of the private cards are joined in `PRIVATE_COMMANDS` while the mod
 ## What the lifespan opens, in this order
 
 1. **The database.** `connect` in `app/core/database.py` creates `data/` if it is missing, and locks the file for this process. A second server with the same file fails to start, so it cannot end the questions of the first one.
-2. **The profiles, the invitations and the costs of the day.** `Profiles`, `Invitations` and `Spending` create one table each.
+2. **The profiles and the costs of the day.** `Profiles` and `Spending` create one table each.
 3. **The chats.** `Conversations` creates its tables and adds columns that an older file lacks. Then it ends every question that has no result.
 4. **The queue.** `Runs` starts empty.
 5. **The log lines** of the notices and the calendar.

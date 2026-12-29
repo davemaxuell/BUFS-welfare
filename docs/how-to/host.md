@@ -35,25 +35,13 @@ With this address set, the server listens on every network of the computer. It a
 
 **Choose what a day may cost.** Without another choice one student can cost 1 dollar a day and all students together 5 dollars. Six measured public questions cost [0.16 dollars on average](../decisions/research-team.md), so that is about six questions for one student and thirty for all. `BUFS_DAILY_USD_PER_STUDENT` and `BUFS_DAILY_USD` change the amounts. [The amount for one day](../features/research-reliability.md#the-amount-for-one-day) says what counts and what goes on when it is used up.
 
+**Everybody who knows the address can use the app.** There is no sign-in yet. So the amount for all students together also limits what strangers can cost you. If they use it up, students must wait until midnight.
+
 **Say whom a student can ask.** Put a name and an address into `BUFS_CONTACT` in `.env`. The privacy page at `/privacy` shows it to everybody.
 
 **Run one server process only.** The process locks the database, so a second one does not start. Running questions and private sessions live in its memory. Do not start several workers of a web server, and do not open the database with another program while the server runs.
 
 The app has no program that starts it again after a crash or a reboot. Use the one of your system.
-
-## Let in only invited students
-
-For a first trial, close the door with an invitation code. Nobody guesses a random one:
-
-```sh
-uv run python -c "import secrets; print(secrets.token_hex(5))"
-```
-
-1. Put the code into `BUFS_INVITE_CODE` in `.env` and start the server again.
-2. Give the code to the students you invite. Each of them types it once in each browser.
-3. To end the trial, or if the code got around, set another one and start the server again. Everybody then needs the new code. They can still read the privacy page and delete what is saved about them.
-
-The code does not say who somebody is, and a student can pass it on. [The invitation code](../features/account.md#the-invitation-code) explains the rest.
 
 ## Set up the HTTPS proxy
 
@@ -84,7 +72,7 @@ A copy of `data/` holds the chats and profiles of real students. Protect it like
 - Separate the browser agent from Docker, from the keys and from private files. Its Python code can read files of the account that runs it. The app does not separate it for you.
 - Decide about the usage data that the package browser-use sends to its makers. The server does not switch it off. `ANONYMIZED_TELEMETRY=false` in the environment does, and then the privacy page no longer names the package.
 - Use a Gemini key of a project with billing. [Google's terms](https://aistudio.google.com/docs/terms) say only for paid use that the text does not improve their products. Without billing, people at Google may read it. The privacy page speaks of paid use.
-- Invite only people who are 18 or older. The same terms ask for it, and they forbid an app that younger people are likely to use. Our pages say 18, but nothing checks it.
+- Only people who are 18 or older may use it. The same terms ask for it, and they forbid an app that younger people are likely to use. Our pages say 18, but nothing checks it.
 - Set a limit for the month as well, on the Spend page of AI Studio. It reacts [after about 10 minutes](https://aistudio.google.com/docs/billing), so it is a second limit and not the first.
 - Compare a real record with the answer of the card, together with a student who agrees. See [Access and privacy](../features/student-portal-privacy.md#before-a-student-trial-with-real-records).
 - Ask the library's staff to allow the address of the server. The library limits requests, and all students share one address.

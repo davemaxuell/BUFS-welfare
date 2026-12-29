@@ -4,7 +4,7 @@ The page is plain HTML, CSS and JavaScript in `app/frontend/`. There is no build
 
 `app/frontend/index.html` is the only page of the chat. It holds the icons, the empty parts of the page, and the list of all styles and scripts.
 
-Two small pages stand beside it in `app/frontend/features/account/`. `door.html` asks for the invitation code, and `privacy.html` says what is saved. Each has one script of its own and loads none of the chat. They use the styles of the chat page and add `account.css`.
+The privacy page stands beside it, in `app/frontend/features/account/`. It has one script of its own and loads none of the chat. It uses the styles of the chat page and adds `account.css`.
 
 ## One space of names
 
@@ -44,7 +44,7 @@ The scripts at the top of the list wrap themselves and give out one name, such a
 | Folder | What it holds |
 | --- | --- |
 | `app/frontend/features/academic_calendar/` | The monthly calendar in the menu |
-| `app/frontend/features/account/` | The page for the invitation code, and the privacy page. Neither is part of `app/frontend/index.html`. |
+| `app/frontend/features/account/` | The privacy page. It is not part of `app/frontend/index.html`. |
 | `app/frontend/features/chat/` | `state`, sending a question, the text field, the turns, the answers, the wait, and the recent chats |
 | `app/frontend/features/eclass/` | The e-Class card |
 | `app/frontend/features/home/` | The home screen: greeting, example questions, campus drawing, and the strip of dates that close soon |
@@ -71,7 +71,7 @@ The scripts at the top of the list wrap themselves and give out one name, such a
 
 Some parts keep their own words, because they are separate from the rest.
 
-- The page for the invitation code shows both languages at once. The privacy page holds both texts, and its address chooses one.
+- The privacy page holds both texts, and its address chooses one.
 - The academic calendar, the strip of closing dates and the card that shows while a question runs have a table `TEXT`.
 - The private cards write both languages in one call, `t('English', '한국어')`.
 - The example questions in `app/frontend/features/home/home.js` have `ko` and `en` side by side.
