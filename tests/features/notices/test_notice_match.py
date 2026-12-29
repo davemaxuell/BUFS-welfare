@@ -29,7 +29,7 @@ class Model:
 		self.asked.append((facts, [p.post.key for p in picks]))
 		await asyncio.sleep(0.01)
 		if self.down:
-			raise TimeoutError
+			raise TimeoutError(f'no answer about {facts}')
 		return self.marks
 
 
@@ -91,7 +91,7 @@ def test_a_closed_notice_is_neither_asked_about_nor_marked(tmp_path):
 	assert len(model.asked) == 1
 
 
-def test_a_failure_marks_nothing_new_and_is_asked_again(tmp_path):
+def test_a_failure_marks_nothing_new_and_is_asked_again(tmp_path, caplog):
 	keep(tmp_path, pick(1, '4학년'))
 	model = Model('fake.a:1', 'fake.a:2')
 	matcher = Matcher(tmp_path, model)
@@ -100,6 +100,7 @@ def test_a_failure_marks_nothing_new_and_is_asked_again(tmp_path):
 
 	model.down = True
 	assert fits(matcher, SENIOR) == ['fake.a:1']
+	assert 'TimeoutError' in caplog.text and 'domestic' not in caplog.text, 'the log never quotes what a student saved'
 	model.down = False
 	assert fits(matcher, SENIOR) == ['fake.a:1', 'fake.a:2']
 

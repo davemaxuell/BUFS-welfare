@@ -32,6 +32,11 @@ from .events import Progress
 from .limits import Limit, LimitReached, MeteredModel, RunLimits, RunMeter
 from .question import Question
 
+# The line with which browser-use starts a task holds the words of the student. The log of the server gets only its warnings,
+# and the page gets every step from StepHandler.
+for _handler in logging.getLogger('browser_use').handlers:
+	_handler.setLevel(logging.WARNING)
+
 Line = dict[str, Any]
 log_scope: ContextVar[logging.Handler | None] = ContextVar('browser_run', default=None)
 

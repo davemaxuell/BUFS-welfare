@@ -88,6 +88,7 @@ A copy of `data/` holds the chats and profiles of real students. Protect it like
 - Set a limit for the month as well, on the Spend page of AI Studio. It reacts [after about 10 minutes](https://aistudio.google.com/docs/billing), so it is a second limit and not the first.
 - Compare a real record with the answer of the card, together with a student who agrees. See [Access and privacy](../features/student-portal-privacy.md#before-a-student-trial-with-real-records).
 - Ask the library's staff to allow the address of the server. The library limits requests, and all students share one address.
+- Know what the logs hold. The app writes [no question and no answer](../features/account.md#what-the-log-holds) into its log. The proxy and the hosting company have logs of their own, usually with the addresses of the visitors.
 - Read the privacy page and complete it, in `app/frontend/features/account/privacy.html` and in both languages. It cannot know which company hosts the server and in which country, how long the proxy keeps its logs, and how long you keep backups. No lawyer has checked the text.
 - Tell the students where that page is. Chats and profiles stay on the server until a student deletes them.
 - Think about the load. Two questions run at the same time and eight wait. The next one is refused. `--workers` and `--queue-size` change this.

@@ -59,6 +59,12 @@ The marks are in memory only. The last 1000 are enough, because a mark has to ou
 
 Three things stay. The amount that the student has cost today stays beside the hash of the cookie, because it also counts for everybody together. What Gemini received cannot be taken back. A backup of `data/` keeps the text until the owner deletes the backup.
 
+## What the log holds
+
+The app writes no question and no answer into the log of the server. The package browser-use would write each task into it, and with the task the question. So `app/research/run.py` lets only the warnings of the package through. The app itself logs the type of an error and not its text, because the text can quote a question.
+
+Two rare lines can still quote a few words. One is a warning of browser-use that repeats what Google answered to a failed request. The other is an error that nobody expected, because the server prints its text.
+
 ## Save something new about a student
 
 1. Call `owner(request)` right before saving, after the last `await`. The student can delete everything while the app waits for something.

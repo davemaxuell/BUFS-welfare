@@ -126,7 +126,8 @@ class Matcher:
 				except DailyLimitReached:
 					pass
 				except Exception as e:
-					logger.warning('could not compare notices with a profile: %s: %s', type(e).__name__, e)
+					# Only the type, because the text of an error can quote what the student wrote about themselves.
+					logger.warning('could not compare notices with a profile (%s)', type(e).__name__)
 				else:
 					# Being meant for the student says more than being something they like, so it wins.
 					compared.labels |= {

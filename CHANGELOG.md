@@ -17,6 +17,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 ### Fixed
 
 - **Deleted text leaves the database file.** Until now the text of a deleted chat or profile stayed readable in the file. [Deleted text](docs/architecture/data-and-storage.md#deleted-text) says how to clean an older file.
+- **The log of the server no longer shows what a student asked.** The package browser-use wrote every question into it, also in the window of `start.bat`. Its warnings still appear. See [what the log holds](docs/features/account.md#what-the-log-holds).
 
 ### Added
 

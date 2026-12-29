@@ -148,7 +148,7 @@ If the test stops you, the usual answer is to move the shared part down, or to l
 - Call `owner(request)` right before saving, after the last `await`. The student can delete everything while the app waits for something.
 - What a feature saves about a student is also deleted in `forget` in `app/main.py`, and the privacy page names it.
 - On the page, text from a server goes through `h` in `app/frontend/components/page.js`, `textContent`, or `AnswerView.render` for an answer. The content policy forbids scripts and styles inside the HTML and every address outside.
-- `.env`, `data/`, `output/` and `docs/research/private/` never enter Git, a log, a test or a report.
+- `.env`, `data/`, `output/` and `docs/research/private/` never enter Git, a log, a test or a report. Log the type of an error and not its text, because the text can quote a student.
 
 ## Add a feature safely
 
