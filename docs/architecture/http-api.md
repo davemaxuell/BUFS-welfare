@@ -5,6 +5,7 @@ All addresses are listed in [`app/main.py`](../../app/main.py). The tables name 
 ## Rules for every address
 
 - The first visit to `/` or `/t/{message_id}` sets the cookie `bufs_browser`. Addresses that read or change something of one browser need it. Without it they answer 401. `GET /api/notices` and `GET /api/calendar` are the same for everyone and need no cookie.
+- With an invitation code on the server, a browser that has not given it gets a page that asks for the code at `/` and `/t/{message_id}`. Only `/static/…`, `/privacy`, `/api/invitation` and `/api/me` work as usual. Everything else answers 401.
 - A request that changes something must have the content type `application/json`, else it gets 415. On a server with a public origin it must also come from the site itself, else it gets 403. `POST /api/portal` checks the origin on every server.
 - An unknown address, and a question or run of another browser, gets 404. Deleting is the exception. It answers 204 also when there was nothing to delete.
 - An error answer has a `message`. The private cards use `error` with a short code, except for the missing cookie.
@@ -17,6 +18,7 @@ All addresses are listed in [`app/main.py`](../../app/main.py). The tables name 
 | --- | --- | --- |
 | `GET /` | The page | `app/core/web_policy.py` |
 | `GET /t/{message_id}` | The same page. It opens the chat of that question. | `app/core/web_policy.py` |
+| `GET /privacy` | What is saved and who receives it, in both languages. It needs no cookie and sets none. | `app/features/account/routes.py` |
 | `GET /static/…` | The files of `app/frontend/` | `app/core/web_policy.py` |
 
 ## Questions
@@ -77,6 +79,15 @@ These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py) 
 | `GET /api/calendar` | `years` with the academic dates, `holidays` and `checked_at` | `app/features/academic_calendar/routes.py` |
 | `GET /api/profile` | The saved profile | `app/features/profile/routes.py` |
 | `PATCH /api/profile` | Change only the named fields. A wrong value gets 400. | `app/features/profile/routes.py` |
+
+## The student as a whole
+
+These are in [`app/features/account/routes.py`](../../app/features/account/routes.py).
+
+| Address | What it does |
+| --- | --- |
+| `POST /api/invitation` | Give the invitation code as `code`. 204 lets this browser in, 403 means that the code is wrong. After 20 wrong ones within a minute it answers 429, for everybody. |
+| `DELETE /api/me` | Delete everything that is saved about this student, end the private sign-in, and delete the cookie. It answers 204, also when nothing was saved. |
 
 ## Private cards
 

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/assets/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/static/assets/icon-192.png">
+<title>개인정보 안내 · Privacy</title>
+<link rel="stylesheet" href="/static/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/static/styles/app.css">
+<link rel="stylesheet" href="/static/styles/student-page.css">
+<link rel="stylesheet" href="/static/features/account/account.css">
+</head>
+<body>
+<header class="bar">
+<a class="brand" href="/"><img src="/static/assets/bufs-mark.svg" width="26" height="26" alt="부산외국어대학교"></a>
+<nav class="paper-languages" aria-label="언어 · Language"><a href="#ko" lang="ko">한국어</a><a href="#en" lang="en">English</a></nav>
+</header>
+<main class="paper">
+<!-- Change both languages together, and the date at the end of each. -->
+<article id="ko" lang="ko">
+<h1>개인정보 안내</h1>
+<p>이 도우미가 무엇을 저장하고, 누구에게 보내고, 어떻게 지우는지 알려 드려요.</p>
+<ul class="paper-short">
+<li>학교 비밀번호는 읽지도, 저장하지도 않아요.</li>
+<li>대화와 프로필은 직접 지울 때까지 서버에 남아요. <a href="#ko-delete">한 번에 모두 지울 수 있어요.</a></li>
+<li>답을 찾으려고 질문을 Google의 AI인 Gemini에 보내요.</li>
+<li>학생포털, e-Class, 도서관에서 읽은 기록은 서버에 저장하지 않아요.</li>
+</ul>
+
+<h2>서버에 저장하는 것</h2>
+<dl>
+<dt>대화</dt>
+<dd>질문과 답변, 답변에 쓴 출처와 사진, 답을 찾은 과정이에요. 나중에 다시 보고 이어서 물어볼 수 있게 저장해요. 직접 지울 때까지 남아요.</dd>
+<dt>프로필</dt>
+<dd>프로필 창에 직접 적은 것만 저장해요. 답변과 공지를 나에게 맞추는 데 써요. 직접 지울 때까지 남아요.</dd>
+<dt>이 브라우저의 번호</dt>
+<dd>계정이 없어서, 브라우저마다 임의의 번호를 쿠키로 드려요. 서버에는 그 번호를 되돌릴 수 없게 바꾼 값만 있어요. 어느 대화가 누구의 것인지 구분하는 데 써요.</dd>
+<!--if invitation-->
+<dt>초대 코드를 넣었다는 표시</dt>
+<dd>코드를 다시 묻지 않으려고 저장해요. 모두 지우기를 누르면 함께 지워져요.</dd>
+<!--end invitation-->
+<dt>오늘 쓴 AI 비용</dt>
+<dd>하루에 쓸 수 있는 양을 지키려고 이 브라우저의 바꾼 값 옆에 금액만 적어 둬요. 날짜가 바뀐 뒤 누군가 다시 질문하면 지워져요.</dd>
+</dl>
+<p>서버를 운영하는 사람은 저장된 대화와 프로필을 볼 수 있어요. 그러니 대화에는 비밀번호나 주민등록번호 같은 것을 적지 마세요.</p>
+
+<h2>이 브라우저에만 저장하는 것</h2>
+<p>1년 동안 남는 쿠키 하나, 언어와 화면 설정, 이미 본 공지와 저장해 둔 공지, 마지막으로 받은 달력, 아직 보내지 못한 질문이에요.</p>
+
+<h2>학생포털, e-Class, 도서관에 로그인할 때</h2>
+<ul>
+<li>학번과 비밀번호는 학교의 로그인 화면에 직접 적어요. 그 화면은 서버가 잠깐 만든 전용 브라우저에서 열려요. 적은 글자는 서버를 지나가지만, 서버는 읽거나 저장하거나 기록하지 않아요.</li>
+<li>로그인한 뒤에 읽은 내용과 카드 안에서 나눈 대화는 서버의 메모리에만 있어요. 연결을 끊거나, 15분 동안 쓰지 않거나, 1시간이 지나면 사라져요. 직접 적어 넣은 시간표도 그래요.</li>
+<li>카드를 열게 한 첫 질문은 다른 질문처럼 대화에 저장돼요.</li>
+<li><strong>학생포털.</strong> 답을 찾는 동안 카드에 적은 글과 연 화면의 글을 Gemini가 읽어요. 화면에 있는 이름, 학번, 연락처, 계좌와 긴 번호는 먼저 가려요. 직접 적은 글에서도 이메일, 전화번호, 계좌와 긴 번호를 가리지만, 이름은 가리지 않아요.</li>
+<li><strong>e-Class.</strong> 로그인하면 Gemini가 최근 공지 최대 24개와 수업계획서에서 날짜가 있는 부분을 읽어요. 질문하면 답에 필요한 글과 파일도 읽어요. 본인의 이름과 학번, 이메일, 전화번호, 함께 수업을 듣는 학생의 이름은 먼저 가려요. 하지만 완벽하지는 않아요. 성을 빼고 적은 이름, 공지나 파일 속에만 있는 다른 학생의 이름, 사진 속 글자는 그대로 남을 수 있어요.</li>
+<li><strong>도서관.</strong> 로그인한 뒤의 내용은 Gemini에 보내지 않아요.</li>
+<li><strong>시간표.</strong> 로그인 없이 직접 적어 넣어요. Gemini는 직접 쓴 질문만 읽고, 적어 넣은 수업은 읽지 않아요.</li>
+</ul>
+
+<h2>누가 무엇을 받나요</h2>
+<dl>
+<dt>Google (Gemini)</dt>
+<dd>질문과 앞서 나눈 대화, 이름을 뺀 프로필, 질문에 붙인 공지, 그리고 위에서 말한 글을 받아요. 프로필이 있으면 나에게 맞는 공지를 고를 때도 보내요. 이 글은 한국 밖에 있는 서버로 갈 수 있어요. Google의 <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">약관</a>에 따르면 유료로 쓰는 글은 제품을 개선하는 데 쓰지 않아요. 잘못된 사용을 찾으려고 <a href="https://aistudio.google.com/docs/usage-policies" target="_blank" rel="noopener noreferrer">55일 동안 보관해요</a>.</dd>
+<dt>부산외대와 다른 공개 사이트</dt>
+<dd>답을 찾으면서 페이지를 열고 검색어를 넣어요. 누가 물었는지는 알려 주지 않아요.</dd>
+<!--if naver-->
+<dt>네이버</dt>
+<dd>공개 질문의 검색어를 받아요. 누가 물었는지는 알려 주지 않아요.</dd>
+<!--end naver-->
+<!--if usage-data-->
+<dt>browser-use</dt>
+<dd>공개 페이지를 여는 프로그램을 만든 회사예요. 열어 본 페이지의 주소, 오류 글, 찾은 결과, 사용량을 받아요. 질문한 글 그대로는 보내지 않아요.</dd>
+<!--end usage-data-->
+</dl>
+
+<h2 id="ko-delete">지우기</h2>
+<p>서버의 대화와 프로필, 이 브라우저의 설정과 저장해 둔 공지, 쿠키를 모두 지워요. 열려 있는 로그인도 끝나요. 되돌릴 수 없어요.</p>
+<div class="forget">
+<button type="button"><span data-when="rest failed">저장된 것 모두 지우기</span><span data-when="sure" hidden>정말 모두 지울까요?</span><span data-when="working" hidden>지우고 있어요</span><span data-when="done" hidden>모두 지웠어요</span></button>
+<p role="status"><span data-when="done" hidden>이제 저장된 것이 없어요. 이 창을 닫아도 돼요.<!--if invitation--> 다시 쓰려면 초대 코드를 한 번 더 넣어 주세요.<!--end invitation--></span><span data-when="failed" hidden>지우지 못했어요. 잠시 뒤에 다시 눌러 주세요.</span></p>
+</div>
+<noscript><p>이 단추를 쓰려면 JavaScript를 켜 주세요.</p></noscript>
+<ul>
+<li>오늘 쓴 AI 비용은 금액과 바꾼 값만 남아요. 모두가 함께 쓰는 하루 한도를 지키기 위해서예요.</li>
+<li>이미 Gemini로 보낸 글은 되돌릴 수 없어요.</li>
+<li>쿠키를 먼저 지우면 서버에 남은 대화를 볼 수도, 지울 수도 없어요. 그러니 여기서 먼저 지워 주세요.</li>
+<li>대화 하나나 프로필만 지우려면 최근 대화와 프로필 창에서 지울 수 있어요.</li>
+</ul>
+
+<h2>나이</h2>
+<p>만 18세 이상만 쓸 수 있어요. Gemini의 약관이 그렇게 정하고 있어요.</p>
+
+<h2>물어볼 곳</h2>
+<!--if contact-->
+<p>이 서비스를 운영하는 사람: {contact}</p>
+<!--end contact-->
+<!--if no-contact-->
+<p>아직 등록된 연락처가 없어요.</p>
+<!--end no-contact-->
+<p class="second">2026년 12월 29일에 마지막으로 고쳤어요.</p>
+</article>
+
+<article id="en" lang="en">
+<h1>Privacy</h1>
+<p>What this assistant saves, who gets what, and how you delete it.</p>
+<ul class="paper-short">
+<li>It never reads or saves your university password.</li>
+<li>Your chats and your profile stay on the server until you delete them. <a href="#en-delete">You can delete everything at once.</a></li>
+<li>To find an answer, it sends your question to Gemini, an AI by Google.</li>
+<li>It does not save the records it reads in the student portal, e-Class, or the library.</li>
+</ul>
+
+<h2>What the server saves</h2>
+<dl>
+<dt>Chats</dt>
+<dd>Your questions, the answers with their sources and pictures, and the steps taken to find them. They are saved so that you can read them again and go on asking. They stay until you delete them.</dd>
+<dt>Your profile</dt>
+<dd>Only what you enter in the profile window. It fits answers and notices to you. It stays until you delete it.</dd>
+<dt>A number for this browser</dt>
+<dd>There are no accounts, so each browser gets a random number in a cookie. The server keeps only a scrambled form that cannot be turned back. It tells whose chat is whose.</dd>
+<!--if invitation-->
+<dt>That you gave the invitation code</dt>
+<dd>So that you are not asked again. Deleting everything removes this too.</dd>
+<!--end invitation-->
+<dt>What the AI has cost today</dt>
+<dd>Only the amount, beside the scrambled form of the number, to keep to a daily limit. It is removed when somebody asks a question on a later day.</dd>
+</dl>
+<p>Whoever runs the server can see the saved chats and profiles. So leave passwords and identity numbers out of the chat.</p>
+
+<h2>What only this browser saves</h2>
+<p>One cookie that lasts a year, your language and display settings, which notices you have seen or saved, the last calendar, and a question that has not been sent yet.</p>
+
+<h2>When you sign in to the student portal, e-Class, or the library</h2>
+<ul>
+<li>You type your student number and password into the university’s own sign-in page. It opens in a private browser that the server makes for a short time. What you type passes through the server. The server does not read, save, or log it.</li>
+<li>What is read after the sign-in, and what you say inside the card, stays in the server’s memory only. It is gone when you disconnect, after 15 minutes without use, or after one hour. The same goes for a timetable that you type in.</li>
+<li>The first question that opened the card is saved in the chat like any other question.</li>
+<li><strong>Student portal.</strong> While it looks for an answer, Gemini reads what you type in the card and the text of the pages it opens. On those pages your name, student number, contact details, accounts, and long numbers are hidden first. In what you type, email addresses, phone numbers, accounts, and long numbers are hidden too, but names are not.</li>
+<li><strong>e-Class.</strong> When you sign in, Gemini reads up to 24 of the newest notices and the parts of the course plans that contain dates. When you ask something, it also reads the texts and files it needs. Your name, student number, email addresses, phone numbers, and the names of students in your classes are hidden first. This is not perfect. A first name on its own, the name of another student that stands only inside a notice or a file, and writing in a picture can stay visible.</li>
+<li><strong>Library.</strong> Nothing goes to Gemini after you sign in.</li>
+<li><strong>Timetable.</strong> You type it in yourself, without a sign-in. Gemini reads only the questions that you type, not your classes.</li>
+</ul>
+
+<h2>Who gets what</h2>
+<dl>
+<dt>Google (Gemini)</dt>
+<dd>Your question and the chat before it, your profile without your name, the notices you attach, and the texts named above. If you have a profile, it is also sent to pick the notices that fit you. This text can go to servers outside Korea. Under Google’s <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">terms</a>, text from paid use does not improve its products. Google <a href="https://aistudio.google.com/docs/usage-policies" target="_blank" rel="noopener noreferrer">keeps it for 55 days</a> to find misuse.</dd>
+<dt>BUFS and other public websites</dt>
+<dd>To find an answer, the assistant opens their pages and enters search words. It does not tell them who asked.</dd>
+<!--if naver-->
+<dt>Naver</dt>
+<dd>The search words of public questions. It does not learn who asked.</dd>
+<!--end naver-->
+<!--if usage-data-->
+<dt>browser-use</dt>
+<dd>The company that makes the program for opening public pages. It gets the addresses of the pages, error messages, the result, and how much was used. Your question is not sent word for word.</dd>
+<!--end usage-data-->
+</dl>
+
+<h2 id="en-delete">Delete everything</h2>
+<p>This deletes your chats and profile on the server, and the settings, saved notices, and cookie in this browser. It also ends an open sign-in. It cannot be undone.</p>
+<div class="forget">
+<button type="button"><span data-when="rest failed">Delete everything saved</span><span data-when="sure" hidden>Really delete everything?</span><span data-when="working" hidden>Deleting</span><span data-when="done" hidden>Everything is deleted</span></button>
+<p role="status"><span data-when="done" hidden>Nothing is saved any more. You can close this window.<!--if invitation--> To use the assistant again, enter the invitation code once more.<!--end invitation--></span><span data-when="failed" hidden>Couldn’t delete it. Please try again in a moment.</span></p>
+</div>
+<noscript><p>Turn on JavaScript to use this button.</p></noscript>
+<ul>
+<li>Only the amount that the AI has cost today stays, beside the scrambled form of the number. It keeps the daily limit that all students share.</li>
+<li>What Gemini already got cannot be taken back.</li>
+<li>If you delete the cookie first, you can no longer see or delete the chats on the server. So delete them here first.</li>
+<li>To delete a single chat or only your profile, use the recent chats and the profile window.</li>
+</ul>
+
+<h2>Age</h2>
+<p>You must be 18 or older. The terms of Gemini require it.</p>
+
+<h2>Whom to ask</h2>
+<!--if contact-->
+<p>Who runs this service: {contact}</p>
+<!--end contact-->
+<!--if no-contact-->
+<p>No contact has been given yet.</p>
+<!--end no-contact-->
+<p class="second">Last changed on 29 December 2026.</p>
+</article>
+</main>
+<script src="/static/features/account/privacy.js"></script>
+</body>
+</html>

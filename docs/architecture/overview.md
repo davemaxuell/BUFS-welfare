@@ -14,6 +14,7 @@ flowchart TB
   main --> chat["chat"]
   main --> calendar["academic_calendar"]
   main --> daily["notices, profile"]
+  main --> account["account"]
   main --> cards["student_portal, eclass, library, timetable"]
   chat --> research["app/research/<br>finds public answers"]
   chat --> daily
@@ -27,6 +28,7 @@ flowchart TB
   tools --> core["the rest of app/core/<br>database, queue, Gemini model, clock"]
   chat --> core
   daily --> core
+  account --> core
   calendar --> core
   private --> core
 ```
@@ -51,6 +53,7 @@ flowchart TB
 | `app/features/notices/` | The notice boards, and the panel that Gemini ranks |
 | `app/features/academic_calendar/` | The university's dates and the public holidays |
 | `app/features/profile/` | What a student saved about themselves |
+| `app/features/account/` | The invitation code, the privacy page, and deleting everything |
 | `app/features/timetable/` | A timetable that the student types in. It needs no container. |
 | `app/features/student_portal/` | The student portal card: records and forms |
 | `app/features/eclass/` | The e-Class card: classes, deadlines, files, messages |
@@ -95,6 +98,8 @@ The other cards differ after the sign-in. For e-Class, Gemini also answers quest
 | Rule | Owner |
 | --- | --- |
 | What a cookie, an origin and a content policy allow | [`app/core/web_policy.py`](../../app/core/web_policy.py) |
+| Who may come in while the service is closed | [`app/features/account/invitation.py`](../../app/features/account/invitation.py) |
+| What is deleted when a student deletes everything | `forget` in [`app/main.py`](../../app/main.py) |
 | Who may work now and who waits | [`app/core/queue.py`](../../app/core/queue.py) |
 | Whether the amount of the day allows another question | [`app/core/spending.py`](../../app/core/spending.py) |
 | When a run starts, stops, or is replaced | [`app/features/chat/runs.py`](../../app/features/chat/runs.py) |

@@ -7,6 +7,7 @@ This page follows a public question from the click to the drawn answer, and then
 | Check | Where | For which requests | Refused with |
 | --- | --- | --- | --- |
 | The host name is the own one | `TrustedHostMiddleware`, set in `app/main.py` | All | 400, plain text |
+| The browser has given the invitation code, if the server has one | `Door` in `app/features/account/invitation.py` | All except the static files and the addresses in `OPEN` there | 401. `/` and `/t/{message_id}` show the page that asks for the code. |
 | The address and the method exist | The list of routes in `app/main.py` | All | 404 or 405 |
 | The request comes from this site | `require_json` in `app/core/web_policy.py` | Every `POST`, `PATCH` and `DELETE` of the chat and the profile, on a hosted server | 403 |
 | The body is JSON | `require_json` | The same requests, on every server | 415 |
@@ -15,9 +16,9 @@ This page follows a public question from the click to the drawn answer, and then
 
 The order of the last two checks differs between the addresses. The private cards have stricter checks of their own. See [A private command](#a-private-command).
 
-**The cookie.** The first visit to `/` sets `bufs_browser`, a random value that lasts a year. JavaScript cannot read it, and on a hosted server it travels only over HTTPS. `browser` turns it into a hash. The database stores the hash and never the cookie. A private session belongs to this browser. Chats and the profile belong to the student, and `owner` names them. There are no accounts yet, so both are the same hash today. These addresses need no cookie: `/`, `/t/{message_id}`, `/static/…`, `/portal/sign-in`, `/api/notices` and `/api/calendar`.
+**The cookie.** The first visit to `/` sets `bufs_browser`, a random value that lasts a year. JavaScript cannot read it, and on a hosted server it travels only over HTTPS. `browser` turns it into a hash. The database stores the hash and never the cookie. A private session belongs to this browser. Chats and the profile belong to the student, and `owner` names them. There are no accounts yet, so both are the same hash today. These addresses need no cookie: `/`, `/t/{message_id}`, `/static/…`, `/privacy`, `/portal/sign-in`, `/api/notices` and `/api/calendar`. `DELETE /api/me` takes a request without one too, because then there is nothing to delete.
 
-**The content policy.** `index` in `app/core/web_policy.py` sends the page with `PAGE_POLICY`. With it the page loads scripts, styles, pictures and data only from this server, and no other site can show the page in a frame. The small page of the sign-in window has its own policy in `app/core/browser/viewer.py`.
+**The content policy.** `page` in `app/core/web_policy.py` sends the page with `PAGE_POLICY`. With it the page loads scripts, styles, pictures and data only from this server, and no other site can show the page in a frame. The small page of the sign-in window has its own policy in `app/core/browser/viewer.py`.
 
 **The browser's cache.** An answer with data carries `no-store`. Static files carry `no-cache`, so the browser asks for a newer copy each time, and a plain reload shows an update.
 

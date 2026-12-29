@@ -15,4 +15,11 @@ def connect(path: Path) -> sqlite3.Connection:
 		PRAGMA journal_mode = WAL;
 		PRAGMA foreign_keys = ON;
 	""")
+	# Otherwise the text of a deleted row stays readable in the file until something else needs its place.
+	db.execute('PRAGMA secure_delete = ON')
 	return db
+
+
+def write_back(db: sqlite3.Connection) -> None:
+	"""Bring every change into the file now and empty the log beside it. After a deletion the text is then gone from the disk."""
+	db.execute('PRAGMA wal_checkpoint(TRUNCATE)')

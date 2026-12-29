@@ -7,6 +7,7 @@ saved. Nothing in this file looks for words or knows a department, a year or a c
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 from collections.abc import Awaitable, Callable
@@ -96,7 +97,7 @@ class _Compared:
 
 class Matcher:
 	"""Asks about a notice once per set of details, and again only when its audience or title changes. The answers live in
-	memory, so nothing about a student outlives the server and a cleared profile leaves no record on disk."""
+	memory under a hash of the details, so what a student wrote about themselves is kept only where they can delete it."""
 
 	def __init__(self, home: Path = HOME, ask: Ask = ask_gemini) -> None:
 		self._home = home
@@ -113,9 +114,8 @@ class Matcher:
 		# The ones standing by are asked about too, so a notice that moves up when another closes already has its answer.
 		lineup = {(p.post.key, p.digest.audience, p.post.title): p for p in load(self._home).open_lineup(today)}
 		# The order in which interests were tapped changes nothing, so it must not cost another request.
-		compared = self._remember(
-			json.dumps({k: sorted(v) if isinstance(v, list) else v for k, v in facts.items()}, sort_keys=True)
-		)
+		details = json.dumps({k: sorted(v) if isinstance(v, list) else v for k, v in facts.items()}, sort_keys=True)
+		compared = self._remember(hashlib.sha256(details.encode()).hexdigest())
 		async with compared.lock:
 			compared.labels = {row: label for row, label in compared.labels.items() if row in lineup}
 			new = {row: pick for row, pick in lineup.items() if row not in compared.labels}
@@ -131,9 +131,9 @@ class Matcher:
 					}
 			return {row[0]: label for row in lineup if (label := compared.labels.get(row))}
 
-	def _remember(self, facts: str) -> _Compared:
-		compared = self._compared.pop(facts, None) or _Compared()
-		self._compared[facts] = compared
+	def _remember(self, details: str) -> _Compared:
+		compared = self._compared.pop(details, None) or _Compared()
+		self._compared[details] = compared
 		if len(self._compared) > REMEMBERED:
 			del self._compared[next(iter(self._compared))]
 		return compared

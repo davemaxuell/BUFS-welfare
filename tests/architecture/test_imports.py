@@ -32,6 +32,7 @@ ALLOWED = {
 	'notices': BASE,
 	'academic_calendar': BASE | {'research'},
 	'profile': BASE,
+	'account': BASE,
 	**{card: BASE | SIGN_IN for card in CARDS},
 }
 

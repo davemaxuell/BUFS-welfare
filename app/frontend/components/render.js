@@ -27,6 +27,8 @@ function paintWords(t) {
     if (node.tagName === 'BUTTON') node.title = label;
   }
   for (const node of document.querySelectorAll('[data-t-alt]')) node.alt = t[node.dataset.tAlt];
+  // The privacy page takes its language from the address.
+  for (const link of document.querySelectorAll('.to-privacy')) link.hash = state.lang;
   document.title = t.title;
 }
 

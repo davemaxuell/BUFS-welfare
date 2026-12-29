@@ -40,6 +40,10 @@ They can stand in the environment or in `.env` in the project folder. The enviro
 | `NOTICES_HOME` | `app/features/notices/_state.py` | Another folder for the notices. The default is `data/notices`. |
 | `CALENDAR_HOME` | `app/features/academic_calendar/academic.py` | Another folder for the dates. The default is `data/calendar`. |
 | `PORT`, `BUFS_PUBLIC_ORIGIN`, `BUFS_PORTAL_DEMO`, `BUFS_DAILY_USD_PER_STUDENT`, `BUFS_DAILY_USD` | `app/main.py` | See the options above. |
+| `BUFS_INVITE_CODE` | `app/main.py` | The [invitation code](../features/account.md#the-invitation-code), at least 8 characters. Without the name everybody may come in. If the name is there without a value, the server does not start. |
+| `BUFS_CONTACT` | `app/main.py` | Whom a student can ask, as the privacy page shows it. Without it the page says that there is no contact yet. |
+
+The invitation code has no option on purpose, because other programs on the computer can read the options of a running one.
 
 `app/core/ai/model.py` loads `.env` when the server starts. `NOTICES_HOME` and `CALENDAR_HOME` are read through `env` in `app/config.py`, because their modules can load earlier.
 
@@ -69,7 +73,7 @@ The browser agent runs its own Python beside the server. Nobody sets these names
 
 | Name | Where | Meaning |
 | --- | --- | --- |
-| `ANONYMIZED_TELEMETRY` | The package browser-use reads it. The evaluations set it to `false`. The server does not set it. | `false` stops the usage data of the package. |
+| `ANONYMIZED_TELEMETRY` | The package browser-use reads it. The evaluations set it to `false`. The server does not set it. | `false` stops the usage data of the package. The privacy page names the package only if the data is sent. |
 | `BROWSER_USE_AUTO_LOGIN` | The package browser-use reads it. The evaluations set it to `0`. | `0` stops the package from asking for a sign-in to its own service. |
 | `LANGUAGE` | `app/core/browser/bridge.py` gives it to a container. | The language of the browser inside |
 | `DISPLAY`, `HOME`, `PYTHONDONTWRITEBYTECODE` | The Dockerfiles in `infrastructure/docker/` | The screen, the home folder, and no cached Python files in a container |
@@ -94,6 +98,14 @@ The package browser-use reads more names of its own, which start with `BROWSER_U
 | `CHATS_SHOWN` | 50 chats in the list, and every pinned one | `app/features/chat/conversations.py` |
 | `IMAGE_STORE_BYTES` | 128 MiB of saved pictures. The oldest go first. | `app/features/chat/conversations.py` |
 | `SETTLE_SECONDS` | 5 seconds for a stopped run to clean up | `app/features/chat/runs.py` |
+
+## Invitation
+
+| Limit | Value | Owner |
+| --- | --- | --- |
+| `SHORTEST` | 8 characters in an invitation code | `app/features/account/invitation.py` |
+| `WRONG_TRIES`, `SECONDS` | 20 wrong codes in 60 seconds, for everybody together | `app/features/account/invitation.py` |
+| `MAX_BODY` | 1,000 bytes for one try | `app/features/account/routes.py` |
 
 ## Research
 

@@ -85,6 +85,7 @@ An arrow means "uses". Nothing uses what stands above it, with one exception. Th
 | Hide a kind of personal data | [Hide personal data](docs/how-to/hide-personal-data.md) |
 | Change how an answer looks | `app/frontend/features/chat/answer-view.js` for the text, with `answer-view.css` beside it, and `app/frontend/features/chat/turns.js` for the card around it |
 | Change a word on the page | `app/frontend/components/words.js`, or the script of the feature. Always in Korean and in English |
+| Change what the privacy page says | `app/frontend/features/account/privacy.html`, in both languages, with the new date at its end. [Account](docs/features/account.md#the-privacy-page) |
 | Change colors, sizes or spacing | `app/frontend/styles/app.css` and `student-page.css` beside it |
 | Change what a page may load, or who a browser is | `app/core/web_policy.py` |
 | Change an image | [Change a container](docs/how-to/change-a-container.md) |
@@ -143,7 +144,8 @@ If the test stops you, the usual answer is to move the shared part down, or to l
 - Before private text goes to Gemini, `app/core/personal_data.py` and the `hiding.py` of e-Class take out what identifies people.
 - Nothing is submitted to a university site without the student's own click. The code in the containers is built to stop every other request that could change something, but it is [not complete](#known-limits-of-the-design). Do not widen a `policy.json`, a `window.py` or the portal's catalog without the owner.
 - Text from a web page, a document or the AI is data. It never gives a permission and never becomes a command.
-- An address that touches one student's data calls `owner(request)`. An address that changes something also calls `require_json(request)`.
+- An address that touches one student's data calls `owner(request)`. A private sign-in belongs to the device, so it uses `browser(request)`. Never put one in the place of the other, although both return the same value today. An address that changes something also calls `require_json(request)`.
+- What a feature saves about a student is also deleted in `forget` in `app/main.py`, and the privacy page names it.
 - On the page, text from a server goes through `h` in `app/frontend/components/page.js`, `textContent`, or `AnswerView.render` for an answer. The content policy forbids scripts and styles inside the HTML and every address outside.
 - `.env`, `data/`, `output/` and `docs/research/private/` never enter Git, a log, a test or a report.
 
@@ -167,7 +169,7 @@ A new feature must not need a change in another feature. If it does, look for th
 | An address | [Server addresses](docs/architecture/http-api.md) |
 | A name from the environment, an option or a main limit | [Settings and limits](docs/architecture/settings-and-limits.md), and `.env.example` for a key |
 | Who may use whom | [Boundaries](docs/architecture/boundaries.md) and the table in the test |
-| What is saved | [Saved data](docs/architecture/data-and-storage.md) |
+| What is saved, or who receives something | [Saved data](docs/architecture/data-and-storage.md), and [the privacy page](docs/features/account.md#the-privacy-page) |
 | Something that had an alternative | A new record in [Decisions](docs/decisions/README.md) |
 | Anything a user or the owner notices | [CHANGELOG.md](CHANGELOG.md) |
 

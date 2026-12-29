@@ -23,6 +23,7 @@ A feature has its tests in `tests/features/<feature>` and the tests of its part 
 | You changed | Run also |
 | --- | --- |
 | `app/features/profile/` | `tests/features/chat tests/research tests/features/student_portal` |
+| `app/features/account/` | `tests/core`. The door stands before every address. |
 | `app/features/notices/` | `tests/features/chat tests/research tests/e2e/academic_calendar` |
 | `app/features/student_portal/container/catalog.py` | `tests/research` |
 | `commands.py` of a private card, or a new command | `tests/core` |
@@ -43,9 +44,9 @@ A feature has its tests in `tests/features/<feature>` and the tests of its part 
 | You changed | Run |
 | --- | --- |
 | `app/core/sessions/`, `app/core/browser/` | `tests/core`, and `tests/features/` and `tests/e2e/` of `student_portal`, `eclass`, `library` and `timetable` |
-| `app/core/web_policy.py` | `tests/architecture tests/core tests/features/chat tests/features/profile tests/features/student_portal tests/research tests/scripts` |
+| `app/core/web_policy.py` | `tests/architecture tests/core tests/features/account tests/features/chat tests/features/profile tests/features/student_portal tests/research tests/scripts` |
 | `app/config.py` | `tests/architecture tests/core tests/features/library tests/features/student_portal tests/research tests/e2e/profile tests/scripts` |
-| `app/core/database.py` | `tests/features/chat tests/features/profile tests/features/student_portal tests/features/library tests/research tests/evaluation tests/scripts` |
+| `app/core/database.py` | `tests/core tests/features/account tests/features/chat tests/features/profile tests/features/student_portal tests/features/library tests/research tests/evaluation tests/scripts` |
 | `app/core/queue.py` | `tests/features/chat` |
 | `app/core/spending.py` | `tests/core tests/features tests/research tests/e2e/chat/test_daily_limit_ui.py` |
 | `app/core/ai/` | `tests/research tests/features tests/tools tests/evaluation tests/scripts` |

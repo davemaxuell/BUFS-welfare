@@ -16,6 +16,11 @@ bounceAtEnds();
 
 window.addEventListener('popstate', () => location.reload());
 window.addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
+// The privacy page has deleted everything, so this page may not go on showing it.
+new BroadcastChannel('forget').onmessage = () => {
+  try { sessionStorage.clear(); } catch {}
+  location.replace('/');
+};
 window.addEventListener('portal-composer', () => paintComposer(words(), viewOf()));
 window.addEventListener('portal-closed', () => {
   paintComposer(words(), viewOf());
