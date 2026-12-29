@@ -10,12 +10,12 @@ This page follows a public question from the click to the drawn answer, and then
 | The address and the method exist | The list of routes in `app/main.py` | All | 404 or 405 |
 | The request comes from this site | `require_json` in `app/core/web_policy.py` | Every `POST`, `PATCH` and `DELETE` of the chat and the profile, on a hosted server | 403 |
 | The body is JSON | `require_json` | The same requests, on every server | 415 |
-| The browser is known | `owner` in `app/core/web_policy.py` | Every address with data of one browser | 401 |
+| The browser is known | `browser` and `owner` in `app/core/web_policy.py` | Every address with data of one browser | 401 |
 | The content has the right form | The function of the address | Requests with a body | 400 |
 
 The order of the last two checks differs between the addresses. The private cards have stricter checks of their own. See [A private command](#a-private-command).
 
-**The cookie.** The first visit to `/` sets `bufs_browser`, a random value that lasts a year. JavaScript cannot read it, and on a hosted server it travels only over HTTPS. `owner` turns it into a hash. The database stores the hash and never the cookie. These addresses need no cookie: `/`, `/t/{message_id}`, `/static/…`, `/portal/sign-in`, `/api/notices` and `/api/calendar`.
+**The cookie.** The first visit to `/` sets `bufs_browser`, a random value that lasts a year. JavaScript cannot read it, and on a hosted server it travels only over HTTPS. `browser` turns it into a hash. The database stores the hash and never the cookie. A private session belongs to this browser. Chats and the profile belong to the student, and `owner` names them. There are no accounts yet, so both are the same hash today. After a student has [deleted everything](../features/account.md#deleting-everything), their old cookie counts as none. These addresses need no cookie: `/`, `/t/{message_id}`, `/static/…`, `/privacy`, `/portal/sign-in`, `/api/notices` and `/api/calendar`. `DELETE /api/me` takes a request without one too, because then there is nothing to delete.
 
 **The content policy.** `index` in `app/core/web_policy.py` sends the page with `PAGE_POLICY`. With it the page loads scripts, styles, pictures and data only from this server, and no other site can show the page in a frame. The small page of the sign-in window has its own policy in `app/core/browser/viewer.py`.
 
@@ -54,7 +54,7 @@ sequenceDiagram
 
 1. `send` in `app/frontend/features/chat/send.js` makes a new `message_id` and keeps the whole message in the tab's session storage until the server has accepted it.
 2. `submit` in `app/features/chat/routes.py` reads the question. For each attached notice it opens the notice's page, so this can take a moment.
-3. `Conversations.submit` saves the turn. In the same database transaction it asks the queue for a place. A question that finds the queue full leaves nothing behind.
+3. `Conversations.submit` saves the turn. In the same database transaction it asks whether the amount of the day allows the question, and the queue for a place. A question that is refused leaves nothing behind.
 4. The page goes to `/t/{message_id}`, loads the conversation and calls `follow`, which opens the stream.
 5. `Runs._execute` waits for a free place, makes a `Question` from the saved conversation and calls `drive`. [The research](research-workflow.md) explains what happens there.
 6. `app/frontend/features/chat/turns.js` draws the answer as a card. `AnswerView` in `app/frontend/features/chat/answer-view.js` turns the Markdown into elements of the page. If the result has an `offer`, `window.Portal.mount` adds a private card or a button for one below the answer.

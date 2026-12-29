@@ -6,7 +6,7 @@ Everything that the server keeps is in the folder `data/` of the project. It hol
 
 | File | What it holds | Owner | If it is missing |
 | --- | --- | --- | --- |
-| `data/conversations.sqlite3` | Chats, pictures of answers, and profiles, in SQLite | `app/core/database.py` opens it. `app/features/chat/conversations.py` and `app/features/profile/store.py` own the tables. | The server makes an empty one. All chats and profiles are gone. |
+| `data/conversations.sqlite3` | Chats, pictures of answers, profiles, and what each student has cost today, in SQLite | `app/core/database.py` opens it. `app/features/chat/conversations.py`, `app/features/profile/store.py` and `app/core/spending.py` own the tables. | The server makes an empty one. All chats and profiles are gone. |
 | `data/conversations.sqlite3-wal` | The latest changes to the database, while the server runs | SQLite | Normal after a clean stop. After a crash it holds changes that are nowhere else. |
 | `data/notices/state.json` | The notices on the panel, those that wait, every post seen in the last 30 days, and the money spent | `app/features/notices/_state.py` | The state is empty. The next round reads all boards and **pays** again to judge the posts of the last 30 days. |
 | `data/notices/state.tmp` | A draft of that file | `app/features/notices/_state.py` | Normal |
@@ -94,6 +94,11 @@ erDiagram
         TEXT owner PK
         TEXT profile "JSON"
     }
+    spending {
+        TEXT day PK
+        TEXT owner PK
+        REAL usd
+    }
     turns ||--o{ steps : "run_id"
     turns ||--o{ research_notes : "run_id"
     turns ||--o{ research_searches : "run_id"
@@ -101,16 +106,33 @@ erDiagram
     turns ||--o{ answer_images : "run_id"
     chats |o..|{ turns : "same chat, no foreign key"
     profiles |o..o{ turns : "same owner, no foreign key"
+    spending |o..o{ turns : "same owner, no foreign key"
 ```
 
 - One row of `turns` is one question with its answer. A chat is all rows with the same `conversation_id`.
 - `chats` has a row only for a chat that was renamed or pinned.
 - `owner` is the SHA-256 hash of the cookie. The cookie itself is never saved.
 - `parent_id` can be used once for each owner, so a chat never branches.
+- `spending` holds the estimated cost of the current day in Korea. The rows of an earlier day go when the next cost is written.
 
 Chats stay until the student deletes them. Deleting a chat removes its rows from every table. A profile stays until the student clears it. Pictures share 128 MiB, and the oldest galleries go first.
 
 A question that opens a private card is saved like any other question. The offer of the card is saved with it. What the card shows afterwards is not.
+
+A student can delete all of this at once. [Deleting everything](../features/account.md#deleting-everything) says how, and what stays.
+
+### Deleted text
+
+SQLite normally only marks the place of a deleted row as free. The text stays in the file until something else needs the place. `connect` therefore sets `secure_delete`, which overwrites the text with zeros. The log beside the file can still hold the text until the log is emptied. That happens when the server stops. After a student deleted everything it happens at once, through `write_back`.
+
+Two places can still hold old text.
+
+- **Backups.** Nobody deletes in them.
+- **A file from before 29 December 2026.** What was deleted earlier was not overwritten. To remove it, stop the server, make a backup, and let SQLite write the file anew:
+
+  ```sh
+  uv run python -c "import sqlite3; db = sqlite3.connect('data/conversations.sqlite3'); db.execute('VACUUM'); db.close()"
+  ```
 
 ## One connection and one process
 
@@ -137,7 +159,7 @@ The notices can be changed from outside, for example by a scheduled job. `data/n
 | Questions and answers inside a private card | In memory, until the session ends |
 | A timetable that was typed in | In memory, until the session ends |
 | Files that a student attaches to a portal form or saves from it | They pass through the server in pieces. |
-| Which notices fit a profile | In memory, for the last 500 sets of details |
+| Which notices fit a profile | In memory, for the last 500 sets of details. A hash stands for the details. |
 
 After a restart all of this is gone. [The private browser](private-browser.md) describes the sessions.
 

@@ -22,4 +22,4 @@ Each limit stands in the module that uses it. A few have a copy in the page. [Se
 5. Update the list in [Settings and limits](../architecture/settings-and-limits.md).
 6. Run the tests of that folder. [Check a change](check-a-change.md) names them. A test that fails may hold the old number on purpose. Read why before you change it.
 
-More steps, sources or seconds cost more money for every question. The daily limit of the notice service is `DAILY_BUDGET_USD` in `app/features/notices/_state.py`. Questions have no limit in dollars unless you start the server with `--max-usd`.
+More steps, sources or seconds cost more money for every question. The daily limit of the notice service is `DAILY_BUDGET_USD` in `app/features/notices/_state.py`. `--daily-usd-per-student` and `--daily-usd` limit what students can cost in a day, and `--max-usd` limits one question. Without a public address all three are off.

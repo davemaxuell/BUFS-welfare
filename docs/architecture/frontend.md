@@ -4,6 +4,8 @@ The page is plain HTML, CSS and JavaScript in `app/frontend/`. There is no build
 
 `app/frontend/index.html` is the only page of the chat. It holds the icons, the empty parts of the page, and the list of all styles and scripts.
 
+The privacy page stands beside it, in `app/frontend/features/account/`. It has one script of its own and loads none of the chat. It uses the styles of the chat page and adds `account.css`.
+
 ## One space of names
 
 The scripts are classic scripts, not modules. They share one space of names. Two rules follow.
@@ -42,6 +44,7 @@ The scripts at the top of the list wrap themselves and give out one name, such a
 | Folder | What it holds |
 | --- | --- |
 | `app/frontend/features/academic_calendar/` | The monthly calendar in the menu |
+| `app/frontend/features/account/` | The privacy page. It is not part of `app/frontend/index.html`. |
 | `app/frontend/features/chat/` | `state`, sending a question, the text field, the turns, the answers, the wait, and the recent chats |
 | `app/frontend/features/eclass/` | The e-Class card |
 | `app/frontend/features/home/` | The home screen: greeting, example questions, campus drawing, and the strip of dates that close soon |
@@ -66,8 +69,9 @@ The scripts at the top of the list wrap themselves and give out one name, such a
 
 `PLAIN` in the same file replaces some words in the student view with simpler ones. Each name there must also be in `WORDS`. The console reports a mistake.
 
-Three kinds of parts keep their own words, because they are separate from the rest.
+Some parts keep their own words, because they are separate from the rest.
 
+- The privacy page holds both texts, and its address chooses one.
 - The academic calendar, the strip of closing dates and the card that shows while a question runs have a table `TEXT`.
 - The private cards write both languages in one call, `t('English', '한국어')`.
 - The example questions in `app/frontend/features/home/home.js` have `ko` and `en` side by side.

@@ -7,6 +7,7 @@ from collections.abc import Awaitable, Callable
 from functools import partial
 
 from app.core.queue import Queue
+from app.core.spending import UNKNOWN_USD, DailyLimitReached, Spending
 from app.research.agents.goals import Goal
 from app.research.events import Progress, Update
 from app.research.limits import UsageUpdate
@@ -23,10 +24,17 @@ SETTLE_SECONDS = 5.0
 
 class Runs:
 	def __init__(
-		self, store: Conversations, drive: Driver, *, workers: int = DEFAULT_WORKERS, queue_size: int = DEFAULT_QUEUE_SIZE
+		self,
+		store: Conversations,
+		drive: Driver,
+		*,
+		spending: Spending | None = None,
+		workers: int = DEFAULT_WORKERS,
+		queue_size: int = DEFAULT_QUEUE_SIZE,
 	):
 		self.store = store
 		self.drive = drive
+		self.spending = spending or Spending(store.db)
 		self.changed = asyncio.Event()
 		self.queue = Queue(workers, queue_size, self._notify)
 
@@ -46,10 +54,14 @@ class Runs:
 		*,
 		retry: bool = False,
 	) -> Receipt:
-		admit = partial(self.queue.admit, owner)
+		def admit(replaced: str | None):
+			self.spending.check(owner)
+			self.queue.admit(owner, replaced)
+
 		receipt = self.store.submit(owner, message_id, parent_id, task, max_steps, notices=notices, retry=retry, admit=admit)
 		if not receipt.created:
 			return receipt
+		self.spending.add(owner, UNKNOWN_USD)
 		if receipt.replaced_run:
 			self.queue.cancel(receipt.replaced_run)
 		self.queue.put(receipt.run_id, owner, partial(self._execute, owner, receipt, task, max_steps, language))
@@ -83,17 +95,23 @@ class Runs:
 			self._notify()
 
 		try:
-			await ready.wait()
+			if not ready.is_set():
+				await ready.wait()
+				# The questions before it in the queue may have used up the amount of the day.
+				self.spending.check(owner)
 			self.store.start(run_id)
 			self._notify()
 			question = self.store.question(owner, receipt, task, language)
 			try:
-				result = await self.drive(question, max_steps, on_step)
+				with self.spending.by(owner):
+					result = await self.drive(question, max_steps, on_step)
 			finally:
 				if question.answer_images:
 					images = question.answer_images.take_selected()
 		except asyncio.CancelledError:
 			result = {'type': 'interrupted'}
+		except DailyLimitReached as error:
+			result = {'type': 'error', 'message': error.message, 'limit': error.whose}
 		except Exception as error:
 			logging.getLogger('runs').error('Run %s failed (%s)', run_id, type(error).__name__)
 			result = {'type': 'error', 'message': 'The browser agent could not complete this request.'}

@@ -50,6 +50,7 @@ app/                    the web service
     notices/               the notice panel and the check of the notice boards
     academic_calendar/     academic dates and public holidays
     profile/               what a student saved about themselves
+    account/               the privacy page, and deleting everything
     timetable/             a timetable that the student types in
     student_portal/        records and application forms of the student portal
     eclass/                e-Class
@@ -75,6 +76,7 @@ The app and its tools make two more folders. `data/` holds saved chats, profiles
 | `GOOGLE_API_KEY` | `.env` | The key for Gemini. Required. |
 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | `.env` | Both together turn on Naver search. Optional. |
 | `BUFS_PUBLIC_ORIGIN`, `PORT` | The environment | The public address and the port of a server for other people |
+| `BUFS_CONTACT` | `.env` | Whom a student can ask about their data. Optional. |
 
 [Settings and limits](docs/architecture/settings-and-limits.md) lists every name, every option of the command line and the main limits.
 

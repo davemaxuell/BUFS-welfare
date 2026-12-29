@@ -14,10 +14,10 @@ async def read_profile(request: Request) -> Response:
 
 async def change_profile(request: Request) -> Response:
 	require_json(request)
-	who = owner(request)
 	profiles = request.app.state.profiles
 	try:
 		changes = await request.json()
+		who = owner(request)
 		profile = profiles.get(who).changed(changes)
 	except ValueError as error:
 		# A validation error quotes what was sent, so its text stays here.

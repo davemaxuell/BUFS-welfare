@@ -13,7 +13,16 @@ async def start(call: Call, command: StartEclass) -> JSONResponse:
 
 
 async def advance(call: Call, command: EclassCommand) -> JSONResponse:
-	return await turn(call, command, Eclass, lambda flow: flow.advance(command, call.state.private_interpreter))
+	async def step(flow: Eclass) -> dict:
+		model, spending = call.state.private_interpreter, call.state.spending
+		if command.action == 'ask':
+			spending.begin(call.owner)
+		elif spending.reached(call.owner):
+			# The dates need no Gemini. Only the summaries of the notices and the dates of the course plans are missing then.
+			model = None
+		return await flow.advance(command, model)
+
+	return await turn(call, command, Eclass, step)
 
 
 async def notes(call: Call, command: EclassNotes) -> JSONResponse:

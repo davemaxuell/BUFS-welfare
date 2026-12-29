@@ -10,6 +10,8 @@ from typing import TypeVar
 import httpx
 from pydantic import BaseModel, ConfigDict
 
+from app.core.spending import payer
+
 TURN_SECONDS = 30
 
 
@@ -51,13 +53,34 @@ class PrivateGemini:
 		self._transport = transport
 
 	async def generate(self, body: dict) -> dict:
-		# A fresh client avoids sharing cookies, connection state or proxy configuration across students.
-		async with httpx.AsyncClient(
-			trust_env=False, follow_redirects=False, transport=self._transport, timeout=TURN_SECONDS
-		) as client:
-			response = await client.post(self.url, headers={'x-goog-api-key': self._key}, json=body)
-			response.raise_for_status()
-			return response.json()
+		from .model import estimate_cost
+
+		student = payer()
+		try:
+			# A fresh client avoids sharing cookies, connection state or proxy configuration across students.
+			async with httpx.AsyncClient(
+				trust_env=False, follow_redirects=False, transport=self._transport, timeout=TURN_SECONDS
+			) as client:
+				response = await client.post(self.url, headers={'x-goog-api-key': self._key}, json=body)
+				response.raise_for_status()
+				result = response.json()
+		except (asyncio.CancelledError, httpx.ReadTimeout):
+			if student:
+				student.cut_off()
+			raise
+		if student and (usage := result.get('usageMetadata')):
+			asked = usage.get('promptTokenCount', 0)
+			student.pay(
+				estimate_cost(
+					{
+						'input': asked,
+						'cache_read': usage.get('cachedContentTokenCount', 0),
+						# The rest is the reply and the thinking before it.
+						'output': usage.get('totalTokenCount', asked) - asked,
+					}
+				)
+			)
+		return result
 
 	async def structured(
 		self,
@@ -69,6 +92,8 @@ class PrivateGemini:
 	) -> Output | None:
 		"""pictures are (bytes, media type), sent as they are after the text. tokens caps the reply."""
 		if not self._key or [m.get('role') for m in messages] != ['system', 'user']:
+			return None
+		if (student := payer()) and student.must_stop():
 			return None
 		try:
 			body = {

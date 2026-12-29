@@ -9,6 +9,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from contextlib import contextmanager
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -85,6 +86,20 @@ class Tab:
 		while not self.js(check):
 			assert time.monotonic() < deadline, f'{url} did not finish loading'
 			time.sleep(0.05)
+
+
+@contextmanager
+def another_tab(tab: Tab, url: str):
+	"""A second tab of the same browser. It shares the cookies and the storage with the first."""
+	target = tab.send('Target.createTarget', url='about:blank')['targetId']
+	host, port = tab.ws.remote_address[:2]
+	other = Tab(f'ws://{host}:{port}/devtools/page/{target}')
+	try:
+		other.goto(url)
+		yield other
+	finally:
+		other.ws.close()
+		tab.send('Target.closeTarget', targetId=target)
 
 
 @pytest.fixture(scope='module')

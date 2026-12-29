@@ -19,6 +19,7 @@ All addresses are listed in [`app/main.py`](../../app/main.py). The tables name 
 | `GET /healthz` | Plain text `ok` after startup. It sets no cookie. A hosted server also accepts the host `healthcheck.railway.app` for this one request. | `app/core/web_policy.py` |
 | `GET /` | The page | `app/core/web_policy.py` |
 | `GET /t/{message_id}` | The same page. It opens the chat of that question. | `app/core/web_policy.py` |
+| `GET /privacy` | What is saved and who receives it, in both languages. It needs no cookie and sets none. | `app/features/account/routes.py` |
 | `GET /static/…` | The files of `app/frontend/` | `app/core/web_policy.py` |
 
 ## Questions
@@ -53,8 +54,10 @@ The language of the page travels in `Accept-Language`. The answer holds the thre
 | 200 | This message was accepted before. The IDs are the first ones. |
 | 400 | Something in the request is wrong. With `reason` `gone`, `notice_keys` names every attached notice that was removed from its site. |
 | 409 | The same `message_id` with another content, a parent that is not the latest message, or a turn to repeat that is still running |
-| 429 | The queue is full. `Retry-After` is 5 seconds. |
+| 429 | The queue is full. `Retry-After` is 5 seconds. With `limit`, the amount of the day is used up instead, for this `student` or for `everyone`. |
 | 503 | With `reason` `unreachable`, the site of an attached notice did not answer. |
+
+A question can wait in the queue until the amount of the day is used up. It then ends as `error` with the same `limit`, and nobody was asked.
 
 A result keeps `queue_seconds` apart from the active `seconds`. A run that met a limit can return `completion: partial` with a `limit_reason`. With `usage_incomplete`, the totals hold only the usage that was reported.
 
@@ -75,10 +78,18 @@ These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py) 
 | Address | What it gives | File |
 | --- | --- | --- |
 | `GET /api/notices` | `items`, the notices on the panel, and `standby`, the notices that the server still checks. `checked_at` and `checking` tell the state of the last look. | `app/features/notices/routes.py` |
-| `GET /api/notices/mine` | `labels`, which open notices fit the saved profile and why. New ones cost a **paid** request. | `app/features/notices/routes.py` |
+| `GET /api/notices/mine` | `labels`, which open notices fit the saved profile and why. New ones cost a **paid** request, as long as the amount of the day lasts. | `app/features/notices/routes.py` |
 | `GET /api/calendar` | `years` with the academic dates, `holidays` and `checked_at` | `app/features/academic_calendar/routes.py` |
 | `GET /api/profile` | The saved profile | `app/features/profile/routes.py` |
 | `PATCH /api/profile` | Change only the named fields. A wrong value gets 400. | `app/features/profile/routes.py` |
+
+## The student as a whole
+
+These are in [`app/features/account/routes.py`](../../app/features/account/routes.py).
+
+| Address | What it does |
+| --- | --- |
+| `DELETE /api/me` | Delete everything that is saved about this student, end the private sign-in, and delete the cookie. It answers 204, also when nothing was saved. From the first moment every other address treats the old cookie like none, also for a request that is already on its way. |
 
 ## Private cards
 
@@ -118,6 +129,7 @@ Opening a card, `status` and `confirm` answer with `status`, `source` and `expir
 | 413 | `size` | The body is larger than 64 KiB. |
 | 415 | `format` | The body is not JSON. |
 | 429 | `busy` | The server has no free place for another session, or another command of this session is still running. |
+| 429 | `limit` | A new question, but the amount of the day is used up. `limit` says for whom, `student` or `everyone`. The session goes on. |
 | 503 | `browser_error` | The browser in the container failed. |
 | 503 | `unavailable` | A step failed for another reason. The answer does not say which. |
 

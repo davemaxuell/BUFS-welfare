@@ -148,7 +148,7 @@ Tick boxes are read only while the agent helps with a form. Radio buttons are al
 
 Known limit: Gemini alone decides whether a button is a lookup. If it took a save button for one, and the page asked no confirmation question, a form made only of dropdowns or tick boxes could be sent as it was loaded.
 
-Known limit: a page can open an empty window, write a form into it and send that form at once. On a busy computer such a form can leave before the gate covers the new window. `test_nothing_leaves_while_the_agent_fills_in` in `tests/features/student_portal/test_portal_network.py` tries this way, passes on a calm computer, and failed in 33 of 56 runs under heavy load on 29 December 2026. Whether a page of the real portal does this is not known.
+Known limit: a page can open an empty window, write a form into it and send that form at once. Such a form can leave before the gate covers the new window. `test_nothing_leaves_while_the_agent_fills_in` in `tests/features/student_portal/test_portal_network.py` tries this way. On 29 December 2026 it failed in 33 of 56 runs under heavy load, and also in 3 of 12 runs on a computer in ordinary use. Whether a page of the real portal does this is not known.
 
 ### A page for the student alone
 

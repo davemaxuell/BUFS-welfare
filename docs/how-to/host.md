@@ -35,6 +35,12 @@ uv run python -m app.main --max-usd 0.5
 
 With this address set, the server listens on every network of the computer. It accepts requests only for that host name, and the cookie travels only over HTTPS. Do not use `--no-scope-check`. Choose `--max-usd` yourself. It is a limit for one question, and the value here is only an example.
 
+**Choose what a day may cost.** Without another choice one student can cost 1 dollar a day and all students together 5 dollars. Six measured public questions cost [0.16 dollars on average](../decisions/research-team.md), so that is about six questions for one student and thirty for all. `BUFS_DAILY_USD_PER_STUDENT` and `BUFS_DAILY_USD` change the amounts. [The amount for one day](../features/research-reliability.md#the-amount-for-one-day) says what counts and what goes on when it is used up.
+
+**Everybody who knows the address can use the app.** There is no sign-in yet. So the amount for all students together also limits what strangers can cost you. If they use it up, students must wait until midnight.
+
+**Say whom a student can ask.** Put a name and an address into `BUFS_CONTACT` in `.env`. The privacy page at `/privacy` shows it to everybody.
+
 **Run one server process only.** The process locks the database, so a second one does not start. Running questions and private sessions live in its memory. Do not start several workers of a web server, and do not open the database with another program while the server runs.
 
 The app has no program that starts it again after a crash or a reboot. Use the one of your system.
@@ -60,16 +66,21 @@ Block the port of the server for everybody but the proxy.
 
 Neither of them is in Git. The images need no backup, because you can build them again. Private sessions are never saved.
 
-A copy of `data/` holds the chats and profiles of real students. Protect it like the original, and decide how long you keep it.
+A copy of `data/` holds the chats and profiles of real students. Protect it like the original, and decide how long you keep it. A student who deletes everything is still in it.
 
 ## Before you invite students
 
 - Keep the Docker engine private. Whoever can reach it controls the server.
 - Separate the browser agent from Docker, from the keys and from private files. Its Python code can read files of the account that runs it. The app does not separate it for you.
-- Decide about the usage data that the package browser-use sends to its makers. The server does not switch it off. `ANONYMIZED_TELEMETRY=false` in the environment does.
+- Decide about the usage data that the package browser-use sends to its makers. The server does not switch it off. `ANONYMIZED_TELEMETRY=false` in the environment does, and then the privacy page no longer names the package.
+- Use a Gemini key of a project with billing. [Google's terms](https://aistudio.google.com/docs/terms) say only for paid use that the text does not improve their products. Without billing, people at Google may read it. The privacy page speaks of paid use.
+- Only people who are 18 or older may use it. The same terms ask for it, and they forbid an app that younger people are likely to use. Our pages say 18, but nothing checks it.
+- Set a limit for the month as well, on the Spend page of AI Studio. It reacts [after about 10 minutes](https://aistudio.google.com/docs/billing), so it is a second limit and not the first.
 - Compare a real record with the answer of the card, together with a student who agrees. See [Access and privacy](../features/student-portal-privacy.md#before-a-student-trial-with-real-records).
 - Ask the library's staff to allow the address of the server. The library limits requests, and all students share one address.
-- Tell the students what is saved. The server keeps questions and answers until they delete the chat. See [Chat](../features/chat.md).
+- Know what the logs hold. The app writes [no question and no answer](../features/account.md#what-the-log-holds) into its log. The proxy and the hosting company have logs of their own, usually with the addresses of the visitors.
+- Read the privacy page and complete it, in `app/frontend/features/account/privacy.html` and in both languages. It cannot know which company hosts the server and in which country, how long the proxy keeps its logs, and how long you keep backups. No lawyer has checked the text.
+- Tell the students where that page is. Chats and profiles stay on the server until a student deletes them.
 - Think about the load. Two questions run at the same time and eight wait. The next one is refused. `--workers` and `--queue-size` change this.
 - Start with made-up records. Ask whether students could act on the answer and whether it was worth the wait.
 

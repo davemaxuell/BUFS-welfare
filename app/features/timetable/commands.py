@@ -46,12 +46,12 @@ class Ask(Input):
 
 
 async def start(call: Call, command: Start) -> JSONResponse:
-	connection = call.sessions.start(call.owner, command.source)
+	connection = call.sessions.start(call.browser, command.source)
 	return described(call, connection, proof=connection.proof)
 
 
 async def confirm(call: Call, command: Confirm) -> JSONResponse:
-	connection = call.sessions.confirm(call.owner, call.proof, lambda source: authorize_local(source, command.manual))
+	connection = call.sessions.confirm(call.browser, call.proof, lambda source: authorize_local(source, command.manual))
 	return described(call, connection, proof=connection.proof)
 
 
@@ -76,6 +76,7 @@ async def ask(call: Call, command: Ask) -> JSONResponse:
 		now = seoul_now() if session.source == 'manual' else DEMO_NOW
 		action = command.action
 		if command.text:
+			call.state.spending.begin(call.owner)
 			decision = await interpreter.decide(command.text, context) if interpreter is not None else None
 			if decision == 'repeat':
 				previous = access.current().last_answer
@@ -95,7 +96,7 @@ async def ask(call: Call, command: Ask) -> JSONResponse:
 
 	digest = sha256(command.model_dump_json().encode()).digest()
 	receipt = await call.sessions.execute(
-		call.owner,
+		call.browser,
 		call.proof,
 		str(command.message_id),
 		digest,

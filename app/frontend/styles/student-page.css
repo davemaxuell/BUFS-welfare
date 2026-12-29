@@ -840,13 +840,14 @@ body:has(#settings:popover-open) #settings-toggle::before { opacity: 1; }
 }
 :root:not([data-pointer]) .settings .lang button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* Delete all chats, at the foot of the settings: the same two taps as one chat's Delete. */
-.settings-danger { display: flex; align-items: center; justify-content: flex-start; gap: var(--s-3); width: 100%; min-height: 44px; margin: var(--s-1) 0 0; padding: var(--s-2) var(--s-3); border: 0; border-radius: var(--r-m); background: none; box-shadow: none; color: var(--danger-text); font-size: var(--t-regular); text-align: start; }
-.settings-danger .icon { width: 18px; height: 18px; }
+.settings-danger, .settings-link { display: flex; align-items: center; justify-content: flex-start; gap: var(--s-3); width: 100%; min-height: 44px; margin: var(--s-1) 0 0; padding: var(--s-2) var(--s-3); border: 0; border-radius: var(--r-m); background: none; box-shadow: none; color: var(--danger-text); font-size: var(--t-regular); text-align: start; }
+.settings-link { color: var(--ink); text-decoration: none; }
+.settings-danger .icon, .settings-link .icon { width: 18px; height: 18px; }
 .armed-text { display: none; }
 [data-armed] > .armed-text { display: inline; }
 [data-armed] > .rest-text { display: none; }
-@media (hover: hover) { .settings-danger:hover:not(:disabled) { background: var(--surface); } }
-:root:not([data-pointer]) .settings-danger:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media (hover: hover) { .settings-danger:hover:not(:disabled), .settings-link:hover { background: var(--surface); } }
+:root:not([data-pointer]) :is(.settings-danger, .settings-link):focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* The profile is a window of its own over the dimmed page: a card in the middle of a wide screen, a sheet from the
    bottom of a narrow one. Its heading stays put and the rest scrolls when the window is short. */
 html:has(.profile[open]) { overflow: hidden; }

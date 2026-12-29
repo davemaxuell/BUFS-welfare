@@ -403,7 +403,9 @@ window.openStudentRecords = function (ui, initial) {
       if (['401', '409', '503'].includes(error.message)) return ui.expired(session, error);
       const typed = ['plan', 'leave'].includes(name) || (name === 'reply' && data.text !== noneLabel());
       if (typed && !composer.draft) composer.draft = data.text;
-      if (error.message === '404') {
+      if (error.limit) {
+        status.textContent = words()[error.limit];
+      } else if (error.message === '404') {
         status.textContent = t('Student records are unavailable. Refresh this page or try again later.', '지금은 학사 기록을 확인할 수 없어요. 페이지를 새로고침하거나 잠시 후 다시 시도해 주세요.');
       } else if (error.message === '400' || error.message === '413') {
         status.textContent = tooLong();

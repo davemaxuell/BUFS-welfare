@@ -43,10 +43,11 @@ A feature has its tests in `tests/features/<feature>` and the tests of its part 
 | You changed | Run |
 | --- | --- |
 | `app/core/sessions/`, `app/core/browser/` | `tests/core`, and `tests/features/` and `tests/e2e/` of `student_portal`, `eclass`, `library` and `timetable` |
-| `app/core/web_policy.py` | `tests/architecture tests/core tests/features/chat tests/features/profile tests/features/student_portal tests/research tests/scripts` |
+| `app/core/web_policy.py` | `tests/architecture tests/core tests/features/account tests/features/chat tests/features/profile tests/features/student_portal tests/research tests/scripts` |
 | `app/config.py` | `tests/architecture tests/core tests/features/library tests/features/student_portal tests/research tests/e2e/profile tests/scripts` |
-| `app/core/database.py` | `tests/features/chat tests/features/profile tests/features/student_portal tests/features/library tests/research tests/evaluation tests/scripts` |
+| `app/core/database.py` | `tests/core tests/features/account tests/features/chat tests/features/profile tests/features/student_portal tests/features/library tests/research tests/evaluation tests/scripts` |
 | `app/core/queue.py` | `tests/features/chat` |
+| `app/core/spending.py` | `tests/core tests/features tests/research tests/e2e/chat/test_daily_limit_ui.py` |
 | `app/core/ai/` | `tests/research tests/features tests/tools tests/evaluation tests/scripts` |
 | `app/core/clock.py`, `app/core/figures.py` | `tests/features tests/research` |
 | `app/core/personal_data.py` | `tests/features/student_portal tests/tools`. It is also in an image. See [below](#images). |
@@ -112,7 +113,7 @@ Two tests fail today, and they failed before 29 December 2026 too. Nobody should
 | `test_every_response_carries_the_protective_headers_and_the_page_has_the_chat_policy` in `tests/scripts/test_research_inspector.py` | The page policy of the inspector lacks `frame-src`, which the chat page has. |
 | `test_every_section_shows_its_items_with_the_date_that_matters[en]` in `tests/e2e/eclass/test_eclass_ui.py` | Near New Year the English date has a year, and the test expects another order. |
 
-Some browser tests wait for the page and can fail on a busy computer. Run such a test alone before you look for a mistake. `test_nothing_leaves_while_the_agent_fills_in` in `tests/features/student_portal/test_portal_network.py` is different. Its failure under load is [a real gap in the protection](../features/student-portal-access.md#filling-in-a-form-together).
+Some browser tests wait for the page and can fail on a busy computer. Run such a test alone before you look for a mistake. `test_nothing_leaves_while_the_agent_fills_in` in `tests/features/student_portal/test_portal_network.py` is different. It fails now and then, more often under load, and each time it shows [a real gap in the protection](../features/student-portal-access.md#filling-in-a-form-together).
 
 A new test that opens Chrome needs the mark `@pytest.mark.browser`. If most tests of a file do so, the file has one line for all of them, `pytestmark = pytest.mark.browser`. The quick run then leaves out the whole file.
 

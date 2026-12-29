@@ -83,7 +83,9 @@ function buildCard(t, turn, quiet) {
       return card;
     }
   } else {
-    const note = result.kind === 'error' ? t.failed(result.message) : result.kind === 'interrupted' ? t.interrupted : t.stopped(turn.steps.length);
+    const limit = LIMIT_WORDS[result.raw.limit];
+    const note = limit ? t[limit] : result.kind === 'error' ? t.failed(result.message)
+      : result.kind === 'interrupted' ? t.interrupted : t.stopped(turn.steps.length);
     card.append(h('p', { className: 'run-note' }, note));
   }
   const { steps, seconds, tokens, cost_usd: cost, usage_incomplete: incomplete } = result.raw;

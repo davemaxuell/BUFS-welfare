@@ -7,6 +7,7 @@ saved. Nothing in this file looks for words or knows a department, a year or a c
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 from collections.abc import Awaitable, Callable
@@ -19,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from app.core.ai.model import chat_model, estimate_cost
 from app.core.clock import KST
+from app.core.spending import DailyLimitReached, payer
 
 from ._state import HOME, NoticeKey, Pick, load
 
@@ -80,6 +82,8 @@ async def ask_gemini(facts: dict, picks: list[Pick], today: date) -> Chosen:
 	usage = result.usage
 	cost = estimate_cost({'input': usage.input_tokens, 'cache_read': usage.cache_read_tokens, 'output': usage.output_tokens})
 	logger.info('compared %d notices with a profile, $%.4f', len(picks), cost)
+	if student := payer():
+		student.pay(cost)
 	return result.output
 
 
@@ -93,7 +97,7 @@ class _Compared:
 
 class Matcher:
 	"""Asks about a notice once per set of details, and again only when its audience or title changes. The answers live in
-	memory, so nothing about a student outlives the server and a cleared profile leaves no record on disk."""
+	memory under a hash of the details, so what a student wrote about themselves is kept only where they can delete it."""
 
 	def __init__(self, home: Path = HOME, ask: Ask = ask_gemini) -> None:
 		self._home = home
@@ -101,25 +105,29 @@ class Matcher:
 		self._compared: dict[str, _Compared] = {}
 
 	async def labels(self, facts: dict, now: datetime | None = None) -> dict[NoticeKey, Label]:
-		"""The notices to label, in lineup order. No details, no request. A label is an extra, so when the model fails the
-		notices it was asked about go unlabelled, and the next call asks about them again."""
+		"""The notices to label, in lineup order. No details, no request. A label is an extra, so when the model fails or the
+		amount of the day is used up, the new notices go unlabelled, and the next call asks about them again."""
 		if not facts:
 			return {}
 		today = (now or datetime.now(KST)).astimezone(KST).date()
 		# The ones standing by are asked about too, so a notice that moves up when another closes already has its answer.
 		lineup = {(p.post.key, p.digest.audience, p.post.title): p for p in load(self._home).open_lineup(today)}
 		# The order in which interests were tapped changes nothing, so it must not cost another request.
-		compared = self._remember(
-			json.dumps({k: sorted(v) if isinstance(v, list) else v for k, v in facts.items()}, sort_keys=True)
-		)
+		details = json.dumps({k: sorted(v) if isinstance(v, list) else v for k, v in facts.items()}, sort_keys=True)
+		compared = self._remember(hashlib.sha256(details.encode()).hexdigest())
 		async with compared.lock:
 			compared.labels = {row: label for row, label in compared.labels.items() if row in lineup}
 			new = {row: pick for row, pick in lineup.items() if row not in compared.labels}
 			if new:
 				try:
+					if student := payer():
+						student.begin()
 					chosen = await self._ask(facts, list(new.values()), today)
+				except DailyLimitReached:
+					pass
 				except Exception as e:
-					logger.warning('could not compare notices with a profile: %s: %s', type(e).__name__, e)
+					# Only the type, because the text of an error can quote what the student wrote about themselves.
+					logger.warning('could not compare notices with a profile (%s)', type(e).__name__)
 				else:
 					# Being meant for the student says more than being something they like, so it wins.
 					compared.labels |= {
@@ -127,9 +135,9 @@ class Matcher:
 					}
 			return {row[0]: label for row in lineup if (label := compared.labels.get(row))}
 
-	def _remember(self, facts: str) -> _Compared:
-		compared = self._compared.pop(facts, None) or _Compared()
-		self._compared[facts] = compared
+	def _remember(self, details: str) -> _Compared:
+		compared = self._compared.pop(details, None) or _Compared()
+		self._compared[details] = compared
 		if len(self._compared) > REMEMBERED:
 			del self._compared[next(iter(self._compared))]
 		return compared

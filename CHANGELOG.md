@@ -14,8 +14,15 @@ Write one line for each change under the day, in one of the groups Added, Change
 - The server starts with `uv run python -m app.main`. `start.bat` stands in the project folder and works as before.
 - The images have the names `bufs-portal:12`, `bufs-browser:1`, `bufs-eclass:3` and `bufs-library:3`. Their programs are the same.
 
+### Fixed
+
+- **Deleted text leaves the database file.** Until now the text of a deleted chat or profile stayed readable in the file. [Deleted text](docs/architecture/data-and-storage.md#deleted-text) says how to clean an older file.
+- **The log of the server no longer shows what a student asked.** The package browser-use wrote every question into it, also in the window of `start.bat`. Its warnings still appear. See [what the log holds](docs/features/account.md#what-the-log-holds).
+
 ### Added
 
+- **A limit for what a day may cost.** One amount for each student and one for all together. A server with a public address starts with 1 and 5 dollars. At the limit the page says when the next question is possible, and everything that needs no Gemini goes on. See [the amount for one day](docs/features/research-reliability.md#the-amount-for-one-day).
+- **A privacy page with one button that deletes everything.** It says what is saved, who receives it and what stays on the device, in Korean and in English. The settings and the usage note link it. See [Account](docs/features/account.md).
 - A [Railway trial setup](docs/how-to/railway.md) with a configurable shared username and password, one persistent SQLite volume, a health check and fictional records. The new `--sample-records` option lets testers review example rows without a university sign-in.
 - Tests that check the structure: who imports whom, what each image holds, whether every address of the page exists, and whether every link in the documents works.
 - [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), this page, a page for each feature, and pages about the architecture.

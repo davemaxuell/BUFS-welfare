@@ -12,6 +12,7 @@ from app.features.profile.profiles import Profile
 from app.features.student_portal.reasoning import Reading
 from tests.support.portal import notes
 from tests.support.portal_forms import ANSWER, FORM, HAND, Listener, card, same_step
+from tests.support.private import refused, use_up
 
 ASK = {'move': 'ask', 'text': '어떤 점이 좋았나요?'}
 
@@ -104,6 +105,19 @@ def test_a_form_question_is_left_at_once_because_nothing_of_the_students_own_is_
 	b.model.intent, b.model.source = 'Own', 'grades'
 	offer = b.act('reply', 'consent', text='아 그전에 내 평점은?')
 	assert [page['id'] for page in offer['kept']] == [FORM] and not [step for step in b.window.log if 'reclaim' in step]
+
+
+def test_another_question_waits_for_tomorrow_when_the_amount_is_spent_and_the_form_can_be_finished(client):
+	b = card(client, Listener(ASK, HAND, ANSWER, replies=[{'kind': 'New'}]))
+	b.act('plan', 'consent', text='수업평가 같이 써 줘')
+	b.act('research', 'waiting')
+	b.act('resume', 'choose')
+	use_up(client)
+	assert refused(b.post(b.payload('reply', text='아 그전에 내 평점은?')))
+	b.act('reply', 'submit', text='발표 연습이 좋았어요')
+	assert refused(b.post(b.payload('leave', text='내 평점은?')))
+	assert b.window.log[-1] == f'present {FORM}', 'the page stays with the student'
+	b.act('done', 'answered')
 
 
 @pytest.mark.parametrize('said', [True, False], ids=['in words', 'with the button'])

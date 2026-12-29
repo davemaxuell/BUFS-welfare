@@ -1,8 +1,12 @@
 """The sign-in address as a card uses it."""
 
+from hashlib import sha256
+
 import pytest
 from starlette.testclient import TestClient
 
+from app.core.spending import DailyLimits
+from app.core.web_policy import COOKIE
 from app.main import build_app
 
 BASE = 'http://127.0.0.1'
@@ -31,6 +35,17 @@ def request_private(client, op, proof='', **extra):
 	response = client.post(ENDPOINT, json={'op': op, **extra}, headers={'X-Bufs-Session': proof})
 	assert 'no-store' in response.headers['Cache-Control']
 	return response
+
+
+def use_up(client):
+	"""From now on this student has spent the amount of the day."""
+	day = client.app.state.spending
+	day.limits = DailyLimits(student=1)
+	client.portal.call(day.add, sha256(client.cookies[COOKIE].encode()).hexdigest(), 1.0)
+
+
+def refused(response, whose='student'):
+	return (response.status_code, response.json()) == (429, {'error': 'limit', 'limit': whose})
 
 
 class Decisions:

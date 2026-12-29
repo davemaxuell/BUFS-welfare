@@ -11,7 +11,7 @@ from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from app.core.sessions.connections import Expired
 from app.core.sessions.visit import THEIRS
-from app.core.web_policy import COOKIE, owner
+from app.core.web_policy import browser, known
 
 VIEW = Path(__file__).with_name('display') / 'index.html'
 
@@ -96,20 +96,20 @@ def on_show(flow) -> bool:
 
 
 async def private_display(socket: WebSocket):
-	if not socket.cookies.get(COOKIE):
+	if not known(socket):
 		await socket.close(code=1008)
 		return
-	await display(socket, owner(socket))
+	await display(socket, browser(socket))
 
 
-async def display(socket: WebSocket, owner: str):
+async def display(socket: WebSocket, browser: str):
 	def shown(flow):
 		return on_show(flow) and not flow.bridge.view_finished
 
-	await connect(socket, owner, shown, 'viewing', lambda bridge: bridge.display(), _relay)
+	await connect(socket, browser, shown, 'viewing', lambda bridge: bridge.display(), _relay)
 
 
-async def connect(socket: WebSocket, owner: str, allowed, kind: str, reach, relay):
+async def connect(socket: WebSocket, browser: str, allowed, kind: str, reach, relay):
 	"""One line at a time of each kind, for the tab that owns this step of this session, as long as it may be open."""
 	origin = socket.app.state.public_origin or f'http://{socket.url.netloc}'
 	if socket.headers.get('origin') != origin or socket.headers.get('sec-fetch-site', 'same-origin') != 'same-origin':
@@ -129,13 +129,13 @@ async def connect(socket: WebSocket, owner: str, allowed, kind: str, reach, rela
 		if not isinstance(proof, str) or not proof.isascii() or len(proof) > 64:
 			return
 		sessions = socket.app.state.private_sessions
-		flow = sessions.check(owner, proof).records
+		flow = sessions.check(browser, proof).records
 		if not flow or not flow.live or not flow.bridge:
 			return
 
 		def current(**what):
 			return (
-				sessions.check(owner, proof).records is flow
+				sessions.check(browser, proof).records is flow
 				and not flow.revoked
 				and flow.bridge is bridge
 				and allowed(flow, **what)
@@ -152,7 +152,7 @@ async def connect(socket: WebSocket, owner: str, allowed, kind: str, reach, rela
 		await line.take_over(before)
 		if not current():
 			return
-		connection = sessions.check(owner, proof)
+		connection = sessions.check(browser, proof)
 		async with asyncio.timeout_at(flow.login_deadline or connection.deadline) as limit:
 
 			def touched():

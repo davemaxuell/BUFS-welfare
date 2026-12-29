@@ -16,7 +16,8 @@ from starlette.datastructures import State
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from app.core.web_policy import owner
+from app.core.spending import DailyLimitReached
+from app.core.web_policy import browser, owner
 
 from .connections import MAX_SECONDS, Busy, Conflict, Connection, Expired, Flow, Lookup, PortalFailure, Sessions, Unavailable
 from .wire import Input
@@ -32,15 +33,16 @@ HEADERS = {
 
 @dataclass(frozen=True, slots=True, repr=False)
 class Call:
-	"""Who asks. The proof is a secret of the student's tab."""
+	"""Who asks. The session belongs to the browser, and chats and the profile to the owner. The proof is a secret of the tab."""
 
 	state: State
 	sessions: Sessions
+	browser: str
 	owner: str
 	proof: str
 
 	def session(self) -> Connection:
-		return self.sessions.check(self.owner, self.proof)
+		return self.sessions.check(self.browser, self.proof)
 
 
 Handler = Callable[[Call, Any], Awaitable[JSONResponse]]
@@ -89,7 +91,7 @@ def described(call: Call, connection: Connection, **new) -> JSONResponse:
 
 def open_card(call: Call, flow: Flow) -> JSONResponse:
 	"""Start a session for one card. It replaces the session this browser had."""
-	connection = call.sessions.start(call.owner, 'records')
+	connection = call.sessions.start(call.browser, 'records')
 	connection.records = flow
 	return described(call, connection, step=str(flow.step), proof=connection.proof)
 
@@ -108,7 +110,7 @@ async def turn(call: Call, command, card: type, advance: Callable[[Any], Awaitab
 
 	digest = sha256(command.model_dump_json().encode()).digest()
 	try:
-		receipt = await sessions.execute(call.owner, call.proof, str(command.message_id), digest, step)
+		receipt = await sessions.execute(call.browser, call.proof, str(command.message_id), digest, step)
 		# Recheck after model work and on transport retries, including closure of the university window.
 		await flow.check()
 		connection = call.session()
@@ -117,8 +119,8 @@ async def turn(call: Call, command, card: type, advance: Callable[[Any], Awaitab
 		return response({**receipt, 'expires_in': max(0, int(connection.deadline - sessions.clock()))})
 	except (Expired, Unavailable):
 		# A delayed request from one tab must never close its replacement.
-		if getattr(sessions.active.get(call.owner), 'records', None) is flow:
-			sessions.clear(call.owner)
+		if getattr(sessions.active.get(call.browser), 'records', None) is flow:
+			sessions.clear(call.browser)
 		raise
 
 
@@ -140,14 +142,14 @@ async def status(call: Call, command: Status) -> JSONResponse:
 			raise Conflict
 		return response({'progress': connection.records.current_progress()})
 	if command.op == 'disconnect':
-		sessions.clear(call.owner)
+		sessions.clear(call.browser)
 		return response({'status': 'closed'})
 	if connection.records:
 		try:
 			await connection.records.check()
 		except Expired:
-			if sessions.active.get(call.owner) is connection:
-				sessions.clear(call.owner)
+			if sessions.active.get(call.browser) is connection:
+				sessions.clear(call.browser)
 			raise
 		call.session()
 	return described(call, connection)
@@ -166,7 +168,7 @@ COMMANDS = {Status: status, CheckLogin: check_login}
 
 async def private_chat(request: Request) -> JSONResponse:
 	"""Reject untrusted origins and avoid echoing inputs in exceptions or validation errors."""
-	who = owner(request)
+	device, who = browser(request), owner(request)
 	if (
 		request.headers.get('origin') != (request.app.state.public_origin or str(request.base_url).rstrip('/'))
 		or request.headers.get('sec-fetch-site', 'same-origin') != 'same-origin'
@@ -184,7 +186,9 @@ async def private_chat(request: Request) -> JSONResponse:
 		body.extend(chunk)
 	sessions: Sessions = request.app.state.private_sessions
 	try:
-		return await request.app.state.private_commands.carry_out(Call(request.app.state, sessions, who, proof), body)
+		with request.app.state.spending.by(who):
+			call = Call(request.app.state, sessions, device, who, proof)
+			return await request.app.state.private_commands.carry_out(call, body)
 	except ValueError:
 		return response({'error': 'input'}, 400)
 	except Conflict:
@@ -193,6 +197,8 @@ async def private_chat(request: Request) -> JSONResponse:
 		return response({'error': exc.code}, 503 if exc.code == 'browser_error' else 401)
 	except Expired:
 		return response({'error': 'expired'}, 401)
+	except DailyLimitReached as error:
+		return response({'error': 'limit', 'limit': error.whose}, 429)
 	except Busy:
 		return response({'error': 'busy'}, 429)
 	except Unavailable:

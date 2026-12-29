@@ -39,12 +39,10 @@ async def advance(call: Call, command: Command) -> JSONResponse:
 			profile={name: facts[name] for name in PROFILE if name in facts},
 		)
 
-	return await turn(
-		call,
-		command,
-		Records,
-		lambda flow: flow.advance(command, state.private_interpreter, state.portal_factory, lookup_public, talk),
-	)
+	async def step(flow: Records) -> dict:
+		return await flow.advance(command, state.private_interpreter, state.portal_factory, lookup_public, talk)
+
+	return await turn(call, command, Records, step)
 
 
 COMMANDS = {StartRecords: start, Command: advance}

@@ -10,6 +10,7 @@ import logging
 import mimetypes
 import os
 import webbrowser
+from collections import deque
 from functools import partial
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -22,12 +23,14 @@ from starlette.routing import Mount, Route, WebSocketRoute
 
 from app import config
 from app.core.browser.viewer import private_display, viewer_page
-from app.core.database import connect
+from app.core.database import connect, write_back
 from app.core.queue import validate_capacity
 from app.core.sessions import api as private_api
+from app.core.spending import HOSTED_LIMITS, DailyLimits, Spending
 from app.core.web_policy import HEALTH_PATH, FreshStatic, ServiceHosts, TrialAccess, error_response, health, index
 from app.features.academic_calendar import academic, holidays
 from app.features.academic_calendar.routes import calendar
+from app.features.account.routes import forget_me, privacy
 from app.features.chat.conversations import Conversations, NotFound
 from app.features.chat.routes import (
 	answer_image,
@@ -50,6 +53,7 @@ from app.features.notices import Matcher
 from app.features.notices import background as notice_background
 from app.features.notices import keep as keep_notices
 from app.features.notices.routes import fitting_notices, notices
+from app.features.profile.profiles import Profile
 from app.features.profile.routes import change_profile, read_profile
 from app.features.profile.store import Profiles
 from app.features.student_portal import commands as portal_commands
@@ -81,6 +85,8 @@ def build_app(
 	private_interpreter: Interpreter | None = None,
 	scope_check: bool = True,
 	limits: RunLimits = RunLimits(),
+	daily_limits: DailyLimits = DailyLimits(),
+	contact: str | None = None,
 	workers: int = DEFAULT_WORKERS,
 	queue_size: int = DEFAULT_QUEUE_SIZE,
 ) -> Starlette:
@@ -115,6 +121,7 @@ def build_app(
 			Route(HEALTH_PATH, health),
 			Route('/', index),
 			Route('/t/{message_id:uuid}', index),
+			Route('/privacy', privacy),
 			Route('/api/messages', submit, methods=['POST']),
 			Route('/api/portal', private_api.private_chat, methods=['POST']),
 			Route('/portal/sign-in', viewer_page),
@@ -134,6 +141,7 @@ def build_app(
 			Route('/api/calendar', calendar),
 			Route('/api/profile', read_profile),
 			Route('/api/profile', change_profile, methods=['PATCH']),
+			Route('/api/me', forget_me, methods=['DELETE']),
 			Mount('/static', FreshStatic(directory=config.FRONTEND)),
 		],
 		middleware=middleware,
@@ -150,6 +158,10 @@ def build_app(
 	app.state.database = database
 	app.state.private_interpreter = GeminiInterpreter() if private_interpreter is None else private_interpreter
 	app.state.driver = driver if driver is not None else partial(drive, scope_check=scope_check, limits=limits)
+	app.state.daily_limits = daily_limits
+	app.state.contact = contact
+	# Browsers under whose cookie everything was deleted. The mark has to outlive only what is already on its way.
+	app.state.forgotten = deque(maxlen=1000)
 	app.state.workers = workers
 	app.state.queue_size = queue_size
 	# The first two make paid requests and all three use the network, so tests put () here.
@@ -163,7 +175,31 @@ def build_app(
 async def lifespan(app: Starlette):
 	with contextlib.closing(connect(app.state.database)) as db:
 		app.state.profiles = Profiles(db)
-		app.state.runs = Runs(Conversations(db), app.state.driver, workers=app.state.workers, queue_size=app.state.queue_size)
+		app.state.spending = Spending(db, app.state.daily_limits)
+		app.state.runs = Runs(
+			Conversations(db),
+			app.state.driver,
+			spending=app.state.spending,
+			workers=app.state.workers,
+			queue_size=app.state.queue_size,
+		)
+
+		async def forget(browser: str, owner: str):
+			"""What each feature has saved about a student. The amount of the day stays, because it also counts for everybody."""
+			# The browser is unknown from the first moment. Otherwise a question from another tab, or one that still waits for the
+			# page of a notice, could be saved after all, and nobody could reach it any more.
+			app.state.forgotten.append(browser)
+			try:
+				app.state.private_sessions.clear(browser)
+				await app.state.runs.delete_all(owner)
+				app.state.profiles.save(owner, Profile())
+				write_back(db)
+			except BaseException:
+				# What is left can be deleted only with the same cookie.
+				app.state.forgotten.remove(browser)
+				raise
+
+		app.state.forget = forget
 		for name in ('notices', 'calendar'):
 			log = logging.getLogger(name)
 			log.setLevel(logging.INFO)
@@ -214,11 +250,26 @@ def main():
 	)
 	parser.add_argument('--max-tokens', type=int, help='Input plus output threshold per message.')
 	parser.add_argument('--max-usd', type=float, help='Estimated USD threshold per message, checked between model requests.')
+	parser.add_argument(
+		'--daily-usd-per-student',
+		type=float,
+		default=os.getenv('BUFS_DAILY_USD_PER_STUDENT') or None,
+		help='Estimated USD a day for one student (with a public origin 1, else no limit).',
+	)
+	parser.add_argument(
+		'--daily-usd',
+		type=float,
+		default=os.getenv('BUFS_DAILY_USD') or None,
+		help='Estimated USD a day for all students together (with a public origin 5, else no limit).',
+	)
 	parser.add_argument('--workers', type=int, default=DEFAULT_WORKERS, help='Concurrent chat browser slots in this process.')
 	parser.add_argument('--queue-size', type=int, default=DEFAULT_QUEUE_SIZE, help='Maximum waiting messages.')
 	args = parser.parse_args()
 	try:
 		limits = RunLimits(max_seconds=args.max_seconds, max_tokens=args.max_tokens, max_usd=args.max_usd)
+		usual = HOSTED_LIMITS if args.public_origin else DailyLimits()
+		chosen = {'student': args.daily_usd_per_student, 'everyone': args.daily_usd}
+		daily_limits = DailyLimits(**usual.model_dump() | {whose: usd for whose, usd in chosen.items() if usd is not None})
 		app = build_app(
 			public_origin=args.public_origin,
 			staging_username=os.environ.pop('BUFS_STAGING_USERNAME', None),
@@ -227,6 +278,8 @@ def main():
 			sample_records=args.sample_records,
 			scope_check=not args.no_scope_check,
 			limits=limits,
+			daily_limits=daily_limits,
+			contact=os.getenv('BUFS_CONTACT') or None,
 			workers=args.workers,
 			queue_size=args.queue_size,
 		)

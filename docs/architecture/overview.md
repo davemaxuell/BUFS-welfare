@@ -14,6 +14,7 @@ flowchart TB
   main --> chat["chat"]
   main --> calendar["academic_calendar"]
   main --> daily["notices, profile"]
+  main --> account["account"]
   main --> cards["student_portal, eclass, library, timetable"]
   chat --> research["app/research/<br>finds public answers"]
   chat --> daily
@@ -27,6 +28,7 @@ flowchart TB
   tools --> core["the rest of app/core/<br>database, queue, Gemini model, clock"]
   chat --> core
   daily --> core
+  account --> core
   calendar --> core
   private --> core
 ```
@@ -42,6 +44,7 @@ flowchart TB
 | `app/core/web_policy.py` | Who a browser is, which requests are accepted, what the page may load |
 | `app/core/database.py` | The one connection to the SQLite file. Each feature creates its own tables. |
 | `app/core/queue.py` | Which job works now and which one waits |
+| `app/core/spending.py` | What each student and everybody together has cost today, and when new questions end |
 | `app/core/clock.py`, `app/core/figures.py`, `app/core/personal_data.py` | The time in Korea, the comparison of numbers and dates, the search for personal data in a text |
 | `app/core/ai/` | The Gemini model and its price, and private requests to Gemini |
 | `app/core/sessions/` | Who is signed in to a university site, and the one address for all private commands |
@@ -50,6 +53,7 @@ flowchart TB
 | `app/features/notices/` | The notice boards, and the panel that Gemini ranks |
 | `app/features/academic_calendar/` | The university's dates and the public holidays |
 | `app/features/profile/` | What a student saved about themselves |
+| `app/features/account/` | The privacy page, and deleting everything |
 | `app/features/timetable/` | A timetable that the student types in. It needs no container. |
 | `app/features/student_portal/` | The student portal card: records and forms |
 | `app/features/eclass/` | The e-Class card: classes, deadlines, files, messages |
@@ -94,7 +98,9 @@ The other cards differ after the sign-in. For e-Class, Gemini also answers quest
 | Rule | Owner |
 | --- | --- |
 | What a cookie, an origin and a content policy allow | [`app/core/web_policy.py`](../../app/core/web_policy.py) |
+| What is deleted when a student deletes everything | `forget` in [`app/main.py`](../../app/main.py) |
 | Who may work now and who waits | [`app/core/queue.py`](../../app/core/queue.py) |
+| Whether the amount of the day allows another question | [`app/core/spending.py`](../../app/core/spending.py) |
 | When a run starts, stops, or is replaced | [`app/features/chat/runs.py`](../../app/features/chat/runs.py) |
 | What later questions may know from earlier ones | [`app/features/chat/conversations.py`](../../app/features/chat/conversations.py) |
 | What the model is told about a goal, and what it may decide | [`app/research/agents/goals.py`](../../app/research/agents/goals.py) |

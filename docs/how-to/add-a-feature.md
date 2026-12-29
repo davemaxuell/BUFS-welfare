@@ -256,6 +256,8 @@ Then add the feature to the pages that list all of them.
 | [Server addresses](../architecture/http-api.md) | Its address |
 | [Changelog](../../CHANGELOG.md) | One line, once the feature is in use |
 
+If the feature saves something about a student, it must also be deleted with everything else. [Account](../features/account.md#save-something-new-about-a-student) has the three steps.
+
 ## 9. Check it
 
 ```sh

@@ -63,6 +63,7 @@ The [trial image](../how-to/railway.md) uses its own startup script. It checks t
 | `--no-scope-check` | Off |
 | `--max-seconds` | 210 |
 | `--max-tokens`, `--max-usd` | No limit |
+| `--daily-usd-per-student`, `--daily-usd` | `BUFS_DAILY_USD_PER_STUDENT` and `BUFS_DAILY_USD`, or 1 and 5 with a public origin, else no limit |
 | `--workers` | 2 |
 | `--queue-size` | 8 |
 
@@ -93,6 +94,8 @@ The commands of the private cards are joined in `PRIVATE_COMMANDS` while the mod
 | `driver` | The function that answers a question. It is `drive` in `app/research/run.py`, with the scope check and the limits filled in. | `build_app` |
 | `workers`, `queue_size` | The size of the queue | `build_app` |
 | `public_origin` | The outside address, or `None` | `build_app` |
+| `daily_limits` | What a day may cost | `build_app` |
+| `contact` | Whom a student can ask, or `None` | `build_app` |
 | `portal_factory`, `eclass_factory`, `library_factory` | What opens a private browser. With `--portal-demo` it is a made-up one. | `build_app` |
 | `sample_records` | With this on, the portal has no browser and only offers sample rows. e-Class and the library use their demo readers. | `build_app` |
 | `private_commands` | The commands of `POST /api/portal` | `build_app` |
@@ -100,13 +103,15 @@ The commands of the private cards are joined in `PRIVATE_COMMANDS` while the mod
 | `keepers` | The background tasks | `build_app` |
 | `notice_background`, `matcher` | The text of an attached notice, and the labels for one student | `build_app` |
 | `profiles` | The saved profiles | `lifespan` |
+| `spending` | What each student has cost today | `lifespan` |
+| `forget` | The function that deletes everything about one student | `lifespan` |
 | `runs` | The questions that wait or run, with `runs.store` for the saved chats | `lifespan` |
 | `private_sessions` | Who is signed in | `lifespan` in `app/core/sessions/api.py` |
 
 ## What the lifespan opens, in this order
 
 1. **The database.** `connect` in `app/core/database.py` creates `data/` if it is missing, and locks the file for this process. A second server with the same file fails to start, so it cannot end the questions of the first one.
-2. **The profiles.** `Profiles` creates its table.
+2. **The profiles and the costs of the day.** `Profiles` and `Spending` create one table each.
 3. **The chats.** `Conversations` creates its tables and adds columns that an older file lacks. Then it ends every question that has no result.
 4. **The queue.** `Runs` starts empty.
 5. **The log lines** of the notices and the calendar.

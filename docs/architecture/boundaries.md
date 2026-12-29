@@ -17,6 +17,7 @@ flowchart TD
     research[app/research]
     notices[notices]
     profile[profile]
+    account[account]
     catalog["student_portal: container.catalog only"]
     browser[app/core/browser]
     sessions[app/core/sessions]
@@ -27,7 +28,7 @@ flowchart TD
         config[app/config.py]
         agent["document_reader, web_tools, reader_events"]
     end
-    main --> chat & calendar & cards
+    main --> chat & calendar & cards & account
     chat --> research & notices & profile
     calendar --> research
     research --> notices & profile & catalog
@@ -53,7 +54,7 @@ flowchart TD
 | `app/research/` | The base, `notices`, `profile`, `student_portal` |
 | `app/features/chat/` | The base, `app/research/`, `notices`, `profile` |
 | `app/features/academic_calendar/` | The base, `app/research/` |
-| `app/features/notices/`, `app/features/profile/` | The base |
+| `app/features/notices/`, `app/features/profile/`, `app/features/account/` | The base |
 | `app/features/timetable/`, `app/features/student_portal/`, `app/features/eclass/`, `app/features/library/` | The base, `app/core/sessions/`, `app/core/browser/` |
 | `app/main.py` | Everything in `app/` |
 | `evaluation/`, `scripts/`, `tests/` | Everything. The app never imports them. |
@@ -96,7 +97,7 @@ There are few, and each has a reason. Some look odd. They are on purpose.
 
 The four private cards never import each other. What two of them need is in `app/core/`.
 
-Some things are handed over without an import. `app/main.py` puts them into `app.state`, and the receiver takes them from there. The commands of the student portal reach the chats and the profile in this way.
+Some things are handed over without an import. `app/main.py` puts them into `app.state`, and the receiver takes them from there. The commands of the student portal reach the chats and the profile in this way. The account gets `forget`, one function that deletes in every feature what is saved about a student.
 
 ## Folders with rules of their own
 
