@@ -113,7 +113,7 @@ Two tests fail today, and they failed before 29 December 2026 too. Nobody should
 | `test_every_response_carries_the_protective_headers_and_the_page_has_the_chat_policy` in `tests/scripts/test_research_inspector.py` | The page policy of the inspector lacks `frame-src`, which the chat page has. |
 | `test_every_section_shows_its_items_with_the_date_that_matters[en]` in `tests/e2e/eclass/test_eclass_ui.py` | Near New Year the English date has a year, and the test expects another order. |
 
-Some browser tests wait for the page and can fail on a busy computer. Run such a test alone before you look for a mistake. `test_nothing_leaves_while_the_agent_fills_in` in `tests/features/student_portal/test_portal_network.py` is different. Its failure under load is [a real gap in the protection](../features/student-portal-access.md#filling-in-a-form-together).
+Some browser tests wait for the page and can fail on a busy computer. Run such a test alone before you look for a mistake. `test_nothing_leaves_while_the_agent_fills_in` in `tests/features/student_portal/test_portal_network.py` is different. It fails now and then, more often under load, and each time it shows [a real gap in the protection](../features/student-portal-access.md#filling-in-a-form-together).
 
 A new test that opens Chrome needs the mark `@pytest.mark.browser`. If most tests of a file do so, the file has one line for all of them, `pytestmark = pytest.mark.browser`. The quick run then leaves out the whole file.
 
