@@ -6,7 +6,7 @@ from starlette.websockets import WebSocket
 
 from app.core.browser.viewer import both_ways, connect
 from app.core.sessions.visit import THEIRS
-from app.core.web_policy import COOKIE, owner
+from app.core.web_policy import COOKIE, browser
 from app.features.student_portal.container.hatch import CHUNK, following, from_browser, from_student, pack, unpack
 
 from .workflow import Records
@@ -16,7 +16,7 @@ async def private_files(socket):
 	if not socket.cookies.get(COOKIE):
 		await socket.close(code=1008)
 		return
-	await files(socket, owner(socket))
+	await files(socket, browser(socket))
 
 
 async def _pass_files(socket, process, line, current, touched, _resize):
@@ -73,5 +73,5 @@ def on_file(flow, giving=None) -> bool:
 	return (theirs and giving is not False) or (flow.paper and not giving)
 
 
-async def files(socket: WebSocket, owner: str):
-	await connect(socket, owner, on_file, 'passing', lambda bridge: bridge.files(), _pass_files)
+async def files(socket: WebSocket, browser: str):
+	await connect(socket, browser, on_file, 'passing', lambda bridge: bridge.files(), _pass_files)

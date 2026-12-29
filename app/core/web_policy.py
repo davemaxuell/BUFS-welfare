@@ -20,11 +20,17 @@ PAGE_POLICY = (
 )
 
 
-def owner(request: HTTPConnection) -> str:
+def browser(request: HTTPConnection) -> str:
+	"""This one browser. A private session belongs to it, so a sign-in on one device can never be reached from another."""
 	token = request.cookies.get(COOKIE)
 	if not token:
 		raise HTTPException(401, 'Open the assistant in this browser with cookies enabled.')
 	return hashlib.sha256(token.encode()).hexdigest()
+
+
+def owner(request: HTTPConnection) -> str:
+	"""The student, to whom chats and the profile belong. There are no accounts yet, so every browser is a student of its own."""
+	return browser(request)
 
 
 def parse_id(value: Any) -> str:

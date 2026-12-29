@@ -8,6 +8,7 @@ import pytest
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
+from app.core.sessions import api
 from app.core.sessions.api import Commands
 from app.core.sessions.wire import Input
 from app.core.web_policy import COOKIE
@@ -76,6 +77,19 @@ def test_only_same_origin_with_cookie_and_tab_secret(client):
 	client.get('/')
 	assert client.cookies.get(COOKIE)
 	assert request_private(client, 'status', token).status_code == 401
+
+
+def test_a_sign_in_stays_on_its_device_when_two_devices_belong_to_one_student(client, monkeypatch):
+	# Without accounts every browser is a student of its own. This is what an account will change.
+	monkeypatch.setattr(api, 'owner', lambda request: 'one student')
+	computer, proof = client.cookies[COOKIE], connect(client)
+	client.cookies.clear()
+	client.get('/')
+	assert request_private(client, 'status', proof).status_code == 401
+	assert request_private(client, 'disconnect', connect(client, 'sea')).status_code == 200
+	client.cookies.clear()
+	client.cookies.set(COOKIE, computer)
+	assert request_private(client, 'status', proof).json()['status'] == 'ready'
 
 
 # These open a session, so they need no secret. Every other command belongs to a session and must check it.

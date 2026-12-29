@@ -126,19 +126,19 @@ class Sessions:
 		self.active: dict[str, Connection] = {}
 		self.closing: set[asyncio.Task] = set()
 
-	def clear(self, owner: str):
-		old = self.active.pop(owner, None)
+	def clear(self, browser: str):
+		old = self.active.pop(browser, None)
 		if old and (closing := old.revoke()):
 			task = asyncio.create_task(closing)
 			self.closing.add(task)
 			task.add_done_callback(self.closing.discard)
 
 	def reap(self):
-		for owner, connection in list(self.active.items()):
+		for browser, connection in list(self.active.items()):
 			# The page may have disappeared after opening sign-in, before sending
 			# its resume command. That window still has a five-minute limit.
 			if connection.deadline <= self.clock() or (connection.records and connection.records.login_expired()):
-				self.clear(owner)
+				self.clear(browser)
 
 	async def maintain(self):
 		try:
@@ -146,26 +146,26 @@ class Sessions:
 				await asyncio.sleep(10)
 				self.reap()
 		finally:
-			for owner in list(self.active):
-				self.clear(owner)
+			for browser in list(self.active):
+				self.clear(browser)
 			if self.closing:
 				await asyncio.gather(*self.closing, return_exceptions=True)
 
-	def start(self, owner: str, source: str) -> Connection:
+	def start(self, browser: str, source: str) -> Connection:
 		self.reap()
-		self.clear(owner)
+		self.clear(browser)
 		if len(self.active) >= MAX_CONNECTIONS:
 			raise Busy
 		now = self.clock()
-		self.active[owner] = connection = Connection(source, now, now + PENDING_SECONDS)
+		self.active[browser] = connection = Connection(source, now, now + PENDING_SECONDS)
 		return connection
 
-	def check(self, owner: str, proof: str) -> Connection:
-		connection = self.active.get(owner)
+	def check(self, browser: str, proof: str) -> Connection:
+		connection = self.active.get(browser)
 		if not connection or not proof or not secrets.compare_digest(proof, connection.proof):
 			raise Expired
 		if connection.deadline <= self.clock():
-			self.clear(owner)
+			self.clear(browser)
 			raise Expired
 		return connection
 
@@ -174,9 +174,9 @@ class Sessions:
 		session.deadline = min(self.clock() + IDLE_SECONDS, session.started + MAX_SECONDS)
 		return session.deadline
 
-	def confirm(self, owner: str, proof: str, authorize: Callable[[Any], Any]) -> Connection:
+	def confirm(self, browser: str, proof: str, authorize: Callable[[Any], Any]) -> Connection:
 		"""authorize gives the reader for the source that this session was started with, or raises ValueError."""
-		connection = self.check(owner, proof)
+		connection = self.check(browser, proof)
 		if connection.reader is not None or connection.source == 'records':
 			raise Conflict
 		connection.reader = authorize(connection.source)
@@ -186,10 +186,10 @@ class Sessions:
 		return connection
 
 	async def execute(
-		self, owner: str, proof: str, message_id: str, digest: bytes, operation: Operation, *, replaces: str | None = None
+		self, browser: str, proof: str, message_id: str, digest: bytes, operation: Operation, *, replaces: str | None = None
 	) -> dict:
 		def current():
-			session = self.check(owner, proof)
+			session = self.check(browser, proof)
 			if session.reader is None and session.records is None:
 				raise Expired
 			if (job := session.jobs.get(message_id)) and job.superseded:
@@ -210,7 +210,7 @@ class Sessions:
 			if any(not entry.superseded and not entry.task.done() for entry in session.jobs.values()):
 				raise Busy
 			if len(session.jobs) + len(session.retired) >= (MAX_RECORD_TURNS if session.records else MAX_TURNS):
-				self.clear(owner)
+				self.clear(browser)
 				raise Expired
 			self.keep(session)
 
