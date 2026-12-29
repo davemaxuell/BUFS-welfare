@@ -24,7 +24,7 @@ Some sentences are true only with certain settings. They stand between `<!--if n
 | Part | Shown if |
 | --- | --- |
 | `naver` | Both keys for the Naver search are set. |
-| `usage-data` | The package browser-use sends usage data. `ANONYMIZED_TELEMETRY=false` stops it. |
+| `usage-data` | The package browser-use sends usage data. It does so only with `ANONYMIZED_TELEMETRY=true`. |
 | `contact`, `no-contact` | `BUFS_CONTACT` is set, or it is not. |
 
 **The page is a promise.** Change it in the same commit when the code saves something new or sends something to somebody new. Change both languages and the date at the end. A test compares the outline of the two languages, but nobody checks the sentences.

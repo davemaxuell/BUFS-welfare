@@ -1,5 +1,6 @@
 """Which AI model the app asks, what it costs, and the object that public questions and notices go through."""
 
+import os
 from typing import TYPE_CHECKING
 
 from dotenv import load_dotenv
@@ -10,6 +11,8 @@ if TYPE_CHECKING:
 	from pydantic_ai.models import Model
 
 load_dotenv(config.KEYS)
+# Without this, the package browser-use tells its makers after every run of its agent which pages it opened and what it found.
+os.environ.setdefault('ANONYMIZED_TELEMETRY', 'false')
 
 MODEL = 'gemini-helium'
 # USD per 1M tokens, Gemini API pricing page as of 2026-12-19; browser-use has no price table for this model

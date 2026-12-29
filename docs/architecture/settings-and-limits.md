@@ -42,6 +42,7 @@ They can stand in the environment or in `.env` in the project folder. The enviro
 | `CALENDAR_HOME` | `app/features/academic_calendar/academic.py` | Another folder for the dates. The default is `data/calendar`. |
 | `PORT`, `BUFS_PUBLIC_ORIGIN`, `BUFS_PORTAL_DEMO`, `BUFS_DAILY_USD_PER_STUDENT`, `BUFS_DAILY_USD` | `app/main.py` | See the options above. |
 | `BUFS_CONTACT` | `app/main.py` | Whom a student can ask, as the privacy page shows it. Without it the page says that there is no contact yet. |
+| `ANONYMIZED_TELEMETRY` | `app/core/ai/model.py`, `app/features/account/routes.py`, and the package browser-use | `true` lets the package send its usage data to its makers. Without a value the app sets it to `false`. The privacy page names the package only if the data is sent. |
 | `BUFS_STAGING_USERNAME`, `BUFS_STAGING_PASSWORD` | `app/main.py`, `app/core/web_policy.py` | Shared HTTPS login. The username defaults to `tester` and must use printable ASCII without a colon. The Railway image requires a password. Leave both variables unset on the local server. |
 
 `app/core/ai/model.py` loads `.env` when the server starts. `NOTICES_HOME` and `CALENDAR_HOME` are read through `env` in `app/config.py`, because their modules can load earlier.
@@ -76,7 +77,6 @@ The browser agent runs its own Python beside the server. Nobody sets these names
 
 | Name | Where | Meaning |
 | --- | --- | --- |
-| `ANONYMIZED_TELEMETRY` | The package browser-use reads it. The evaluations set it to `false`. The server does not set it. | `false` stops the usage data of the package. The privacy page names the package only if the data is sent. |
 | `BROWSER_USE_AUTO_LOGIN` | The package browser-use reads it. The evaluations set it to `0`. | `0` stops the package from asking for a sign-in to its own service. |
 | `LANGUAGE` | `app/core/browser/bridge.py` gives it to a container. | The language of the browser inside |
 | `DISPLAY`, `HOME`, `PYTHONDONTWRITEBYTECODE` | The Dockerfiles in `infrastructure/docker/` | The screen, the home folder, and no cached Python files in a container |

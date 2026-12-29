@@ -72,7 +72,6 @@ A copy of `data/` holds the chats and profiles of real students. Protect it like
 
 - Keep the Docker engine private. Whoever can reach it controls the server.
 - Separate the browser agent from Docker, from the keys and from private files. Its Python code can read files of the account that runs it. The app does not separate it for you.
-- Decide about the usage data that the package browser-use sends to its makers. The server does not switch it off. `ANONYMIZED_TELEMETRY=false` in the environment does, and then the privacy page no longer names the package.
 - Use a Gemini key of a project with billing. [Google's terms](https://aistudio.google.com/docs/terms) say only for paid use that the text does not improve their products. Without billing, people at Google may read it. The privacy page speaks of paid use.
 - Only people who are 18 or older may use it. The same terms ask for it, and they forbid an app that younger people are likely to use. Our pages say 18, but nothing checks it.
 - Set a limit for the month as well, on the Spend page of AI Studio. It reacts [after about 10 minutes](https://aistudio.google.com/docs/billing), so it is a second limit and not the first.

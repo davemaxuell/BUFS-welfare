@@ -33,7 +33,7 @@ def test_it_names_the_other_companies_only_when_they_get_something(tmp_path, mon
 	assert '네이버' not in plain and 'Naver' not in plain and 'browser-use' not in plain
 	monkeypatch.setenv('NAVER_CLIENT_ID', 'made-up')
 	monkeypatch.setenv('NAVER_CLIENT_SECRET', 'made-up')
-	monkeypatch.delenv('ANONYMIZED_TELEMETRY')
+	monkeypatch.setenv('ANONYMIZED_TELEMETRY', 'true')
 	both = page(tmp_path).text
 	assert '<dt>네이버</dt>' in both and '<dt>Naver</dt>' in both and both.count('<dt>browser-use</dt>') == 2
 

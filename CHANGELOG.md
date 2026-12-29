@@ -12,6 +12,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 - The app has its own `pyproject.toml` and `uv.lock`. It takes browser-use from Git at one fixed commit and no longer needs a copy of it. See [the decision](docs/decisions/own-project.md).
 - Keys are in `.env` in the project folder. Saved chats, notices and dates are in `data/`. The data was moved and nothing was lost. The keys were copied. The old copy is still in `third_party/browser-use/.env`, so change it too when you change a key, or delete it.
 - The server starts with `uv run python -m app.main`. `start.bat` stands in the project folder and works as before.
+- **The package browser-use no longer sends usage data to its makers.** Until now, whenever its browser agent had worked on a question, it told them which pages it opened, its errors and the text of the answer. `ANONYMIZED_TELEMETRY=true` in `.env` allows it again.
 - The images have the names `bufs-portal:12`, `bufs-browser:1`, `bufs-eclass:3` and `bufs-library:3`. Their programs are the same.
 
 ### Fixed
