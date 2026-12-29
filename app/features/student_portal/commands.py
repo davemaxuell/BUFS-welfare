@@ -15,7 +15,8 @@ PROFILE = ('department', 'entry_year', 'year_of_study', 'student_group', 'nation
 async def start(call: Call, command: StartRecords) -> JSONResponse:
 	factory = call.state.portal_factory
 	live = getattr(factory, 'live', False) is True
-	return open_card(call, Records(command.language, live=live, demo=factory is not None and not live))
+	flow = Records(command.language, live=live, demo=factory is not None and not live, samples_only=call.state.sample_records)
+	return open_card(call, flow)
 
 
 async def advance(call: Call, command: Command) -> JSONResponse:

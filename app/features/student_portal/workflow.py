@@ -173,6 +173,7 @@ class Records:
 	mode: str = ''
 	bridge: PrivateBrowser | None = None
 	demo: bool = False
+	samples_only: bool = False
 	live: bool = False
 	progress: str = ''
 	login_deadline: float = 0
@@ -211,6 +212,10 @@ class Records:
 	# What the student sees now. A question in between changes nothing about it.
 	shown: dict = field(default_factory=dict)
 	revoked: bool = False
+
+	def __post_init__(self):
+		if self.samples_only:
+			self.mode = 'sample'
 
 	def revoke(self):
 		self.revoked = True
@@ -280,6 +285,8 @@ class Records:
 				data['demo'] = True
 		if stage == 'waiting' and self.sign_in_only:
 			data['sign_in_only'] = True
+		if stage == 'consent' and self.mode == 'sample':
+			data['sample_available'] = self.report in SAMPLES
 		if self.filling:
 			data['filling'] = True
 		if self.showing:
@@ -640,7 +647,7 @@ class Records:
 		self.talk = Talk()
 		self.approved.clear()
 		self.candidates.clear()
-		if self.mode != 'portal':
+		if self.mode != 'portal' and not self.samples_only:
 			self.mode = ''
 		return self.view('question')
 

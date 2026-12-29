@@ -2,6 +2,8 @@
 
 This page is for a server that other people can reach. Hosting it has not been tried yet with real students. Start with a small supervised trial.
 
+For the trial with fictional records, follow [Test on Railway](railway.md). The setup below supports real private sign-ins on a host that can run the separate browser containers.
+
 ## What the server needs
 
 | Need | Why |

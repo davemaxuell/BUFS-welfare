@@ -63,7 +63,8 @@ A feature has its tests in `tests/features/<feature>` and the tests of its part 
 
 | You changed | Run |
 | --- | --- |
-| A file in a `container/` folder, `bridge.py` of a card, `app/core/browser/bridge.py`, `app/core/personal_data.py`, `app/core/sessions/failures.py`, or anything in `infrastructure/docker/` | First [raise the tag](change-a-container.md#raise-a-tag) if a file in the image changed, and [build the images](change-a-container.md#build-the-images). Then run `tests/architecture`, the tests of the card, and `tests/integration`. |
+| A file in a `container/` folder, `bridge.py` of a card, `app/core/browser/bridge.py`, `app/core/personal_data.py`, `app/core/sessions/failures.py`, or a sign-in image in `infrastructure/docker/` | First [raise the tag](change-a-container.md#raise-a-tag) if a file in the image changed, and [build the images](change-a-container.md#build-the-images). Then run `tests/architecture`, the tests of the card, and `tests/integration`. |
+| `infrastructure/docker/railway/`, `railway.toml`, `.railwayignore` or `.dockerignore` | [Build the trial image and check it offline](railway.md#check-locally). |
 
 A change in `app/core/browser/container/` concerns e-Class and the library. Without new images the last tests check the old code, or they are skipped.
 

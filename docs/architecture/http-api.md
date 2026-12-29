@@ -4,6 +4,7 @@ All addresses are listed in [`app/main.py`](../../app/main.py). The tables name 
 
 ## Rules for every address
 
+- When `BUFS_STAGING_PASSWORD` is set, every page, file, API and WebSocket requires HTTP Basic authentication over HTTPS. Only `GET /healthz` is exempt. The password admits a tester. The browser cookie still determines which records they can see.
 - The first visit to `/` or `/t/{message_id}` sets the cookie `bufs_browser`. Addresses that read or change something of one browser need it. Without it they answer 401. `GET /api/notices` and `GET /api/calendar` are the same for everyone and need no cookie.
 - A request that changes something must have the content type `application/json`, else it gets 415. On a server with a public origin it must also come from the site itself, else it gets 403. `POST /api/portal` checks the origin on every server.
 - An unknown address, and a question or run of another browser, gets 404. Deleting is the exception. It answers 204 also when there was nothing to delete.
@@ -15,6 +16,7 @@ All addresses are listed in [`app/main.py`](../../app/main.py). The tables name 
 
 | Address | What it gives | File |
 | --- | --- | --- |
+| `GET /healthz` | Plain text `ok` after startup. It sets no cookie. A hosted server also accepts the host `healthcheck.railway.app` for this one request. | `app/core/web_policy.py` |
 | `GET /` | The page | `app/core/web_policy.py` |
 | `GET /t/{message_id}` | The same page. It opens the chat of that question. | `app/core/web_policy.py` |
 | `GET /static/…` | The files of `app/frontend/` | `app/core/web_policy.py` |

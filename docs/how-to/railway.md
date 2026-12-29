@@ -1,0 +1,45 @@
+# Test on Railway
+
+Use one web service in the existing project and a new volume mounted at `/app/data`. SQLite creates the database there on the first start. The same volume holds the notice and calendar files. Leave the owner's saved chats on the owner's computer.
+
+This trial uses fictional student records. The student portal offers example rows for some reports, including graduation credits. e-Class and the library use their demo readers. There is no BUFS sign-in. Public questions still use the web and Gemini.
+
+**Starting the service can cost money even when nobody visits.** Two background jobs can ask Gemini. Get the owner's approval before uploading code or starting the service. Use only fictional information. The [hosting checklist](host.md#before-you-invite-students) covers isolation of the public browser agent and student privacy.
+
+Open the HTTPS site with the username and password in the service's **Variables** under `BUFS_STAGING_USERNAME` and `BUFS_STAGING_PASSWORD`. The username defaults to `tester` when unset. The login only grants access to the trial. Anyone with it can start paid work. Give it only to approved testers. Change it in Railway and redeploy when the group changes. Each browser still gets its own history. Close all private windows after testing on a shared device.
+
+## Check locally
+
+Run these from the project folder with Docker running in Linux mode. The build downloads public packages. The tests use a dummy key, an empty temporary disk and no outside network.
+
+```sh
+docker build -f infrastructure/docker/railway/server.Dockerfile -t bufs-railway:trial .
+uv run --frozen pytest tests/integration/test_railway.py tests/core/test_health.py tests/core/test_staging_access.py tests/features/student_portal/test_sample_records.py
+```
+
+The [Docker filter](../../.dockerignore) and [Railway filter](../../.railwayignore) allow the app, dependency manifests and the image's startup files. Both leave the legacy `railway.toml` on this computer. Tests check both with a made-up project. Review any new files under `app/` before uploading them. Keep keys in service variables only.
+
+## Configure the existing project
+
+1. Use the existing `bufs-welfare` service in the `staging` environment. For a new installation, use an empty service with the project root as its root directory. Set the [Dockerfile](../../infrastructure/docker/railway/server.Dockerfile) path to `infrastructure/docker/railway/server.Dockerfile`, region to [Singapore](https://docs.railway.com/deployments/regions), replicas to one and the health check to `/healthz`. Leave the build and start commands empty. The service settings are authoritative. [railway.toml](../../railway.toml) records the values locally because Railway has [deprecated the file](https://docs.railway.com/config-as-code/reference).
+2. Attach a new [persistent volume](https://docs.railway.com/volumes) to that service in the same region at exactly `/app/data`. Keep the volume between deployments. No separate database service is needed.
+3. Choose the address the testers will use. For an access-controlled HTTPS proxy, set `BUFS_PUBLIC_ORIGIN` to its exact origin, for example `https://trial.example.edu`. Preserve the original host and origin. When using a [Railway domain](https://docs.railway.com/networking/public-networking), the [startup script](../../infrastructure/docker/railway/start.sh) uses [`RAILWAY_PUBLIC_DOMAIN`](https://docs.railway.com/variables/reference) automatically. A generated domain is public. Keep the service private until access is controlled.
+4. Set `BUFS_STAGING_PASSWORD` to a long random ASCII password. With the owner's approval for Gemini use, add `GOOGLE_API_KEY` as a service variable. `GEMINI_API_KEY` also works. Leave `PORT` to Railway. The image starts one server with one active question at a time. It keeps the university scope check on.
+
+## Upload only after approval
+
+The [Railway CLI](https://docs.railway.com/cli/up) can upload from this folder. No GitHub remote is needed. Sign in with `railway login` and use [`railway link`](https://docs.railway.com/cli/link) to select the existing project, environment and service. Confirm the selection with `railway status`. Keep the ignore files enabled. Decline any offer to import local secrets.
+
+The following command sends code to Railway and starts the deployment. Check the selected project first.
+
+```sh
+railway up --environment staging --service bufs-welfare
+```
+
+## Check the trial
+
+- Railway's [health check](https://docs.railway.com/deployments/healthchecks) requests `GET /healthz`. Expect 200 and `ok` after the database opens. The response sets no browser cookie.
+- Before signing in, confirm that the home page and API return 401. Sign in and check that the page loads. If startup fails, check the volume path, HTTPS origin, trial password, key and build logs. Keep the image's entry point so it can give the service account access to the mounted disk.
+- Check the academic calendar and notices separately. The health check only confirms server startup. If the feeds stay empty, compare access to the public BUFS pages from the service and from campus. The deployment logs show failed board reads.
+- With approval for a paid question, ask how many credits are still needed for graduation. Choose **Review example rows**. The card should show fictional rows without a BUFS login.
+- After an approved restart, check the same browser's test chat. Saved chats stay on the volume. Private sessions and running questions end on restart. Plan for a pause during each update. [Back up the data](../architecture/data-and-storage.md#back-up-or-move-data) with the server stopped and the owner's permission.

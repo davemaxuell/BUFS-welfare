@@ -18,7 +18,6 @@ import uvicorn
 from starlette.applications import Starlette
 from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
-from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.routing import Mount, Route, WebSocketRoute
 
 from app import config
@@ -26,7 +25,7 @@ from app.core.browser.viewer import private_display, viewer_page
 from app.core.database import connect
 from app.core.queue import validate_capacity
 from app.core.sessions import api as private_api
-from app.core.web_policy import FreshStatic, error_response, index
+from app.core.web_policy import HEALTH_PATH, FreshStatic, ServiceHosts, TrialAccess, error_response, health, index
 from app.features.academic_calendar import academic, holidays
 from app.features.academic_calendar.routes import calendar
 from app.features.chat.conversations import Conversations, NotFound
@@ -73,7 +72,10 @@ PRIVATE_COMMANDS = private_api.Commands(
 def build_app(
 	*,
 	public_origin: str | None = None,
+	staging_username: str | None = None,
+	staging_password: str | None = None,
 	portal_demo: bool = False,
+	sample_records: bool = False,
 	database: Path = config.DATA / 'conversations.sqlite3',
 	driver: Driver | None = None,
 	private_interpreter: Interpreter | None = None,
@@ -98,12 +100,19 @@ def build_app(
 			raise ValueError('Use an exact HTTPS origin, for example https://assistant.example.edu')
 		hosts = [site.hostname]
 		public_origin = f'https://{site.hostname}' + (f':{site.port}' if site.port not in (None, 443) else '')
+	middleware = [Middleware(ServiceHosts, allowed_hosts=hosts, www_redirect=False)]
+	if staging_username is not None or staging_password is not None:
+		if not public_origin or staging_password is None:
+			raise ValueError('Staging access requires an HTTPS origin and a password.')
+		username = 'tester' if staging_username is None else staging_username
+		middleware.append(Middleware(TrialAccess, expected=TrialAccess.credential(username, staging_password)))
 	# Windows takes these from the registry, where .js and .css are often text/plain, which a browser will not run or apply.
 	mimetypes.add_type('text/css', '.css')
 	mimetypes.add_type('text/javascript', '.js')
 	mimetypes.add_type('image/svg+xml', '.svg')
 	app = Starlette(
 		routes=[
+			Route(HEALTH_PATH, health),
 			Route('/', index),
 			Route('/t/{message_id:uuid}', index),
 			Route('/api/messages', submit, methods=['POST']),
@@ -127,14 +136,15 @@ def build_app(
 			Route('/api/profile', change_profile, methods=['PATCH']),
 			Mount('/static', FreshStatic(directory=config.FRONTEND)),
 		],
-		middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=hosts, www_redirect=False)],
+		middleware=middleware,
 		exception_handlers={NotFound: error_response, HTTPException: error_response},
 		lifespan=lifespan,
 	)
 	# The client cannot switch transports. Only a server-side test option enables fixtures.
-	app.state.portal_factory = PortalBridge if portal_demo else LivePortalBridge
-	app.state.eclass_factory = DemoEclass if portal_demo else LiveEclass
-	app.state.library_factory = DemoLibrary if portal_demo else LiveLibrary
+	app.state.sample_records = sample_records
+	app.state.portal_factory = None if sample_records else PortalBridge if portal_demo else LivePortalBridge
+	app.state.eclass_factory = DemoEclass if portal_demo or sample_records else LiveEclass
+	app.state.library_factory = DemoLibrary if portal_demo or sample_records else LiveLibrary
 	app.state.private_commands = PRIVATE_COMMANDS
 	app.state.public_origin = public_origin
 	app.state.database = database
@@ -192,6 +202,11 @@ def main():
 		default=os.getenv('BUFS_PORTAL_DEMO') == '1',
 		help='Offer the fictional student portal for web handoff testing. Gemini requests still use paid tokens.',
 	)
+	parser.add_argument(
+		'--sample-records',
+		action='store_true',
+		help='Use fictional records on all private cards without a sign-in browser. Gemini requests still use paid tokens.',
+	)
 	parser.add_argument('--open', action='store_true', help='Open the development site in your default browser.')
 	parser.add_argument('--no-scope-check', action='store_true', help='Local development: request only the research goal.')
 	parser.add_argument(
@@ -206,7 +221,10 @@ def main():
 		limits = RunLimits(max_seconds=args.max_seconds, max_tokens=args.max_tokens, max_usd=args.max_usd)
 		app = build_app(
 			public_origin=args.public_origin,
+			staging_username=os.environ.pop('BUFS_STAGING_USERNAME', None),
+			staging_password=os.environ.pop('BUFS_STAGING_PASSWORD', None),
 			portal_demo=args.portal_demo,
+			sample_records=args.sample_records,
 			scope_check=not args.no_scope_check,
 			limits=limits,
 			workers=args.workers,

@@ -15,6 +15,7 @@ A limit stands once in the server code, in the file named here. A few have a cop
 | `--open` | Off | Open the page in the browser |
 | `--no-scope-check` | Off | Answer questions about anything. For development only. |
 | `--portal-demo` | On with `BUFS_PORTAL_DEMO=1` | The private cards show a made-up student |
+| `--sample-records` | Off | The portal offers sample rows only. e-Class and the library use fictional students. This takes precedence over `--portal-demo` and needs no sign-in browser. |
 | `--max-seconds` | 210 | Working time for one question. The last 30 seconds are kept for the reply, or half of the time if that is less. |
 | `--max-tokens` | None | Input and output of one question |
 | `--max-usd` | None | Estimated cost of one question, with the prices in `app/core/ai/model.py` |
@@ -36,8 +37,13 @@ They can stand in the environment or in `.env` in the project folder. The enviro
 | `NOTICES_HOME` | `app/features/notices/_state.py` | Another folder for the notices. The default is `data/notices`. |
 | `CALENDAR_HOME` | `app/features/academic_calendar/academic.py` | Another folder for the dates. The default is `data/calendar`. |
 | `PORT`, `BUFS_PUBLIC_ORIGIN`, `BUFS_PORTAL_DEMO` | `app/main.py` | See the options above. |
+| `BUFS_STAGING_USERNAME`, `BUFS_STAGING_PASSWORD` | `app/main.py`, `app/core/web_policy.py` | Shared HTTPS login. The username defaults to `tester` and must use printable ASCII without a colon. The Railway image requires a password. Leave both variables unset on the local server. |
 
 `app/core/ai/model.py` loads `.env` when the server starts. `NOTICES_HOME` and `CALENDAR_HOME` are read through `env` in `app/config.py`, because their modules can load earlier.
+
+### Railway
+
+The [Railway startup script](../../infrastructure/docker/railway/start.sh) uses `https://` and `RAILWAY_PUBLIC_DOMAIN` when `BUFS_PUBLIC_ORIGIN` is absent. Railway supplies `PORT`. The script requires a Gemini key, ignores `NOTICES_HOME` and `CALENDAR_HOME` so the files stay on the mounted disk, and starts with `--sample-records --workers 1`. The image sets `ANONYMIZED_TELEMETRY=false`.
 
 ### Names that `start.bat` reads
 

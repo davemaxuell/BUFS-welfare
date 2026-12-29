@@ -36,6 +36,8 @@ Anywhere else, run `uv run python -m app.main` and open <http://127.0.0.1:7861/>
 
 [Run it on this computer](docs/how-to/run-locally.md) explains the difference and what costs money. [Host the service](docs/how-to/host.md) is for a server that other people can reach.
 
+For a small trial with fictional records, see [Test on Railway](docs/how-to/railway.md). One web service keeps its SQLite database on a volume. The project can stay in local Git.
+
 ## Find your way
 
 ```
@@ -58,7 +60,7 @@ app/                    the web service
 tests/                  automated tests. They are free and need no key
 evaluation/             measures how good the AI's answers are. Live runs cost money
 scripts/                tools for developers
-infrastructure/docker/  the images of the private browsers
+infrastructure/docker/  the private browsers and the Railway trial image
 docs/                   architecture, features, how-to pages, decisions and history
 third_party/            copies of other projects. The app does not use them
 start.bat               builds the images and starts the server on Windows

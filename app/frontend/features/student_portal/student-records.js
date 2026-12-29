@@ -625,7 +625,8 @@ window.openStudentRecords = function (ui, initial) {
     const automatic = !!(tour || report?.automatic);
     // The page itself is all the student gets here, because they want it so or because the assistant never reads it.
     const viewing = !!data.can_show && (data.showing || !automatic);
-    const signIn = live && (automatic || viewing) ? t('Sign in to BUFS', '부산외대 로그인') : data.demo ? t('Try a fictional student account', '가상 학생 계정으로 체험하기')
+    const signIn = mode === 'sample' ? t('Example student records', '가상 학생 기록')
+      : live && (automatic || viewing) ? t('Sign in to BUFS', '부산외대 로그인') : data.demo ? t('Try a fictional student account', '가상 학생 계정으로 체험하기')
       : t('Check your student record', '내 학사 기록 확인하기');
     const heading = {
       question: data.connected ? t('What can I help you with?', '무엇을 도와드릴까요?') : t('Student records', '내 학사 기록'),
@@ -780,7 +781,11 @@ window.openStudentRecords = function (ui, initial) {
         t('Only if needed · ', '필요한 경우에만 · '),
         data.related.map(item => t(item.en, item.path)).join(' · ')));
       if (stage === 'consent') {
-        if (viewing) frame.append(viewCard(data));
+        if (mode === 'sample') {
+          frame.append(data.sample_available
+            ? actions(action('sample', t('Review example rows', '가상 기록 확인하기')))
+            : note(t('No example for this report. Try asking about graduation credits.', '이 기록의 가상 예시가 없어요. 졸업 학점에 대해 물어보세요.')));
+        } else if (viewing) frame.append(viewCard(data));
         else if ((live || data.demo) && automatic) frame.append(consentCard(data));
         else if (!mode || mode === 'shared') {
           frame.append(note(automatic ? t('Sign in directly at BUFS and open the report above. You can share selected lines here for Gemini to explain.',

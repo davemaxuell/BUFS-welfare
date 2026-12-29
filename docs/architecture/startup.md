@@ -45,6 +45,10 @@ The server listens only after the lifespan is ready. If the database is locked o
 
 The server never builds an image itself. See [Change a container](../how-to/change-a-container.md).
 
+## On Railway
+
+The [trial image](../how-to/railway.md) uses its own startup script. It checks the disk, domain, Gemini key and trial password, gives the service account the top folder of the volume and switches to that account. It runs one server with one chat slot and fictional records. Railway checks `GET /healthz` after the server starts.
+
 ## Options
 
 `main` in `app/main.py` reads them. `uv run python -m app.main --help` prints them, and [Settings and limits](settings-and-limits.md#options-of-the-server) explains them.
@@ -54,6 +58,7 @@ The server never builds an image itself. See [Change a container](../how-to/chan
 | `--port` | `PORT`, or 7861 |
 | `--public-origin` | `BUFS_PUBLIC_ORIGIN`, or none |
 | `--portal-demo` | On if `BUFS_PORTAL_DEMO` is `1` |
+| `--sample-records` | Off. The Railway image turns it on. |
 | `--open` | Off. It has no effect together with a public origin. |
 | `--no-scope-check` | Off |
 | `--max-seconds` | 210 |
@@ -77,7 +82,7 @@ An import opens no browser and no saved data. `tests/architecture/test_startup.p
 
 1. It checks the numbers of workers and of waiting places, and the public origin. The origin must be HTTPS, with a host name and no path. A wrong value stops the start with a message.
 2. It sets the media types of `.js`, `.css` and `.svg`. Windows takes them from the registry, and there they are often wrong.
-3. It lists every address with its function, and accepts requests for the own host name only.
+3. It lists every address with its function and checks the host name. On a hosted server only `GET /healthz` also accepts Railway's health check host.
 4. It fills `app.state`. The functions behind the addresses find everything they need there.
 
 The commands of the private cards are joined in `PRIVATE_COMMANDS` while the module is imported. Two commands with the same name stop the server there.
@@ -89,6 +94,7 @@ The commands of the private cards are joined in `PRIVATE_COMMANDS` while the mod
 | `workers`, `queue_size` | The size of the queue | `build_app` |
 | `public_origin` | The outside address, or `None` | `build_app` |
 | `portal_factory`, `eclass_factory`, `library_factory` | What opens a private browser. With `--portal-demo` it is a made-up one. | `build_app` |
+| `sample_records` | With this on, the portal has no browser and only offers sample rows. e-Class and the library use their demo readers. | `build_app` |
 | `private_commands` | The commands of `POST /api/portal` | `build_app` |
 | `private_interpreter` | Private requests to Gemini | `build_app` |
 | `keepers` | The background tasks | `build_app` |

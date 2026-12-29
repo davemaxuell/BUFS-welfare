@@ -31,6 +31,23 @@ def ready(tab, selector):
 	wait_for(tab, f'!!document.querySelector("#portal-session .my-records:not([inert]) {selector}")?.checkVisibility()')
 
 
+def test_a_trial_offers_example_rows_without_a_login_or_an_excerpt(chrome, web_records):
+	tab, _ = chrome
+	web_records.state.sample_records = True
+	web_records.state.portal_factory = None
+	with serve_app(web_records) as base:
+		tab.goto(base, '!!document.querySelector("#ask-text")')
+		click(tab, '[data-lang=en]')
+		wait_for(tab, 'document.documentElement.lang === "en"')
+		submit(tab, CREDITS)
+		ready(tab, '#record-sample')
+		visible(tab, 'Fictional example')
+		assert not tab.js('!!document.querySelector("#record-site, #record-connect, #record-share")')
+		click(tab, '#record-sample')
+		visible(tab, 'Choose what to share')
+		visible(tab, '전체 부족학점 · 22')
+
+
 def test_web_card_tracks_research_without_collecting_credentials(chrome, web_records):
 	tab, _ = chrome
 	app = web_records

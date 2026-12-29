@@ -2,13 +2,16 @@
 
 import hashlib
 import secrets
+from base64 import b64encode
 from typing import Any
 from uuid import UUID
 
 from starlette.exceptions import HTTPException
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import HTTPConnection, Request
-from starlette.responses import FileResponse, JSONResponse, Response
+from starlette.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from starlette.staticfiles import StaticFiles
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app import config
 
@@ -18,6 +21,59 @@ PAGE_POLICY = (
 	"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; "
 	"base-uri 'none'; form-action 'none'; frame-src 'self'; frame-ancestors 'none'"
 )
+HEALTH_PATH = '/healthz'
+
+
+class ServiceHosts(TrustedHostMiddleware):
+	"""Railway probes the running app with its own Host. That host must never reach a student page."""
+
+	async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+		if (
+			scope['type'] == 'http'
+			and scope['method'] == 'GET'
+			and scope['path'] == HEALTH_PATH
+			and scope['app'].state.public_origin
+			and HTTPConnection(scope).headers.get('host', '').partition(':')[0] == 'healthcheck.railway.app'
+		):
+			await self.app(scope, receive, send)
+			return
+		await super().__call__(scope, receive, send)
+
+
+class TrialAccess:
+	"""One shared HTTPS challenge for testers. The cookie still separates each tester's records."""
+
+	def __init__(self, app: ASGIApp, *, expected: bytes):
+		self.app = app
+		self.expected = expected
+
+	@staticmethod
+	def credential(username: str, password: str) -> bytes:
+		# Basic authentication uses the first colon to separate the username from the password.
+		if not username.strip() or not username.isascii() or not username.isprintable() or ':' in username:
+			raise ValueError('Set a printable ASCII staging username without a colon.')
+		if not password.strip() or not password.isascii() or not password.isprintable():
+			raise ValueError('Set a printable ASCII staging password.')
+		return hashlib.sha256(b64encode(f'{username}:{password}'.encode('ascii'))).digest()
+
+	async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+		if scope['type'] == 'lifespan' or (scope['type'] == 'http' and scope['method'] == 'GET' and scope['path'] == HEALTH_PATH):
+			await self.app(scope, receive, send)
+			return
+		header = HTTPConnection(scope).headers.get('authorization', '')
+		scheme, _, token = header.partition(' ')
+		if scheme.lower() == 'basic' and secrets.compare_digest(hashlib.sha256(token.encode('latin-1')).digest(), self.expected):
+			await self.app(scope, receive, send)
+		elif scope['type'] == 'websocket':
+			await send({'type': 'websocket.close', 'code': 1008})
+		else:
+			headers = {**NO_STORE, 'WWW-Authenticate': 'Basic realm="BUFS staging"'}
+			await PlainTextResponse('Sign in to the trial.', status_code=401, headers=headers)(scope, receive, send)
+
+
+async def health(request: Request) -> Response:
+	"""Uvicorn starts accepting requests only after the database and session manager are ready."""
+	return PlainTextResponse('ok', headers=NO_STORE)
 
 
 def owner(request: HTTPConnection) -> str:

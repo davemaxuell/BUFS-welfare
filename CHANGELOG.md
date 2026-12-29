@@ -16,6 +16,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
+- A [Railway trial setup](docs/how-to/railway.md) with a configurable shared username and password, one persistent SQLite volume, a health check and fictional records. The new `--sample-records` option lets testers review example rows without a university sign-in.
 - Tests that check the structure: who imports whom, what each image holds, whether every address of the page exists, and whether every link in the documents works.
 - [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), this page, a page for each feature, and pages about the architecture.
 - A local Git repository.
