@@ -15,9 +15,9 @@ from pydantic import BaseModel, ConfigDict, NonNegativeFloat
 
 from .clock import seoul_now
 
-# A question counts this much at once. Gemini never reports the cost of a request that was cut off, so without it somebody
-# could start and stop questions all day for nothing.
-START_USD = 0.01
+# What counts where the cost is not known. Everything new counts it at once, so that many questions sent together cannot all
+# start before the first of them has cost something. A request that was cut off counts it, because Gemini never reports its cost.
+UNKNOWN_USD = 0.01
 # A private card can go on for an hour after its question. It stops when this many times the amount is spent.
 OPEN_CARD_TIMES = 2
 
@@ -38,6 +38,8 @@ HOSTED_LIMITS = DailyLimits(student=1, everyone=5)
 
 class DailyLimitReached(Exception):
 	"""Nothing new can start before midnight in Korea."""
+
+	message = 'The daily amount for new questions is used up.'
 
 	def __init__(self, whose: Whose):
 		super().__init__(whose)
@@ -82,7 +84,7 @@ class Spending:
 	def begin(self, owner: str):
 		"""Ask this before anything new that needs Gemini."""
 		self.check(owner)
-		self.add(owner, START_USD)
+		self.add(owner, UNKNOWN_USD)
 
 	def add(self, owner: str, usd: float):
 		day = str(seoul_now().date())
@@ -113,8 +115,15 @@ class Payer:
 	spending: Spending
 	owner: str
 
+	def begin(self):
+		self.spending.begin(self.owner)
+
 	def pay(self, usd: float):
 		self.spending.add(self.owner, usd)
+
+	def cut_off(self):
+		"""A request was stopped on its way. Gemini may have worked on it all the same."""
+		self.pay(UNKNOWN_USD)
 
 	def must_stop(self) -> bool:
 		"""Whether even a card that is open has gone on for long enough."""

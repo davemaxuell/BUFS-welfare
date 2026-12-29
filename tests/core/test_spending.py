@@ -5,7 +5,6 @@ import contextvars
 import json
 import sys
 from datetime import datetime, timedelta
-from hashlib import sha256
 from uuid import uuid4
 
 import httpx
@@ -17,15 +16,17 @@ from starlette.testclient import TestClient
 
 from app import main
 from app.core import spending
+from app.core.ai import private_gemini
 from app.core.ai.model import estimate_cost
 from app.core.clock import KST
 from app.core.database import connect
-from app.core.spending import START_USD, DailyLimitReached, DailyLimits, Spending
-from app.core.web_policy import COOKIE
+from app.core.spending import UNKNOWN_USD, DailyLimitReached, DailyLimits, Spending
+from app.features.notices import Matcher
+from app.features.notices._match import Chosen
 from app.features.timetable.language import GeminiInterpreter
 from app.research.limits import MeteredModel, RunLimits, RunMeter
-from tests.support import eclass, portal
-from tests.support.private import Decisions, request_private
+from tests.support import eclass, notices, portal
+from tests.support.private import Decisions, refused, request_private, use_up
 from tests.support.research import question, reply
 
 # What the made-up replies below cost.
@@ -37,23 +38,17 @@ def ledger(tmp_path, **limits):
 	return Spending(connect(tmp_path / 'spending.db'), DailyLimits(**limits))
 
 
-async def ask_publicly(meter):
-	async def respond(messages, info):
-		return reply('A made-up answer.')
+async def respond(messages, info):
+	return reply('A made-up answer.')
 
+
+async def ask_publicly(meter, respond=respond):
 	messages = [ModelRequest(parts=[UserPromptPart('How much?')])]
 	await MeteredModel(FunctionModel(respond), meter, 'research').request(messages, None, ModelRequestParameters())
 
 
-def use_up(client):
-	"""From now on this student has spent the amount of the day."""
-	day = client.app.state.spending
-	day.limits = DailyLimits(student=1)
-	client.portal.call(day.add, sha256(client.cookies[COOKIE].encode()).hexdigest(), 1.0)
-
-
-def refused(response, whose='student'):
-	return (response.status_code, response.json()) == (429, {'error': 'limit', 'limit': whose})
+def private_model(answer):
+	return GeminiInterpreter(api_key='fictional-test-key', transport=httpx.MockTransport(answer))
 
 
 def test_a_student_and_everybody_have_amounts_that_start_again_at_midnight_in_korea(tmp_path, monkeypatch, caplog):
@@ -74,7 +69,7 @@ def test_a_student_and_everybody_have_amounts_that_start_again_at_midnight_in_ko
 
 	now[0] += timedelta(minutes=1)
 	day.begin('A')
-	assert day.today('A') == (START_USD, START_USD)
+	assert day.today('A') == (UNKNOWN_USD, UNKNOWN_USD)
 	assert [row['day'] for row in day.db.execute('SELECT day FROM spending')] == ['2027-03-03']
 
 
@@ -140,7 +135,7 @@ async def test_an_open_card_is_paid_too_and_ends_at_twice_the_amount(tmp_path):
 			200, json={'candidates': [{'finishReason': 'STOP', 'content': {'parts': parts}}], 'usageMetadata': usage}
 		)
 
-	model = GeminiInterpreter(api_key='fictional-test-key', transport=httpx.MockTransport(answer))
+	model = private_model(answer)
 	day = ledger(tmp_path, student=PRIVATE)
 	with day.by('A'):
 		assert await model.decide('오늘 수업은?', None) == 'today'
@@ -152,13 +147,60 @@ async def test_an_open_card_is_paid_too_and_ends_at_twice_the_amount(tmp_path):
 		assert await model.decide('오늘 수업은?', None) == 'today'
 
 
+@pytest.mark.asyncio
+async def test_a_request_that_is_cut_off_counts_although_nobody_says_what_it_cost(tmp_path, monkeypatch):
+	sent = asyncio.Event()
+
+	async def silence(*_):
+		sent.set()
+		await asyncio.Event().wait()
+
+	day, private = ledger(tmp_path), private_model(silence)
+	with day.by('A'):
+		for asking in (private.decide('오늘 수업은?', None), ask_publicly(RunMeter(RunLimits(), 5, lambda _: None), silence)):
+			task = asyncio.create_task(asking)
+			await sent.wait()
+			sent.clear()
+			task.cancel()
+			await asyncio.wait([task])
+			assert task.cancelled()
+		assert day.today('A')[0] == pytest.approx(2 * UNKNOWN_USD)
+		monkeypatch.setattr(private_gemini, 'TURN_SECONDS', 0.01)
+		assert await private.decide('오늘 수업은?', None) is None
+	assert day.today('A')[0] == pytest.approx(3 * UNKNOWN_USD)
+
+
+@pytest.mark.asyncio
+async def test_notice_labels_stop_at_the_amount_also_when_they_are_asked_for_all_at_once(tmp_path):
+	notices.keep(tmp_path, notices.pick(1, '4학년'))
+	asked = []
+
+	async def ask(facts, picks, today):
+		asked.append(facts)
+		await asyncio.sleep(0.01)
+		if facts['note'] == '0':
+			raise TimeoutError
+		return Chosen(keys=['fake.a:1'])
+
+	day, matcher = ledger(tmp_path, student=2.5 * UNKNOWN_USD), Matcher(tmp_path, ask)
+
+	async def labels(note):
+		return await matcher.labels({'note': note}, notices.NOW)
+
+	with day.by('A'):
+		found = await asyncio.gather(*(labels(str(n)) for n in range(10)))
+		assert len(asked) == 3 and [bool(labels) for labels in found] == [False, True, True] + [False] * 7
+		assert day.today('A')[0] == pytest.approx(3 * UNKNOWN_USD), 'the one without an answer counts too'
+		assert await labels('1') == {'fake.a:1': 'group'}, 'what is known stays'
+
+
 def test_a_question_that_passes_the_amount_is_answered_and_the_next_one_is_refused(tmp_path):
 	async def drive(question, steps, emit):
 		await ask_publicly(RunMeter(RunLimits(), steps, emit))
 		return {'type': 'done', 'answer': 'A made-up answer.'}
 
 	# One question counts its start and its request. Neither reaches the amount alone.
-	limits = DailyLimits(student=START_USD + PUBLIC / 2, everyone=2 * START_USD)
+	limits = DailyLimits(student=UNKNOWN_USD + PUBLIC / 2, everyone=2 * UNKNOWN_USD)
 	app = main.build_app(database=tmp_path / 'test.db', driver=drive, daily_limits=limits)
 	app.state.keepers = ()
 	with TestClient(app, base_url='http://127.0.0.1') as client:
@@ -183,6 +225,39 @@ def test_a_question_that_passes_the_amount_is_answered_and_the_next_one_is_refus
 		assert client.get('/api/conversations').json() == []
 
 
+def test_a_question_that_had_to_wait_is_not_asked_when_the_amount_is_used_up_by_then(tmp_path):
+	asked, go_on = [], asyncio.Event()
+
+	async def drive(question, steps, emit):
+		asked.append(question.text)
+		await go_on.wait()
+		return {'type': 'done', 'answer': 'A made-up answer.'}
+
+	app = main.build_app(database=tmp_path / 'test.db', driver=drive, daily_limits=DailyLimits(student=1.5 * UNKNOWN_USD))
+	app.state.keepers = ()
+	with TestClient(app, base_url='http://127.0.0.1') as client:
+
+		def ask(text):
+			response = client.post('/api/messages', json=question(text))
+			assert response.status_code == 201
+			return response.json()['run_id']
+
+		def end(run):
+			return json.loads(client.get(f'/api/runs/{run}/events').text.splitlines()[-1])
+
+		client.get('/')
+		first, second = ask('First'), ask('Second')
+		client.portal.call(go_on.set)
+		assert end(first)['answer'] == 'A made-up answer.'
+		assert (end(second)['type'], end(second)['limit']) == ('error', 'student') and asked == ['First']
+
+		# A question that starts at once is not stopped by the cent that it counts itself.
+		client.cookies.clear()
+		client.get('/')
+		app.state.spending.limits = DailyLimits(student=UNKNOWN_USD / 2)
+		assert end(ask('Third'))['answer'] == 'A made-up answer.'
+
+
 def test_the_portal_card_finishes_what_was_asked_and_starts_nothing_new(client):
 	b = portal.Browser(client)
 	b.connect()
@@ -203,6 +278,24 @@ def test_e_class_shows_its_dates_without_gemini_when_the_amount_is_spent(client)
 	assert set(visit.notes().json()['notes'].values()) <= {None}
 	assert refused(visit.post(visit.command('ask', text='뭐 해야 해?')))
 	assert not visit.model.shown and visit.status().status_code == 200
+
+
+def test_reading_e_class_again_counts_each_request_that_it_cuts_off(client):
+	asked = []
+
+	async def silence(request):
+		asked.append(request)
+		await asyncio.Event().wait()
+
+	visit = eclass.Visit(client)
+	client.app.state.private_interpreter = private_model(silence)
+	client.app.state.spending.limits = DailyLimits(student=2.5 * UNKNOWN_USD)
+	visit.signed_in()
+	for sent in range(1, 5):
+		while len(asked) < sent:
+			client.portal.call(asyncio.sleep, 0.01)
+		visit.act('refresh')
+	assert set(visit.notes().json()['notes'].values()) <= {None} and len(asked) == 4
 
 
 def test_the_timetable_answers_its_buttons_when_the_amount_is_spent(client):

@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 
 from app.core.ai.model import chat_model, estimate_cost
 from app.core.clock import KST
-from app.core.spending import payer
+from app.core.spending import DailyLimitReached, payer
 
 from ._state import HOME, NoticeKey, Pick, load
 
@@ -104,10 +104,9 @@ class Matcher:
 		self._ask = ask
 		self._compared: dict[str, _Compared] = {}
 
-	async def labels(self, facts: dict, now: datetime | None = None, *, ask: bool = True) -> dict[NoticeKey, Label]:
-		"""The notices to label, in lineup order. No details, no request. A label is an extra, so when the model fails the
-		notices it was asked about go unlabelled, and the next call asks about them again. Without ask, only what is already
-		known gets a label."""
+	async def labels(self, facts: dict, now: datetime | None = None) -> dict[NoticeKey, Label]:
+		"""The notices to label, in lineup order. No details, no request. A label is an extra, so when the model fails or the
+		amount of the day is used up, the new notices go unlabelled, and the next call asks about them again."""
 		if not facts:
 			return {}
 		today = (now or datetime.now(KST)).astimezone(KST).date()
@@ -119,9 +118,13 @@ class Matcher:
 		async with compared.lock:
 			compared.labels = {row: label for row, label in compared.labels.items() if row in lineup}
 			new = {row: pick for row, pick in lineup.items() if row not in compared.labels}
-			if new and ask:
+			if new:
 				try:
+					if student := payer():
+						student.begin()
 					chosen = await self._ask(facts, list(new.values()), today)
+				except DailyLimitReached:
+					pass
 				except Exception as e:
 					logger.warning('could not compare notices with a profile: %s: %s', type(e).__name__, e)
 				else:

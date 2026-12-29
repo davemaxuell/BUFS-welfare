@@ -107,8 +107,8 @@ Added 2026-12-22. `app/features/notices/_match.py` answers `GET /api/notices/min
 - **The model decides.** It gets the saved profile without the name, and the key, audience and title of each open notice, the ones on standby too. No code compares a department, a year or a country.
 - **It marks only what it can tell.** When both marks fit, **나에게 해당** wins. A notice for all students is not marked. Neither is one that also depends on something the profile does not say, such as income.
 - **It asks once.** One request gives both marks. `Matcher` keeps each answer in memory by details, key, audience and title. A new or reworded notice is asked about alone. A restart forgets.
-- **It fails quietly.** When Gemini does not answer, those cards stay unmarked and the next load asks again.
-- **Its spend is logged but does not count toward the $1 daily cap**, which only the state's writer can update.
+- **It fails quietly.** When Gemini does not answer, those cards stay unmarked and the next load asks again. The same happens when [the amount for one day](research-reliability.md#the-amount-for-one-day) is used up.
+- **The student pays for it** out of that amount. It does not count toward the $1 a day of the notice service, which only the state's writer can update.
 
 ## Source survey (2026-12-19)
 

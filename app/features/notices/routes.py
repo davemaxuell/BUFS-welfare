@@ -15,5 +15,5 @@ async def notices(request: Request) -> Response:
 async def fitting_notices(request: Request) -> Response:
 	state, who = request.app.state, owner(request)
 	with state.spending.by(who):
-		labels = await state.matcher.labels(state.profiles.get(who).facts(), ask=not state.spending.reached(who))
+		labels = await state.matcher.labels(state.profiles.get(who).facts())
 	return JSONResponse({'labels': labels}, headers=NO_STORE)

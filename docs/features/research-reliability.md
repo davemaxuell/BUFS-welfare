@@ -51,14 +51,16 @@ The server writes the reply from saved notes and makes no other model call. It c
 
 | | What happens when an amount is used up |
 | --- | --- |
-| A new question | It is refused, in the chat and in every private card. The page says when the next one is possible, and the words stay in the field. |
-| A question that has started | It is finished. So a day can end a little above the amount. |
+| A new question | It is refused, in the chat and in every private card. The page says when the next one is possible, and the words stay in the field. A form or a page of the portal that is open stays open. |
+| A question that waits in the queue | It is not asked when its turn comes. Its chat says why. |
+| A question that has started | It is finished. Two can run at the same time, so a day can end above the amount by what these two still cost. |
 | A private card that is open | It goes on with what was asked, for example a form that is half filled in. At twice the amount it ends as well, as if Gemini did not answer. |
 | e-Class after the sign-in | All dates appear. The summaries of the notices and the dates from course plans are missing, and the card says so. |
 | The labels of the notices | Those that are known stay. New ones wait. |
 | Everything without Gemini | Nothing changes. These are the notices, the calendar, saved chats, the library card, the buttons of the timetable and every sign-in. |
 
-- **What counts.** The tokens that Gemini reports, with the prices in `app/core/ai/model.py`. It is an estimate and not the bill. A new question also counts one cent at once, because a request that is cut off never reports its cost.
+- **What counts.** The tokens that Gemini reports, with the prices in `app/core/ai/model.py`. It is an estimate and not the bill.
+- **What counts one cent.** Every new question and every request for notice labels, before the first answer. Otherwise many of them, sent together, could all start before one has cost something. A request that is cut off counts a cent too, because Gemini never reports its cost.
 - **What does not count.** The notice service, which has 1 dollar a day of its own, and the calendar, which asks about once a month.
 - **Who a student is.** Without accounts it is the browser. Somebody who deletes the cookie starts again at zero, and only the amount for everybody stops them.
 

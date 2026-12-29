@@ -226,5 +226,9 @@ class MeteredModel(WrapperModel):
 			try:
 				reply = await self.wrapped.request(messages, model_settings, model_request_parameters)
 				return reply
+			except asyncio.CancelledError:
+				if meter.payer:
+					meter.payer.cut_off()
+				raise
 			finally:
 				meter.receipt(self.stage, reply)

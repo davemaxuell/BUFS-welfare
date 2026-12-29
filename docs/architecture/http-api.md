@@ -56,6 +56,8 @@ The language of the page travels in `Accept-Language`. The answer holds the thre
 | 429 | The queue is full. `Retry-After` is 5 seconds. With `limit`, the amount of the day is used up instead, for this `student` or for `everyone`. |
 | 503 | With `reason` `unreachable`, the site of an attached notice did not answer. |
 
+A question can wait in the queue until the amount of the day is used up. It then ends as `error` with the same `limit`, and nobody was asked.
+
 A result keeps `queue_seconds` apart from the active `seconds`. A run that met a limit can return `completion: partial` with a `limit_reason`. With `usage_incomplete`, the totals hold only the usage that was reported.
 
 ## Chats
@@ -75,7 +77,7 @@ These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py) 
 | Address | What it gives | File |
 | --- | --- | --- |
 | `GET /api/notices` | `items`, the notices on the panel, and `standby`, the notices that the server still checks. `checked_at` and `checking` tell the state of the last look. | `app/features/notices/routes.py` |
-| `GET /api/notices/mine` | `labels`, which open notices fit the saved profile and why. New ones cost a **paid** request. | `app/features/notices/routes.py` |
+| `GET /api/notices/mine` | `labels`, which open notices fit the saved profile and why. New ones cost a **paid** request, as long as the amount of the day lasts. | `app/features/notices/routes.py` |
 | `GET /api/calendar` | `years` with the academic dates, `holidays` and `checked_at` | `app/features/academic_calendar/routes.py` |
 | `GET /api/profile` | The saved profile | `app/features/profile/routes.py` |
 | `PATCH /api/profile` | Change only the named fields. A wrong value gets 400. | `app/features/profile/routes.py` |

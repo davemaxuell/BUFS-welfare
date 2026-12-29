@@ -15,6 +15,7 @@ from app.core.sessions.connections import Conflict, Expired, PortalFailure
 from app.core.sessions.failures import FAILURES
 from app.core.sessions.visit import SIGN_IN_SECONDS, close_window
 from app.core.sessions.wire import Input
+from app.core.spending import payer
 from app.features.student_portal.container.boundary import excerpts, valid_menu, valid_rows
 from app.features.student_portal.container.catalog import FORMS, REPORTS, Access, describe, guides, public_question
 from app.features.student_portal.container.view import MAX_LONG, MAX_OPTIONS, PART_LINES, mask, withhold
@@ -331,6 +332,13 @@ class Records:
 	def begin(self, question: str, previous: str = ''):
 		self.question, self.previous = question, previous
 		self.topic += 1
+
+	@staticmethod
+	def count_question():
+		"""Another question than the one that is open. Only this counts for the day, so what was begun can be finished. It comes
+		before anything is closed for the new question, because at the limit everything stays as it is."""
+		if student := payer():
+			student.begin()
 
 	async def plan(self, model, text: str, *, clarified=False, searched=False, helping=False, talk: Talk | None = None):
 		# Numbers such as a bank account never reach the model. A draft goes back as the student wrote it.
@@ -873,6 +881,7 @@ class Records:
 		await self.check()
 		stage, action = self.stage, command.action
 		if action == 'plan' and stage in ASKABLE:
+			self.count_question()
 			if talk and command.about:
 				talk = talk(str(command.about), command.text)
 			else:
@@ -920,6 +929,7 @@ class Records:
 				if aside := self.aside(reply):
 					return aside
 				if reply.kind == 'New' and len(command.text) <= MAX_ASKED:
+					self.count_question()
 					return await self.plan(model, command.text)
 				if reply.kind == 'Stop':
 					return await self.stop()
@@ -935,6 +945,7 @@ class Records:
 			if action == 'stop':
 				return await self.stop()
 			if action == 'leave':
+				self.count_question()
 				# Another question ends the student's turn on the page first.
 				await self.take_back()
 				return await self.plan(model, command.text)
@@ -954,6 +965,7 @@ class Records:
 			if action in ('done', 'stop'):
 				return await self.put_away()
 			if action == 'leave':
+				self.count_question()
 				await self.take_back()
 				return await self.plan(model, command.text)
 			if action == 'reply' and len(command.text) <= MAX_ASKED:
@@ -965,6 +977,7 @@ class Records:
 				if REPORTS[self.report].access is not Access.OPEN:
 					# They may be in the middle of something on it.
 					return {**self.shown, 'leaving': command.text}
+				self.count_question()
 				await self.take_back()
 				return await self.plan(model, command.text)
 		if stage == 'waiting' and action == 'resume':

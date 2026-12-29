@@ -87,7 +87,7 @@ The package browser-use reads more names of its own, which start with `BROWSER_U
 | Limit | Value | Owner |
 | --- | --- | --- |
 | `HOSTED_LIMITS` | $1.00 a day for one student and $5.00 for all, on a server with a public origin | `app/core/spending.py` |
-| `START_USD` | A new question counts $0.01 at once | `app/core/spending.py` |
+| `UNKNOWN_USD` | A new question or a request for notice labels counts $0.01 at once, and so does a request that is cut off | `app/core/spending.py` |
 | `OPEN_CARD_TIMES` | An open private card ends at twice the amount | `app/core/spending.py` |
 | No constant | One running question for each browser, whatever `--workers` says | `Queue._available` in `app/core/queue.py` |
 | `MAX_TASK_CHARS` | 4,000 characters in a question | `app/features/chat/routes.py` |

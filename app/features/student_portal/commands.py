@@ -39,9 +39,6 @@ async def advance(call: Call, command: Command) -> JSONResponse:
 		)
 
 	async def step(flow: Records) -> dict:
-		# Only these ask something new. Every other action goes on with what the student asked before.
-		if command.action in ('plan', 'leave'):
-			state.spending.begin(owner)
 		return await flow.advance(command, state.private_interpreter, state.portal_factory, lookup_public, talk)
 
 	return await turn(call, command, Records, step)

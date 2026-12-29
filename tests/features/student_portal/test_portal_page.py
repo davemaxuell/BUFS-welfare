@@ -11,7 +11,7 @@ from app.features.student_portal.routes import on_file
 from tests.support.portal import Browser
 from tests.support.portal_forms import ANSWER, FORM, HAND, HEAD, Listener, Portal, api_of, same_step
 from tests.support.portal_pages import ROOT, campus, connected
-from tests.support.private import request_private
+from tests.support.private import refused, request_private, use_up
 
 OWN = 'contact_details'
 PHONE = '010-9876-5432'
@@ -134,6 +134,15 @@ def test_a_page_on_which_something_may_be_half_done_closes_only_when_the_student
 	b.model.intent, b.model.source = 'Own', 'grades'
 	b.act('leave', 'consent', text='내 평점은?')
 	assert b.window.log[-1] == 'hide'
+
+
+@pytest.mark.parametrize('action', ['reply', 'leave'])
+def test_a_page_stays_open_when_the_amount_of_the_day_leaves_nothing_for_another_question(client, action):
+	b = opened(client, replies=[{'kind': 'New'}])
+	use_up(client)
+	assert refused(b.post(b.payload(action, text='내 평점은?')))
+	assert b.window.log == ['show timetable']
+	b.act('done', 'ended')
 
 
 def test_a_public_question_in_between_leaves_the_page_open(client):

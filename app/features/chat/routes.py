@@ -136,9 +136,7 @@ async def submit(request: Request) -> Response:
 	except Conflict as error:
 		raise HTTPException(409, str(error)) from error
 	except DailyLimitReached as error:
-		return JSONResponse(
-			{'message': 'The daily amount for new questions is used up.', 'limit': error.whose}, status_code=429, headers=NO_STORE
-		)
+		return JSONResponse({'message': error.message, 'limit': error.whose}, status_code=429, headers=NO_STORE)
 	except QueueFull as error:
 		raise HTTPException(
 			429, 'The search queue is full. Please try again shortly.', headers={**NO_STORE, 'Retry-After': '5'}

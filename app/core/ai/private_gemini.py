@@ -55,14 +55,20 @@ class PrivateGemini:
 	async def generate(self, body: dict) -> dict:
 		from .model import estimate_cost
 
-		# A fresh client avoids sharing cookies, connection state or proxy configuration across students.
-		async with httpx.AsyncClient(
-			trust_env=False, follow_redirects=False, transport=self._transport, timeout=TURN_SECONDS
-		) as client:
-			response = await client.post(self.url, headers={'x-goog-api-key': self._key}, json=body)
-			response.raise_for_status()
-			result = response.json()
-		if (student := payer()) and (usage := result.get('usageMetadata')):
+		student = payer()
+		try:
+			# A fresh client avoids sharing cookies, connection state or proxy configuration across students.
+			async with httpx.AsyncClient(
+				trust_env=False, follow_redirects=False, transport=self._transport, timeout=TURN_SECONDS
+			) as client:
+				response = await client.post(self.url, headers={'x-goog-api-key': self._key}, json=body)
+				response.raise_for_status()
+				result = response.json()
+		except (asyncio.CancelledError, httpx.ReadTimeout):
+			if student:
+				student.cut_off()
+			raise
+		if student and (usage := result.get('usageMetadata')):
 			asked = usage.get('promptTokenCount', 0)
 			student.pay(
 				estimate_cost(

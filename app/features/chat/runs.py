@@ -7,7 +7,7 @@ from collections.abc import Awaitable, Callable
 from functools import partial
 
 from app.core.queue import Queue
-from app.core.spending import START_USD, Spending
+from app.core.spending import UNKNOWN_USD, DailyLimitReached, Spending
 from app.research.agents.goals import Goal
 from app.research.events import Progress, Update
 from app.research.limits import UsageUpdate
@@ -61,7 +61,7 @@ class Runs:
 		receipt = self.store.submit(owner, message_id, parent_id, task, max_steps, notices=notices, retry=retry, admit=admit)
 		if not receipt.created:
 			return receipt
-		self.spending.add(owner, START_USD)
+		self.spending.add(owner, UNKNOWN_USD)
 		if receipt.replaced_run:
 			self.queue.cancel(receipt.replaced_run)
 		self.queue.put(receipt.run_id, owner, partial(self._execute, owner, receipt, task, max_steps, language))
@@ -95,7 +95,10 @@ class Runs:
 			self._notify()
 
 		try:
-			await ready.wait()
+			if not ready.is_set():
+				await ready.wait()
+				# The questions before it in the queue may have used up the amount of the day.
+				self.spending.check(owner)
 			self.store.start(run_id)
 			self._notify()
 			question = self.store.question(owner, receipt, task, language)
@@ -107,6 +110,8 @@ class Runs:
 					images = question.answer_images.take_selected()
 		except asyncio.CancelledError:
 			result = {'type': 'interrupted'}
+		except DailyLimitReached as error:
+			result = {'type': 'error', 'message': error.message, 'limit': error.whose}
 		except Exception as error:
 			logging.getLogger('runs').error('Run %s failed (%s)', run_id, type(error).__name__)
 			result = {'type': 'error', 'message': 'The browser agent could not complete this request.'}

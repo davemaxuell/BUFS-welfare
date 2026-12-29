@@ -65,16 +65,6 @@ def test_only_a_new_or_reworded_notice_is_asked_about_again(tmp_path):
 	assert model.asked[1:] == [(SENIOR, ['fake.a:3', 'fake.a:1'])]
 
 
-def test_without_asking_only_the_notices_that_were_compared_before_get_a_label(tmp_path):
-	keep(tmp_path, pick(1, '4학년'))
-	model = Model('fake.a:1', 'fake.a:2')
-	matcher = Matcher(tmp_path, model)
-	fits(matcher, SENIOR)
-	keep(tmp_path, pick(1, '4학년'), pick(2, '4학년'))
-	assert list(asyncio.run(matcher.labels(SENIOR, NOW, ask=False))) == ['fake.a:1'] and len(model.asked) == 1
-	assert fits(matcher, SENIOR) == ['fake.a:1', 'fake.a:2']
-
-
 def test_other_details_are_a_question_of_their_own(tmp_path):
 	keep(tmp_path, pick(1, '4학년'))
 	model = Model('fake.a:1')
