@@ -66,6 +66,8 @@ The university library's site is a script, so `app/tools/public_sites/library.py
 
 The public course plans at sugang.bufs.ac.kr are drawn by a script too. `app/tools/public_sites/syllabus.py` reads them from the data behind them.
 
+The dormitory's notices and weekly menu at dorm.bufs.ac.kr are drawn by a script as well. `app/tools/public_sites/dorm.py` reads them from the data behind them. The notice list shows the pinned and the newest notices of both dormitories, and each one is linked and can be opened with its pictures and files. The menu shows this week, and the next one when the site has it. The site answers these to a form POST, so the server posts to these three read addresses and to no other address, and follows no redirect of a POST. The question board is not read, because students write there under their own names. The research says that it was not read.
+
 The browser agent reads the same kinds of source in its own workspace, with `app/tools/` and one tool of the server.
 
 | Source | How the browser agent reads it |

@@ -87,7 +87,7 @@ With `also`, the agents get the goal and not the student's own words, so the pri
 
 **Link numbers.** `LinkBook` in `app/research/search/leads.py` gives each known address a number. It begins with the list in `app/research/search/university-websites.json`, then takes attached notices, addresses from the conversation, and links found on the way. The intake, the scout, the readers and the lead name a link by its number, so they cannot open an address that nobody listed. The browser agent is not bound to these numbers.
 
-**Open.** `Library.open` in `app/tools/public_sites/sources.py` returns a page with its tabs, attachments and pictures. It opens public addresses only and checks every redirect. The library's site and the course plans have readers of their own, `app/tools/public_sites/library.py` and `app/tools/public_sites/syllabus.py`. What it could not include is named, and the lead sees that.
+**Open.** `Library.open` in `app/tools/public_sites/sources.py` returns a page with its tabs, attachments and pictures. It opens public addresses only and checks every redirect. The library's site, the course plans and the dormitory's notices and menu have readers of their own, `app/tools/public_sites/library.py`, `app/tools/public_sites/syllabus.py` and `app/tools/public_sites/dorm.py`. What it could not include is named, and the lead sees that.
 
 **Quote.** A reader gives a quote with every fact. `quoted` in `app/research/agents/team.py` looks for the quote in the text that the reader saw. If it is not there, the fact is saved with the kind `lead`. That is only a hint, and no answer can cite it. Code cannot check a quote from a picture, so the lead gets the picture too.
 
