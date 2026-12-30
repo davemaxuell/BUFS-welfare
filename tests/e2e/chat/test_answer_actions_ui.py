@@ -342,5 +342,8 @@ def test_a_stopped_answer_can_be_researched_again_but_has_nothing_to_copy(chrome
 		assert received == [('Dorm curfew?', False), ('Dorm curfew?', True)]
 		assert tab.js(shown('.answer-again')) == [False]
 		tab.js("document.querySelector('#stop').click()")
-		wait_for(tab, "document.querySelectorAll('.answer .run-note').length === 2")
+		wait_for(
+			tab,
+			"document.querySelectorAll('.answer .run-note').length === 2 && !document.querySelector('.answer [data-pending]')",
+		)
 		assert tab.js(shown(AGAIN)) == [False, True]
