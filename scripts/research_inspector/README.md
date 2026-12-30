@@ -4,7 +4,7 @@ A local, read-only developer page that shows what one research run did and why i
 
 ## Run it
 
-1. [Start the app](../../docs/how-to/run-locally.md) and open <http://127.0.0.1:7861> once. This gives your browser the `bufs_browser` cookie the chat server uses to tell chats apart.
+1. [Start the app](../../docs/how-to/run-locally.md) and open <http://127.0.0.1:7861> once. This gives your browser the `bufs_browser` cookie the chat server uses to tell chats apart. If your server has accounts, sign in there too.
 2. In another window, run `uv run python -m scripts.research_inspector` in the project folder.
 3. Open <http://127.0.0.1:7862> in the same browser. Use `127.0.0.1` for both pages. A cookie is shared across ports on one host name, but `localhost` is a different host name and gets no cookie.
 

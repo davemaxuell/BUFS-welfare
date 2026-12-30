@@ -153,6 +153,10 @@ async function loadRecent() {
   const seq = ++recentSeq;
   const { groups, message } = recentParts();
   $('#recent-search').placeholder = t.searchChats;
+  if (signedOut()) {
+    message.textContent = t.signInForChats;
+    return;
+  }
   if (!recentLoaded && !groups.firstElementChild) message.textContent = t.opening;
   const query = recentQuery();
   try {

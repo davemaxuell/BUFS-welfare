@@ -1,4 +1,4 @@
-"""The saved profiles, one for each browser."""
+"""The saved profiles, one for each student."""
 
 import sqlite3
 
@@ -28,3 +28,9 @@ class Profiles:
 					'INSERT INTO profiles VALUES (?, ?) ON CONFLICT(owner) DO UPDATE SET profile = excluded.profile',
 					(owner, profile.model_dump_json(exclude_none=True)),
 				)
+
+	def hand_over(self, owner: str, to: str):
+		"""This profile belongs to another owner from now on. If that one has a profile already, it stays and this one goes."""
+		with self.db:
+			self.db.execute('UPDATE OR IGNORE profiles SET owner = ? WHERE owner = ?', (to, owner))
+			self.db.execute('DELETE FROM profiles WHERE owner = ?', (owner,))

@@ -527,6 +527,12 @@ class Conversations:
 		"""Remove every conversation of this owner. Returns the removed run IDs."""
 		return self._remove(owner, '', ())
 
+	def hand_over(self, owner: str, to: str):
+		"""Every conversation of this owner belongs to another one from now on. None of them may still be running."""
+		with self.db:
+			for table in ('turns', 'chats'):
+				self.db.execute(f'UPDATE {table} SET owner = ? WHERE owner = ?', (to, owner))
+
 	def _remove(self, owner: str, scope: str, args: tuple[str, ...]) -> list[str]:
 		# `scope` is a fragment written in this class. Nothing a client sent is ever part of the SQL text.
 		where = f'WHERE owner = ?{scope}'

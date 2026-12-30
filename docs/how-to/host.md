@@ -37,7 +37,7 @@ With this address set, the server listens on every network of the computer. It a
 
 **Choose what a day may cost.** Without another choice one student can cost 1 dollar a day and all students together 5 dollars. Six measured public questions cost [0.16 dollars on average](../decisions/research-team.md), so that is about six questions for one student and thirty for all. `BUFS_DAILY_USD_PER_STUDENT` and `BUFS_DAILY_USD` change the amounts. [The amount for one day](../features/research-reliability.md#the-amount-for-one-day) says what counts and what goes on when it is used up.
 
-**Everybody who knows the address can use the app.** There is no sign-in yet. So the amount for all students together also limits what strangers can cost you. If they use it up, students must wait until midnight.
+**Let students sign in.** [Let students sign in with Google](sign-in-with-google.md) has the steps. Without it everybody who knows the address can ask, and somebody who deletes the cookie begins with a new amount for the day. With it a student needs a Google account, but it need not be one of a BUFS student. So the amount for all students together also limits what strangers can cost you. If they use it up, students must wait until midnight.
 
 **Say whom a student can ask.** Put a name and an address into `BUFS_CONTACT` in `.env`. The privacy page at `/privacy` shows it to everybody.
 

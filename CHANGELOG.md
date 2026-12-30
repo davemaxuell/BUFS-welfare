@@ -8,6 +8,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
+- **Students can sign in with Google.** They then have the same chats and the same profile on every device. Only a question, the chats, the profile and the private cards need the sign-in. The notices and the calendar stay open to everybody. The app keeps no name, no email address and no password. Two settings switch it on, and without them nothing changes. See [Let students sign in with Google](docs/how-to/sign-in-with-google.md).
 - **More details and avatar styling in the student profile.** Students can save a double major or minor, enrollment status, housing, language test levels (with presets and custom scores), an international student's visa type alongside nationality, and a UI-only avatar colour and icon. Chosen nationalities tag the avatar with their flag, and both language pickers show flags. See [Student profile](docs/features/profile.md).
 
 ### Changed

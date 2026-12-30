@@ -10,12 +10,13 @@ This page follows a public question from the click to the drawn answer, and then
 | The address and the method exist | The list of routes in `app/main.py` | All | 404 or 405 |
 | The request comes from this site | `require_json` in `app/core/web_policy.py` | Every `POST`, `PATCH` and `DELETE` of the chat and the profile, on a hosted server | 403 |
 | The body is JSON | `require_json` | The same requests, on every server | 415 |
-| The browser is known | `browser` and `owner` in `app/core/web_policy.py` | Every address with data of one browser | 401 |
+| The browser is known | `browser` and `owner` in `app/core/web_policy.py` | Every address with data of one student | 401 |
+| The student is signed in | `owner` | The same addresses, on a server with accounts | 401 with `reason` `sign_in` |
 | The content has the right form | The function of the address | Requests with a body | 400 |
 
-The order of the last two checks differs between the addresses. The private cards have stricter checks of their own. See [A private command](#a-private-command).
+The order of the last three checks differs between the addresses. The private cards have stricter checks of their own. See [A private command](#a-private-command).
 
-**The cookie.** The first visit to `/` sets `bufs_browser`, a random value that lasts a year. JavaScript cannot read it, and on a hosted server it travels only over HTTPS. `browser` turns it into a hash. The database stores the hash and never the cookie. A private session belongs to this browser. Chats and the profile belong to the student, and `owner` names them. There are no accounts yet, so both are the same hash today. After a student has [deleted everything](../features/account.md#deleting-everything), their old cookie counts as none. These addresses need no cookie: `/`, `/t/{message_id}`, `/static/…`, `/privacy`, `/portal/sign-in`, `/api/notices` and `/api/calendar`. `DELETE /api/me` takes a request without one too, because then there is nothing to delete.
+**The cookie.** The first visit to `/` sets `bufs_browser`, a random value that lasts a year. JavaScript cannot read it, and on a hosted server it travels only over HTTPS. `browser` turns it into a hash. The database stores the hash and never the cookie. A private session belongs to this browser. Chats and the profile belong to the student, and `owner` names them. On a server with [accounts](../features/account.md#signing-in-with-google) this is the Google account that is signed in in this browser. Without accounts it is the same hash. After a student has [deleted everything](../features/account.md#deleting-everything), their old cookie counts as none. These addresses need no cookie: `/`, `/t/{message_id}`, `/static/…`, `/privacy`, `/account/google`, `/account/google/done`, `/portal/sign-in`, `/api/notices` and `/api/calendar`. `DELETE /api/me` takes a request without one too, because then there is nothing to delete. With accounts it asks for the sign-in instead.
 
 **The content policy.** `index` in `app/core/web_policy.py` sends the page with `PAGE_POLICY`. With it the page loads scripts, styles, pictures and data only from this server, and no other site can show the page in a frame. The small page of the sign-in window has its own policy in `app/core/browser/viewer.py`.
 
@@ -176,9 +177,10 @@ There are two forms. Public addresses answer with a sentence. Private commands a
 | --- | --- | --- |
 | Wrong host name | 400, plain text `Invalid host header` | The same |
 | No cookie | 401 `message` | 401 `message` |
+| Not signed in, on a server with accounts | 401 with `message` and `reason` `sign_in` | The same |
 | No session, or the session is over | Does not occur | 401 `expired`, or the reason why the sign-in ended |
 | From another site | 403 `message`, on a hosted server | 403 `origin` |
-| Unknown address, or something of another browser | 404 `message` | Does not occur |
+| Unknown address, or something of another student | 404 `message` | Does not occur |
 | It does not fit the present state | 409 `message` | 409 `conflict` |
 | Wrong form | 400 `message` | 400 `input` |
 | Not JSON | 415 `message` | 415 `format` |

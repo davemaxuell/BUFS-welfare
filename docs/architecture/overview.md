@@ -53,7 +53,7 @@ flowchart TB
 | `app/features/notices/` | The notice boards, and the panel that Gemini ranks |
 | `app/features/academic_calendar/` | The university's dates and the public holidays |
 | `app/features/profile/` | What a student saved about themselves |
-| `app/features/account/` | The privacy page, and deleting everything |
+| `app/features/account/` | The sign-in with Google, the privacy page, and deleting everything |
 | `app/features/timetable/` | A timetable that the student types in. It needs no container. |
 | `app/features/student_portal/` | The student portal card: records and forms |
 | `app/features/eclass/` | The e-Class card: classes, deadlines, files, messages |

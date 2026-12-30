@@ -9,7 +9,7 @@ from uuid import UUID
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import HTTPConnection, Request
-from starlette.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Receive, Scope, Send
 
@@ -79,7 +79,7 @@ async def health(request: Request) -> Response:
 def known(request: HTTPConnection) -> str | None:
 	"""The hash of this browser's cookie. None without a cookie, and None once everything under it was deleted."""
 	token = request.cookies.get(COOKIE)
-	number = hashlib.sha256(token.encode()).hexdigest() if token else None
+	number = _scrambled(token) if token else None
 	return None if number in request.app.state.forgotten else number
 
 
@@ -90,12 +90,29 @@ def browser(request: HTTPConnection) -> str:
 	raise HTTPException(401, 'Open the assistant in this browser with cookies enabled.')
 
 
+class NotSignedIn(HTTPException):
+	"""A server with accounts saves nothing for somebody it does not know. The page then offers the sign-in with Google."""
+
+	def __init__(self):
+		super().__init__(401, 'Sign in with Google first.')
+
+
+def account(request: HTTPConnection) -> str | None:
+	"""The account that is signed in here. None for a browser that has not signed in, so for all of them where there are no accounts."""
+	number = known(request)
+	return request.app.state.accounts.of(number) if number else None
+
+
 def owner(request: HTTPConnection) -> str:
-	"""The student, to whom chats and the profile belong. There are no accounts yet, so every browser is a student of its own.
+	"""The student, to whom chats and the profile belong. With accounts this is the account that is signed in. Without them every
+	browser is a student of its own.
 
 	Whoever saves something asks this right before, and not before waiting for the rest of a request or for another site. The
-	student can delete everything in the meantime."""
-	return browser(request)
+	student can delete everything in the meantime, or sign out."""
+	student = account(request)
+	if student is None and request.app.state.google:
+		raise NotSignedIn
+	return student or browser(request)
 
 
 def parse_id(value: Any) -> str:
@@ -125,22 +142,42 @@ class FreshStatic(StaticFiles):
 
 async def error_response(request: Request, error: Exception) -> Response:
 	if isinstance(error, HTTPException):
-		return JSONResponse(
-			{'message': error.detail}, status_code=error.status_code, headers={**(error.headers or {}), **NO_STORE}
-		)
+		body = {'message': error.detail}
+		if isinstance(error, NotSignedIn):
+			body['reason'] = 'sign_in'
+		return JSONResponse(body, status_code=error.status_code, headers={**(error.headers or {}), **NO_STORE})
 	return JSONResponse({'message': 'Question not found.'}, status_code=404, headers=NO_STORE)
 
 
 async def index(request: Request) -> Response:
 	"""The page, with what it may load. A new browser gets the cookie by which every later request knows it."""
-	response = FileResponse(config.FRONTEND / 'index.html', headers={'Content-Security-Policy': PAGE_POLICY, **NO_STORE})
+	page = marked(request, (config.FRONTEND / 'index.html').read_text('utf-8'))
+	response = HTMLResponse(page, headers={'Content-Security-Policy': PAGE_POLICY, **NO_STORE})
 	if not known(request):
-		response.set_cookie(
-			COOKIE,
-			secrets.token_urlsafe(32),
-			max_age=365 * 86400,
-			httponly=True,
-			samesite='lax',
-			secure=bool(request.app.state.public_origin) or request.url.scheme == 'https',
-		)
+		name_browser(request, response)
 	return response
+
+
+def marked(request: Request, page: str) -> str:
+	"""The page with a word in its first tag that says who is signed in. It is `out` for nobody and another one for each account. So
+	the right buttons show at once, and an open tab notices when somebody else signs in. A server without accounts adds nothing."""
+	if not request.app.state.google:
+		return page
+	student = account(request)
+	return page.replace('<html ', f'<html data-account="{_scrambled(student)[:16] if student else "out"}" ', 1)
+
+
+def name_browser(request: Request, response: Response) -> str:
+	"""Gives this browser a new random cookie. Returns the hash by which the server knows the browser from then on."""
+	token = secrets.token_urlsafe(32)
+	response.set_cookie(COOKIE, token, max_age=365 * 86400, httponly=True, samesite='lax', secure=only_https(request))
+	return _scrambled(token)
+
+
+def only_https(request: Request) -> bool:
+	"""Whether a cookie may travel only over HTTPS. On the owner's own computer there is none."""
+	return bool(request.app.state.public_origin) or request.url.scheme == 'https'
+
+
+def _scrambled(token: str) -> str:
+	return hashlib.sha256(token.encode()).hexdigest()

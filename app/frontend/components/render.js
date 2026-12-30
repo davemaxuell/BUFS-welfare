@@ -59,6 +59,7 @@ let paintedView = null;
 function render() {
   const t = words();
   const view = viewOf();
+  paintAccount();
   paintWords(t);
   paintExamples();
   paintNotices(t);

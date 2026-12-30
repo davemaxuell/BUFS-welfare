@@ -1,6 +1,6 @@
 # What stands before accounts
 
-29 December 2026. In force.
+29 December 2026. In force. [Students sign in with Google](google-accounts.md) brought the accounts one day later.
 
 ## Situation
 

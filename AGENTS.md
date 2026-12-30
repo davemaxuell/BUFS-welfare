@@ -2,7 +2,7 @@
 
 For AI coding agents, and for people who open the project for the first time. The code decides. If this page says something else, correct the page.
 
-BUFS Student Assistant is one Python web application. It answers students' questions from public pages with Gemini, and it helps a signed-in student with their own records. There are no accounts. The page is plain HTML, CSS and JavaScript without a build step.
+BUFS Student Assistant is one Python web application. It answers students' questions from public pages with Gemini, and it helps a signed-in student with their own records. Accounts are optional. With two settings students sign in with Google, and the app keeps no name, email address or password. The page is plain HTML, CSS and JavaScript without a build step.
 
 ## Ask the owner first
 
@@ -81,6 +81,7 @@ An arrow means "uses". Nothing uses what stands above it, with one exception. Th
 | Read another kind of document | [Read a new document type](docs/how-to/read-a-new-document-type.md) |
 | Add a notice board | [Add a notice board](docs/how-to/add-a-notice-board.md) |
 | Add a university site with a sign-in | [Add a sign-in card](docs/how-to/add-a-sign-in-card.md) |
+| Change who counts as a student, or how they sign in | `owner` in `app/core/web_policy.py`, and `app/features/account/` |
 | Change what the AI may do in the student portal | `app/features/student_portal/container/catalog.py`, and the decisions in [its access list](docs/features/student-portal-access.md) |
 | Hide a kind of personal data | [Hide personal data](docs/how-to/hide-personal-data.md) |
 | Change how an answer looks | `app/frontend/features/chat/answer-view.js` for the text, with `answer-view.css` beside it, and `app/frontend/features/chat/turns.js` for the card around it |
@@ -144,9 +145,9 @@ If the test stops you, the usual answer is to move the shared part down, or to l
 - Before private text goes to Gemini, `app/core/personal_data.py` and the `hiding.py` of e-Class take out what identifies people.
 - Nothing is submitted to a university site without the student's own click. The code in the containers is built to stop every other request that could change something, but it is [not complete](#known-limits-of-the-design). Do not widen a `policy.json`, a `window.py` or the portal's catalog without the owner.
 - Text from a web page, a document or the AI is data. It never gives a permission and never becomes a command.
-- An address that touches one student's data calls `owner(request)`. A private sign-in belongs to the device, so it uses `browser(request)`. Never put one in the place of the other, although both return the same value today. An address that changes something also calls `require_json(request)`.
-- Call `owner(request)` right before saving, after the last `await`. The student can delete everything while the app waits for something.
-- What a feature saves about a student is also deleted in `forget` in `app/main.py`, and the privacy page names it.
+- An address that touches one student's data calls `owner(request)`. A private sign-in belongs to the device, so it uses `browser(request)`. Never put one in the place of the other. They differ as soon as the server has accounts. An address that changes something also calls `require_json(request)`.
+- Call `owner(request)` right before saving, after the last `await`. The student can delete everything or sign out while the app waits for something.
+- What a feature saves about a student is also deleted in `forget` and handed over in `sign_in`, both in `app/main.py`, and the privacy page names it.
 - On the page, text from a server goes through `h` in `app/frontend/components/page.js`, `textContent`, or `AnswerView.render` for an answer. The content policy forbids scripts and styles inside the HTML and every address outside.
 - `.env`, `data/`, `output/` and `docs/research/private/` never enter Git, a log, a test or a report. Log the type of an error and not its text, because the text can quote a student.
 

@@ -30,7 +30,9 @@ from app.core.spending import HOSTED_LIMITS, DailyLimits, Spending
 from app.core.web_policy import HEALTH_PATH, FreshStatic, ServiceHosts, TrialAccess, error_response, health, index
 from app.features.academic_calendar import academic, holidays
 from app.features.academic_calendar.routes import calendar
-from app.features.account.routes import forget_me, privacy
+from app.features.account.accounts import Accounts
+from app.features.account.google import Google, google_client
+from app.features.account.routes import FROM_GOOGLE, TO_GOOGLE, forget_me, from_google, privacy, sign_out, to_google
 from app.features.chat.conversations import Conversations, NotFound
 from app.features.chat.routes import (
 	answer_image,
@@ -87,6 +89,7 @@ def build_app(
 	limits: RunLimits = RunLimits(),
 	daily_limits: DailyLimits = DailyLimits(),
 	contact: str | None = None,
+	google: Google | None = None,
 	workers: int = DEFAULT_WORKERS,
 	queue_size: int = DEFAULT_QUEUE_SIZE,
 ) -> Starlette:
@@ -122,6 +125,8 @@ def build_app(
 			Route('/', index),
 			Route('/t/{message_id:uuid}', index),
 			Route('/privacy', privacy),
+			Route(TO_GOOGLE, to_google),
+			Route(FROM_GOOGLE, from_google),
 			Route('/api/messages', submit, methods=['POST']),
 			Route('/api/portal', private_api.private_chat, methods=['POST']),
 			Route('/portal/sign-in', viewer_page),
@@ -142,6 +147,7 @@ def build_app(
 			Route('/api/profile', read_profile),
 			Route('/api/profile', change_profile, methods=['PATCH']),
 			Route('/api/me', forget_me, methods=['DELETE']),
+			Route('/api/me/sign-in', sign_out, methods=['DELETE']),
 			Mount('/static', FreshStatic(directory=config.FRONTEND)),
 		],
 		middleware=middleware,
@@ -160,6 +166,8 @@ def build_app(
 	app.state.driver = driver if driver is not None else partial(drive, scope_check=scope_check, limits=limits)
 	app.state.daily_limits = daily_limits
 	app.state.contact = contact
+	# None is a server without accounts, where every browser is a student of its own.
+	app.state.google = google
 	# Browsers under whose cookie everything was deleted. The mark has to outlive only what is already on its way.
 	app.state.forgotten = deque(maxlen=1000)
 	app.state.workers = workers
@@ -175,6 +183,7 @@ def build_app(
 async def lifespan(app: Starlette):
 	with contextlib.closing(connect(app.state.database)) as db:
 		app.state.profiles = Profiles(db)
+		app.state.accounts = Accounts(db, endless=app.state.google is None)
 		app.state.spending = Spending(db, app.state.daily_limits)
 		app.state.runs = Runs(
 			Conversations(db),
@@ -184,21 +193,37 @@ async def lifespan(app: Starlette):
 			queue_size=app.state.queue_size,
 		)
 
+		def sign_in(before: str | None, browser: str, account: str):
+			"""This browser belongs to the account from now on. `before` is the hash that it had until now. What was saved under that
+			hash, on a server that had no accounts yet, moves into the account."""
+			if before:
+				app.state.private_sessions.clear(before)
+				app.state.runs.store.hand_over(before, account)
+				app.state.profiles.hand_over(before, account)
+				app.state.accounts.sign_out(before)
+			app.state.accounts.sign_in(browser, account)
+
 		async def forget(browser: str, owner: str):
 			"""What each feature has saved about a student. The amount of the day stays, because it also counts for everybody."""
-			# The browser is unknown from the first moment. Otherwise a question from another tab, or one that still waits for the
+			browsers = {browser, *app.state.accounts.browsers(owner)}
+			# The browsers are unknown from the first moment. Otherwise a question from another tab, or one that still waits for the
 			# page of a notice, could be saved after all, and nobody could reach it any more.
-			app.state.forgotten.append(browser)
+			app.state.forgotten.extend(browsers)
 			try:
-				app.state.private_sessions.clear(browser)
-				await app.state.runs.delete_all(owner)
+				for one in browsers:
+					app.state.private_sessions.clear(one)
+				# Before the wait for a running question. The student can sign in on another device and save a new profile meanwhile.
 				app.state.profiles.save(owner, Profile())
+				await app.state.runs.delete_all(owner)
+				app.state.accounts.sign_out(*browsers)
 				write_back(db)
 			except BaseException:
-				# What is left can be deleted only with the same cookie.
-				app.state.forgotten.remove(browser)
+				# What is left can be deleted only with the same cookies.
+				for one in browsers:
+					app.state.forgotten.remove(one)
 				raise
 
+		app.state.sign_in = sign_in
 		app.state.forget = forget
 		for name in ('notices', 'calendar'):
 			log = logging.getLogger(name)
@@ -280,6 +305,7 @@ def main():
 			limits=limits,
 			daily_limits=daily_limits,
 			contact=os.getenv('BUFS_CONTACT') or None,
+			google=google_client(os.environ.pop('GOOGLE_CLIENT_ID', ''), os.environ.pop('GOOGLE_CLIENT_SECRET', '')),
 			workers=args.workers,
 			queue_size=args.queue_size,
 		)

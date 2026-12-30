@@ -529,7 +529,7 @@ function seenByReader() {
 /** Runs inside the page: the menu, as the keyboard and a screen reader meet it. */
 function seenInMenu() {
   const menu = document.querySelector('#settings');
-  const rows = [...menu.querySelectorAll('button')];
+  const rows = [...menu.querySelectorAll('button')].filter((row) => row.checkVisibility()); // what the student sees
   return {
     open: menu.matches(':popover-open'),
     rows: rows.map((row) => [row.id, row.getAttribute('role'), row.getAttribute('aria-checked')]),

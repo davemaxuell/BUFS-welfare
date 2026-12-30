@@ -6,6 +6,7 @@ A decision record says why the project is built the way it is. Read the record b
 
 | Record | Date | What was decided |
 | --- | --- | --- |
+| [Students sign in with Google](google-accounts.md) | 30 Dec 2026 | Google says who a student is, only the number of the account is kept, and two settings switch it on |
 | [What stands before accounts](before-accounts.md) | 29 Dec 2026 | An amount for each day, one button that deletes everything, and private sign-ins that stay on their device |
 | [A trial on Railway](railway-trial.md) | 29 Dec 2026 | One service, one volume and fictional records with no sign-in browser |
 | [One application with a folder for each feature](modular-monolith.md) | 29 Dec 2026 | One Python application, clear borders between its parts, and a test that keeps them |
@@ -22,7 +23,7 @@ A decision record says why the project is built the way it is. Read the record b
 | [When to keep looking](research-decisions.md) | 20 Dec 2026 | Gemini follows a lead only if the missing fact could change the answer |
 | [How the notice service was designed](notice-service.md) | 19 Dec 2026 | One writer, one state file, and what is due is read from that file |
 
-The first two records are about opening the service to students. The other records of 29 December describe the restructuring and older choices that nobody had written down. The three research records of 20 December were made for the single browser agent. The team replaced it for most questions two days later.
+The first three records are about opening the service to students. The other records of 29 December describe the restructuring and older choices that nobody had written down. The three research records of 20 December were made for the single browser agent. The team replaced it for most questions two days later.
 
 ## Write a new record
 

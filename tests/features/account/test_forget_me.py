@@ -13,6 +13,7 @@ from app.main import build_app
 from app.research.evidence.answer_images import AnswerImage
 from app.research.memory.notes import ResearchBatch, SearchAttempt
 from tests.support.chat_page import assert_absent_from_disk
+from tests.support.google import MadeUpGoogle, sign_in
 from tests.support.private import BASE, request_private
 from tests.support.research import FARE, GOAL, READ, question
 
@@ -31,12 +32,17 @@ async def thorough(asked, steps, emit):
 	return {'type': 'done', 'status': 'completed', 'answer': 'leftover answer, 남은 글'}
 
 
-@pytest.fixture
-def client(tmp_path):
-	app = build_app(database=tmp_path / 'chats.sqlite3', driver=thorough)
+@pytest.fixture(params=[False, True], ids=['without accounts', 'with accounts'])
+def client(request, tmp_path):
+	google = MadeUpGoogle() if request.param else None
+	app = build_app(database=tmp_path / 'chats.sqlite3', driver=thorough, google=google and google.client())
 	app.state.keepers = ()
+	app.state.made_up_google = google
 	with TestClient(app, base_url=BASE, headers={'Origin': BASE}) as client:
 		yield client
+
+
+only_without_accounts = pytest.mark.parametrize('client', [False], indirect=True, ids=['without accounts'])
 
 
 @contextlib.asynccontextmanager
@@ -57,9 +63,12 @@ def saved(app):
 
 
 def new_student(client):
-	"""A browser that has saved a profile and named a chat. Returns its cookie."""
+	"""A browser that has saved a profile and named a chat. With accounts another one is signed in each time. Returns its cookie."""
 	client.cookies.clear()
 	client.get('/')
+	if google := client.app.state.made_up_google:
+		google.signed_in = getattr(google, 'signed_in', 0) + 1
+		sign_in(client, google, str(google.signed_in))
 	assert client.patch('/api/profile', json={'name': '남은 글', 'note': 'leftover note'}).status_code == 200
 	chat = client.post('/api/messages', json=question('leftover question, 남은 글')).json()
 	assert 'leftover answer' in client.get(f'/api/runs/{chat["run_id"]}/events').text
@@ -72,7 +81,9 @@ def rows(client):
 
 	def count():
 		db = client.app.state.runs.store.db
-		names = [name for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'") if 'sqlite_' not in name]
+		names = {name for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'") if 'sqlite_' not in name}
+		if not client.app.state.made_up_google:
+			names.remove('sign_ins')  # nobody can sign in
 		return {name: db.execute(f'SELECT COUNT(*) FROM {name}').fetchone()[0] for name in names}
 
 	return client.portal.call(count)
@@ -113,6 +124,7 @@ def test_a_private_sign_in_ends_with_it(client):
 	assert request_private(client, 'status', proof).status_code == 401
 
 
+@only_without_accounts  # with accounts whoever is not signed in is asked to, see test_sign_in.py
 def test_deleting_twice_or_without_anything_saved_changes_nothing(client):
 	student = new_student(client)
 	for cookie in (None, None, student, str(uuid4())):

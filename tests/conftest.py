@@ -9,6 +9,8 @@ os.environ |= {
 	'GEMINI_API_KEY': 'offline-test',
 	'NAVER_CLIENT_ID': '',
 	'NAVER_CLIENT_SECRET': '',
+	'GOOGLE_CLIENT_ID': '',
+	'GOOGLE_CLIENT_SECRET': '',
 	'ANONYMIZED_TELEMETRY': 'false',
 	'CALENDAR_HOME': os.path.join(tempfile.gettempdir(), 'bufs-tests-have-no-calendar'),
 	'NOTICES_HOME': os.path.join(tempfile.gettempdir(), 'bufs-tests-have-no-notices'),

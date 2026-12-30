@@ -50,7 +50,7 @@ app/                    the web service
     notices/               the notice panel and the check of the notice boards
     academic_calendar/     academic dates and public holidays
     profile/               what a student saved about themselves
-    account/               the privacy page, and deleting everything
+    account/               the sign-in with Google, the privacy page, and deleting everything
     timetable/             a timetable that the student types in
     student_portal/        records and application forms of the student portal
     eclass/                e-Class
