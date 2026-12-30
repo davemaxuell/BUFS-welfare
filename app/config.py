@@ -29,6 +29,12 @@ SECCOMP = ROOT / 'infrastructure' / 'docker' / 'seccomp.json'
 """Which system calls a sign-in container may make."""
 
 
+def menu_plan() -> Path | None:
+	"""An optional, read-only map prepared from the published portal catalog."""
+	name = os.getenv('BUFS_MENU_PLAN')
+	return Path(name) if name else None
+
+
 def env(name: str) -> str | None:
 	"""For a name that a module reads while it loads, when `.env` may not be loaded yet. The environment decides first."""
 	return os.environ.get(name) or dotenv_values(KEYS).get(name)

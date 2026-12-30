@@ -6,6 +6,8 @@ The public page has academic guidance, deadlines, and announcements. Signing in 
 
 ## How the agent knows the pages
 
+An optional [prepared menu file](../decisions/deepseek-first.md#portal-menus) can resolve an exact catalog match locally. A different title, order or path goes to the private Gemini client as before. No live menu goes to DeepSeek.
+
 Gemini does not read this document. It chooses from the catalog in `app/features/student_portal/container/catalog.py` by meaning. The notes in `app/features/student_portal/container/handbook.py` explain the fields of a page to it. Gemini finds its own way through the tabs, filters, and buttons that it sees. The browser checks the destination and the student's permission on each step. When a page of the portal changes, correct the note in the handbook too.
 
 | Portal area | What to use it for |

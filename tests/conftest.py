@@ -7,6 +7,9 @@ import tempfile
 os.environ |= {
 	'GOOGLE_API_KEY': 'offline-test',
 	'GEMINI_API_KEY': 'offline-test',
+	'DEEPSEEK_API_KEY': '',
+	'BUFS_MENU_PLAN': '',
+	'BUFS_DEEPSEEK_LEAD_EFFORT': 'high',
 	'NAVER_CLIENT_ID': '',
 	'NAVER_CLIENT_SECRET': '',
 	'ANONYMIZED_TELEMETRY': 'false',
@@ -19,6 +22,10 @@ import pytest
 from pydantic_ai import models
 
 pytest.register_assert_rewrite('tests.support')
+
+from app import config
+
+config.KEYS = config.ROOT / 'tests' / 'no-provider-keys.env'
 
 from app.core.ai.private_gemini import PrivateGemini
 from tests.support.chrome import chrome  # noqa: F401  (a fixture)

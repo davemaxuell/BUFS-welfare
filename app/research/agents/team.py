@@ -35,8 +35,10 @@ from pydantic_ai.exceptions import ModelAPIError, UnexpectedModelBehavior
 from pydantic_ai.messages import BinaryContent, ModelMessage, ModelRequest, UserContent, UserPromptPart
 from pydantic_ai.models import Model, ModelRequestParameters
 from pydantic_ai.output import OutputObjectDefinition
+from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import RequestUsage
 
+from app.core.ai.model import FLASH, chat_model, lead_effort
 from app.research.events import Progress
 from app.research.evidence.checks import CheckAssessment, review
 from app.research.limits import LimitReached, MeteredModel, RunMeter, counts
@@ -291,7 +293,7 @@ class Team:
 		self.goal = intake.goal if isinstance(intake, Assessment) else intake
 		self.images = question.answer_images
 		self.max_steps, self.on_step, self.memory, self.meter, self.library = (max_steps, on_step, memory, meter, library)
-		self.model = MeteredModel(model, meter, 'research')
+		self.model = model
 		self.book = LinkBook(question)
 		self.steps = 0  # turns of the lead. What its team does in between runs in parallel
 		self.usage = RequestUsage()
@@ -735,6 +737,14 @@ class Team:
 		messages: list[ModelMessage] = [request]
 		value = None
 		helper = output in (Reading, Moves)
+		job = 'reader' if output is Reading else 'scout' if output is Moves else 'lead'
+		client = MeteredModel(self.model, self.meter, 'research', job)
+		settings: ModelSettings = {'thinking': thinking}
+		if self.model.model_name == FLASH:
+			from pydantic_ai.models.openai import OpenAIResponsesModelSettings
+
+			effort = ('none' if output is Moves else 'low') if helper else lead_effort()
+			settings = OpenAIResponsesModelSettings(openai_reasoning_effort=effort)
 		# The lead never queues behind readers it stopped waiting for, unless a spend limit admits one request at a time.
 		async with self.slots if helper or self.meter and self.meter.gate else nullcontext():
 			if helper and self.closing():
@@ -746,9 +756,7 @@ class Team:
 						break
 				try:
 					async with asyncio.timeout(seconds):
-						response = await model_request(
-							self.model, messages, model_settings={'thinking': thinking}, model_request_parameters=params
-						)
+						response = await model_request(client, messages, model_settings=settings, model_request_parameters=params)
 					self.usage.incr(response.usage)
 					value = adapter.validate_json(response.text or '')
 				except LimitReached:
@@ -765,6 +773,28 @@ class Team:
 				) as error:
 					# Neither the question nor rejected output belongs in the log.
 					log.warning('%s attempt %d failed (%s)', name, attempt, type(error).__name__)
+					if (
+						attempt == 1
+						and self.model.model_name == FLASH
+						and output is Reading
+						and any(isinstance(part, BinaryContent) for part in content)
+						and isinstance(error, (UnexpectedModelBehavior, ValidationError))
+						and self.time_left() > DELIVERY_SECONDS
+					):
+						client = MeteredModel(chat_model(), self.meter, 'research', 'image_review')
+						settings = {'thinking': 'low'}
+					continue
+				# Use the existing correction slot for an independent reading of the original evidence.
+				# Never replay another provider's hidden thoughts or tool history to Google.
+				if (
+					attempt == 1
+					and self.model.model_name == FLASH
+					and isinstance(value, Reply)
+					and any(item.verdict == 'conflict' for item in value.evidence)
+					and self.time_left() > DELIVERY_SECONDS
+				):
+					client = MeteredModel(chat_model(), self.meter, 'research', 'conflict')
+					settings = {'thinking': 'high'}
 					continue
 				told = problem(value) if attempt == 1 else None
 				if told is None:
@@ -781,4 +811,6 @@ def _json(value: object) -> str:
 
 def _picture(tile: tuple[bytes, str]) -> BinaryContent:
 	data, media_type = tile
-	return BinaryContent(data, media_type=media_type, vendor_metadata={'media_resolution': {'level': 'MEDIA_RESOLUTION_HIGH'}})
+	return BinaryContent(
+		data, media_type=media_type, vendor_metadata={'detail': 'high', 'media_resolution': {'level': 'MEDIA_RESOLUTION_HIGH'}}
+	)

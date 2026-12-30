@@ -30,6 +30,8 @@ The command line tools of [the notices](../features/notices.md) and [the academi
 
 ## Tables of the database
 
+The existing usage record may include `model_usage` with counts and estimated costs by job and price band. The [public model option](../decisions/deepseek-first.md) applies to a single submission. It does not change the saved profile or add a table.
+
 ```mermaid
 erDiagram
     turns {
@@ -49,6 +51,7 @@ erDiagram
         TEXT usage "JSON"
         TEXT result "JSON"
         INTEGER retry
+        INTEGER public_only
     }
     steps {
         TEXT run_id PK, FK
@@ -110,6 +113,7 @@ erDiagram
 ```
 
 - One row of `turns` is one question with its answer. A chat is all rows with the same `conversation_id`.
+- `public_only` records the student's choice for this message so a repeated ID cannot change it. Earlier rows count as false. Actual provider use appears in the usage record.
 - `chats` has a row only for a chat that was renamed or pinned.
 - `owner` is the SHA-256 hash of the cookie. The cookie itself is never saved.
 - `parent_id` can be used once for each owner, so a chat never branches.

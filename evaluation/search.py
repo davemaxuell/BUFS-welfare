@@ -97,8 +97,13 @@ async def evaluate(
 	campus: str | None = None,
 	simulate_empty: bool | None = None,
 	record: bool = False,
+	public_only: bool | None = None,
 ) -> dict:
+	if public_only is None:
+		public_only = question is None
 	question = question or CASES[name]
+	if public_only and ai_model.deepseek_enabled() and not (question.history or question.approved_history or question.retry):
+		question = question.as_public()
 	limit = steps if steps is not None else (4 if name == 'dorm' else 5)
 	if not 1 <= limit <= research_limits.STEPS_LIMIT:
 		raise ValueError(f'Steps must be between 1 and {research_limits.STEPS_LIMIT}.')
@@ -106,7 +111,7 @@ async def evaluate(
 		raise ValueError('Timeout must be positive.')
 	report: dict = {
 		'case': name,
-		'model': ai_model.MODEL,
+		'model': ai_model.research_route() if public_only else ai_model.MODEL,
 		'question': question.text,
 		'step_limit': limit,
 		'timeout_seconds': timeout,
@@ -234,7 +239,9 @@ async def evaluate(
 
 if __name__ == '__main__':
 	parser = argparse.ArgumentParser(prog='python -m evaluation.search', description=__doc__)
-	parser.add_argument('--live', choices=CASES, help='Run one case. This consumes Gemini tokens.')
+	parser.add_argument(
+		'--live', choices=CASES, help='Run one synthetic case. This uses the configured public provider and costs money.'
+	)
 	parser.add_argument('--steps', type=int, help='Override the evaluation step cap for a comparison run.')
 	parser.add_argument('--timeout', type=int, default=110, help='Browser time limit in seconds (default 110).')
 	parser.add_argument('--focused', action='store_true', help='Try the one-route instruction in this evaluation only.')

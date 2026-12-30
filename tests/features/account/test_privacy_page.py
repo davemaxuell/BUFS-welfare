@@ -30,11 +30,14 @@ def test_it_can_be_read_without_a_cookie_and_leaves_none(tmp_path):
 def test_it_names_the_other_companies_only_when_they_get_something(tmp_path, monkeypatch):
 	monkeypatch.setenv('ANONYMIZED_TELEMETRY', 'false')
 	plain = page(tmp_path).text
+	assert 'DeepSeek' not in plain
 	assert '네이버' not in plain and 'Naver' not in plain and 'browser-use' not in plain
+	monkeypatch.setenv('DEEPSEEK_API_KEY', 'made-up')
 	monkeypatch.setenv('NAVER_CLIENT_ID', 'made-up')
 	monkeypatch.setenv('NAVER_CLIENT_SECRET', 'made-up')
 	monkeypatch.setenv('ANONYMIZED_TELEMETRY', 'true')
 	both = page(tmp_path).text
+	assert both.count('<dt>DeepSeek</dt>') == 2 and 'made-up' not in both
 	assert '<dt>네이버</dt>' in both and '<dt>Naver</dt>' in both and both.count('<dt>browser-use</dt>') == 2
 
 

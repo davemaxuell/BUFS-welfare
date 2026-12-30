@@ -51,6 +51,11 @@ class _Tokens(_Record):
 	cache_read: Count | None = None
 
 
+class _Usage(_Tokens):
+	requests: Count
+	cost_usd: Amount
+
+
 class _Evidence(_Record):
 	"""The server may replace an invalid assessment's basis with an issue."""
 
@@ -78,6 +83,7 @@ class _Result(_Record):
 	queue_seconds: Amount | None = None
 	tokens: _Tokens | None = None
 	vision_tokens: _Tokens | None = None
+	model_usage: dict[Text, _Usage] | None = None
 	cost_usd: Amount | None = None
 	goal_failures: tuple[GoalFailure, ...] | None = Field(default=None, max_length=2)
 	usage_incomplete: StrictBool | None = None

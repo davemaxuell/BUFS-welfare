@@ -53,12 +53,15 @@ class Runs:
 		notices: list[dict] | tuple[dict, ...] = (),
 		*,
 		retry: bool = False,
+		public_only: bool = False,
 	) -> Receipt:
 		def admit(replaced: str | None):
 			self.spending.check(owner)
 			self.queue.admit(owner, replaced)
 
-		receipt = self.store.submit(owner, message_id, parent_id, task, max_steps, notices=notices, retry=retry, admit=admit)
+		receipt = self.store.submit(
+			owner, message_id, parent_id, task, max_steps, notices=notices, retry=retry, public_only=public_only, admit=admit
+		)
 		if not receipt.created:
 			return receipt
 		self.spending.add(owner, UNKNOWN_USD)

@@ -78,6 +78,7 @@ function wireControls() {
     if (!target) return;
     if (target.dataset.example !== undefined) {
       state.draft = EXAMPLES[target.dataset.example][state.lang].ask;
+      choosePublicExample();
       render();
       input.focus();
       input.setSelectionRange(state.draft.length, state.draft.length);

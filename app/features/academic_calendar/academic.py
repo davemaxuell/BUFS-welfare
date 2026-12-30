@@ -1,4 +1,4 @@
-"""The university's academic dates in the side menu, kept by a Gemini agent.
+"""The university's academic dates in the side menu, kept by a public research agent.
 
 	from app.features.academic_calendar import academic
 	academic.view()          # what GET /api/calendar returns; reads one file
@@ -32,7 +32,8 @@ from pydantic_ai.models import Model
 from pydantic_ai.usage import UsageLimits
 
 from app import config
-from app.core.ai.model import chat_model, estimate_cost
+from app.core.ai.model import FLASH, public_model
+from app.core.ai.usage import ChargedModel
 from app.core.clock import KST
 from app.research.search import public_search
 from app.tools.public_sites.sources import Library, SourceError
@@ -247,8 +248,7 @@ def lost(timeline: Timeline, saved: dict[int, SchoolYear]) -> dict[str, bool]:
 
 
 async def _read(state: State, now: datetime, model: Model | None) -> tuple[Timeline, float]:
-	if model is None:
-		model = chat_model()
+	priced = ChargedModel(model if model is not None else public_model(effort='high'))
 	running = school_year(now)
 	current = {number: year for number, year in state.years.items() if number >= running}
 	library = Library()
@@ -273,7 +273,11 @@ async def _read(state: State, now: datetime, model: Model | None) -> tuple[Timel
 			for part in share.parts:
 				content.append(f'[{part.kind}] {part.label}\n{part.text}')
 				content += [
-					BinaryContent(data, media_type=kind, vendor_metadata={'media_resolution': {'level': 'MEDIA_RESOLUTION_HIGH'}})
+					BinaryContent(
+						data,
+						media_type=kind,
+						vendor_metadata={'detail': 'high', 'media_resolution': {'level': 'MEDIA_RESOLUTION_HIGH'}},
+					)
 					for data, kind in part.tiles
 				]
 			offered.update((link.url, None) for link in share.links if link.file)
@@ -300,12 +304,12 @@ async def _read(state: State, now: datetime, model: Model | None) -> tuple[Timel
 		}
 
 	agent = Agent(
-		model,
+		priced,
 		output_type=Timeline,
 		instructions=INSTRUCTIONS,
 		tools=[open_page, search],
 		retries=3,
-		model_settings={'thinking': 'low'},
+		model_settings=None if priced.model_name == FLASH else {'thinking': 'low'},
 	)
 
 	@agent.output_validator
@@ -357,9 +361,7 @@ async def _read(state: State, now: datetime, model: Model | None) -> tuple[Timel
 		*(part for page in pages for part in page),
 	]
 	result = await agent.run(prompt, usage_limits=UsageLimits(request_limit=MAX_REQUESTS, tool_calls_limit=MAX_TOOL_CALLS))
-	usage = result.usage
-	cost = estimate_cost({'input': usage.input_tokens, 'cache_read': usage.cache_read_tokens, 'output': usage.output_tokens})
-	return result.output, cost
+	return result.output, priced.charges.usd
 
 
 def load(home: Path) -> State:

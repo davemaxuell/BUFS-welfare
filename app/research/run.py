@@ -16,7 +16,7 @@ from pydantic_ai.models import Model
 from pydantic_ai.usage import RequestUsage
 
 from app import config
-from app.core.ai.model import chat_model, estimate_cost
+from app.core.ai.model import FLASH, MODEL, chat_model, deepseek_enabled, estimate_cost, price_band, public_model
 from app.research.agents.goals import BROWSER_INSTRUCTIONS, Assessment, Goal, GoalFailure, browser_task, understand_goal
 from app.research.agents.progress import UNCONFIRMED, ResearchAnswer, ResearchModel, limited_delivery
 from app.research.agents.scope_replies import PRIVATE_LOOKUP, UNAVAILABLE, scope_message
@@ -74,7 +74,14 @@ async def drive(
 ) -> Line:
 	"""A queued request enters here only once it owns a worker. Evaluators may supply their own deadline."""
 	started = time.monotonic()
+	if question.public_only:
+		question = question.as_public()
+	use_flash = question.public_only and deepseek_enabled()
+	initial_band = price_band(FLASH if use_flash else MODEL)
 	meter = RunMeter(limits, max_steps, on_step) if limits else None
+	if use_flash and meter is None:
+		# Offline replay and unbounded evaluations also need per-request pricing for mixed runs.
+		meter = RunMeter(RunLimits(max_seconds=None), max_steps, lambda _: None)
 	deadline = asyncio.timeout(limits.max_seconds if limits else None)
 	failures: list[GoalFailure] = []
 	usage = RequestUsage()
@@ -85,7 +92,9 @@ async def drive(
 
 	def metrics(browser_usage=None, vision=None) -> Line:
 		if meter:
-			data = meter.totals(browser_usage, vision)
+			data = meter.totals(browser_usage, vision, band=initial_band)
+			if use_flash:
+				data['model_usage'] = meter.snapshot()['model_usage']
 		else:
 			data = stats(time.monotonic() - started, usage, browser_usage, vision)
 		if failures:
@@ -110,7 +119,7 @@ async def drive(
 
 	try:
 		async with deadline:
-			model = chat_model()
+			model = public_model() if use_flash else chat_model()
 			goal_model = MeteredModel(model, meter, 'goal') if meter else model
 			intake, usage = await understand_goal(goal_model, question, scope_check=scope_check, failures=failures)
 			if intake is None:

@@ -24,7 +24,7 @@ A limit stands once in the server code, in the file named here. A few have a cop
 | `--workers` | 2 | Questions at the same time |
 | `--queue-size` | 8 | Questions that may wait. The next one gets 429. |
 
-The limits for tokens and dollars are checked **between requests to Gemini**, so one request can go past them. With either limit set, the readers work one after another, and replies take longer. The notice service and the evaluations have limits of their own.
+The limits for tokens and dollars are checked **between model requests**, so one request can go past them. With either limit set, the readers work one after another, and replies take longer. The notice service and the evaluations have limits of their own.
 
 [The amount for one day](../features/research-reliability.md#the-amount-for-one-day) says what a student notices when a daily amount is used up.
 
@@ -36,7 +36,10 @@ They can stand in the environment or in `.env` in the project folder. The enviro
 
 | Name | Read in | Meaning |
 | --- | --- | --- |
-| `GOOGLE_API_KEY` or `GEMINI_API_KEY` | `app/core/ai/private_gemini.py`, and the package browser-use for public questions, notices, and the calendar | The Gemini key. Needed. |
+| `GOOGLE_API_KEY` or `GEMINI_API_KEY` | `app/core/ai/private_gemini.py` and `app/core/ai/model.py` | Required for Gemini Helium, including personal work and reviews. |
+| `DEEPSEEK_API_KEY` | `app/core/ai/model.py` | Optional. Enables Flash for [public work](../decisions/deepseek-first.md), including the scheduled notice and calendar jobs. Leave blank for Helium only. |
+| `BUFS_DEEPSEEK_LEAD_EFFORT` | `app/core/ai/model.py` | `high` by default. Only `max` changes the public lead's effort. |
+| `BUFS_MENU_PLAN` | `app/config.py` | Optional path to a [prepared menu file](../decisions/deepseek-first.md#portal-menus). Restart after replacing it. |
 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | `app/tools/web_tools/search.py` | Both together switch the Naver search on. |
 | `NOTICES_HOME` | `app/features/notices/_state.py` | Another folder for the notices. The default is `data/notices`. |
 | `CALENDAR_HOME` | `app/features/academic_calendar/academic.py` | Another folder for the dates. The default is `data/calendar`. |
@@ -107,7 +110,7 @@ The package browser-use reads more names of its own, which start with `BROWSER_U
 | Limit | Value | Owner |
 | --- | --- | --- |
 | `GOAL_TIMEOUT` | 12 seconds for one try to understand the goal | `app/research/agents/goals.py` |
-| `AGENTS` | 8 requests to Gemini at the same time | `app/research/agents/team.py` |
+| `AGENTS` | 8 model requests at the same time | `app/research/agents/team.py` |
 | `WAVE_SOURCES` | 8 sources between two turns of the lead agent | `app/research/agents/team.py` |
 | `HOPS` | 3 links from a search result onward | `app/research/agents/team.py` |
 | `SETTLED_GRACE` | 3 seconds for a reader that is still at work when all is settled | `app/research/agents/team.py` |
@@ -152,7 +155,7 @@ The document reader has [limits of its own](../../app/tools/document_reader/READ
 | Limit | Value | Owner |
 | --- | --- | --- |
 | `RUN_SECONDS` | 300 seconds for one update of the academic dates | `app/features/academic_calendar/academic.py` |
-| `MAX_REQUESTS`, `MAX_TOOL_CALLS` | 10 requests to Gemini and 12 uses of a tool in one update | `app/features/academic_calendar/academic.py` |
+| `MAX_REQUESTS`, `MAX_TOOL_CALLS` | 10 model requests and 12 uses of a tool in one update | `app/features/academic_calendar/academic.py` |
 | `STALE` | The public holidays are read again after one day | `app/features/academic_calendar/holidays.py` |
 
 ## Private cards

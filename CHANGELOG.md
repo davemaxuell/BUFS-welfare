@@ -8,6 +8,8 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
+- **Optional DeepSeek Flash for public work.** Students can ask a new question without their profile. Public notices and academic dates can use Flash too. Personal work stays on Gemini Helium. See [How we choose the model](docs/decisions/deepseek-first.md).
+
 - **More details and avatar styling in the student profile.** Students can save a double major or minor, enrollment status, housing, language test levels (with presets and custom scores), an international student's visa type alongside nationality, and a UI-only avatar colour and icon. Chosen nationalities tag the avatar with their flag, and both language pickers show flags. See [Student profile](docs/features/profile.md).
 
 ### Changed

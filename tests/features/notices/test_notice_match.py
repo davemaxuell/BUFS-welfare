@@ -120,6 +120,8 @@ def test_two_tabs_at_once_pay_for_one_answer(tmp_path):
 def test_the_model_sees_the_details_and_each_audience(monkeypatch):
 	import browser_use
 
+	monkeypatch.setenv('DEEPSEEK_API_KEY', 'public-work-only')
+
 	seen = []
 
 	def reply(messages, info):

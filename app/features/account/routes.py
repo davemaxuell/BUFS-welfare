@@ -14,6 +14,8 @@ async def privacy(request: Request) -> Response:
 	"""Reading it leaves no cookie."""
 	true_here = {
 		'naver': credentials() is not None,
+		'deepseek': request.app.state.public_questions,
+		'helium-only': not request.app.state.public_questions,
 		'usage-data': CONFIG.ANONYMIZED_TELEMETRY,
 	}
 	page = privacy_page(true_here, request.app.state.contact)

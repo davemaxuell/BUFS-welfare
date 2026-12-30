@@ -17,6 +17,8 @@ To read one run step by step, open the [research inspector](../../scripts/resear
 
 ## Ask new questions, paid
 
+The batch command uses Helium by default. For a comparison, use a different run name and add `--public-only` to both `run` and `resume`. Use synthetic public cases only. With a DeepSeek key, eligible first turns go to Flash. Follow-ups stay on Helium. A different model or lead effort needs a new batch. The standalone `evaluation.search` command uses the public route for its built-in cases. See [How we choose the model](../decisions/deepseek-first.md).
+
 1. Look at the plan first. Without `--live` nothing is sent.
 
    ```sh

@@ -13,6 +13,8 @@ from app.core.figures import apart, claimed, days_between, stated, total
 from app.features.student_portal.container.catalog import FORMS, REPORTS, guides
 from app.features.student_portal.container.handbook import reading_guide
 
+from .menu_plan import menu_input, prepared_choice
+
 MAX_REPLY = 900
 MAX_CITED = 40
 
@@ -215,14 +217,11 @@ async def select(
 	return Selection(source=result.source, related=related if REPORTS[result.source].readable else [])
 
 
-async def choose_menu(model, key: str, options: list[str], path: list[str] = ()) -> int | None:
+async def choose_menu(model, key: str, options: list[str], path: tuple[str, ...] | list[str] = ()) -> int | None:
 	"""Choose a numbered menu heading. No student question or record data is needed here."""
-	report = REPORTS[key]
-	data = {
-		'report': f'{report.path} / {report.en} / {report.description}',
-		**({'opened': list(path)} if path else {}),
-		'menus': dict(enumerate(options, 1)),
-	}
+	data = menu_input(key, options, path)
+	if (prepared := prepared_choice(key, MENU_CHOICE, data)) is not None:
+		return prepared
 	choice = await infer(model, MENU_CHOICE, data, MenuChoice)
 	return choice.index if choice and 0 <= choice.index <= len(options) else None
 

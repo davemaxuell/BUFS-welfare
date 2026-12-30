@@ -6,7 +6,7 @@ import sqlite3
 import time
 from collections import OrderedDict
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from typing import TypedDict
 from uuid import uuid4
@@ -86,6 +86,7 @@ class Conversations:
 				usage TEXT,
 				result TEXT,
 				retry INTEGER,
+				public_only INTEGER,
 				UNIQUE(owner, message_id),
 				UNIQUE(owner, parent_id)
 			);
@@ -142,8 +143,9 @@ class Conversations:
 		for field_name in ('goal', 'notice', 'usage'):
 			if field_name not in columns:
 				self.db.execute(f'ALTER TABLE turns ADD COLUMN {field_name} TEXT')
-		if 'retry' not in columns:
-			self.db.execute('ALTER TABLE turns ADD COLUMN retry INTEGER')
+		for field_name in ('retry', 'public_only'):
+			if field_name not in columns:
+				self.db.execute(f'ALTER TABLE turns ADD COLUMN {field_name} INTEGER')
 		# SQLite folds only ASCII case, so a search for 'é' would miss 'É'.
 		self.db.create_function('fold', 1, lambda text: text and text.casefold(), deterministic=True)
 		# The local server cannot recover an in-flight browser after a process exit.
@@ -178,6 +180,7 @@ class Conversations:
 		notices: list[dict] | tuple[dict, ...] = (),
 		*,
 		retry: bool = False,
+		public_only: bool = False,
 		admit: Callable[[str | None], None] | None = None,
 	) -> Receipt:
 		with self.db:
@@ -190,12 +193,14 @@ class Conversations:
 					old['max_steps'],
 					[n['key'] for n in stored_notices(old)],
 					bool(old['retry']),
+					bool(old['public_only']),
 				) != (
 					parent_id,
 					task,
 					max_steps,
 					[n['key'] for n in notices],
 					retry,
+					public_only,
 				):
 					raise Conflict('That message ID has already been used for a different request.')
 				return Receipt(old['conversation_id'], message_id, old['run_id'], False)
@@ -219,8 +224,9 @@ class Conversations:
 
 			run_id = str(uuid4())
 			self.db.execute(
-				"""INSERT INTO turns(owner, conversation_id, message_id, parent_id, task, max_steps, run_id, created_at, status, notice, retry)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?)""",
+				"""INSERT INTO turns(owner, conversation_id, message_id, parent_id, task, max_steps, run_id,
+				created_at, status, notice, retry, public_only)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)""",
 				(
 					owner,
 					conversation_id,
@@ -232,6 +238,7 @@ class Conversations:
 					time.time(),
 					json.dumps(list(notices), ensure_ascii=False) if notices else None,
 					int(retry),
+					int(public_only),
 				),
 			)
 			return Receipt(conversation_id, message_id, run_id, True, replaced)
@@ -640,7 +647,7 @@ class Conversations:
 			if result.get('type') == 'done' and result.get('decision') == 'answer':
 				approved.extend(turn)
 		asked = self.run(owner, receipt.run_id)
-		return Question(
+		question = Question(
 			task,
 			language,
 			history,
@@ -649,5 +656,7 @@ class Conversations:
 			notices=tuple(stored_notices(asked)),
 			retry=bool(asked['retry']),
 			answer_images=AnswerImages(),
-			profile=self.profiles.get(owner),
 		)
+		if asked['public_only']:
+			return question.as_public()
+		return replace(question, profile=self.profiles.get(owner))

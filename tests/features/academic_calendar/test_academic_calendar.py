@@ -9,6 +9,7 @@ from pydantic_ai.exceptions import UnexpectedModelBehavior
 from pydantic_ai.messages import BinaryContent, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 
+from app.core.ai.model import FLASH
 from app.core.clock import KST
 from app.features.academic_calendar import academic
 from app.features.academic_calendar.academic import START, Entry, SchoolYear, State, due, load, restore, update, view
@@ -84,6 +85,22 @@ def run(home, *turns, now=NOW):
 
 
 BOTH = answer(year(2026, PICTURE, SESSION, GRADES), year(2027, BOARD + '&wr_id=2', FOUNDING))
+
+
+def test_the_public_calendar_requests_high_effort_and_preserves_image_detail(tmp_path, pages, monkeypatch):
+	def reply(messages, info):
+		assert info.model_request_parameters.thinking is None
+		content = messages[0].parts[-1].content
+		assert any(isinstance(part, BinaryContent) and part.vendor_metadata['detail'] == 'high' for part in content)
+		return ModelResponse([ToolCallPart(*BOTH)])
+
+	def public_model(*, effort):
+		assert effort == 'high'
+		return FunctionModel(reply, model_name=FLASH)
+
+	monkeypatch.setattr(academic, 'public_model', public_model)
+	asyncio.run(update(tmp_path, now=NOW))
+	assert view(tmp_path)['years'][0]['year'] == 2026
 
 
 def test_an_update_saves_what_the_official_pages_say(tmp_path, pages):

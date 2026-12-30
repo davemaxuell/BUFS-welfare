@@ -1,4 +1,4 @@
-"""Gemini, as the judge: its prompts and BACKGROUND. The board names come from the board registry.
+"""Judge public notices with the public model. The board names come from the board registry.
 
 Two kinds of failure, because they mean different things:
 - JudgeDown: the model could not be reached, refused service, or a screen or ranking came back unusable. Nothing is
@@ -15,7 +15,7 @@ from typing import Any
 import httpx
 from pydantic import BaseModel, Field
 
-from app.core.ai.model import chat_model, estimate_cost
+from app.core.ai.model import FLASH, public_model
 
 from . import _sources
 from ._state import Digest, NoticeKey, Page, Pick, Post, places_of, site_of
@@ -65,26 +65,27 @@ class Ranking(BaseModel):
 
 
 class Judge:
-	"""One per working tick. Adds up its token usage; cost_usd prices it."""
+	"""One per working tick. Each completed request contributes to cost_usd."""
 
 	def __init__(self) -> None:
-		self.model = chat_model()
-		self._usage = {'input': 0, 'cache_read': 0, 'output': 0}
+		from app.core.ai.usage import ChargedModel
+
+		self.model = ChargedModel(public_model())
 
 	@property
 	def cost_usd(self) -> float:
-		return estimate_cost(self._usage)
+		return self.model.charges.usd
 
 	async def _ask(self, output_type: type[BaseModel], prompt: list[Any]) -> Any:
 		"""Maps failures: pydantic_ai UnexpectedModelBehavior (unusable output after the retries) -> NoVerdict; ModelHTTPError
 		with status 400 -> NoVerdict (this request, for example an image the model rejects); any other ModelHTTPError,
-		httpx.HTTPError or timeout -> JudgeDown. Usage is added only for a call that returns: pydantic_ai reports none for one
-		that raises, so a failed call that Gemini billed is missing from the spend."""
-		from pydantic_ai import Agent
+		httpx.HTTPError or timeout -> JudgeDown. Each returned request counts, including validation retries."""
+		from pydantic_ai import Agent, NativeOutput
 		from pydantic_ai.exceptions import ModelHTTPError, UnexpectedModelBehavior
 
 		try:
-			result = await Agent(self.model, output_type=output_type, instructions=BACKGROUND, retries=2).run(prompt)
+			output = NativeOutput(output_type) if self.model.model_name == FLASH else output_type
+			result = await Agent(self.model, output_type=output, instructions=BACKGROUND, retries=2).run(prompt)
 		except UnexpectedModelBehavior as e:
 			raise NoVerdict(str(e)) from e
 		except ModelHTTPError as e:
@@ -93,10 +94,6 @@ class Judge:
 			raise JudgeDown(f'HTTP {e.status_code}: {e.body}') from e
 		except (httpx.HTTPError, TimeoutError) as e:
 			raise JudgeDown(str(e) or type(e).__name__) from e
-		usage = result.usage
-		self._usage['input'] += usage.input_tokens
-		self._usage['cache_read'] += usage.cache_read_tokens
-		self._usage['output'] += usage.output_tokens
 		return result.output
 
 	async def screen(self, new: list[Post], shown: list[Pick], today: date, limit: int) -> list[NoticeKey]:

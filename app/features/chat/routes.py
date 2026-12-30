@@ -120,8 +120,19 @@ async def submit(request: Request) -> Response:
 		message_id = parse_id(body.get('message_id'))
 		parent_id = parse_id(body['parent_id']) if body.get('parent_id') is not None else None
 		language: Language = 'ko' if request.headers.get('accept-language', '').lower().startswith('ko') else 'en'
+		public_only = body.get('public_only', False)
+		if not isinstance(public_only, bool) or (public_only and (parent_id or retry_of)):
+			raise ValueError('"public_only" must be a boolean and can only be enabled for a new chat.')
 		receipt = request.app.state.runs.submit(
-			owner(request), message_id, parent_id, task, max_steps, language, notices=notices, retry=bool(retry_of)
+			owner(request),
+			message_id,
+			parent_id,
+			task,
+			max_steps,
+			language,
+			notices=notices,
+			retry=bool(retry_of),
+			public_only=public_only,
 		)
 	except NoticeTrouble as error:
 		gone = error.reason == 'gone'

@@ -53,7 +53,10 @@ def progress(run: EvaluationRun):
 def execution(parser: argparse.ArgumentParser, resume: bool = False):
 	parser.add_argument('--run', required=resume, help='Unique batch name.')
 	parser.add_argument('--output', type=Path, default=OUTPUT, help='Parent directory for batches.')
-	parser.add_argument('--live', action='store_true', help='Allow paid Gemini calls. Without this flag only preview the plan.')
+	parser.add_argument('--live', action='store_true', help='Allow paid model calls. Without this flag only preview the plan.')
+	parser.add_argument(
+		'--public-only', action='store_true', help='Use the public route for synthetic first turns. Requires a DeepSeek key.'
+	)
 	parser.add_argument('--max-turns', type=positive, help='Hard limit on new student turns this invocation.')
 	parser.add_argument(
 		'--max-usd', type=float, help='Pause before the next turn once estimated total spend reaches this amount.'
@@ -78,7 +81,7 @@ def run_batch(args):
 			if plan
 			else Settings(
 				build=args.build or name,
-				model='configured',
+				model='public-only' if args.public_only else 'configured',
 				steps=args.steps,
 				timeout_seconds=args.timeout,
 				mixed_language=args.mixed_language,
@@ -98,7 +101,9 @@ def run_batch(args):
 
 	from . import search
 
-	model = ai_model.MODEL
+	if args.public_only and not ai_model.deepseek_enabled():
+		raise ValueError('Set DEEPSEEK_API_KEY for a public evaluation.')
+	model = ai_model.research_route() if args.public_only else ai_model.MODEL
 	if plan:
 		if plan.config.model != model:
 			raise ValueError('Configured model changed. Start a new batch.')
@@ -113,7 +118,13 @@ def run_batch(args):
 		create(folder, cases, config, budget)
 	print(f'Saving evaluation {name} in {folder}', file=sys.stderr, flush=True)
 	return asyncio.run(
-		execute(folder, partial(search.evaluate, record=True), max_turns=args.max_turns, budget=budget, on_record=progress)
+		execute(
+			folder,
+			partial(search.evaluate, record=True, public_only=args.public_only),
+			max_turns=args.max_turns,
+			budget=budget,
+			on_record=progress,
+		)
 	)
 
 

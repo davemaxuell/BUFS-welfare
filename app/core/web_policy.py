@@ -6,10 +6,11 @@ from base64 import b64encode
 from typing import Any
 from uuid import UUID
 
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import HTTPConnection, Request
-from starlette.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from starlette.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Receive, Scope, Send
 
@@ -133,7 +134,14 @@ async def error_response(request: Request, error: Exception) -> Response:
 
 async def index(request: Request) -> Response:
 	"""The page, with what it may load. A new browser gets the cookie by which every later request knows it."""
-	response = FileResponse(config.FRONTEND / 'index.html', headers={'Content-Security-Policy': PAGE_POLICY, **NO_STORE})
+	page = config.FRONTEND / 'index.html'
+	headers = {'Content-Security-Policy': PAGE_POLICY, **NO_STORE}
+	if request.app.state.public_questions:
+		# Only a capability is exposed. Static assets and the content policy stay identical.
+		body = (await run_in_threadpool(page.read_bytes)).replace(b'<html ', b'<html data-deepseek ', 1)
+		response = HTMLResponse(body, headers=headers)
+	else:
+		response = FileResponse(page, headers=headers)
 	if not known(request):
 		response.set_cookie(
 			COOKIE,

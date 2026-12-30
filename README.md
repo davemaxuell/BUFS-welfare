@@ -26,7 +26,7 @@ uv sync
 npm ci --omit=optional --ignore-scripts --prefix app/tools/document_reader/node
 ```
 
-Copy `.env.example` to `.env` and put your `GOOGLE_API_KEY` into it. Answers use this key, and **they cost money**. `.env` stays on your computer.
+Copy `.env.example` to `.env` and put your `GOOGLE_API_KEY` into it. Both model providers **cost money**. Add `DEEPSEEK_API_KEY` only to enable [DeepSeek for public work](docs/decisions/deepseek-first.md). Leave it blank to use Gemini Helium for everything. `.env` stays on your computer.
 
 ## Run it
 
@@ -73,7 +73,8 @@ The app and its tools make two more folders. `data/` holds saved chats, profiles
 
 | Name | Where | Meaning |
 | --- | --- | --- |
-| `GOOGLE_API_KEY` | `.env` | The key for Gemini. Required. |
+| `GOOGLE_API_KEY` | `.env` | The key for Gemini Helium. Required. |
+| `DEEPSEEK_API_KEY` | `.env` | Optional. Enables public questions without a profile, notice processing and academic calendar updates on DeepSeek Flash. |
 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | `.env` | Both together turn on Naver search. Optional. |
 | `BUFS_PUBLIC_ORIGIN`, `PORT` | The environment | The public address and the port of a server for other people |
 | `BUFS_CONTACT` | `.env` | Whom a student can ask about their data. Optional. |

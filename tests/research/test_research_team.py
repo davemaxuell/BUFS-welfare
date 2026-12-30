@@ -9,11 +9,14 @@ from types import SimpleNamespace
 import pytest
 from browser_use import ChatGoogle
 from PIL import Image
+from pydantic_ai import ModelProfile
 from pydantic_ai.messages import BinaryContent, ModelResponse, TextPart
 from pydantic_ai.models import override_allow_model_requests
 from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.usage import RequestUsage
 
+from app.core.ai.model import FLASH, MODEL, estimate_cost
+from app.features.profile.profiles import Profile
 from app.research import run as research_run
 from app.research.agents import team
 from app.research.agents.goals import Goal
@@ -153,6 +156,101 @@ def links_in(text, path):
 @pytest.fixture
 def searching():
 	return {'open': [], 'searches': [look_for()]}
+
+
+def test_one_public_question_can_use_flash_end_to_end_without_sending_a_profile(monkeypatch, searching):
+	monkeypatch.setenv('DEEPSEEK_API_KEY', 'fake-key')
+	world = World(
+		monkeypatch, {'apply': page('apply', 'Apply online until 19 June.')}, start=searching, hits=['a', 'b', 'c', 'apply']
+	)
+	world.scout = lambda text: {'open': [links_in(text, 'apply')], 'searches': []}
+	calls = []
+
+	async def flash(messages, info):
+		assert 'my-secret-profile-321' not in str(messages)
+		calls.append(
+			(info.model_request_parameters.output_object.name, (info.model_settings or {}).get('openai_reasoning_effort'))
+		)
+		return await world.respond(messages, info)
+
+	monkeypatch.setattr(research_run, 'public_model', lambda: FunctionModel(flash, model_name=FLASH))
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: pytest.fail('Unexpected Google call'))
+	result = world.drive(public_only=True, profile=Profile(note='my-secret-profile-321'), limits=RunLimits())
+	assert result['answer'] == 'It closes on 19 June.'
+	assert calls[0][0] == 'Goal'
+	assert calls[1:] == [('Moves', 'none'), ('Reading', 'low'), ('Step', 'high')]
+	assert {k.split('/')[0] for k in result['model_usage']} == {'goal', 'scout', 'reader', 'lead'}
+	assert result['cost_usd'] < estimate_cost(result['tokens'])
+
+
+def test_an_invalid_visual_read_uses_its_second_attempt_on_helium(monkeypatch, searching):
+	monkeypatch.setenv('DEEPSEEK_API_KEY', 'fake-key')
+	source = page('apply', 'Apply until 19 June.', extra=[picture('poster.png')])
+	world = World(monkeypatch, {'apply': source}, start=searching, hits=['apply'])
+
+	async def flash(messages, info):
+		if info.model_request_parameters.output_object.name == 'Reading':
+			return ModelResponse(parts=[TextPart('broken')], usage=RequestUsage(input_tokens=70, output_tokens=1))
+		return await world.respond(messages, info)
+
+	monkeypatch.setattr(research_run, 'public_model', lambda: FunctionModel(flash, model_name=FLASH))
+	result = world.drive(public_only=True)
+	assert result['answer'] == 'It closes on 19 June.'
+	assert result['model_usage']['image_review/gemini-helium']['requests'] == 1
+	assert sum(row['requests'] for name, row in result['model_usage'].items() if name.startswith('reader/')) == 1
+
+
+def test_conflict_uses_one_independent_helium_attempt_and_charges_both_models(monkeypatch, searching):
+	monkeypatch.setenv('DEEPSEEK_API_KEY', 'fake-key')
+	monkeypatch.setenv('BUFS_DEEPSEEK_LEAD_EFFORT', 'max')
+	world = World(monkeypatch, {'apply': page('apply', 'Apply until 19 June.')}, start=searching, hits=['apply'])
+	world.lead = lambda *_: answer('Unresolved draft', verdict='conflict')
+	google = []
+
+	async def helium(messages, info):
+		assert 'Unresolved draft' not in str(messages)
+		google.append(info.model_request_parameters.thinking)
+		return ModelResponse(
+			parts=[TextPart(json.dumps(answer(read_ids=[1])))], usage=RequestUsage(input_tokens=150, output_tokens=50)
+		)
+
+	async def flash(messages, info):
+		if info.model_request_parameters.output_object.name == 'Step':
+			assert info.model_settings['openai_reasoning_effort'] == 'max'
+		return await world.respond(messages, info)
+
+	monkeypatch.setattr(research_run, 'public_model', lambda: FunctionModel(flash, model_name=FLASH))
+	monkeypatch.setattr(
+		ChatGoogle,
+		'pydantic_model',
+		lambda _: FunctionModel(
+			helium, model_name=MODEL, profile=ModelProfile(supports_thinking=True, supports_json_schema_output=True)
+		),
+	)
+	result = world.drive(public_only=True)
+	assert result['answer'] == 'It closes on 19 June.'
+	assert google == ['high']
+	assert result['model_usage']['conflict/gemini-helium']['requests'] == 1
+	assert result['cost_usd'] == pytest.approx(sum(row['cost_usd'] for row in result['model_usage'].values()))
+	assert result['cost_usd'] > estimate_cost({'input': 150, 'output': 50})
+
+
+@pytest.mark.parametrize(
+	'text,marked',
+	[
+		('Personal question', False),
+		('My email is fake@example.com', True),
+		('ID 202612345', True),
+		('https://example.org/private', True),
+	],
+)
+def test_an_ordinary_or_identifying_message_stays_on_google(monkeypatch, text, marked):
+	monkeypatch.setenv('DEEPSEEK_API_KEY', 'fake-key')
+	monkeypatch.setattr(research_run, 'public_model', lambda: pytest.fail('Question released to another provider'))
+	world = World(monkeypatch, {})
+	world.lead = lambda *_: answer(verdict='open')
+	world.drive(text, public_only=marked)
+	assert world.agents('Goal')
 
 
 def test_a_searched_notice_is_picked_read_and_answered_without_a_browser(monkeypatch, searching):

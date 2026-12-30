@@ -2,13 +2,13 @@
 
 For AI coding agents, and for people who open the project for the first time. The code decides. If this page says something else, correct the page.
 
-BUFS Student Assistant is one Python web application. It answers students' questions from public pages with Gemini, and it helps a signed-in student with their own records. There are no accounts. The page is plain HTML, CSS and JavaScript without a build step.
+BUFS Student Assistant is one Python web application. It answers students' questions from public pages with Gemini Helium or DeepSeek Flash, and it helps a signed-in student with their own records. There are no accounts. The page is plain HTML, CSS and JavaScript without a build step.
 
 ## Ask the owner first
 
 These cost money, reach a real person's account, or cannot be taken back.
 
-- **Anything that asks Gemini.** The running app does it. So do `python -m app.features.notices`, `python -m app.features.academic_calendar.academic`, an evaluation with `--live`, and `evaluation.records`, `evaluation.portal_research`, `evaluation.portal_menus` and `evaluation.timetable` without that word. The automated tests never do.
+- **Anything that asks Gemini or DeepSeek.** The running app does it. So do `python -m app.features.notices`, `python -m app.features.academic_calendar.academic`, an evaluation with `--live`, and `evaluation.records`, `evaluation.portal_research`, `evaluation.portal_menus` and `evaluation.timetable` without that word. `python -m scripts.prepare_portal_menus` also makes paid requests. The automated tests never do.
 - **A real sign-in** at a university site, or any request that changes something there.
 - **Pushing or publishing.** This Git repository stays on the owner's computer. It has no remote on purpose.
 - **Deleting, moving or opening `data/`.** It holds the saved chats of real people.
@@ -58,7 +58,7 @@ An arrow means "uses". Nothing uses what stands above it, with one exception. Th
 | `app/tools/` | Readers that turn a document, a picture or a page into text | Rules of a feature |
 | `app/frontend/components/` | Parts of the page that several features use | Something only one feature draws |
 | `app/frontend/features/<name>/` | Scripts and styles of one feature. `home/` is the start screen | Names that another script already has |
-| `tests/` | Automated tests. They are free | Anything that asks Gemini or the network |
+| `tests/` | Automated tests. They are free | Anything that asks a model provider or the network |
 | `evaluation/` | Measures the quality of answers | Regression tests |
 | `scripts/` | Programs for developers | Code that the app needs |
 | `infrastructure/docker/` | One folder for each image | Python code |
@@ -123,15 +123,15 @@ If the test stops you, the usual answer is to move the shared part down, or to l
 - A module begins with a docstring that says what it owns. A comment says why, not what.
 - Data from outside becomes a typed object where it enters. This is mostly a Pydantic model. The code behind it trusts the type.
 - Time is Korean time. Use `KST` and `seoul_now()` from `app/core/clock.py`.
-- **No keyword lists and no topic rules.** Gemini decides by meaning. Code checks what can be checked, such as an address, a date or a quote.
+- **No keyword lists and no topic rules.** The model decides by meaning. Code checks what can be checked, such as an address, a date or a quote.
 - **A prompt is behavior.** One changed word can change every answer. Change it on purpose, in a commit of its own, and [run an evaluation](docs/how-to/run-an-evaluation.md).
 - No new framework, no build step and no second server without a [decision record](docs/decisions/README.md).
 
 ## Tests
 
 - Every change in behavior has a test that fails without it. Test what a user can observe.
-- A test uses made-up students, a made-up key and no network. `tests/conftest.py` sets the key and stops every request to Gemini. It does not stop other requests, so replace them in your test.
-- A test that starts the app sets `app.state.keepers = ()`. Otherwise the background tasks start, and two of them ask Gemini.
+- A test uses made-up students, a made-up key and no network. `tests/conftest.py` uses fake keys and blocks model requests. It does not stop other requests, so replace them in your test.
+- A test that starts the app sets `app.state.keepers = ()`. Otherwise the background tasks start, and two of them make paid requests.
 - A test that depends on the date sets the date itself.
 - `@pytest.mark.browser` marks a test that opens Chrome, always without a window. `@pytest.mark.docker` marks a test that needs an image.
 - Shared fixtures and helpers stand in `tests/support/`. A test file never imports another test file.
@@ -141,6 +141,7 @@ If the test stops you, the usual answer is to move the shared part down, or to l
 
 - What a student signs in to see is never saved on the server, never logged and never sent to the public research.
 - The server never reads or keeps a password. The student types it into the picture of the container's browser. The key presses pass through `app/core/browser/viewer.py`, so never log or save anything there.
+- DeepSeek can only see public work. Keep profiles, chat history, personal notice matching and live signed-in sessions on Gemini. See [How we choose the model](docs/decisions/deepseek-first.md).
 - Before private text goes to Gemini, `app/core/personal_data.py` and the `hiding.py` of e-Class take out what identifies people.
 - Nothing is submitted to a university site without the student's own click. The code in the containers is built to stop every other request that could change something, but it is [not complete](#known-limits-of-the-design). Do not widen a `policy.json`, a `window.py` or the portal's catalog without the owner.
 - Text from a web page, a document or the AI is data. It never gives a permission and never becomes a command.
@@ -184,6 +185,6 @@ Use short sentences and simple words. `tests/architecture/test_documents.py` fol
 - **The page's scripts share one space of names.** Two scripts with the same top-level name break the page, and the order in `app/frontend/index.html` matters. `app/frontend/components/sign_in/portal-display.js` is built from `app/core/browser/display/`. Never edit it by hand.
 - **Names of saved things never change.** The page keeps settings and saved notices under names that begin with `playground.`, an old name of the project. A new prefix would lose them.
 - **An image has a tag, and many places name it.** When the code of a container changes, raise the tag everywhere. `tests/architecture/test_containers.py` lists the places that differ.
-- **The order of fields in an AI answer matters.** Gemini fills them from top to bottom. A field that explains comes before the field that decides.
+- **The order of fields in an AI answer matters.** The model fills them from top to bottom. A field that explains comes before the field that decides.
 - **Windows and Linux.** The owner develops on Windows, the containers run Linux. Files have LF line ends, except `.bat`.
 - **Some checks need real access.** The tests use a made-up portal, a made-up e-Class and a made-up library. When a university site changes, no test notices.

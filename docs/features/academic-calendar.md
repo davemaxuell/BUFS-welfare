@@ -8,10 +8,10 @@ The calendar is the last section of the side menu. It shows the university's aca
 | --- | --- |
 | Purpose | Keep two sets of dates up to date and show them in one month view. |
 | Entry points | `GET /api/calendar` calls `calendar` in `app/features/academic_calendar/routes.py`.<br>The server runs `academic.keep` and `holidays.keep` in the background.<br>The [commands below](#update-it-by-hand) do one update by hand. |
-| Source files | `app/features/academic_calendar/academic.py` keeps the academic dates through a Gemini agent.<br>`app/features/academic_calendar/holidays.py` keeps the public holidays and observances, free and without AI.<br>`app/features/academic_calendar/routes.py` joins the two for the page. |
+| Source files | `app/features/academic_calendar/academic.py` keeps the academic dates through a [public research agent](../decisions/deepseek-first.md).<br>`app/features/academic_calendar/holidays.py` keeps the public holidays and observances, free and without AI.<br>`app/features/academic_calendar/routes.py` joins the two for the page. |
 | Frontend files | `app/frontend/features/academic_calendar/academic-calendar.js` and `academic-calendar.css`. |
-| Dependencies | `app/core/ai/model.py` and `app/core/clock.py`.<br>`app/research/search/public_search.py` to search, and `app/tools/public_sites/sources.py` to open pages.<br>Outside services are www.bufs.ac.kr, Naver when its keys are set, Gemini, holidays-kr and Google's public calendar. |
-| Configuration | `CALENDAR_HOME` names the folder of the dates. Without it they are in `data/calendar`.<br>`GOOGLE_API_KEY` or `GEMINI_API_KEY` for the academic dates.<br>The times and the limits of one update are at the top of each module. |
+| Dependencies | `app/core/ai/model.py` and `app/core/clock.py`.<br>`app/research/search/public_search.py` to search, and `app/tools/public_sites/sources.py` to open pages.<br>Outside services are www.bufs.ac.kr, Naver when its keys are set, Gemini or DeepSeek, holidays-kr and Google's public calendar. |
+| Configuration | `CALENDAR_HOME` names the folder of the dates. Without it they are in `data/calendar`.<br>`GOOGLE_API_KEY` or `GEMINI_API_KEY` and optionally `DEEPSEEK_API_KEY` for the academic dates.<br>The times and the limits of one update are at the top of each module. |
 | Tests | `tests/features/academic_calendar/`.<br>`tests/e2e/academic_calendar/` needs Chrome. |
 | Extension points | Another page to start from belongs in `START` in `app/features/academic_calendar/academic.py`.<br>A new kind of date needs a name in `Kind` in the same file and a colour in `academic-calendar.css`.<br>Another source of holidays belongs in `app/features/academic_calendar/holidays.py`. |
 
@@ -22,7 +22,7 @@ The section is open at first on a wide screen, and the browser remembers when a 
 ## Academic dates
 
 - **Schedule.** The server looks every ten minutes. An update is due when none has succeeded since 00:00 on the 1st of the month in Korea, so a server that was off on the 1st catches up when it starts. After a failure it tries again in ten minutes, then waits twice as long each time, up to a day. The saved dates stay on screen.
-- **Agent.** Gemini gets the current calendar pages with their pictures and files. It can search BUFS, one of its notice boards or Naver, open a result, and return the dates of the running school year and any later one.
+- **Agent.** With a DeepSeek key the calendar uses Flash at high effort. Otherwise it uses Gemini Helium. The agent gets the current calendar pages with their pictures and files. It can search BUFS, one of its notice boards or Naver, open a result, and return the dates of the running school year and any later one.
 - **Checks.** Code compares each date with the weekday printed beside it. It refuses a source outside `bufs.ac.kr` or one that the agent was not shown. A saved date of a year that was read again stays until the agent reports that BUFS moved or dropped it.
 - **Saved years.** An update replaces only the years it found and never a finished one. BUFS takes down a year's page when it posts the next one.
 - **Moved dates.** BUFS does not correct the yearly calendar when a notice moves a date. An entry that follows a notice keeps that address in `notice`, and every update shows the notice to the agent again. When a saved date is missing from an answer, code asks the agent about it once. The agent then decides.

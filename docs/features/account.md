@@ -23,6 +23,7 @@ Some sentences are true only with certain settings. They stand between `<!--if n
 
 | Part | Shown if |
 | --- | --- |
+| `deepseek`, `helium-only` | The [public provider](../decisions/deepseek-first.md) is available with `DEEPSEEK_API_KEY`. Without it the page names only Gemini for chat. |
 | `naver` | Both keys for the Naver search are set. |
 | `usage-data` | The package browser-use sends usage data. It does so only with `ANONYMIZED_TELEMETRY=true`. |
 | `contact`, `no-contact` | `BUFS_CONTACT` is set, or it is not. |

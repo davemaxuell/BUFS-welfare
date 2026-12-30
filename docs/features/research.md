@@ -1,6 +1,6 @@
 # Research
 
-A student gets an answer from public pages, with links to its sources. Several Gemini agents share the work for one question. Code schedules them, opens addresses, checks quotes and keeps the limits. There are no keyword lists and no rules for particular topics.
+A student gets an answer from public pages, with links to its sources. Several agents share the work for one question. Code schedules them, opens addresses, checks quotes and keeps the limits. There are no keyword lists and no rules for particular topics.
 
 ## At a glance
 
@@ -10,8 +10,8 @@ A student gets an answer from public pages, with links to its sources. Several G
 | Entry points | `drive` in `app/research/run.py` takes one question from start to end. `app/main.py` gives it the limits, and `app/features/chat/runs.py` calls it.<br>`GET /api/runs/{id}/research` in `app/features/chat/routes.py` gives the record of a run to the page. |
 | Source files | `app/research/run.py` starts the team, and the browser agent when it is needed.<br>`app/research/question.py` and `app/research/events.py` say what goes in and what comes out.<br>`app/research/limits.py` measures time and usage.<br>`app/research/agents/` understands the goal and does the work.<br>`app/research/search/` holds the searches, the numbered links and the source directory.<br>`app/research/memory/` keeps what was found.<br>`app/research/evidence/` checks the sources of an answer and its pictures. |
 | Frontend files | `app/frontend/features/research/trace.js` and `trace.css` show the record under **Trace**. |
-| Dependencies | `app/core/ai/model.py` and `app/core/clock.py`.<br>`app/tools/` reads pages, files and pictures.<br>`app/features/profile/` for the student's details, `app/features/notices/` for the boards to search, and the list of reports and forms in `app/features/student_portal/container/catalog.py`.<br>Outside services are Gemini, public websites and Naver. |
-| Configuration | `GOOGLE_API_KEY` or `GEMINI_API_KEY`. Naver needs `NAVER_CLIENT_ID` and `NAVER_CLIENT_SECRET`.<br>`--max-seconds`, `--max-tokens`, `--max-usd` and `--no-scope-check` of `app/main.py`.<br>[Settings and limits](../architecture/settings-and-limits.md) lists the other numbers. |
+| Dependencies | `app/core/ai/model.py` and `app/core/clock.py`.<br>`app/tools/` reads pages, files and pictures.<br>`app/features/profile/` for the student's details, `app/features/notices/` for the boards to search, and the list of reports and forms in `app/features/student_portal/container/catalog.py`.<br>Outside services are Gemini, optional DeepSeek, public websites and Naver. |
+| Configuration | `GOOGLE_API_KEY` or `GEMINI_API_KEY`. For [public questions](../decisions/deepseek-first.md), `DEEPSEEK_API_KEY` and `BUFS_DEEPSEEK_LEAD_EFFORT` are optional. Naver needs `NAVER_CLIENT_ID` and `NAVER_CLIENT_SECRET`.<br>`--max-seconds`, `--max-tokens`, `--max-usd` and `--no-scope-check` of `app/main.py`.<br>[Settings and limits](../architecture/settings-and-limits.md) lists the other numbers. |
 | Tests | `tests/research/`, and `tests/tools/` for the readers.<br>`tests/integration/test_reader_integration.py` needs the browser agent's own Python, and some of its tests need Chrome.<br>[Run an evaluation](../how-to/run-an-evaluation.md) measures real answers and is **paid**. |
 | Extension points | A public page to start from belongs in the [source directory](#source-directory).<br>A new kind of file belongs in a reader. See [Read a new document type](../how-to/read-a-new-document-type.md).<br>What an agent is told stands beside it in `app/research/agents/`.<br>To change a number, see [Change a limit](../how-to/change-a-limit.md). |
 
@@ -19,14 +19,14 @@ A student gets an answer from public pages, with links to its sources. Several G
 
 ## Understand the goal
 
-`app/research/agents/goals.py` asks Gemini what the student wants to know. The answer holds an objective, numbered `checks`, constraints, missing context and a plan. Only requested answers become checks. Suggested extras stay in `optional_context`, and a follow-up can ask for them. Expand **Search goal** in the page to see all of it.
+`app/research/agents/goals.py` asks the selected model what the student wants to know. The answer holds an objective, numbered `checks`, constraints, missing context and a plan. Only requested answers become checks. Suggested extras stay in `optional_context`, and a follow-up can ask for them. Expand **Search goal** in the page to see all of it.
 
 The same request picks the first links to open and the first searches to run. It can also say that the answer stands in the student's own records. Then a sign-in card opens instead of a web search.
 
 The server can run with or without a scope check.
 
-- **With the check.** This is the default of `uv run python -m app.main` and of `build_app()`. Gemini judges the scope and the goal together. A failed check stops the search.
-- **Without the check.** `start.bat` runs like this on your own computer. Gemini gets a shorter prompt and no scope decision. Goals and searches still cost money.
+- **With the check.** This is the default of `uv run python -m app.main` and of `build_app()`. The model judges the scope and the goal together. A failed check stops the search.
+- **Without the check.** `start.bat` runs like this on your own computer. The model gets a shorter prompt and no scope decision. Goals and searches still cost money.
 
 Both modes try once more after a timeout, a network failure or a temporary service error. Only the mode with the check also tries again after malformed output. One attempt may take 12 seconds. See [Recovering missing information](../decisions/research-recovery.md).
 
@@ -110,13 +110,13 @@ What the browser opens by itself, and what its Python requests by itself, is not
 
 Each check starts `open`. Only a finding linked to a usable read can mark it `supported`. The server works out the read when exactly one usable read matches the address. When several do, the agent must name the `read_id`.
 
-Each later turn of the browser agent first asks Gemini to look at what was already read. It follows a lead for a missing fact that could change the answer, asks the student only for what it needs, or says what it could not verify. Once the required checks have support, it should finish.
+Each later turn of the browser agent first asks the model to look at what was already read. It follows a lead for a missing fact that could change the answer, asks the student only for what it needs, or says what it could not verify. Once the required checks have support, it should finish.
 
 The request shows how many turns remain and keeps the last one for the reply. `review_read_ids` lists up to three readable sources for each open check. Only `supporting_read_ids` name confirmed evidence. See [When to keep looking](../decisions/research-decisions.md).
 
 ## Assessing evidence
 
-Gemini returns an `answer` and one `evidence` entry for each check in the same call. An entry has a `check_id`, a `verdict`, `read_ids` and a short `basis`. One read may support several checks.
+The model returns an `answer` and one `evidence` entry for each check in the same call. An entry has a `check_id`, a `verdict`, `read_ids` and a short `basis`. One read may support several checks.
 
 | Verdict | Meaning |
 | --- | --- |
@@ -126,7 +126,7 @@ Gemini returns an `answer` and one `evidence` entry for each check in the same c
 | `conflict` | Sources that apply still disagree. |
 | `needs_input` | Only the student can supply a necessary detail. |
 
-Gemini judges meaning and authority. `app/research/evidence/checks.py` checks the references against the readers' log of this run. A failed or empty read, the list of a ZIP and an unreadable picture cannot support a check. A partial read can support a fact that is clearly visible.
+The model judges meaning and authority. `app/research/evidence/checks.py` checks the references against the readers' log of this run. A failed or empty read, the list of a ZIP and an unreadable picture cannot support a check. A partial read can support a fact that is clearly visible.
 
 - For a supported check, `read_ids: []` reuses its confirmed reads. To replace one, the agent gives new valid numbers and a short `replacement_reason`. A change without a reason raises `changed_source`.
 - A mismatch or a conflict follows the source's address across pages for that check. A closer look can resolve it with a new finding and `coverage=supported`. The same source stays available for other checks.

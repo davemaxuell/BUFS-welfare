@@ -86,7 +86,7 @@ class Web:
 				continue
 			kind = response.headers.get('content-type', '').split(';')[0]
 			if kind in IMAGE_TYPES and len(response.content) <= MAX_IMAGE_BYTES:
-				images.append(BinaryContent(data=response.content, media_type=kind))
+				images.append(BinaryContent(data=response.content, media_type=kind, vendor_metadata={'detail': 'high'}))
 		return images
 
 	async def _send(self, method: str, url: str, **kwargs: Any) -> httpx.Response:

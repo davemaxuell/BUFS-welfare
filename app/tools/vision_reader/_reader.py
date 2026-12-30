@@ -1,4 +1,4 @@
-"""Reads images with Gemini: tiles them, asks once, caches the answer by image content, and returns a Reading.
+"""Reads images with the selected model: tiles them, asks once, caches the answer by image content, and returns a Reading.
 
 One call transcribes everything visible. The agent that asked is an LLM that reads the transcript, so nothing here
 filters by relevance, and nothing about the question or the source reaches the model.
@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Literal
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
-from app.core.ai.model import MODEL, chat_model, estimate_cost
+from app.core.ai.model import FLASH, MODEL, deepseek_enabled, public_model
 
 from . import tiles as vision_reader_tiles
 from .tiles import Box, TilePlan, VisionError
@@ -283,11 +283,12 @@ class VisionReader:
 	def __init__(
 		self, cache_dir: Path, model: Model | None = None, *, transcripts: OrderedDict[str, bytes] | None = None
 	) -> None:
-		"""`model` is a pydantic-ai model. None takes chat_model() on first use, so constructing never needs a key."""
+		"""An injected client stays with its research session. Standalone public reads choose a client lazily."""
 		self._dir = cache_dir
 		self._transcripts = transcripts
 		self._model = model
-		self._pipeline = _pipeline_id(model.model_name if model is not None else MODEL)
+		self._pipeline = _pipeline_id(model.model_name if model is not None else FLASH if deepseek_enabled() else MODEL)
+		self._cost = 0.0
 		self._locks: dict[str, asyncio.Lock] = {}
 		self._usage = {'input': 0, 'cache_read': 0, 'output': 0}
 
@@ -299,7 +300,7 @@ class VisionReader:
 	@property
 	def cost_usd(self) -> float:
 		"""Estimated spend for requests that returned token usage."""
-		return estimate_cost(self._usage)
+		return self._cost
 
 	async def read(self, image: bytes, source: ImageSource, region: Box | None = None) -> Reading:
 		"""Transcribe everything visible in `image`, or in `region` when given (a closer look, read at higher resolution).
@@ -349,21 +350,29 @@ class VisionReader:
 		)
 
 	async def _ask(self, zoom: bool, tiles: list[Box], parts: list[tuple[bytes, str]], height: int) -> _Page:
-		"""The only place that talks to Gemini. Failure mapping as in app/features/notices/_judge.py."""
-		from pydantic_ai import Agent, BinaryContent, ModelRetry
+		"""The only place that calls the model. Failure mapping as in app/features/notices/_judge.py."""
+		from pydantic_ai import Agent, BinaryContent, ModelRetry, NativeOutput
 		from pydantic_ai.exceptions import ModelHTTPError, UnexpectedModelBehavior
 		from pydantic_ai.usage import RunUsage
 
+		from app.core.ai.usage import ChargedModel
+
 		if self._model is None:
-			self._model = chat_model()
+			self._model = public_model()
 		count = len(parts)
 		level = 'MEDIA_RESOLUTION_ULTRA_HIGH' if zoom else 'MEDIA_RESOLUTION_HIGH'
 		prompt: list[str | BinaryContent] = ['The image parts below are horizontal cuts of one image, top to bottom.']
 		for i, (box, (data, media_type)) in enumerate(zip(tiles, parts, strict=True), 1):
 			prompt.append(f'Part {i} of {count}, original rows {box.top}-{box.bottom} of {height}:')
-			prompt.append(BinaryContent(data, media_type=media_type, vendor_metadata={'media_resolution': {'level': level}}))
+			prompt.append(
+				BinaryContent(
+					data, media_type=media_type, vendor_metadata={'detail': 'high', 'media_resolution': {'level': level}}
+				)
+			)
 
-		agent = Agent(self._model, output_type=_Page, instructions=INSTRUCTIONS, retries=2)
+		priced = ChargedModel(self._model)
+		output = NativeOutput(_Page) if priced.model_name == FLASH else _Page
+		agent = Agent(priced, output_type=output, instructions=INSTRUCTIONS, retries=2)
 
 		@agent.output_validator
 		def parts_exist(page: _Page) -> _Page:
@@ -385,6 +394,7 @@ class VisionReader:
 		except (httpx.HTTPError, TimeoutError) as e:
 			raise VisionError('service', str(e) or type(e).__name__) from e
 		finally:
+			self._cost += priced.charges.usd
 			self._usage['input'] += usage.input_tokens
 			self._usage['cache_read'] += usage.cache_read_tokens
 			self._usage['output'] += usage.output_tokens

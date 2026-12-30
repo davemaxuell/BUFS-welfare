@@ -1,6 +1,6 @@
 # Vision reader
 
-`vision_reader` turns an image into cited text for the research agent. It reads posters, long notice images, scanned pages, tables, timetables and screenshots with Gemini. Each block of text carries its position in the original image. Text the model could not read is marked, never filled in. [DESIGN.md](DESIGN.md) explains why it works this way.
+`vision_reader` turns an image into cited text for the research agent. It reads posters, long notice images, scanned pages, tables, timetables and screenshots with the [selected model](../../../docs/decisions/deepseek-first.md). Each block of text carries its position in the original image. Text the model could not read is marked, never filled in. [DESIGN.md](DESIGN.md) explains why it works this way.
 
 ## Read an image from Python
 
@@ -14,7 +14,7 @@ closer = await reader.read(image_bytes, source, region=Box(top=600, left=0, bott
 
 `VisionReader(cache_dir, model=None)` takes `chat_model()` from [`app/core/ai/model.py`](../../core/ai/model.py) on the first call when no model was supplied. A reader supports concurrent calls.
 
-`read(image, source, region=None) -> Reading` transcribes everything visible in the image, or in `region`. It makes at most one Gemini call. It makes none when the same bytes and region were read before, under any source. It raises `VisionError` and never returns a partial `Reading` alongside it.
+`read(image, source, region=None) -> Reading` transcribes everything visible in the image, or in `region`. It can retry validation twice. It reuses a transcript for the same model, bytes and region, under any source. It raises `VisionError` and never returns a partial `Reading` alongside it.
 
 | Type | Fields |
 | --- | --- |
@@ -37,9 +37,9 @@ closer = await reader.read(image_bytes, source, region=Box(top=600, left=0, bott
 
 | `VisionError.kind` | Cause | Retry |
 | --- | --- | --- |
-| `bad_input` | Undecodable bytes, over 20 MB or 60 megapixels, a region under 16 px a side, or Gemini HTTP 400 | No |
-| `unusable` | Gemini answered, but the output failed validation after 2 retries | No |
-| `service` | Gemini unreachable, another HTTP error, or no answer within 180 s | Later |
+| `bad_input` | Undecodable bytes, over 20 MB or 60 megapixels, a region under 16 px a side, or provider HTTP 400 | No |
+| `unusable` | The model answered, but the output failed validation after 2 retries | No |
+| `service` | Provider unreachable, another HTTP error, or no answer within 180 s | Later |
 
 `reader.cost_usd` estimates the spend of the calls that returned, priced by `model.estimate_cost`.
 
@@ -59,7 +59,7 @@ read_image(path, source_url, label, region=None, check_id=None) -> str
 - `source_url` and `label` become the `ImageSource`.
 - `region` is `[top, left, bottom, right]`, copied from an earlier result.
 - `check_id` ties the read to one goal check in the run's research history.
-- The action returns `str(reading)`. With the server's reader log, each usable result starts with its own `read_id`. Eligible whole-image exports also carry `Available for display.` so Gemini can select them for [visual answers](../../../docs/features/answers.md#visual-answers). Failures return a message describing the problem.
+- The action returns `str(reading)`. With the server's reader log, each usable result starts with its own `read_id`. Eligible whole-image exports also carry `Available for display.` so the agent can select them for [visual answers](../../../docs/features/answers.md#visual-answers). Failures return a message describing the problem.
 
 The action never fetches a URL. Browser tools keep the fetch policy.
 
@@ -67,7 +67,7 @@ The action never fetches a URL. Browser tools keep the fetch policy.
 
 - An image is cut into at most 12 parts. A 900 px wide image is covered to about 13,000 px tall. Rows past the limit come back as a `beyond_tile_limit` gap with a region to read next.
 - Images are cut only horizontally. A very wide image is one part per strip, so small text in a wide image needs a `region` read.
-- Gemini decides `legibility`. The structure guarantees that a declared doubt reaches the agent. Nothing can catch a digit that the model misreads and reports as `clear`.
+- The model decides `legibility`. The structure guarantees that a declared doubt reaches the agent. Nothing can catch a digit that the model misreads and reports as `clear`.
 - Only solid-color tiles are skipped. Faint text and different colors with matching grey levels reach the model. Noisy backgrounds can cost an extra image part.
 - The cache matches exact bytes. A re-encoded or resized copy of a poster is read again.
 - The server manages the cache folder of a run. Any other caller manages its own.
@@ -79,7 +79,7 @@ The action never fetches a URL. Browser tools keep the fetch policy.
 uv run pytest tests/tools/test_vision_reader.py
 ```
 
-The tests draw images with Pillow and replace Gemini with a pydantic-ai `FunctionModel`. The [review of the three readers](../../../docs/archive/evaluation/block-2b-review.md) records the offline results.
+The tests draw images with Pillow and replace the provider with a pydantic-ai `FunctionModel`. The [review of the three readers](../../../docs/archive/evaluation/block-2b-review.md) records the offline results.
 
 - Where cuts fall on white, coloured, gradient, JPEG and noisy backgrounds.
 - That every row is covered.

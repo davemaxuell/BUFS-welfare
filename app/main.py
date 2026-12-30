@@ -22,6 +22,7 @@ from starlette.middleware import Middleware
 from starlette.routing import Mount, Route, WebSocketRoute
 
 from app import config
+from app.core.ai.model import deepseek_enabled
 from app.core.browser.viewer import private_display, viewer_page
 from app.core.database import connect, write_back
 from app.core.queue import validate_capacity
@@ -155,6 +156,7 @@ def build_app(
 	app.state.library_factory = DemoLibrary if portal_demo or sample_records else LiveLibrary
 	app.state.private_commands = PRIVATE_COMMANDS
 	app.state.public_origin = public_origin
+	app.state.public_questions = deepseek_enabled()
 	app.state.database = database
 	app.state.private_interpreter = GeminiInterpreter() if private_interpreter is None else private_interpreter
 	app.state.driver = driver if driver is not None else partial(drive, scope_check=scope_check, limits=limits)

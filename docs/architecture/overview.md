@@ -1,6 +1,6 @@
 # Architecture
 
-BUFS Welfare is one Python server for students of Busan University of Foreign Studies. It runs as one process, answers every address, and keeps its data in the folder `data/`. A student asks a question on a web page. For a public question, several Gemini agents search and read public websites. For a question about the student's own records, a private card opens, and the student signs in on the real university site inside a temporary browser.
+BUFS Welfare is one Python server for students of Busan University of Foreign Studies. It runs as one process, answers every address, and keeps its data in the folder `data/`. A student asks a question on a web page. For a public question, several research agents search and read public websites. For a question about the student's own records, a private card opens, and the student signs in on the real university site inside a temporary browser.
 
 The page is plain HTML, CSS and JavaScript without a build step.
 
@@ -25,7 +25,7 @@ flowchart TB
   cards --> private["app/core/sessions/ and app/core/browser/<br>sign-in"]
   private --> box["one Docker container<br>for each sign-in"]
   cards --> tools
-  tools --> core["the rest of app/core/<br>database, queue, Gemini model, clock"]
+  tools --> core["the rest of app/core/<br>database, queue, model clients, clock"]
   chat --> core
   daily --> core
   account --> core
@@ -46,11 +46,11 @@ flowchart TB
 | `app/core/queue.py` | Which job works now and which one waits |
 | `app/core/spending.py` | What each student and everybody together has cost today, and when new questions end |
 | `app/core/clock.py`, `app/core/figures.py`, `app/core/personal_data.py` | The time in Korea, the comparison of numbers and dates, the search for personal data in a text |
-| `app/core/ai/` | The Gemini model and its price, and private requests to Gemini |
+| `app/core/ai/` | [Model selection and pricing](../decisions/deepseek-first.md) and private requests to Gemini |
 | `app/core/sessions/` | Who is signed in to a university site, and the one address for all private commands |
 | `app/core/browser/` | The container of a sign-in, and its picture on the page |
 | `app/features/chat/` | Questions, runs, saved conversations |
-| `app/features/notices/` | The notice boards, and the panel that Gemini ranks |
+| `app/features/notices/` | The notice boards, and the panel that the public model ranks |
 | `app/features/academic_calendar/` | The university's dates and the public holidays |
 | `app/features/profile/` | What a student saved about themselves |
 | `app/features/account/` | The privacy page, and deleting everything |
@@ -75,7 +75,7 @@ A feature has the same name in `app/features/` and `tests/features/`. Its page i
 
 1. The page sends the question to `POST /api/messages`. `submit` in `app/features/chat/routes.py` checks it.
 2. `Runs` in `app/features/chat/runs.py` saves it and puts it in the queue. Two questions run at the same time by default.
-3. `drive` in `app/research/run.py` asks Gemini what the student wants to know. If only the student's own records can answer, the run ends here with an `offer`, and the page opens a private card.
+3. `drive` in `app/research/run.py` asks the selected model what the student wants to know. If only the student's own records can answer, the run ends here with an `offer`, and the page opens a private card.
 4. Otherwise `Team` in `app/research/agents/team.py` searches, reads and quotes public sources. Code compares the reply with what was read.
 5. The page follows the run through a stream of events and draws the answer when it arrives.
 

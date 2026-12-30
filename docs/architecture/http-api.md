@@ -41,6 +41,7 @@ These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py).
 | --- | --- |
 | `message_id` | A new UUID, version 4. Sending the same one again returns the same run. |
 | `task` | The question, up to 4,000 characters |
+| `public_only` | Optional boolean. Only a new chat can set it to `true`. Omit the profile and allow [DeepSeek](../decisions/deepseek-first.md) for a public question. Defaults to `false`. |
 | `parent_id` | The latest message of the chat, for a follow-up. Leave it out for a new chat. |
 | `notice_keys` | Up to 5 notices to attach, also saved ones that left the panel |
 | `retry_of` | Ask the latest answer again. It has the same value as `parent_id`. The server repeats the question and the notices, so `task` and `notice_keys` can be left out. |
@@ -59,7 +60,7 @@ The language of the page travels in `Accept-Language`. The answer holds the thre
 
 A question can wait in the queue until the amount of the day is used up. It then ends as `error` with the same `limit`, and nobody was asked.
 
-A result keeps `queue_seconds` apart from the active `seconds`. A run that met a limit can return `completion: partial` with a `limit_reason`. With `usage_incomplete`, the totals hold only the usage that was reported.
+A result keeps `queue_seconds` apart from the active `seconds`. A run that met a limit can return `completion: partial` with a `limit_reason`. With `usage_incomplete`, the totals hold only the usage that was reported. `model_usage`, when present, groups request counts, tokens and estimated `cost_usd` by job and price band.
 
 ## Chats
 

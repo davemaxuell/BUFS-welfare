@@ -27,7 +27,8 @@
 <ul class="paper-short">
 <li>학교 비밀번호는 읽지도, 저장하지도 않아요.</li>
 <li>대화와 프로필은 직접 지울 때까지 서버에 남아요. <a href="#ko-delete">한 번에 모두 지울 수 있어요.</a></li>
-<li>답을 찾으려고 질문을 Google의 AI인 Gemini에 보내요.</li>
+<!--if helium-only--><li>답을 찾으려고 질문을 Google의 AI인 Gemini에 보내요.</li><!--end helium-only-->
+<!--if deepseek--><li>질문은 기본적으로 Google Gemini가 처리해요. 공개 질문을 선택하면 DeepSeek로 보낼 수 있어요.</li><!--end deepseek-->
 <li>학생포털, e-Class, 도서관에서 읽은 기록은 서버에 저장하지 않아요.</li>
 </ul>
 
@@ -60,6 +61,10 @@
 
 <h2>누가 무엇을 받나요</h2>
 <dl>
+<!--if deepseek-->
+<dt>DeepSeek</dt>
+<dd>공개 질문을 선택하면 새 질문과 첨부한 공개 공지, 검색 자료와 이미지가 DeepSeek로 전송될 수 있어요. 예시 질문을 고르면 이 옵션이 켜질 수 있어요. 프로필, 이전 대화, 로그인 후 조회한 기록은 보내지 않아요. 개인정보를 입력하지 마세요. 링크나 연락처가 감지되면 Google Gemini가 처리할 수 있고, 이미지 분석에 실패하거나 근거가 충돌하면 Gemini가 다시 확인할 수 있어요. 공개 공지와 학사일정도 DeepSeek로 읽을 수 있어요.</dd>
+<!--end deepseek-->
 <dt>Google (Gemini)</dt>
 <dd>질문과 앞서 나눈 대화, 이름과 아바타를 뺀 프로필, 질문에 붙인 공지, 그리고 위에서 말한 글을 받아요. 프로필이 있으면 나에게 맞는 공지를 고를 때도 보내요. 이 글은 한국 밖에 있는 서버로 갈 수 있어요. Google의 <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">약관</a>에 따르면 유료로 쓰는 글은 제품을 개선하는 데 쓰지 않아요. 잘못된 사용을 찾으려고 <a href="https://aistudio.google.com/docs/usage-policies" target="_blank" rel="noopener noreferrer">55일 동안 보관해요</a>.</dd>
 <dt>부산외대와 다른 공개 사이트</dt>
@@ -83,7 +88,7 @@
 <noscript><p>이 단추를 쓰려면 JavaScript를 켜 주세요.</p></noscript>
 <ul>
 <li>오늘 쓴 AI 비용은 금액과 바꾼 값만 남아요. 모두가 함께 쓰는 하루 한도를 지키기 위해서예요.</li>
-<li>이미 Gemini로 보낸 글은 되돌릴 수 없어요.</li>
+<li>이미 Gemini<!--if deepseek--> 또는 DeepSeek<!--end deepseek-->로 보낸 글은 되돌릴 수 없어요.</li>
 <li>쿠키를 먼저 지우면 서버에 남은 대화를 볼 수도, 지울 수도 없어요. 그러니 여기서 먼저 지워 주세요.</li>
 <li>대화 하나나 프로필만 지우려면 최근 대화와 프로필 창에서 지울 수 있어요.</li>
 </ul>
@@ -107,7 +112,8 @@
 <ul class="paper-short">
 <li>It never reads or saves your university password.</li>
 <li>Your chats and your profile stay on the server until you delete them. <a href="#en-delete">You can delete everything at once.</a></li>
-<li>To find an answer, it sends your question to Gemini, an AI by Google.</li>
+<!--if helium-only--><li>To find an answer, it sends your question to Gemini, an AI by Google.</li><!--end helium-only-->
+<!--if deepseek--><li>Google Gemini processes questions by default. You can choose DeepSeek for a public question.</li><!--end deepseek-->
 <li>It does not save the records it reads in the student portal, e-Class, or the library.</li>
 </ul>
 
@@ -140,6 +146,10 @@
 
 <h2>Who gets what</h2>
 <dl>
+<!--if deepseek-->
+<dt>DeepSeek</dt>
+<dd>Choosing Public question can send your new question, attached public notices, research sources and images to DeepSeek. Picking a sample question can select this option. Your profile, earlier chat and signed-in records stay out of these requests. Leave personal details out of your question. Google Gemini can handle detected links or identifiers, retry a failed image reading or review conflicting evidence. DeepSeek may also read public notices and the academic calendar.</dd>
+<!--end deepseek-->
 <dt>Google (Gemini)</dt>
 <dd>Your question and the chat before it, your profile without your name or avatar, the notices you attach, and the texts named above. If you have a profile, it is also sent to pick the notices that fit you. This text can go to servers outside Korea. Under Google’s <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">terms</a>, text from paid use does not improve its products. Google <a href="https://aistudio.google.com/docs/usage-policies" target="_blank" rel="noopener noreferrer">keeps it for 55 days</a> to find misuse.</dd>
 <dt>BUFS and other public websites</dt>
@@ -163,7 +173,7 @@
 <noscript><p>Turn on JavaScript to use this button.</p></noscript>
 <ul>
 <li>Only the amount that the AI has cost today stays, beside the scrambled form of the number. It keeps the daily limit that all students share.</li>
-<li>What Gemini already got cannot be taken back.</li>
+<li>What Gemini<!--if deepseek--> or DeepSeek<!--end deepseek--> already received cannot be taken back.</li>
 <li>If you delete the cookie first, you can no longer see or delete the chats on the server. So delete them here first.</li>
 <li>To delete a single chat or only your profile, use the recent chats and the profile window.</li>
 </ul>
