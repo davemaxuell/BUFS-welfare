@@ -5,9 +5,9 @@ All addresses are listed in [`app/main.py`](../../app/main.py). The tables name 
 ## Rules for every address
 
 - When `BUFS_STAGING_PASSWORD` is set, every page, file, API and WebSocket requires HTTP Basic authentication over HTTPS. Only `GET /healthz` is exempt. The password admits a tester. The browser cookie still determines which records they can see.
-- The first visit to `/` or `/t/{message_id}` sets the cookie `bufs_browser`. Addresses that read or change something of one browser need it. Without it they answer 401. `GET /api/notices` and `GET /api/calendar` are the same for everyone and need no cookie.
+- The first visit to `/` or `/t/{message_id}` sets the cookie `bufs_browser`. Addresses that read or change something of one student need it. Without it they answer 401. On a server with [accounts](../features/account.md#signing-in-with-google) they also need the sign-in with Google. Without that they answer 401 with `reason` `sign_in`. `GET /api/notices` and `GET /api/calendar` are the same for everyone and need no cookie.
 - A request that changes something must have the content type `application/json`, else it gets 415. On a server with a public origin it must also come from the site itself, else it gets 403. `POST /api/portal` checks the origin on every server.
-- An unknown address, and a question or run of another browser, gets 404. Deleting is the exception. It answers 204 also when there was nothing to delete.
+- An unknown address, and a question or run of another student, gets 404. Deleting is the exception. It answers 204 also when there was nothing to delete.
 - An error answer has a `message`. The private cards use `error` with a short code, except for the missing cookie.
 - A WebSocket is closed with code 1008 when the cookie is missing or the origin is wrong.
 - The browser never stores an answer that holds data (`Cache-Control: no-store`).
@@ -21,6 +21,10 @@ All addresses are listed in [`app/main.py`](../../app/main.py). The tables name 
 | `GET /t/{message_id}` | The same page. It opens the chat of that question. | `app/core/web_policy.py` |
 | `GET /privacy` | What is saved and who receives it, in both languages. It needs no cookie and sets none. | `app/features/account/routes.py` |
 | `GET /static/…` | The files of `app/frontend/` | `app/core/web_policy.py` |
+| `GET /account/google?back=…` | Sends the browser on to the sign-in of Google. `back` is `/`, `/t/{message_id}`, `/privacy#ko-delete` or `/privacy#en-delete`. Everything else counts as `/`. | `app/features/account/routes.py` |
+| `GET /account/google/done` | Google sends the browser here. The student is signed in and gets a new cookie. The answer leads to `back`, with `#sign-in-failed` at its end if it did not work. | `app/features/account/routes.py` |
+
+On a server without accounts the last two answer 404.
 
 ## Questions
 
@@ -68,11 +72,11 @@ These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py) 
 
 | Address | What it does |
 | --- | --- |
-| `GET /api/conversations` | The chats of this browser: every pinned one, newest pin first, then the 50 that changed last |
+| `GET /api/conversations` | The chats of this student: every pinned one, newest pin first, then the 50 that changed last |
 | `GET /api/conversations?q=…` | Up to 50 chats with this text in their title or in a question. The text can have up to 100 characters. |
 | `PATCH /api/conversations/{conversation_id}` | Change `title` (1 to 80 characters, or `null` for the first question) or `pinned`. It answers with the chat. |
 | `DELETE /api/conversations/{conversation_id}` | Delete one chat and stop its search. It answers 204, also when there was none. |
-| `DELETE /api/conversations` | Do that for every chat of this browser |
+| `DELETE /api/conversations` | Do that for every chat of this student |
 
 ## Notices, calendar, and profile
 
@@ -90,7 +94,8 @@ These are in [`app/features/account/routes.py`](../../app/features/account/route
 
 | Address | What it does |
 | --- | --- |
-| `DELETE /api/me` | Delete everything that is saved about this student, end the private sign-in, and delete the cookie. It answers 204, also when nothing was saved. From the first moment every other address treats the old cookie like none, also for a request that is already on its way. |
+| `DELETE /api/me` | Delete everything that is saved about this student, end the private sign-in, and delete the cookie. It answers 204, also when nothing was saved. With accounts it also signs the student out on every device, and it answers 401 with `reason` `sign_in` to a browser that is not signed in. From the first moment every other address treats the old cookies like none, also for a request that is already on its way. |
+| `DELETE /api/me/sign-in` | Sign out in this browser, end its private sign-in, and delete the cookie. It answers 204, also when nobody was signed in. |
 
 ## Private cards
 

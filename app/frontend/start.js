@@ -5,6 +5,7 @@ wireComposer();
 wireControls();
 wireRecent();
 wireProfile();
+wireSignIn();
 wireNoticeFilter();
 
 setInterval(() => isRunning() && paintWait(), 1000);
@@ -16,23 +17,38 @@ bounceAtEnds();
 
 window.addEventListener('popstate', () => location.reload());
 window.addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
-// The privacy page has deleted everything, so this page may not go on showing it.
-new BroadcastChannel('forget').onmessage = () => {
-  // A tab that nobody sees can be slow and save something a moment too late. On its way out it would save the seen notices again.
-  store.write = () => {};
+// The tabs of a browser tell each other when somebody has signed in, has signed out, or has deleted everything on the privacy
+// page. No tab may go on showing what belongs to a student who is not signed in here any more.
+const tabs = new BroadcastChannel('forget');
+const openedFor = root.dataset.account; // the page itself says `out` as soon as the server refuses something
+tabs.onmessage = ({ data }) => {
+  const { account } = data;
+  if (account && account === root.dataset.account) return; // one more tab of the same student
+  if (account && [account, 'out'].includes(openedFor)) {
+    keepWriting();
+    return location.reload();
+  }
+  // On its way out the page saves what was changed in the profile. That would land in the profile of the next student.
+  state.profile.saved = null;
   try {
-    for (const name of Object.keys(localStorage)) if (name.startsWith('playground.')) localStorage.removeItem(name);
+    if (data === 'everything') {
+      // A tab that nobody sees can be slow and save something a moment too late. On its way out it would save the seen notices again.
+      store.write = () => {};
+      for (const name of Object.keys(localStorage)) if (name.startsWith('playground.')) localStorage.removeItem(name);
+    }
     sessionStorage.clear();
   } catch {}
+  root.hidden = true; // the browser can ask first whether to throw a half-filled form away, and "Cancel" would leave all this in view
   location.replace('/');
 };
+if (root.dataset.account && !signedOut()) tabs.postMessage({ account: root.dataset.account });
 window.addEventListener('portal-composer', () => paintComposer(words(), viewOf()));
 window.addEventListener('portal-closed', () => {
   paintComposer(words(), viewOf());
   input.focus({ preventScroll: true });
 });
 render();
-restore();
+restore().then(backFromGoogle);
 loadNotices();
 AcademicCalendar.start(render);
 loadProfile().then(loadLabels);

@@ -18,11 +18,20 @@ function forgetHere() {
 
 async function forgetEverything() {
   const response = await fetch('/api/me', { method: 'DELETE', headers: { 'content-type': 'application/json' } });
+  if (response.status === 401) {
+    // The sign-in has ended in the meantime, so nothing was deleted. The page comes again with the button for a new sign-in.
+    location.reload();
+    return new Promise(() => {});
+  }
   if (!response.ok) throw new Error();
   forgetHere();
   // A chat page in another tab still shows what is gone now.
   new BroadcastChannel('forget').postMessage('everything');
 }
+
+// A chat page in another tab can still show somebody who was signed in before (start.js).
+const { account } = document.documentElement.dataset;
+if (account && account !== 'out') new BroadcastChannel('forget').postMessage({ account });
 
 for (const box of document.querySelectorAll('.forget')) {
   const button = box.querySelector('button');

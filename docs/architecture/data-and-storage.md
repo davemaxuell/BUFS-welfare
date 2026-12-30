@@ -6,7 +6,7 @@ Everything that the server keeps is in the folder `data/` of the project. It hol
 
 | File | What it holds | Owner | If it is missing |
 | --- | --- | --- | --- |
-| `data/conversations.sqlite3` | Chats, pictures of answers, profiles, and what each student has cost today, in SQLite | `app/core/database.py` opens it. `app/features/chat/conversations.py`, `app/features/profile/store.py` and `app/core/spending.py` own the tables. | The server makes an empty one. All chats and profiles are gone. |
+| `data/conversations.sqlite3` | Chats, pictures of answers, profiles, who is signed in in which browser, and what each student has cost today, in SQLite | `app/core/database.py` opens it. `app/features/chat/conversations.py`, `app/features/profile/store.py`, `app/features/account/accounts.py` and `app/core/spending.py` own the tables. | The server makes an empty one. All chats and profiles are gone, and everybody has to sign in again. |
 | `data/conversations.sqlite3-wal` | The latest changes to the database, while the server runs | SQLite | Normal after a clean stop. After a crash it holds changes that are nowhere else. |
 | `data/notices/state.json` | The notices on the panel, those that wait, every post seen in the last 30 days, and the money spent | `app/features/notices/_state.py` | The state is empty. The next round reads all boards and **pays** again to judge the posts of the last 30 days. |
 | `data/notices/state.tmp` | A draft of that file | `app/features/notices/_state.py` | Normal |
@@ -97,6 +97,11 @@ erDiagram
         TEXT owner PK
         TEXT profile "JSON"
     }
+    sign_ins {
+        TEXT browser PK
+        TEXT account "the owner in the other tables"
+        REAL until "null while the server has no Google"
+    }
     spending {
         TEXT day PK
         TEXT owner PK
@@ -110,12 +115,14 @@ erDiagram
     chats |o..|{ turns : "same chat, no foreign key"
     profiles |o..o{ turns : "same owner, no foreign key"
     spending |o..o{ turns : "same owner, no foreign key"
+    sign_ins }o..o{ turns : "account is the owner, no foreign key"
 ```
 
 - One row of `turns` is one question with its answer. A chat is all rows with the same `conversation_id`.
 - `public_only` records the student's choice for this message so a repeated ID cannot change it. Earlier rows count as false. Actual provider use appears in the usage record.
 - `chats` has a row only for a chat that was renamed or pinned.
-- `owner` is the SHA-256 hash of the cookie. The cookie itself is never saved.
+- `owner` is the student. With [accounts](../features/account.md#signing-in-with-google) it is `google:` and the SHA-256 hash of the number of the Google account. Without them it is the SHA-256 hash of the cookie. Neither the number nor the cookie is saved.
+- `sign_ins` has one row for each browser that is signed in. `browser` is the hash of its cookie. `until` is 90 days after the sign-in. A row whose time is over counts for nothing. The next sign-in of anybody removes it, and so does the next start of the server.
 - `parent_id` can be used once for each owner, so a chat never branches.
 - `spending` holds the estimated cost of the current day in Korea. The rows of an earlier day go when the next cost is written.
 
@@ -159,6 +166,8 @@ The notices can be changed from outside, for example by a scheduled job. `data/n
 | What | Where it is instead |
 | --- | --- |
 | Passwords for BUFS | The student types them into the browser in the container. The server passes the keys on and does not read them. |
+| The password of a Google account, and its name and email address | The student signs in on a page of Google. The app does not ask Google for the name or the address. |
+| The number of a Google account, and the code and the token of a sign-in | They pass through the server once. Only a hash of the number stays. |
 | Records from the student portal, e-Class, and the library | In memory, until the session ends |
 | Questions and answers inside a private card | In memory, until the session ends |
 | A timetable that was typed in | In memory, until the session ends |
@@ -173,7 +182,8 @@ A research run uses a temporary folder whose name starts with `bufs-`. It is rem
 
 | Place | Name | Content |
 | --- | --- | --- |
-| Cookie | `bufs_browser` | A random secret for one year. Scripts cannot read it. |
+| Cookie | `bufs_browser` | A random secret for one year. A sign-in with Google puts a new one in its place. Scripts cannot read it. |
+| Cookie | `bufs_google` | Two random values and the page to return to, while the student is at Google. It lasts 10 minutes and goes when they are back. Scripts cannot read it. |
 | localStorage | `playground.lang`, `playground.theme`, `playground.mode` | Language, light or dark, student or developer view |
 | localStorage | `playground.hintSeen` | Whether the hint was opened |
 | localStorage | `playground.examples`, `playground.hero`, `playground.scene` | What the home screen showed last, so the next visit shows something else |
@@ -184,12 +194,13 @@ A research run uses a temporary folder whose name starts with `bufs-`. It is rem
 | localStorage | `playground.closingDismissed` | Which closing dates were put away today |
 | sessionStorage | `playground.noticeTab`, `playground.noticeFilter` | The open tab and the filter of the notices |
 | sessionStorage | `playground.send.<path>`, `playground.send.<path>.cards` | A question on its way, so that a reload does not lose it. It is removed when the server has it. |
+| sessionStorage | `playground.signIn` | What the student was writing when they left for the sign-in with Google, or when they signed in in another tab. It is removed when the page is back. |
 
 Every name in localStorage and sessionStorage starts with `playground.`. A changed prefix would make every student lose saved notices and choices.
 
 The private cards keep nothing in the browser.
 
-There are no accounts. Whoever has the cookie has the chats. A student who deletes the cookie cannot reach the old chats again, and they stay in the database.
+Whoever has the cookie has the chats. With accounts this ends with the sign-out or after 90 days, and a student who loses the cookie signs in again and finds everything. Without accounts a student who deletes the cookie cannot reach the old chats again, and they stay in the database.
 
 ## Back up or move `data/`
 

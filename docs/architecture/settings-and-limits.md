@@ -44,6 +44,7 @@ They can stand in the environment or in `.env` in the project folder. The enviro
 | `NOTICES_HOME` | `app/features/notices/_state.py` | Another folder for the notices. The default is `data/notices`. |
 | `CALENDAR_HOME` | `app/features/academic_calendar/academic.py` | Another folder for the dates. The default is `data/calendar`. |
 | `PORT`, `BUFS_PUBLIC_ORIGIN`, `BUFS_PORTAL_DEMO`, `BUFS_DAILY_USD_PER_STUDENT`, `BUFS_DAILY_USD` | `app/main.py` | See the options above. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `app/main.py` | Both together switch the accounts on. Students then [sign in with Google](../how-to/sign-in-with-google.md) before they ask. With only one of them the server does not start. |
 | `BUFS_CONTACT` | `app/main.py` | Whom a student can ask, as the privacy page shows it. Without it the page says that there is no contact yet. |
 | `ANONYMIZED_TELEMETRY` | `app/core/ai/model.py`, `app/features/account/routes.py`, and the package browser-use | `true` lets the package send its usage data to its makers. Without a value the app sets it to `false`. The privacy page names the package only if the data is sent. |
 | `BUFS_STAGING_USERNAME`, `BUFS_STAGING_PASSWORD` | `app/main.py`, `app/core/web_policy.py` | Shared HTTPS login. The username defaults to `tester` and must use printable ASCII without a colon. The Railway image requires a password. Leave both variables unset on the local server. |
@@ -95,7 +96,7 @@ The package browser-use reads more names of its own, which start with `BROWSER_U
 | `HOSTED_LIMITS` | $1.00 a day for one student and $5.00 for all, on a server with a public origin | `app/core/spending.py` |
 | `UNKNOWN_USD` | A new question or a request for notice labels counts $0.01 at once, and so does a request that is cut off | `app/core/spending.py` |
 | `OPEN_CARD_TIMES` | An open private card ends at twice the amount | `app/core/spending.py` |
-| No constant | One running question for each browser, whatever `--workers` says | `Queue._available` in `app/core/queue.py` |
+| No constant | One running question for each student, whatever `--workers` says | `Queue._available` in `app/core/queue.py` |
 | `MAX_TASK_CHARS` | 4,000 characters in a question | `app/features/chat/routes.py` |
 | `MAX_TITLE_CHARS` | 80 characters in the title of a chat | `app/features/chat/routes.py` |
 | `MAX_QUERY_CHARS` | 100 characters in a search of the chats | `app/features/chat/routes.py` |
@@ -104,6 +105,16 @@ The package browser-use reads more names of its own, which start with `BROWSER_U
 | `CHATS_SHOWN` | 50 chats in the list, and every pinned one | `app/features/chat/conversations.py` |
 | `IMAGE_STORE_BYTES` | 128 MiB of saved pictures. The oldest go first. | `app/features/chat/conversations.py` |
 | `SETTLE_SECONDS` | 5 seconds for a stopped run to clean up | `app/features/chat/runs.py` |
+
+## Accounts
+
+These hold only on a server with [accounts](../features/account.md#signing-in-with-google).
+
+| Limit | Value | Owner |
+| --- | --- | --- |
+| `SIGNED_IN_SECONDS` | 90 days until a student has to sign in again. The privacy page names it too. | `app/features/account/accounts.py`, and `app/frontend/features/account/privacy.html` |
+| `LUGGAGE_SECONDS` | 10 minutes to come back from Google. The privacy page names it too. | `app/features/account/routes.py`, and `app/frontend/features/account/privacy.html` |
+| `SECONDS` | 10 seconds for an answer of Google | `app/features/account/google.py` |
 
 ## Research
 

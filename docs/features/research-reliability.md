@@ -10,7 +10,7 @@ This page explains how the service counts usage, who waits, and what a student g
 | --- | --- | --- |
 | 5A · Track | One meter covers goals, research and images. | Cached input counts once. Refresh and Stop preserve known usage. |
 | 5B · Finish | Reserve the last step for delivery. Share time and optional spending limits across stages. | Crossing a threshold blocks the next call. Checked answers survive. |
-| 5C · Schedule | Two questions at a time and eight waiting places. One active question per browser cookie. | The oldest eligible message starts after cleanup. Retrying an accepted ID reuses its run. |
+| 5C · Schedule | Two questions at a time and eight waiting places. One active question per student. | The oldest eligible message starts after cleanup. Retrying an accepted ID reuses its run. |
 
 ```mermaid
 flowchart LR
@@ -62,7 +62,7 @@ The server writes the reply from saved notes and makes no other model call. It c
 - **What counts.** The tokens that Gemini reports, with the prices in `app/core/ai/model.py`. It is an estimate and not the bill.
 - **What counts one cent.** Every new question and every request for notice labels, before the first answer. Otherwise many of them, sent together, could all start before one has cost something. A request that is cut off counts a cent too, because Gemini never reports its cost.
 - **What does not count.** The notice service, which has 1 dollar a day of its own, and the calendar, which asks about once a month.
-- **Who a student is.** Without accounts it is the browser. Somebody who deletes the cookie starts again at zero, and only the amount for everybody stops them.
+- **Who a student is.** With [accounts](account.md#signing-in-with-google) it is the Google account, on all devices together. Without them it is the browser, and somebody who deletes the cookie starts again at zero. One person can have several Google accounts. So the amount for everybody is the one that always holds.
 
 The log says once when the amount for everybody is used up. The database keeps the amounts of the current day only.
 

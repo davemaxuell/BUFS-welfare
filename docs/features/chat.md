@@ -1,6 +1,6 @@
 # Chat
 
-A student asks, gets an answer, and finds the conversation again later, without an account.
+A student asks, gets an answer, and finds the conversation again later.
 
 ## At a glance
 
@@ -31,7 +31,7 @@ The server checks the request again. Follow-ups and retries always use Gemini He
 | `conversation_id` | The server, on the first question | Groups the messages and answers in order. |
 | `run_id` | The server, when it accepts a new message | Names the job, its progress and its result. |
 
-The browser that asked has a cookie, `bufs_browser`. A question link opens only with that cookie. The server stores a hash of it and no name.
+A question link opens only for the student who asked. With [accounts](account.md#signing-in-with-google) this is the Google account, on every device. Without them it is the browser with its cookie, `bufs_browser`. The server stores a hash and no name.
 
 The server keeps questions, step logs and results in `data/conversations.sqlite3`. The tab keeps a send that was not yet confirmed until it gets a receipt. Tell students not to type personal details into the chat.
 

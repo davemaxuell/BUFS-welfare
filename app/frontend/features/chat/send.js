@@ -144,7 +144,12 @@ async function openQuestion(sent = false, issue = '', again = false) {
       }
       return;
     }
-    state.issue = [401, 404].includes(response.status) ? 'unavailable' : 'disconnected';
+    if (await wantsSignIn(response)) {
+      state.issue = 'signInToRead';
+      askToSignIn(state.issue);
+    } else {
+      state.issue = [401, 404].includes(response.status) ? 'unavailable' : 'disconnected';
+    }
   } catch {
     state.issue = 'disconnected';
   }
@@ -266,7 +271,11 @@ async function send(again = false) {
       rememberPending(null);
       return openQuestion(false, 'changed');
     }
-    if (response.status === 429) {
+    if (await wantsSignIn(response)) {
+      // Nothing has started, so nothing is on its way any more. The sign-in keeps the words.
+      rememberPending(null);
+      askToSignIn(again ? 'signInWhy' : 'signInToAsk', !again);
+    } else if (response.status === 429) {
       const { limit } = await response.json().catch(() => ({}));
       state.issue = LIMIT_WORDS[limit] ?? 'queueFull';
     } else if (response.status === 400 || response.status === 503) {

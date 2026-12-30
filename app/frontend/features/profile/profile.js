@@ -264,7 +264,7 @@ function unsavedProfile() {
 }
 
 async function loadProfile() {
-  if (unsavedProfile()) return;
+  if (signedOut() || unsavedProfile()) return;
   const profile = state.profile;
   const before = profile.saved;
   let saved = null;
@@ -390,8 +390,8 @@ function paintProfile(t) {
   paintFlag($('.profile-face .profile-flag'), flagIndex(draft));
   const savedFlag = flagIndex(saved);
   for (const node of document.querySelectorAll('.menu-face .profile-flag, .bar-face .profile-flag')) paintFlag(node, savedFlag);
-  setText($('#menu-name'), name || t.profile);
-  $('#menu-profile').setAttribute('aria-label', name ? `${t.profile}, ${name}` : t.profile);
+  setText($('#menu-name'), signedOut() ? t.signIn : name || t.profile);
+  $('#menu-profile').setAttribute('aria-label', signedOut() ? t.signIn : name ? `${t.profile}, ${name}` : t.profile);
 
   const avatarColor = draft.avatar_color ?? 'gold';
   const avatarIcon = draft.avatar_icon ?? '';
@@ -484,6 +484,7 @@ function slidePick(group) {
 }
 
 function openProfile() {
+  if (signedOut()) return askToSignIn('signInWhy');
   $('#profile').showModal();
   loadProfile();
 }

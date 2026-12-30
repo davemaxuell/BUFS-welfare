@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/static/styles/app.css">
 <link rel="stylesheet" href="/static/styles/student-page.css">
 <link rel="stylesheet" href="/static/features/account/account.css">
+<link rel="stylesheet" href="/static/features/account/sign-in.css">
 </head>
 <body>
 <header class="bar">
@@ -38,15 +39,23 @@
 <dd>질문과 답변, 답변에 쓴 출처와 사진, 답을 찾은 과정이에요. 나중에 다시 보고 이어서 물어볼 수 있게 저장해요. 직접 지울 때까지 남아요.</dd>
 <dt>프로필</dt>
 <dd>프로필 창에 직접 적은 것만 저장해요. 답변과 공지를 나에게 맞추는 데 써요. 직접 지울 때까지 남아요.</dd>
+<!--if no-accounts-->
 <dt>이 브라우저의 번호</dt>
 <dd>계정이 없어서, 브라우저마다 임의의 번호를 쿠키로 드려요. 서버에는 그 번호를 되돌릴 수 없게 바꾼 값만 있어요. 어느 대화가 누구의 것인지 구분하는 데 써요.</dd>
+<!--end no-accounts-->
+<!--if accounts-->
+<dt>Google 계정의 번호</dt>
+<dd>로그인하면 Google이 계정마다 정해진 번호를 알려 줘요. 서버에는 그 번호를 바꾼 값만 있어요. 어느 대화가 누구의 것인지 구분하는 데 써요. 이름, 이메일, 비밀번호는 요청하지 않아요.</dd>
+<dt>로그인한 브라우저</dt>
+<dd>로그인한 브라우저마다 임의의 번호를 쿠키로 드려요. 서버에는 그 번호를 되돌릴 수 없게 바꾼 값과 로그인한 시각이 있어요. 로그인은 로그아웃하거나 90일이 지나면 끝나요.</dd>
+<!--end accounts-->
 <dt>오늘 쓴 AI 비용</dt>
-<dd>하루에 쓸 수 있는 양을 지키려고 이 브라우저의 바꾼 값 옆에 금액만 적어 둬요. 날짜가 바뀐 뒤 누군가 다시 질문하면 지워져요.</dd>
+<dd>하루에 쓸 수 있는 양을 지키려고 위의 바꾼 값 옆에 금액만 적어 둬요. 날짜가 바뀐 뒤 누군가 다시 질문하면 지워져요.</dd>
 </dl>
 <p>서버를 운영하는 사람은 저장된 대화와 프로필을 볼 수 있어요. 그러니 대화에는 비밀번호나 주민등록번호 같은 것을 적지 마세요.</p>
 
 <h2>이 브라우저에만 저장하는 것</h2>
-<p>1년 동안 남는 쿠키 하나, 언어와 화면 설정, 이미 본 공지와 저장해 둔 공지, 마지막으로 받은 달력, 아직 보내지 못한 질문이에요.</p>
+<p>1년 동안 남는 쿠키 하나, 언어와 화면 설정, 이미 본 공지와 저장해 둔 공지, 마지막으로 받은 달력, 아직 보내지 못한 질문이에요.<!--if accounts--> 로그인하는 동안에는 10분 동안 남는 쿠키가 하나 더 있어요. 로그아웃해도 화면 설정과 공지는 이 브라우저에 남아요.<!--end accounts--></p>
 
 <h2>학생포털, e-Class, 도서관에 로그인할 때</h2>
 <ul>
@@ -67,6 +76,10 @@
 <!--end deepseek-->
 <dt>Google (Gemini)</dt>
 <dd>질문과 앞서 나눈 대화, 이름과 아바타를 뺀 프로필, 질문에 붙인 공지, 그리고 위에서 말한 글을 받아요. 프로필이 있으면 나에게 맞는 공지를 고를 때도 보내요. 이 글은 한국 밖에 있는 서버로 갈 수 있어요. Google의 <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">약관</a>에 따르면 유료로 쓰는 글은 제품을 개선하는 데 쓰지 않아요. 잘못된 사용을 찾으려고 <a href="https://aistudio.google.com/docs/usage-policies" target="_blank" rel="noopener noreferrer">55일 동안 보관해요</a>.</dd>
+<!--if accounts-->
+<dt>Google (로그인)</dt>
+<dd>로그인 화면은 Google의 것이에요. 그래서 Google은 이 서비스에 언제 로그인했는지 알아요. AI에 보내는 질문에는 누구의 계정인지 적지 않아요.</dd>
+<!--end accounts-->
 <dt>부산외대와 다른 공개 사이트</dt>
 <dd>답을 찾으면서 페이지를 열고 검색어를 넣어요. 누가 물었는지는 알려 주지 않아요.</dd>
 <!--if naver-->
@@ -80,16 +93,27 @@
 </dl>
 
 <h2 id="ko-delete">지우기</h2>
-<p>서버의 대화와 프로필, 이 브라우저의 설정과 저장해 둔 공지, 쿠키를 모두 지워요. 열려 있는 로그인도 끝나요. 되돌릴 수 없어요.</p>
+<p>서버의 대화와 프로필, 이 브라우저의 설정과 저장해 둔 공지, 쿠키를 모두 지워요. 열려 있는 로그인도 끝나요. 되돌릴 수 없어요.<!--if accounts--> 모든 기기에서 로그아웃돼요. 다른 기기에 있는 화면 설정과 저장해 둔 공지는 그 기기에 남아요.<!--end accounts--></p>
+<!--if must-sign-in-->
+<p>먼저 로그인해 주세요. 그래야 어느 것이 내 것인지 알 수 있어요.</p>
+<a class="google-button" href="/account/google?back=/privacy%23ko-delete"><img src="/static/assets/google-g.png" width="20" height="20" alt="">Google 계정으로 로그인</a>
+<!--end must-sign-in-->
+<!--if can-delete-->
 <div class="forget">
 <button type="button"><span data-when="rest failed">저장된 것 모두 지우기</span><span data-when="sure" hidden>정말 모두 지울까요?</span><span data-when="working" hidden>지우고 있어요</span><span data-when="done" hidden>모두 지웠어요</span></button>
 <p role="status"><span data-when="done" hidden>이제 저장된 것이 없어요. 이 창을 닫아도 돼요.</span><span data-when="failed" hidden>지우지 못했어요. 잠시 뒤에 다시 눌러 주세요.</span></p>
 </div>
 <noscript><p>이 단추를 쓰려면 JavaScript를 켜 주세요.</p></noscript>
+<!--end can-delete-->
 <ul>
 <li>오늘 쓴 AI 비용은 금액과 바꾼 값만 남아요. 모두가 함께 쓰는 하루 한도를 지키기 위해서예요.</li>
 <li>이미 Gemini<!--if deepseek--> 또는 DeepSeek<!--end deepseek-->로 보낸 글은 되돌릴 수 없어요.</li>
+<!--if no-accounts-->
 <li>쿠키를 먼저 지우면 서버에 남은 대화를 볼 수도, 지울 수도 없어요. 그러니 여기서 먼저 지워 주세요.</li>
+<!--end no-accounts-->
+<!--if accounts-->
+<li>Google 계정에는 이 서비스에 로그인했다는 기록이 남아요. <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Google 계정의 연결된 서비스</a>에서 직접 지울 수 있어요.</li>
+<!--end accounts-->
 <li>대화 하나나 프로필만 지우려면 최근 대화와 프로필 창에서 지울 수 있어요.</li>
 </ul>
 
@@ -123,15 +147,23 @@
 <dd>Your questions, the answers with their sources and pictures, and the steps taken to find them. They are saved so that you can read them again and go on asking. They stay until you delete them.</dd>
 <dt>Your profile</dt>
 <dd>Only what you enter in the profile window. It fits answers and notices to you. It stays until you delete it.</dd>
+<!--if no-accounts-->
 <dt>A number for this browser</dt>
 <dd>There are no accounts, so each browser gets a random number in a cookie. The server keeps only a scrambled form that cannot be turned back. It tells whose chat is whose.</dd>
+<!--end no-accounts-->
+<!--if accounts-->
+<dt>The number of your Google account</dt>
+<dd>When you sign in, Google tells the server a number that belongs to your account. The server keeps only a scrambled form of it. It tells whose chat is whose. The server does not ask for your name, your email address, or your password.</dd>
+<dt>The browsers where you are signed in</dt>
+<dd>Each one gets a random number in a cookie. The server keeps a scrambled form that cannot be turned back, and the time when you signed in. A sign-in ends when you sign out, or after 90 days.</dd>
+<!--end accounts-->
 <dt>What the AI has cost today</dt>
 <dd>Only the amount, beside the scrambled form of the number, to keep to a daily limit. It is removed when somebody asks a question on a later day.</dd>
 </dl>
 <p>Whoever runs the server can see the saved chats and profiles. So leave passwords and identity numbers out of the chat.</p>
 
 <h2>What only this browser saves</h2>
-<p>One cookie that lasts a year, your language and display settings, which notices you have seen or saved, the last calendar, and a question that has not been sent yet.</p>
+<p>One cookie that lasts a year, your language and display settings, which notices you have seen or saved, the last calendar, and a question that has not been sent yet.<!--if accounts--> While you sign in there is a second cookie, which lasts ten minutes. When you sign out, your display settings and the notices stay in this browser.<!--end accounts--></p>
 
 <h2>When you sign in to the student portal, e-Class, or the library</h2>
 <ul>
@@ -152,6 +184,10 @@
 <!--end deepseek-->
 <dt>Google (Gemini)</dt>
 <dd>Your question and the chat before it, your profile without your name or avatar, the notices you attach, and the texts named above. If you have a profile, it is also sent to pick the notices that fit you. This text can go to servers outside Korea. Under Google’s <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">terms</a>, text from paid use does not improve its products. Google <a href="https://aistudio.google.com/docs/usage-policies" target="_blank" rel="noopener noreferrer">keeps it for 55 days</a> to find misuse.</dd>
+<!--if accounts-->
+<dt>Google (signing in)</dt>
+<dd>The sign-in page belongs to Google. So Google knows when you signed in to this service. The questions that go to the AI do not say whose account they come from.</dd>
+<!--end accounts-->
 <dt>BUFS and other public websites</dt>
 <dd>To find an answer, the assistant opens their pages and enters search words. It does not tell them who asked.</dd>
 <!--if naver-->
@@ -165,16 +201,27 @@
 </dl>
 
 <h2 id="en-delete">Delete everything</h2>
-<p>This deletes your chats and profile on the server, and the settings, saved notices, and cookie in this browser. It also ends an open sign-in. It cannot be undone.</p>
+<p>This deletes your chats and profile on the server, and the settings, saved notices, and cookie in this browser. It also ends an open sign-in. It cannot be undone.<!--if accounts--> You are signed out on every device. The display settings and saved notices on another device stay on that device.<!--end accounts--></p>
+<!--if must-sign-in-->
+<p>Please sign in first. Only then can the server tell what is yours.</p>
+<a class="google-button" href="/account/google?back=/privacy%23en-delete"><img src="/static/assets/google-g.png" width="20" height="20" alt="">Sign in with Google</a>
+<!--end must-sign-in-->
+<!--if can-delete-->
 <div class="forget">
 <button type="button"><span data-when="rest failed">Delete everything saved</span><span data-when="sure" hidden>Really delete everything?</span><span data-when="working" hidden>Deleting</span><span data-when="done" hidden>Everything is deleted</span></button>
 <p role="status"><span data-when="done" hidden>Nothing is saved any more. You can close this window.</span><span data-when="failed" hidden>Couldn’t delete it. Please try again in a moment.</span></p>
 </div>
 <noscript><p>Turn on JavaScript to use this button.</p></noscript>
+<!--end can-delete-->
 <ul>
 <li>Only the amount that the AI has cost today stays, beside the scrambled form of the number. It keeps the daily limit that all students share.</li>
 <li>What Gemini<!--if deepseek--> or DeepSeek<!--end deepseek--> already received cannot be taken back.</li>
+<!--if no-accounts-->
 <li>If you delete the cookie first, you can no longer see or delete the chats on the server. So delete them here first.</li>
+<!--end no-accounts-->
+<!--if accounts-->
+<li>Your Google account keeps a note that you signed in to this service. You can remove it yourself, under <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">the connections of your Google account</a>.</li>
+<!--end accounts-->
 <li>To delete a single chat or only your profile, use the recent chats and the profile window.</li>
 </ul>
 

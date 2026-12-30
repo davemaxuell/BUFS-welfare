@@ -104,6 +104,7 @@ class NoticeTrouble(Exception):
 
 async def submit(request: Request) -> Response:
 	require_json(request)
+	owner(request)  # whoever may not ask hears it at once, and no page of a notice is opened for them
 	try:
 		body = await request.json()
 		retry_of = parse_retry(body)

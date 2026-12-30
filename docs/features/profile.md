@@ -1,6 +1,6 @@
 # Student profile
 
-A student can save a few details without an account, so that answers fit them.
+A student can save a few details, so that answers fit them.
 
 ## At a glance
 
@@ -8,7 +8,7 @@ A student can save a few details without an account, so that answers fit them.
 | --- | --- |
 | Purpose | Keep the details that a student chose to save, and give them to whoever answers that student. |
 | Entry points | `GET /api/profile` calls `read_profile` and `PATCH /api/profile` calls `change_profile`, both in `app/features/profile/routes.py`. |
-| Source files | `app/features/profile/profiles.py` holds the fields, their limits and `Profile.facts`, which leaves out the name.<br>`app/features/profile/store.py` saves one row for each browser.<br>`app/features/profile/routes.py` receives the changes. |
+| Source files | `app/features/profile/profiles.py` holds the fields, their limits and `Profile.facts`, which leaves out the name.<br>`app/features/profile/store.py` saves one row for each student.<br>`app/features/profile/routes.py` receives the changes. |
 | Frontend files | `app/frontend/features/profile/profile.js` is the window and the choices under an answer.<br>`app/frontend/features/profile/profile-choices.js` holds the majors, countries and languages.<br>`app/frontend/components/picker.js` and `picker.css` are the searchable field.<br>`app/frontend/assets/flags.webp` holds the flags. |
 | Dependencies | `app/core/web_policy.py` for the cookie. The rows are in the database that `app/core/database.py` opens.<br>[Chat](chat.md), [research](research.md), [notices](notices.md) and the [student portal](student-portal.md) use the profile. |
 | Configuration | No environment names. The lengths and counts of the fields are in `app/features/profile/profiles.py`. |
@@ -19,7 +19,7 @@ A student can save a few details without an account, so that answers fit them.
 
 The name, optional avatar colour and icon, major, double major or minor, entry year, expected graduation term, year of study, enrollment status, academic tracks, domestic or international, an international student's nationality and visa type, housing, a commuting student's commute mode, current semester focus, interests, target countries, the languages they speak and want to learn, language test levels, and a short note.
 
-- The browser's cookie guards the profile. Deleting chats keeps it. Clearing it removes the stored row.
+- Only the student can read the profile. `owner` in `app/core/web_policy.py` says [who that is](account.md#signing-in-with-google). Deleting chats keeps it. Clearing it removes the stored row.
 - The page sends only the fields that changed, so an older tab cannot put old details back over newer ones.
 - A chat keeps a copy of the details that its answers used until that chat is deleted.
 - **No model ever sees the name or avatar.** `Profile.facts()` leaves them out.

@@ -4,7 +4,7 @@ The page is plain HTML, CSS and JavaScript in `app/frontend/`. There is no build
 
 `app/frontend/index.html` is the only page of the chat. It holds the icons, the empty parts of the page, and the list of all styles and scripts.
 
-The privacy page stands beside it, in `app/frontend/features/account/`. It has one script of its own and loads none of the chat. It uses the styles of the chat page and adds `account.css`.
+The privacy page stands beside it, in `app/frontend/features/account/`. It has one script of its own and loads none of the chat. It uses the styles of the chat page, the button of Google from `sign-in.css`, and its own `account.css`.
 
 ## One space of names
 
@@ -44,7 +44,7 @@ The scripts at the top of the list wrap themselves and give out one name, such a
 | Folder | What it holds |
 | --- | --- |
 | `app/frontend/features/academic_calendar/` | The monthly calendar in the menu |
-| `app/frontend/features/account/` | The privacy page. It is not part of `app/frontend/index.html`. |
+| `app/frontend/features/account/` | The window for the sign-in with Google, and the privacy page. The privacy page is not part of `app/frontend/index.html`. |
 | `app/frontend/features/chat/` | `state`, sending a question, the text field, the turns, the answers, the wait, and the recent chats |
 | `app/frontend/features/eclass/` | The e-Class card |
 | `app/frontend/features/home/` | The home screen: greeting, example questions, campus drawing, and the strip of dates that close soon |
