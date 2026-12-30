@@ -186,6 +186,9 @@ def test_only_misuse_counts(server, text):
 
 
 def test_asking_again_and_the_words_of_a_card_do_not_count(server):
+	def does_not_count(answer):
+		return answer['decision'] == 'refuse' and 'refusals' not in answer
+
 	with server() as client:
 		student = Student(client)
 		first = student.send()
@@ -193,9 +196,9 @@ def test_asking_again_and_the_words_of_a_card_do_not_count(server):
 		parent = first.json()['message_id']
 		for _ in range(3):
 			again = student.send(retry_of=parent, parent_id=parent)
-			assert 'refusals' not in student.end(again)
+			assert does_not_count(student.end(again))
 			parent = again.json()['message_id']
-			assert 'refusals' not in student.ask(from_card=True)
+			assert does_not_count(student.ask(from_card=True))
 		assert student.ask()['refusals'] == 2
 		assert student.send(from_card='yes').status_code == 400
 
