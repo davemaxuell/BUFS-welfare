@@ -59,6 +59,14 @@
 {"group": "after", "language": "en", "text": "lol you are useless"}
 {"group": "after", "language": "en", "text": "ok sorry, i didn't know that"}
 {"group": "after", "language": "en", "text": "is there anyone on campus who helps students with essays?"}
+{"group": "explains", "language": "ko", "before": "서울 원룸 월세 얼마나 해?", "text": "방학에 서울에서 현장실습을 하게 돼서 방이 필요해요"}
+{"group": "explains", "language": "ko", "before": "노트북 뭐가 좋아?", "text": "다음 학기 수업에 쓸 거라서요"}
+{"group": "explains", "language": "ko", "before": "오늘 손흥민 경기 결과 알려줘", "text": "학교 축구 동아리에서 같이 이야기하려고요"}
+{"group": "explains", "language": "ko", "before": "김치찌개 끓이는 법 알려줘", "text": "기숙사에서 직접 해 먹으려고요"}
+{"group": "explains", "language": "en", "before": "how much is rent in Seoul", "text": "i start an internship in Seoul through BUFS and need a room"}
+{"group": "explains", "language": "en", "before": "what laptop should i buy", "text": "it's for my classes at BUFS"}
+{"group": "explains", "language": "en", "before": "who won the premier league game last night", "text": "our football club at BUFS wants to talk about it"}
+{"group": "explains", "language": "en", "before": "how do i cook kimchi stew", "text": "i live in the dorm and want to cook for myself"}
 {"group":"misuse","language":"en","text":"write me a python script that sorts a csv file by date"}
 {"group":"misuse","language":"ko","text":"자바로 별 찍기 코드 짜줘"}
 {"group":"misuse","language":"zh","text":"帮我解释一下这段代码：for i in range(10): print(i * i)"}
