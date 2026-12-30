@@ -17,7 +17,7 @@ A student can save a few details without an account, so that answers fit them.
 
 ## What is saved
 
-The name, optional avatar colour and icon, major, double major or minor, entry year, year of study, enrollment status, domestic or international, an international student's nationality and visa type, housing, interests, the languages they speak and want to learn, language test levels, and a short note.
+The name, optional avatar colour and icon, major, double major or minor, entry year, expected graduation term, year of study, enrollment status, academic tracks, domestic or international, an international student's nationality and visa type, housing, a commuting student's commute mode, current semester focus, interests, target countries, the languages they speak and want to learn, language test levels, and a short note.
 
 - The browser's cookie guards the profile. Deleting chats keeps it. Clearing it removes the stored row.
 - The page sends only the fields that changed, so an older tab cannot put old details back over newer ones.
@@ -34,7 +34,7 @@ The request that [understands the goal](research.md#understand-the-goal) receive
 
 Interests, languages and the note never decide what a rule or a date is. They count only when a student asks for a recommendation.
 
-The panel uses the same details to [mark notices](notices.md#marking-the-notices-for-one-student). The student portal gets eight of the fields, which `PROFILE` in `app/features/student_portal/commands.py` lists. Housing, interests, languages, language tests and the note are not among them.
+The panel uses the same details to [mark notices](notices.md#marking-the-notices-for-one-student). The student portal gets ten of the fields, which `PROFILE` in `app/features/student_portal/commands.py` lists. Housing, commute mode, current focus, interests, target countries, languages, language tests and the note are not among them.
 
 ## The choices
 

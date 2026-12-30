@@ -19,15 +19,17 @@
 
 /**
  * @typedef {{name: string | null, avatar_color: string | null, avatar_icon: string | null, department: string | null, second_major: string | null,
- *   entry_year: number | null, year_of_study: string | null, enrollment_status: string | null, student_group: string | null,
- *   nationality: string | null, visa_type: string | null, housing: string | null, interests: string[],
+ *   entry_year: number | null, expected_graduation: string | null, year_of_study: string | null, enrollment_status: string | null,
+ *   academic_track: string[], student_group: string | null, nationality: string | null, visa_type: string | null,
+ *   housing: string | null, commute_mode: string | null, current_focus: string[], interests: string[], target_countries: string[],
  *   languages_spoken: string[], languages_to_learn: string[], language_tests: string[], note: string | null}} Profile
  */
 /** @type {Profile} */
 const BLANK_PROFILE = {
   name: null, avatar_color: null, avatar_icon: null, department: null, second_major: null, entry_year: null,
-  year_of_study: null, enrollment_status: null, student_group: null, nationality: null, visa_type: null, housing: null,
-  interests: [], languages_spoken: [], languages_to_learn: [], language_tests: [], note: null,
+  expected_graduation: null, year_of_study: null, enrollment_status: null, academic_track: [], student_group: null,
+  nationality: null, visa_type: null, housing: null, commute_mode: null, current_focus: [], interests: [],
+  target_countries: [], languages_spoken: [], languages_to_learn: [], language_tests: [], note: null,
 };
 
 /** The page's whole state. Everything on screen is drawn from it by `render`. */

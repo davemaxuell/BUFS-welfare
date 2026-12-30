@@ -9,6 +9,10 @@ const chipKey = (chip) => chip.dataset.t ?? chip.querySelector('[data-t]')?.data
 function detailWord(field, value, t) {
   if (Array.isArray(value)) return value.map((one) => detailWord(field, one, t)).join(', ');
   if (field === 'entry_year') return t.enteredIn(value);
+  if (field === 'expected_graduation' && /^\d{4}-(02|08)$/.test(String(value))) {
+    const [year, month] = String(value).split('-');
+    return state.lang === 'ko' ? `${year}년 ${Number(month)}월` : `${month === '02' ? 'Feb' : 'Aug'} ${year}`;
+  }
   if (field === 'note') return t.profileNoteUsed;
   const chip = profileChips(field).find((choice) => choice.value === value);
   if (chip) return t[chipKey(chip)];
@@ -28,7 +32,12 @@ function buildBasis(turn, t) {
 }
 
 const given = (value) => value !== null && value.length !== 0;
-const lacks = (profile, field) => !given(profile[field]) && (!['nationality', 'visa_type'].includes(field) || profile.student_group === 'international');
+const lacks = (profile, field) => {
+  if (given(profile[field])) return false;
+  if (['nationality', 'visa_type'].includes(field)) return profile.student_group === 'international';
+  if (field === 'commute_mode') return profile.housing === 'commuting';
+  return true;
+};
 
 /**
  * Under the newest answer: the missing profile details that would make it more exact, each with its choices. A choice is
@@ -53,7 +62,7 @@ function buildChoices(tell, turn, field, t) {
     button.addEventListener('click', () => value().length && tellDetail(tell, turn, field, value()));
     return button;
   };
-  if (field === 'interests') {
+  if (Array.isArray(BLANK_PROFILE[field]) && profileChips(field).length) {
     const chips = profileChips(field).map((chip) => {
       const symbol = chip.querySelector('.interest-mark use')?.getAttribute('href')?.slice(3);
       return h('button', { type: 'button', value: chip.value }, symbol ? icon(symbol) : null, h('span', { textContent: t[chipKey(chip)] }));
@@ -184,12 +193,25 @@ const PICKS = (() => {
   const taught = spoken(languages.taught, ['부산외대 개설 언어', 'Taught at BUFS']);
   const other = spoken(languages.other, ['그 밖의 언어', 'Other languages']);
   const years = [];
-  for (let year = new Date().getFullYear() + 1; year >= 1990; year--) years.push({ value: year, ko: String(year), en: String(year) });
+  const thisYear = new Date().getFullYear();
+  for (let year = thisYear + 1; year >= 1990; year--) years.push({ value: year, ko: String(year), en: String(year) });
+  const gradTerms = [];
+  for (let year = thisYear; year <= thisYear + 7; year++) {
+    gradTerms.push(
+      { value: `${year}-02`, ko: `${year}년 2월`, en: `Feb ${year}`, also: `${year} 2월 봄 spring february` },
+      { value: `${year}-08`, ko: `${year}년 8월`, en: `Aug ${year}`, also: `${year} 8월 가을 fall august` },
+    );
+  }
   const majorOptions = majors.flatMap(({ college, majors: list }) => list.map(({ ko, en, division, was, also }) => ({
     value: ko, ko, en, group: college, detail: division,
     // Many students still call a 전공 by the 학과 it was.
     also: [ko.replace(/학?전공$/, '학과'), was, also].filter(Boolean).join(' '),
   })));
+  const countryOptions = countries.map(([, ko, en, also], flag) => ({ value: en, ko, en, also, flag }));
+  const targetCountryOptions = [
+    ...countryOptions,
+    { value: 'South Korea', ko: '대한민국', en: 'South Korea', also: '한국 Korea KR', flag: countries.length },
+  ];
   const visaOptions = [
     { value: 'D-2', ko: 'D-2', en: 'D-2', detail: ['유학 · 교환', 'Study / Exchange'], also: '유학 교환학생 학위' },
     { value: 'D-4', ko: 'D-4', en: 'D-4', detail: ['어학연수', 'Language training'], also: '어학당 한국어연수' },
@@ -205,7 +227,9 @@ const PICKS = (() => {
     department: { own: true, options: majorOptions },
     second_major: { own: true, options: majorOptions },
     entry_year: { numeric: true, options: years },
-    nationality: { sorted: true, options: countries.map(([, ko, en, also], flag) => ({ value: en, ko, en, also, flag })) },
+    expected_graduation: { options: gradTerms },
+    nationality: { sorted: true, options: countryOptions },
+    target_countries: { sorted: true, many: 5, options: targetCountryOptions },
     visa_type: { options: visaOptions },
     languages_spoken: { many: 8, options: [...taught, ...other].map((option) => ({ ...option, group: undefined })) },
     languages_to_learn: { many: 8, options: [...taught, ...other] },
@@ -217,17 +241,18 @@ const pickers = new Map();
 
 /**
  * As the server will store it: text trimmed with single spaces, blank as null, keys in one order so two can be compared.
- * Only an international student has a nationality or visa type. Values chosen before switching to domestic stay in the fields, unsent.
+ * Conditional details (nationality/visa for international, commute_mode for commuting) stay in the draft if toggled off, unsent.
  */
 function normalProfile(profile) {
   const tidy = (text) => text?.replace(/\s+/g, ' ').trim() || null;
   const international = profile.student_group === 'international';
   const nationality = international ? tidy(profile.nationality) : null;
   const visa_type = international ? profile.visa_type || null : null;
+  const commute_mode = profile.housing === 'commuting' ? profile.commute_mode || null : null;
   return {
     ...BLANK_PROFILE, ...profile,
     name: tidy(profile.name), department: tidy(profile.department), second_major: tidy(profile.second_major),
-    nationality, visa_type, note: tidy(profile.note),
+    nationality, visa_type, commute_mode, note: tidy(profile.note),
   };
 }
 const profileKey = (profile) => JSON.stringify(normalProfile(profile));
@@ -265,6 +290,7 @@ function profileChanges() {
   const [next, kept] = [normalProfile(draft), normalProfile(saved)];
   const changes = Object.fromEntries(Object.entries(next).filter(([field, value]) => resend.has(field) || JSON.stringify(value) !== JSON.stringify(kept[field])));
   if (changes.nationality || changes.visa_type) changes.student_group = next.student_group; // refused without student_group
+  if (changes.commute_mode) changes.housing = next.housing; // refused without commuting
   return changes;
 }
 
@@ -384,8 +410,49 @@ function paintProfile(t) {
     const value = String(draft[field.dataset.profile] ?? '');
     if (field.value !== value) field.value = value;
   }
+  const noteText = draft.note ?? '';
   $('#profile-note').placeholder = t.profileNoteExample;
+  const noteCount = $('#profile-note-count');
+  setText(noteCount, `${noteText.length} / 200`);
+  noteCount.toggleAttribute('data-near', noteText.length >= 170);
+  for (const button of document.querySelectorAll('[data-note-chip]')) {
+    const phrase = t.noteQuick[Number(button.dataset.noteChip)];
+    setText(button, phrase);
+    button.setAttribute('aria-pressed', String(Boolean(phrase && noteText.includes(phrase))));
+  }
   $('#profile-nationality').inert = draft.student_group !== 'international';
+  $('#profile-commute').inert = draft.housing !== 'commuting';
+  const showTargets = draft.interests.some((item) => item === 'study_abroad' || item === 'careers_abroad') || draft.target_countries.length > 0;
+  $('#profile-targets').inert = !showTargets;
+
+  // Compact live summary bar: reflects the core academic & campus details filled so far.
+  const norm = normalProfile(draft);
+  const summaryParts = [
+    norm.department && detailWord('department', norm.department, t),
+    norm.year_of_study && detailWord('year_of_study', norm.year_of_study, t),
+    norm.entry_year && detailWord('entry_year', norm.entry_year, t),
+    norm.enrollment_status && detailWord('enrollment_status', norm.enrollment_status, t),
+    norm.visa_type && detailWord('visa_type', norm.visa_type, t),
+    norm.housing && detailWord('housing', norm.housing, t),
+  ].filter(Boolean);
+  const buckets = [
+    Boolean(norm.department),
+    Boolean(norm.entry_year || norm.expected_graduation),
+    Boolean(norm.year_of_study),
+    Boolean(norm.enrollment_status || norm.academic_track.length),
+    Boolean(norm.student_group),
+    Boolean(norm.housing),
+    norm.interests.length > 0 || norm.current_focus.length > 0,
+    norm.languages_spoken.length > 0 || norm.languages_to_learn.length > 0,
+    norm.language_tests.length > 0 || Boolean(norm.second_major) || norm.target_countries.length > 0,
+    Boolean(norm.note),
+  ];
+  const filled = buckets.filter(Boolean).length;
+  const summary = $('#profile-summary');
+  summary.toggleAttribute('data-empty', filled === 0);
+  setText($('#profile-summary-text'), summaryParts.join(' · ') || (filled ? t.profile : t.profileSummaryEmpty));
+  setText($('#profile-summary-count'), t.profileSummaryFilled(filled, buckets.length));
+  $('#profile-meter-fill').style.setProperty('--fill', String(filled / buckets.length));
   for (const [field, picker] of pickers) {
     const label = t[document.querySelector(`#profile [data-pick="${field}"] label`).dataset.t];
     picker.paint({ value: draft[field], lang: state.lang, t, label, placeholder: t.pickHints[field], disabled: !saved });
@@ -475,6 +542,22 @@ function wireProfile() {
       state.profile.draft.avatar_icon = state.profile.draft.avatar_icon === picked ? null : picked;
       saveProfile();
       render();
+      return;
+    }
+    const noteChip = event.target.closest('[data-note-chip]');
+    if (noteChip) {
+      const phrase = words().noteQuick[Number(noteChip.dataset.noteChip)];
+      const current = (state.profile.draft.note ?? '').trim();
+      if (phrase && !current.includes(phrase)) {
+        const next = current ? `${current}, ${phrase}` : phrase;
+        if (next.length <= 200) {
+          state.profile.draft.note = next;
+          changed();
+          saveProfile();
+          render();
+        }
+      }
+      $('#profile-note').focus({ preventScroll: true });
       return;
     }
     const chip = event.target.closest('[data-chip]');

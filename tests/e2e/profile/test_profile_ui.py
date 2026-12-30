@@ -55,13 +55,18 @@ def test_a_profile_saves_itself_greets_by_name_and_rides_with_the_next_question(
 			'department': '영어전공',
 			'second_major': None,
 			'entry_year': 2024,
+			'expected_graduation': None,
 			'year_of_study': '3',
 			'enrollment_status': None,
+			'academic_track': [],
 			'student_group': 'international',
 			'nationality': None,
 			'visa_type': None,
 			'housing': None,
+			'commute_mode': None,
+			'current_focus': [],
 			'interests': [],
+			'target_countries': [],
 			'languages_spoken': [],
 			'languages_to_learn': [],
 			'language_tests': [],
@@ -164,20 +169,65 @@ def test_avatar_customization_and_academic_fields_save_cleanly(chrome, tmp_path,
 		tap(tab, '#avatar-toggle')
 		settle(tab)
 		choose(tab, box('second_major'), 'ai big')
+		choose(tab, box('expected_graduation'), 'Feb 2028')
+		tab.js('document.querySelector("#profile-status-label").scrollIntoView({block: "center"})')
+		settle(tab)
 		tap(tab, chip('enrollment_status', 'graduating'))
+		tap(tab, chip('academic_track', 'teaching'))
+		tab.js('document.querySelector("#profile-housing-label").scrollIntoView({block: "center"})')
+		settle(tab)
+		commute_shown = f'{find(chip("commute_mode", "shuttle"))}.checkVisibility({{visibilityProperty: true}})'
+		assert not tab.js(commute_shown)
+		tap(tab, chip('housing', 'commuting'))
+		wait_for(tab, commute_shown)
+		settle(tab)
+		tap(tab, chip('commute_mode', 'shuttle'))
+		tab.js('document.querySelector("#profile-focus-label").scrollIntoView({block: "center"})')
+		settle(tab)
+		tap(tab, chip('current_focus', 'graduation'))
+		targets_shown = f'{find(box("target_countries"))}.checkVisibility({{visibilityProperty: true}})'
+		assert not tab.js(targets_shown)
+		tab.js('document.querySelector("#profile-interests-label").scrollIntoView({block: "start"})')
+		settle(tab)
+		tap(tab, chip('interests', 'study_abroad'))
+		wait_for(tab, targets_shown)
+		settle(tab)
+		tab.js('document.querySelector("[data-pick=target_countries]").scrollIntoView({block: "center"})')
+		settle(tab)
+		choose(tab, box('target_countries'), 'japan')
+		tab.js('document.querySelector("#profile-title").focus()')
+		settle(tab)
+		tab.js('document.querySelector("#profile-note-quick").scrollIntoView({block: "center"})')
+		settle(tab)
+		tap(tab, '[data-note-chip="0"]')
+		wait_for(
+			tab,
+			"fetch('/api/profile').then((r) => r.json()).then((p) => p.second_major === 'AI빅데이터전공'"
+			" && p.expected_graduation === '2028-02' && p.enrollment_status === 'graduating'"
+			" && p.academic_track.includes('teaching') && p.commute_mode === 'shuttle'"
+			" && p.current_focus.includes('graduation') && p.target_countries.includes('Japan')"
+			" && p.note === 'Checking scholarship criteria')",
+		)
+		assert not tab.js(find('#profile-summary') + '.hasAttribute("data-empty")')
+		assert 'Graduating' in tab.js(find('#profile-summary-text') + '.textContent')
+		assert tab.js(find('#profile-note-count') + '.textContent').endswith('/ 200')
+		# Switching off commuting clears commute_mode and folds it back.
 		tab.js('document.querySelector("#profile-housing-label").scrollIntoView({block: "center"})')
 		settle(tab)
 		tap(tab, chip('housing', 'dormitory'))
+		wait_for(tab, f'!{commute_shown}')
 		wait_for(
-			tab,
-			"fetch('/api/profile').then((r) => r.json()).then((p) => p.second_major === 'AI빅데이터전공' && p.enrollment_status === 'graduating' && p.housing === 'dormitory')",
+			tab, "fetch('/api/profile').then((r) => r.json()).then((p) => p.housing === 'dormitory' && p.commute_mode === null)"
 		)
 		load(tab, base)
 		wait_for(tab, 'document.querySelector(".menu-face .profile-badge").dataset.color === "navy"')
 		open_profile(tab)
 		assert tab.js(find(box('second_major')) + '.value') == 'AI Big Data'
+		assert tab.js(find(box('expected_graduation')) + '.value') == 'Feb 2028'
 		assert tab.js(find(chip('enrollment_status', 'graduating')) + '.getAttribute("aria-pressed")') == 'true'
+		assert tab.js(find(chip('academic_track', 'teaching')) + '.getAttribute("aria-pressed")') == 'true'
 		assert tab.js(find(chip('housing', 'dormitory')) + '.getAttribute("aria-pressed")') == 'true'
+		assert tab.js(find(chip('current_focus', 'graduation')) + '.getAttribute("aria-pressed")') == 'true'
 
 
 def test_interests_form_an_even_grid_and_count_selected_items(chrome, tmp_path, monkeypatch):
@@ -187,10 +237,7 @@ def test_interests_form_an_even_grid_and_count_selected_items(chrome, tmp_path, 
 		load(tab, base)
 		open_profile(tab)
 		assert tab.js('document.querySelector(".profile-hint") === null')
-		assert (
-			tab.js('document.querySelector("#profile-note").previousElementSibling.textContent')
-			== 'Anything else the AI should know'
-		)
+		assert tab.js('document.querySelector("label[for=profile-note]").textContent') == 'Anything else the AI should know'
 		assert tab.js(find('#profile-interests-count') + '.hidden')
 		widths = tab.js(
 			"[...document.querySelectorAll('#profile .profile-many button')].map((b) => Math.round(b.getBoundingClientRect().width))"
@@ -204,7 +251,7 @@ def test_interests_form_an_even_grid_and_count_selected_items(chrome, tmp_path, 
 		assert not tab.js(find('#profile-interests-count') + '.hidden')
 		tab.js("document.querySelector('[data-lang=ko]').click()")
 		wait_for(tab, f"{find('#profile-interests-count')}.textContent === '2개 선택'")
-		assert tab.js('document.querySelector("#profile-note").previousElementSibling.textContent') == 'AI가 알아 두면 좋은 점'
+		assert tab.js('document.querySelector("label[for=profile-note]").textContent') == 'AI가 알아 두면 좋은 점'
 
 
 def test_clearing_takes_two_taps(chrome, tmp_path, monkeypatch):

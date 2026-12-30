@@ -25,8 +25,9 @@ def goal(**fields):
 		(['entry_year', 'department'], ['year_of_study'], ['department', 'entry_year'], ['year_of_study']),
 		(['year_of_study'], ['entry_year'], [], []),
 		([], ['nationality', 'visa_type'], [], []),
+		([], ['commute_mode'], [], []),
 	],
-	ids=['fits', 'the other way round', 'international-only fields for a domestic student'],
+	ids=['fits', 'the other way round', 'international-only fields for a domestic student', 'commute mode without commuting'],
 )
 @pytest.mark.parametrize('scope_check', [True, False])
 async def test_a_field_that_does_not_fit_the_profile_is_dropped(scope_check, used, missing, kept_used, kept_missing):

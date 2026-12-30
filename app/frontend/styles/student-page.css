@@ -871,7 +871,7 @@ html:has(.profile[open]) { overflow: hidden; }
 .profile-close { width: 44px; min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; color: var(--ink-2); }
 .profile-close .icon { width: 18px; height: 18px; }
 @media (hover: hover) { .profile-close:hover:not(:disabled) { background: var(--surface); color: var(--ink); } }
-:root:not([data-pointer]) .profile :is(.profile-close, .profile-face, .avatar-edit, .avatar-swatch, .avatar-icon-btn, .profile-chips button, .profile-many button):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+:root:not([data-pointer]) .profile :is(.profile-close, .profile-face, .avatar-edit, .avatar-swatch, .avatar-icon-btn, .profile-chips button, .profile-pills button, .profile-many button, .note-quick-btn):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .profile-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--s-5) var(--s-4); }
 .profile fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); min-width: 0; margin: 0; padding: 0; border: 0; }
 .profile-wide { grid-column: 1 / -1; }
@@ -884,7 +884,7 @@ html:has(.profile[open]) { overflow: hidden; }
 .profile-face .profile-badge > .icon { width: 30px; height: 30px; }
 .profile-face .profile-flag { --fw: 24px; --fh: 16px; inset: auto -3px -1px auto; border-radius: 4px; box-shadow: 0 0 0 2px var(--panel), 0 1px 3px #00000028; }
 @media (hover: hover) { .profile-face:hover:not(:disabled) { background: var(--surface); box-shadow: 0 0 0 2px var(--line-strong); } }
-.avatar-edit { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 8px; border: 0; border-radius: 999px; background: none; box-shadow: none; color: var(--ink-2); font-size: var(--t-mini); font-weight: var(--w-medium); cursor: pointer; }
+.avatar-edit { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 8px; border: 0; border-radius: 999px; background: none; box-shadow: none; color: var(--ink-2); font-size: var(--t-mini); font-weight: var(--w-medium); white-space: nowrap; cursor: pointer; }
 .avatar-edit .icon { width: 12px; height: 12px; }
 @media (hover: hover) { .avatar-edit:hover:not(:disabled) { background: var(--surface); color: var(--ink); } }
 .avatar-edit[aria-expanded="true"] { background: var(--surface); color: var(--ink); }
@@ -911,6 +911,14 @@ html:has(.profile[open]) { overflow: hidden; }
 .avatar-icon-btn .icon { width: 17px; height: 17px; }
 .avatar-icon-btn[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 68%, var(--ink)); background: var(--bubble); color: var(--ink); }
 @media (hover: hover) { .avatar-icon-btn:hover:not(:disabled) { border-color: var(--field-line); background: var(--panel); color: var(--ink); } .avatar-icon-btn[aria-pressed="true"]:hover:not(:disabled) { background: var(--bubble); } }
+/* Compact live summary card with thin progress meter; appears once the student fills any field. */
+.profile-summary { display: grid; gap: 6px; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
+.profile-summary-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); min-width: 0; }
+.profile-summary-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-size: var(--t-small); font-weight: var(--w-medium); }
+.profile-summary[data-empty] .profile-summary-text { color: var(--ink-2); font-weight: 400; }
+.profile-summary-count { flex: none; color: var(--ink-2); font-size: var(--t-mini); font-weight: var(--w-semibold); font-variant-numeric: tabular-nums; }
+.profile-meter { height: 4px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.profile-meter-fill { display: block; width: 100%; height: 100%; border-radius: 999px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--fill, 0)); }
 /* 16px keeps iPhones from zooming in on focus. */
 .profile input { width: 100%; min-width: 0; height: 44px; padding: 0 var(--s-3); border: 1px solid var(--field-line); border-radius: var(--r-m); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
 .profile input:focus { border-color: var(--focus); }
@@ -919,6 +927,18 @@ html:has(.profile[open]) { overflow: hidden; }
 .profile-years { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .profile-statuses { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .profile-housing { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.profile-commutes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Multi-select compact grids for academic tracks and semester focus. */
+.profile-pills { display: grid; gap: 6px; }
+.profile-tracks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.profile-focus { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.profile-pills button { min-width: 0; height: auto; min-height: 40px; padding: 4px var(--s-2); border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); box-shadow: none; color: var(--ink); font-size: var(--t-small); font-weight: var(--w-medium); line-height: 1.25; }
+.profile-pills button[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 68%, var(--ink)); background: var(--bubble); color: var(--ink); font-weight: var(--w-semibold); }
+:root[data-theme="dark"] .profile-pills button[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 62%, var(--panel)); }
+@media (hover: hover) {
+  .profile-pills button:hover:not(:disabled) { border-color: var(--field-line); background: var(--surface); }
+  .profile-pills button[aria-pressed="true"]:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 78%, var(--ink)); background: var(--bubble); }
+}
 .profile .profile-chips button { height: auto; min-width: 0; min-height: 40px; padding: 2px var(--s-1); border: 0; border-radius: var(--r-s); background: none; box-shadow: none; color: var(--ink); font-size: var(--t-regular); }
 .profile .profile-chips button[aria-pressed="true"] { color: var(--panel); }
 .chip-pick { position: absolute; z-index: -1; inset: 0 auto auto 0; width: var(--width, 0); height: var(--height, 0); translate: var(--left, 0) var(--top, 0); }
@@ -927,6 +947,7 @@ html:has(.profile[open]) { overflow: hidden; }
 .profile-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); margin: var(--s-2) 0 0; color: var(--ink); font-size: var(--t-body); font-weight: var(--w-semibold); letter-spacing: 0; }
 .profile-more small { color: var(--ink-2); font-size: var(--t-small); font-weight: 400; }
 .profile-label-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 22px; }
+.profile-sub { margin: -2px 0 2px; color: var(--ink-2); font-size: var(--t-mini); line-height: 1.4; }
 .profile-count { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--bubble); color: var(--ink); font-size: var(--t-mini); font-weight: var(--w-semibold); font-variant-numeric: tabular-nums; }
 .profile-field { display: grid; align-content: start; gap: var(--s-1); min-width: 0; }
 .profile-many { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
@@ -949,14 +970,25 @@ html:has(.profile[open]) { overflow: hidden; }
   .profile-many button:hover:not(:disabled) .interest-mark { scale: 1.06; }
   .profile-many button[aria-pressed="true"]:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 78%, var(--ink)); background: var(--bubble); }
 }
+.profile-note-field { display: grid; align-content: start; gap: var(--s-1); min-width: 0; color: var(--ink-2); font-size: var(--t-small); }
+.profile-note-count { flex: none; color: var(--ink-2); font-size: var(--t-mini); font-variant-numeric: tabular-nums; }
+.profile-note-count[data-near] { color: var(--warn); font-weight: var(--w-semibold); }
+.profile-note-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.note-quick-btn { height: auto; min-height: 30px; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); box-shadow: none; color: var(--ink-2); font-size: var(--t-mini); font-weight: var(--w-medium); cursor: pointer; }
+.note-quick-btn[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 68%, var(--ink)); background: var(--bubble); color: var(--ink); }
+@media (hover: hover) {
+  .note-quick-btn:hover:not(:disabled) { border-color: var(--field-line); background: var(--surface); color: var(--ink); }
+  .note-quick-btn[aria-pressed="true"]:hover:not(:disabled) { background: var(--bubble); }
+}
 .profile textarea { box-sizing: border-box; display: block; width: 100%; min-height: 68px; padding: 10px var(--s-3); border: 1px solid var(--field-line); border-radius: var(--r-m); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.45; resize: none; field-sizing: content; }
 .profile textarea:focus { border-color: var(--focus); }
-/* Asked only of an international student (features/profile/profile.js sets inert). Folded, it gives back the gap above it too. */
-.profile-nationality { grid-column: 1 / -1; display: grid; grid-template-rows: 1fr; min-width: 0; }
+/* Conditional rows fold smoothly to 0fr and reclaim the grid gap above them when inert. */
+.profile-nationality, .profile-fold { grid-column: 1 / -1; display: grid; grid-template-rows: 1fr; min-width: 0; }
 .profile-intl-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); min-width: 0; }
-.profile-nationality:has(.pick[data-open]) { position: relative; z-index: 6; }
-.profile-nationality[inert] > * { overflow: hidden; } /* only while folded, or it would cut off the list */
-.profile-nationality[inert] { grid-template-rows: 0fr; margin-top: calc(-1 * var(--s-4)); opacity: 0; visibility: hidden; }
+.profile-fold-wrap { min-width: 0; }
+.profile-nationality:has(.pick[data-open]), .profile-fold:has(.pick[data-open]) { position: relative; z-index: 6; }
+.profile-nationality[inert] > *, .profile-fold[inert] > * { overflow: hidden; } /* only while folded, or it would cut off the list */
+.profile-nationality[inert], .profile-fold[inert] { grid-template-rows: 0fr; margin-top: calc(-1 * var(--s-4)); opacity: 0; visibility: hidden; }
 /* As tall as its button from the start, so the window keeps its size when the first detail brings the button in. */
 .profile-foot { display: flex; align-items: center; gap: var(--s-3); min-height: 44px; }
 #profile-status { flex: 1; min-width: 0; margin: 0; color: var(--ink-2); font-size: var(--t-small); line-height: 1.5; }
@@ -966,7 +998,7 @@ html:has(.profile[open]) { overflow: hidden; }
   .profile-body { padding-bottom: max(var(--s-4), env(safe-area-inset-bottom)); }
   .profile fieldset, .profile-intl-row { grid-template-columns: minmax(0, 1fr); }
   .profile-years { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .profile-statuses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .profile-statuses, .profile-commutes, .profile-tracks, .profile-focus { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .avatar-icons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .profile-many { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .profile-many button { gap: 7px; padding: 7px 16px 7px 8px; }
@@ -992,7 +1024,7 @@ html:has(.profile[open]) { overflow: hidden; }
   :root[data-mode="developer"] #settings-toggle::after { background: Highlight; box-shadow: none; }
   .settings, .profile { border: 1px solid CanvasText; }
   .settings .lang { border: 1px solid ButtonText; }
-  .profile-badge, .profile .profile-chips button[aria-pressed="true"], .profile-many button[aria-pressed="true"], .avatar-icon-btn[aria-pressed="true"], .settings .lang button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .profile-badge, .profile .profile-chips button[aria-pressed="true"], .profile-pills button[aria-pressed="true"], .profile-many button[aria-pressed="true"], .avatar-icon-btn[aria-pressed="true"], .note-quick-btn[aria-pressed="true"], .settings .lang button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .profile-many button[aria-pressed="true"] .interest-mark { background: none; color: HighlightText; }
   .profile-many button[aria-pressed="true"] .interest-check { color: HighlightText; }
   .avatar-swatch { forced-color-adjust: none; }
@@ -1017,11 +1049,12 @@ html:has(.profile[open]) { overflow: hidden; }
   .interest-mark { transition: background 0.18s var(--ease), color 0.18s var(--ease), scale 0.28s var(--spring-bounce); }
   .interest-check { transition: opacity 0.14s var(--ease), scale 0.32s var(--spring-bounce); }
   .profile-avatar-panel { transition: grid-template-rows 0.26s var(--spring-glide), margin-top 0.26s var(--spring-glide), opacity 0.18s var(--ease), visibility 0.26s; }
+  .profile-meter-fill { transition: transform 0.28s var(--spring-glide); }
   .avatar-swatch { transition: scale 0.24s var(--spring-bounce), border-color 0.16s var(--ease); }
   .avatar-swatch .icon { transition: opacity 0.14s var(--ease), scale 0.28s var(--spring-bounce); }
-  .avatar-icon-btn { transition: background 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease); }
-  .profile-nationality > * { transition: overflow 0.28s allow-discrete; }
-  .profile-nationality { transition: grid-template-rows 0.28s var(--spring-glide), margin-top 0.28s var(--spring-glide), opacity 0.2s var(--ease), visibility 0.28s; }
+  .avatar-icon-btn, .profile-pills button, .note-quick-btn { transition: background 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease); }
+  .profile-nationality > *, .profile-fold > * { transition: overflow 0.28s allow-discrete; }
+  .profile-nationality, .profile-fold { transition: grid-template-rows 0.28s var(--spring-glide), margin-top 0.28s var(--spring-glide), opacity 0.2s var(--ease), visibility 0.28s; }
   @media (max-width: 559px) { .profile { opacity: 1; scale: 1; translate: 0 100%; } }
   .profile[open], .profile[open]::backdrop { opacity: 1; scale: 1; translate: 0 0; }
   @starting-style {

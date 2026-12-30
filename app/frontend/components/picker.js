@@ -246,6 +246,7 @@ window.Picker = (() => {
         added = null;
         fill();
         point(option);
+        requestAnimationFrame(reveal);
         return;
       }
       added = option.value;

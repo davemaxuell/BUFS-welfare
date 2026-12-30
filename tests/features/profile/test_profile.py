@@ -28,16 +28,29 @@ BLANK = {
 			'department',
 			'second_major',
 			'entry_year',
+			'expected_graduation',
 			'year_of_study',
 			'enrollment_status',
 			'student_group',
 			'nationality',
 			'visa_type',
 			'housing',
+			'commute_mode',
 			'note',
 		)
 	),
-	**{field: [] for field in ('interests', 'languages_spoken', 'languages_to_learn', 'language_tests')},
+	**{
+		field: []
+		for field in (
+			'academic_track',
+			'current_focus',
+			'interests',
+			'target_countries',
+			'languages_spoken',
+			'languages_to_learn',
+			'language_tests',
+		)
+	},
 }
 FILLED = {
 	'name': '김하늘',
@@ -46,13 +59,18 @@ FILLED = {
 	'department': '영어전공',
 	'second_major': 'AI빅데이터전공',
 	'entry_year': 2024,
+	'expected_graduation': '2028-02',
 	'year_of_study': '3',
 	'enrollment_status': 'enrolled',
+	'academic_track': ['teaching', 'linked_micro'],
 	'student_group': 'international',
 	'nationality': 'Vietnam',
 	'visa_type': 'D-2',
-	'housing': 'dormitory',
+	'housing': 'commuting',
+	'commute_mode': 'shuttle',
+	'current_focus': ['scholarships', 'exchange'],
 	'interests': ['study_abroad', 'volunteering'],
+	'target_countries': ['Japan', 'South Korea'],
 	'languages_spoken': ['Vietnamese', 'Korean'],
 	'languages_to_learn': ['Japanese'],
 	'language_tests': ['TOPIK 4', 'TOEIC 800+'],
@@ -120,6 +138,14 @@ def test_text_is_tidied_and_only_the_named_fields_change(tmp_path):
 		{'entry_year': True},
 		{'entry_year': '2024'},
 		{'entry_year': 1989},
+		{'expected_graduation': '2028-05'},
+		{'expected_graduation': 'next year'},
+		{'academic_track': ['unknown']},
+		{'housing': 'dormitory', 'commute_mode': 'shuttle'},
+		{'housing': 'commuting', 'commute_mode': 'helicopter'},
+		{'current_focus': ['party']},
+		{'target_countries': [' ']},
+		{'target_countries': [f'Country {i}' for i in range(6)]},
 		{'interests': ['gambling']},
 		{'interests': 'careers'},
 		{'languages_spoken': [' ']},
@@ -148,9 +174,12 @@ def test_a_nationality_goes_with_being_an_international_student(tmp_path):
 	with assistant(tmp_path / 'chat.sqlite3') as client:
 		assert client.patch('/api/profile', json={'nationality': 'Vietnam'}).status_code == 400
 		assert client.patch('/api/profile', json={'visa_type': 'D-2'}).status_code == 400
+		assert client.patch('/api/profile', json={'commute_mode': 'shuttle'}).status_code == 400
 		client.patch('/api/profile', json=FILLED)
 		domestic = client.patch('/api/profile', json={'student_group': 'domestic'}).json()
 		assert domestic['nationality'] is None and domestic['visa_type'] is None
+		dorm = client.patch('/api/profile', json={'housing': 'dormitory'}).json()
+		assert dorm['commute_mode'] is None
 
 
 def test_the_profile_needs_the_browser_cookie_and_a_json_request(tmp_path):
@@ -233,7 +262,10 @@ def test_a_profile_saved_before_the_newer_details_still_opens(tmp_path):
 def test_only_what_is_empty_can_be_asked_for():
 	assert Profile().lacks('interests') and Profile().lacks('languages_to_learn') and Profile().lacks('language_tests')
 	assert Profile().lacks('second_major') and Profile().lacks('enrollment_status') and Profile().lacks('housing')
+	assert Profile().lacks('expected_graduation') and Profile().lacks('academic_track') and Profile().lacks('current_focus')
+	assert Profile().lacks('target_countries')
 	assert not Profile(interests=['careers']).lacks('interests')
 	assert not Profile().lacks('nationality') and Profile(student_group='international').lacks('nationality')
 	assert not Profile().lacks('visa_type') and Profile(student_group='international').lacks('visa_type')
+	assert not Profile().lacks('commute_mode') and Profile(housing='commuting').lacks('commute_mode')
 	assert Profile(name='하늘', avatar_color='navy', avatar_icon='cap').facts() == {}
