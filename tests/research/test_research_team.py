@@ -651,6 +651,53 @@ def test_the_look_stays_with_the_provider_that_may_see_the_student(monkeypatch, 
 	assert result['success'] and public == ['Reading'] and result['model_usage']['look/gemini-helium']['requests'] == 1
 
 
+def test_a_thorough_search_reads_on_although_a_page_answered_the_question(monkeypatch):
+	names = [f'p{i:02}' for i in range(12)]
+	pages = {name: page(name, f'{name}: until 19 June') for name in names}
+	start = {'open': [], 'searches': [look_for(), look_for('forms')]}
+
+	def ask(thorough):
+		world = World(monkeypatch, pages, start=start)
+		batches = iter([names[:6], names[6:]])
+
+		async def search(query, table, page):
+			return [public_search.Hit(path, SITE + path, '') for path in next(batches)]
+
+		monkeypatch.setattr(public_search, 'search_bufs', search)
+		world.scout = lambda text: {'open': [links_in(text, name) for name in names], 'searches': []}
+		world.delays = dict.fromkeys(names[1:], 0.3)
+		monkeypatch.setattr(team, 'SETTLED_GRACE', 0.05)
+		assert world.drive(thorough=thorough)['success']
+		findings = json.loads(told(world).split('Findings (JSON)\n')[1].split('\n\n')[0])
+		return len(world.opened), len(findings)
+
+	assert ask(False) == (8, 1)
+	assert ask(True) == (12, 12)
+
+
+@pytest.mark.parametrize(('thorough', 'looks'), [(False, 1), (True, 3)])
+def test_a_thorough_search_goes_on_until_nothing_is_missing(monkeypatch, searching, thorough, looks):
+	pages = {str(i): page(str(i), f'Case {i}: until 19 June') for i in range(4)}
+	world = World(monkeypatch, pages, start=searching, hits=['0'])
+	world.reader = lambda text: finding(settles=())
+	gaps = iter([['Case 1.'], ['Case 2.'], []])
+	world.look = lambda text: {'needs': [], 'missing': next(gaps)}
+	turns = iter([answer('A', read_ids=[1]), None, answer('B', read_ids=[1, 2]), None, answer('C', read_ids=[1, 2, 3])])
+
+	def lead(text, may_ask):
+		step = next(turns)
+		if step is None:
+			world.hits = [str(len(world.opened))]
+			return more(searches=[look_for(f'case {len(world.opened)}')])
+		return step
+
+	world.lead = lead
+	result = world.drive(thorough=thorough)
+	assert result['answer'] == ('C' if thorough else 'B') and len(world.agents('SecondLook')) == looks
+	if thorough:
+		assert 'Case 1.' in world.agents('SecondLook')[1].text, 'what was already searched for is not asked for twice'
+
+
 def test_a_token_limit_keeps_enough_for_the_reply(monkeypatch, searching):
 	# Every request is 110 tokens. After the intake and one reader, 210 of 430 are left, too few for a reader and a reply.
 	world = World(monkeypatch, {name: page(name, name) for name in 'abc'}, start=searching, hits='abc')

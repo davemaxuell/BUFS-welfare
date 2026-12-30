@@ -143,6 +143,7 @@ class EvaluationRun(_Record):
 	timeout_seconds: PositiveID
 	prompts: dict[str, str] | None = None
 	focused: StrictBool = False
+	thorough: StrictBool = False
 	variant: Text | None = None
 	simulated_empty_queries: tuple[Text, ...] = ()
 	goal: Goal | None = None

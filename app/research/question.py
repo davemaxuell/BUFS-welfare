@@ -25,6 +25,8 @@ class Question:
 	notices: tuple[dict, ...] = ()
 	# The student asked this question again because the earlier answer did not help.
 	retry: bool = False
+	# The student chose to wait longer for a fuller answer. Only the research team reads it, so it is in no prompt of this file.
+	thorough: bool = False
 	# Present for a live chat only. Never serialized in a prompt or an evaluation trace.
 	answer_images: AnswerImages | None = field(default=None, compare=False, repr=False)
 	# Kept out of prompt(): only intake reads it, and later stages see what intake put in the goal.

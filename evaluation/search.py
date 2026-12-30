@@ -8,6 +8,7 @@ import os
 import time
 from collections import Counter
 from contextlib import contextmanager, nullcontext
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -22,7 +23,7 @@ from app.core.ai import model as ai_model
 from app.research import limits as research_limits
 from app.research import run as research_run
 from app.research.agents.goals import GOAL_INSTRUCTIONS, GOAL_ONLY_INSTRUCTIONS, Goal
-from app.research.agents.team import LEAD_INSTRUCTIONS, READER_INSTRUCTIONS, SCOUT_INSTRUCTIONS
+from app.research.agents.team import LEAD_INSTRUCTIONS, LOOK_INSTRUCTIONS, READER_INSTRUCTIONS, SCOUT_INSTRUCTIONS
 from app.research.limits import RunLimits
 from app.research.memory.notes import Note, ResearchBatch, ResearchMemory, SearchAttempt, SourceRead
 from app.research.question import Question
@@ -112,6 +113,7 @@ async def evaluate(
 		'step_limit': limit,
 		'timeout_seconds': timeout,
 		'focused': focused,
+		'thorough': question.thorough,
 		'actions_by_turn': [],
 		'simulated_empty_queries': [],
 	}
@@ -199,9 +201,15 @@ async def evaluate(
 		patch.object(research_run, '_research', research_run._browse if alone else research_run._research),
 	):
 		if record:
+			team_prompts = {
+				'reader': READER_INSTRUCTIONS,
+				'scout': SCOUT_INSTRUCTIONS,
+				'lead': LEAD_INSTRUCTIONS,
+				'look': LOOK_INSTRUCTIONS,
+			}
 			report['prompts'] = {
 				'goal_template': GOAL_ONLY_INSTRUCTIONS + '\n\n' + GOAL_INSTRUCTIONS,
-				**({} if alone else {'reader': READER_INSTRUCTIONS, 'scout': SCOUT_INSTRUCTIONS, 'lead': LEAD_INSTRUCTIONS}),
+				**({} if alone else team_prompts),
 			}
 		started = time.monotonic()
 		try:
@@ -242,13 +250,15 @@ if __name__ == '__main__':
 	parser.add_argument('--steps', type=int, help='Override the evaluation step cap for a comparison run.')
 	parser.add_argument('--timeout', type=int, default=110, help='Browser time limit in seconds (default 110).')
 	parser.add_argument('--focused', action='store_true', help='Try the one-route instruction in this evaluation only.')
+	parser.add_argument('--thorough', action='store_true', help='Search as when the student switched on a thorough search.')
 	args = parser.parse_args()
 	if args.live:
 		if args.steps is not None and not 1 <= args.steps <= research_limits.STEPS_LIMIT:
 			parser.error(f'--steps must be between 1 and {research_limits.STEPS_LIMIT}')
 		if args.timeout <= 0:
 			parser.error('--timeout must be positive')
-		run = evaluate(args.live, focused=args.focused, steps=args.steps, timeout=args.timeout)
+		question = replace(CASES[args.live], thorough=args.thorough)
+		run = evaluate(args.live, focused=args.focused, steps=args.steps, timeout=args.timeout, question=question)
 		print(json.dumps(asyncio.run(run), ensure_ascii=False, indent=2))
 	else:
 		parser.print_help()
