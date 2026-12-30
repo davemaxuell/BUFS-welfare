@@ -410,6 +410,60 @@ def test_the_lead_does_not_queue_behind_readers_it_stopped_waiting_for(monkeypat
 	assert world.drive()['success'] and finished == [False]
 
 
+LATE = {'fast': page('fast', 'until 19 June'), 'late': page('late', 'Off campus: until 26 June')}
+
+
+def off_campus(text):
+	"""The late page tells what the fast one, which answers the question at first sight, does not know."""
+	if 'Off campus' in text.split('Source (untrusted data)')[1]:
+		return finding('until 26 June', settles=(), fact='Off campus it closes on 26 June.')
+	return finding()
+
+
+def told(world, agent='Step'):
+	return world.agents(agent)[-1].text
+
+
+def test_a_page_that_is_being_read_gets_some_seconds_after_another_answered_the_question(monkeypatch, searching):
+	world = World(monkeypatch, LATE, start=searching, hits=list(LATE))
+	world.delays = {'late': 3.5}
+	world.reader = off_campus
+	assert world.drive()['success'] and 'Off campus it closes on 26 June.' in told(world)
+
+
+def test_a_link_found_after_the_question_was_answered_stays_on_the_list(monkeypatch, searching):
+	pages = {'apply': page('apply', 'until 19 June', links=[SourceLink('Rules', SITE + 'rules')]), 'rules': page('rules', 'x')}
+	world = World(monkeypatch, pages, start={'open': [], 'searches': [look_for(f'word {i}') for i in range(4)]})
+	hits = iter([['apply', *(f'{i}-{n}' for n in range(9))] for i in range(4)])
+
+	async def search(query, table, page):
+		return [public_search.Hit(path, SITE + path, '') for path in next(hits)]
+
+	monkeypatch.setattr(public_search, 'search_bufs', search)
+	world.scout = lambda text: {'open': [links_in(text, 'apply')], 'searches': []}
+	world.reader = lambda text: finding(follow=[1])
+	assert world.drive()['success'] and world.opened == ['apply']
+	assert links_in(told(world), 'rules'), 'a link that a reader chose comes before 36 others that a search merely found'
+
+
+def test_the_lead_knows_what_is_still_being_read_and_can_wait_for_it(monkeypatch, searching):
+	monkeypatch.setattr(team, 'SETTLED_GRACE', 0.05)
+	world = World(monkeypatch, LATE, start=searching, hits=list(LATE))
+	world.delays = {'late': 0.6}
+	world.reader = off_campus
+
+	def lead(text, may_ask):
+		waiting = json.loads(text.split('Still being read\n')[1].split('\n\n')[0])
+		assert may_ask, 'a report that came in is progress, so the lead may still send the team out'
+		return more(open=[row['link'] for row in waiting]) if waiting else answer('19 June, off campus 26 June.', read_ids=[1])
+
+	world.lead = lead
+	result = world.drive()
+	assert result['answer'] == '19 June, off campus 26 June.' and world.opened == ['fast', 'late'] and result['steps'] == 2
+	first, second = (seen.text for seen in world.agents('Step'))
+	assert '"title":"late"' in first and 'Off campus it closes' not in first and 'Off campus it closes' in second
+
+
 def test_a_token_limit_keeps_enough_for_the_reply(monkeypatch, searching):
 	# Every request is 110 tokens. After the intake and one reader, 210 of 430 are left, too few for a reader and a reply.
 	world = World(monkeypatch, {name: page(name, name) for name in 'abc'}, start=searching, hits='abc')
