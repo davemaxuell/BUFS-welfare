@@ -50,8 +50,10 @@ def test_flash_billing_follows_korean_time_including_weekends_and_public_holiday
 def test_no_extra_key_retains_google_and_a_deepseek_key_never_changes_the_private_endpoint(monkeypatch):
 	monkeypatch.setenv('DEEPSEEK_API_KEY', '   ')
 	assert model.public_model().model_name == model.MODEL
+	assert model.research_route() == model.MODEL
 	monkeypatch.setenv('DEEPSEEK_API_KEY', 'fake-public')
 	assert model.public_model().model_name == model.FLASH
+	assert model.research_route() == f'{model.MODEL}+{model.FLASH}-readers'
 	assert model.chat_model().model_name == model.MODEL
 	assert model.MODEL in PrivateGemini().url
 

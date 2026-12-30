@@ -36,9 +36,8 @@ They can stand in the environment or in `.env` in the project folder. The enviro
 
 | Name | Read in | Meaning |
 | --- | --- | --- |
-| `GOOGLE_API_KEY` or `GEMINI_API_KEY` | `app/core/ai/private_gemini.py` and `app/core/ai/model.py` | Required for Gemini Helium, including personal work and reviews. |
-| `DEEPSEEK_API_KEY` | `app/core/ai/model.py` | Optional. Enables Flash for [public work](../decisions/deepseek-first.md), including the scheduled notice and calendar jobs. Leave blank for Helium only. |
-| `BUFS_DEEPSEEK_LEAD_EFFORT` | `app/core/ai/model.py` | `high` by default. Only `max` changes the public lead's effort. |
+| `GOOGLE_API_KEY` or `GEMINI_API_KEY` | `app/core/ai/private_gemini.py` and `app/core/ai/model.py` | Required for Gemini Helium, including intake, final answers, personal work and reviews. |
+| `DEEPSEEK_API_KEY` | `app/core/ai/model.py` | Optional. Enables Flash for [public scouts, readers and scheduled notice/calendar jobs](../decisions/deepseek-first.md). Leave blank for Helium only. |
 | `BUFS_MENU_PLAN` | `app/config.py` | Optional path to a [prepared menu file](../decisions/deepseek-first.md#portal-menus). Restart after replacing it. |
 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | `app/tools/web_tools/search.py` | Both together switch the Naver search on. |
 | `NOTICES_HOME` | `app/features/notices/_state.py` | Another folder for the notices. The default is `data/notices`. |

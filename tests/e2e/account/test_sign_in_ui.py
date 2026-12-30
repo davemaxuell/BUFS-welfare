@@ -100,22 +100,6 @@ def test_a_question_waits_for_the_sign_in_and_then_goes_out_by_itself_once(tab, 
 	assert draft(tab) == '' and chats(tab) == ['When does the term start?']
 
 
-@pytest.mark.parametrize('chosen', [True, False])
-def test_a_question_goes_out_with_or_without_the_profile_as_the_student_chose_before_the_sign_in(tab, site, app, chosen):
-	app.state.public_questions = True
-	tab.goto('about:blank')
-	tab.goto(site, PAGE)
-	tab.js("const box = document.querySelector('#ask-text'); box.value = 'public?'; box.dispatchEvent(new Event('input'))")
-	if chosen:
-		click(tab, '.public-choice input')
-	assert tab.js("document.querySelector('.public-choice input').checked") is chosen
-	click(tab, '#ask button[type=submit]')
-	wait_for(tab, WINDOW)
-	at_google(tab)
-	says(tab, '#app', 'Done.')
-	assert [question.public_only for question in app.state.asked] == [chosen]
-
-
 def test_a_student_who_turns_back_finds_the_question_and_nothing_was_sent(tab):
 	submit(tab, 'kept')
 	wait_for(tab, WINDOW)

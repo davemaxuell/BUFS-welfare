@@ -4,32 +4,30 @@
 
 ## Situation
 
-A public question can send many pages to readers before the student gets one answer. Public notices and calendar updates also run when nobody is chatting. Using Gemini Helium for all of this puts the same price on repetitive reading and private reasoning.
+A public question can send many pages to readers before the student gets one answer. Public notices and calendar updates also run when nobody is chatting. Using Gemini Helium for all of this puts the same price on repetitive reading and private reasoning. Asking the student to toggle a manual "public question" checkbox added UI clutter and could not cover follow-ups or profiled questions.
 
 ## Decision
 
-Keep the Google key. With no `DEEPSEEK_API_KEY`, the app uses Gemini Helium throughout. Adding the key and restarting enables [DeepSeek Flash](https://api-docs.deepseek.com/quick_start/pricing/) for the following work. The client sends requests directly to DeepSeek's [Responses API](https://api-docs.deepseek.com/api/create-response/) with `store=false`. The model alias is `deepseek-flash`. It serves V4.1 Flash at the time of this decision.
+Keep the Google key. With no `DEEPSEEK_API_KEY`, the app uses Gemini Helium throughout. Adding the key and restarting splits the research team automatically: **Gemini Helium** handles every step that sees the student's raw message, history, or profile, while [DeepSeek Flash](https://api-docs.deepseek.com/quick_start/pricing/) handles the high-volume reading of public sources and background jobs. The client sends requests directly to DeepSeek's [Responses API](https://api-docs.deepseek.com/api/create-response/) with `store=false`. The model alias is `deepseek-flash`. It serves V4.1 Flash at the time of this decision.
 
-| Job | Flash [reasoning effort](https://api-docs.deepseek.com/guides/thinking_mode/) | When Helium helps |
+| Job | Model & [reasoning effort](https://api-docs.deepseek.com/guides/thinking_mode/) | When Helium helps |
 | --- | --- | --- |
-| Understand a new public question | low | A normal typed question, personal context, a detected URL or identifier, a follow-up or a retry stays on Helium throughout. |
-| Choose public search results | none | The scout can be skipped for a small result set. |
-| Read each public source, including pictures | low | An invalid structured response to an image can use the existing second attempt on Helium. |
-| Plan the next search or write a cited answer | high | If the first reply flags conflicting evidence and time remains, use the correction attempt for Helium at high effort. |
-| Use a public browser and finish | low | Each browser stays with its original model. |
-| Transcribe a public image or crop | low | Use [high image detail](https://api-docs.deepseek.com/guides/vision/) and separate transcript caches by model. |
-| Summarize long browser history | low | The session's own model summarizes it. |
-| Screen titles, read individual public notices and rank the panel | low for all three | Personal matching always uses Helium. |
-| Build the academic calendar | high | The checks for dates, years, sources and removed entries still apply. A failed update preserves saved dates. |
-| Prepare portal headings from the shipped catalog | none | A live menu that lacks an exact local match stays in the private client. |
+| Understand a question & check scope | Gemini Helium (`low`) | Always on Helium: sees the raw message, history, profile, and links, and prepares sanitized public research checks. |
+| Choose public search results (Scout) | DeepSeek Flash (`none`) | Stays on Helium if the sanitized goal contains an identifier/URL, the run used the free-text profile `note`, or the chat includes a student-pasted URL. Skipped for a small result set. |
+| Read each public source, including pictures (Reader) | DeepSeek Flash (`low`) | Same fallback rules as Scout. An invalid structured response to an image uses the existing second attempt on Helium (`image_review`). |
+| Plan the next search or write a cited answer (Lead) | Gemini Helium (`low`) | Always on Helium: sees the full conversation context, verified reader quotes, and poster pictures, and resolves conflicts directly. |
+| Use a public browser and finish | Gemini Helium | Always on Helium. |
+| Screen titles, read individual public notices and rank the panel | DeepSeek Flash (`low`) | Personal notice matching always uses Helium. |
+| Build the academic calendar | DeepSeek Flash (`high`) | The checks for dates, years, sources and removed entries still apply. A failed update preserves saved dates. |
+| Prepare portal headings from the shipped catalog | DeepSeek Flash (`none`) | A live menu that lacks an exact local match stays in the private client. |
 
-For a comparison set `BUFS_DEEPSEEK_LEAD_EFFORT=max`. This changes only the public lead. Reviews use the original public inputs and the existing request budget. They do not receive another model's hidden reasoning. An outage does not automatically replay a session at the other provider.
+An outage does not automatically replay a session at the other provider.
 
-## Why the student chooses
+## Why split the team instead of asking the student
 
-A second model call to classify every question would itself disclose the question and cost money. The [chat](../features/chat.md#public-questions) offers an explicit choice instead. A built-in example selects it until the student edits the example. The server removes the saved profile. It refuses the option on a follow-up or retry. Identifier checks are limited. A student can still type personal information into the public box. Public posts can contain names and contact details.
+Scouts and readers account for most input tokens in a search, yet they only need anonymized public checks and public BUFS pages. Running intake and the lead on Gemini Helium keeps raw student messages, chat history, free-text profile notes, student-pasted URLs, and detected personal identifiers off DeepSeek without adding any checkbox to the UI. It also applies automatically to follow-ups, retries, and questions that rely on non-identifying structured profile fields such as major or entry year.
 
-The student portal, e-Class, timetable and private notice matching still use Google. No signed-in content, profile, or prior conversation is needed to prepare menus. The library card gains no model calls.
+The student portal, e-Class, timetable and private notice matching always use Google. No signed-in content, profile, or prior conversation is needed to prepare menus. The library card makes no model calls.
 
 ## Portal menus
 
@@ -51,4 +49,4 @@ Peak hours in Korea run from 10 am to 1 pm and 3 pm to 7 pm on weekdays, excludi
 
 ## What would change this decision
 
-[Compare synthetic cases](../how-to/run-an-evaluation.md) before relying on this for student traffic. Check Korean dates on posters, source quotes, conflicting notices, browser tool calls, response time and cost per supported answer. If quality falls or a provider changes its API, clear the DeepSeek key and restart to return to Helium.
+[Compare synthetic cases](../how-to/run-an-evaluation.md) (with and without `--helium-only`) before relying on this for student traffic. Check Korean dates on posters, source quotes, conflicting notices, response time and cost per supported answer. If quality falls or a provider changes its API, clear the DeepSeek key and restart to return to Helium.

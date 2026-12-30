@@ -64,7 +64,9 @@ class LinkBook:
 		)
 		self.attached = [self.add(notice['url'], notice['title']) for notice in question.notices]
 		earlier = [self.add(n['url'], n['title']) for turn in question.history for n in turn.get('notices', ())]
-		self.mentioned = [*earlier, *(self.add(url, url) for url in _addresses(question))]
+		pasted = list(_addresses(question))
+		self.student_urls = frozenset(url.partition('#')[0] for url in pasted)
+		self.mentioned = [*earlier, *(self.add(url, url) for url in pasted)]
 
 	def add(self, url: str, label: str) -> int:
 		key = url.partition('#')[0]

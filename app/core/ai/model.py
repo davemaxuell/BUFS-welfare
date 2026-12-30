@@ -49,13 +49,9 @@ def deepseek_enabled() -> bool:
 	return bool(os.getenv('DEEPSEEK_API_KEY', '').strip())
 
 
-def lead_effort() -> Literal['high', 'max']:
-	return 'max' if os.getenv('BUFS_DEEPSEEK_LEAD_EFFORT') == 'max' else 'high'
-
-
 def research_route() -> str:
-	"""Keep evaluations with different providers or lead effort in separate batches."""
-	return f'{FLASH}-{lead_effort()}+{MODEL}' if deepseek_enabled() else MODEL
+	"""Keep evaluations with different providers in separate batches."""
+	return f'{MODEL}+{FLASH}-readers' if deepseek_enabled() else MODEL
 
 
 def chat_model() -> 'Model':

@@ -29,7 +29,7 @@
 <li>학교 비밀번호는 읽지도, 저장하지도 않아요.</li>
 <li>대화와 프로필은 직접 지울 때까지 서버에 남아요. <a href="#ko-delete">한 번에 모두 지울 수 있어요.</a></li>
 <!--if helium-only--><li>답을 찾으려고 질문을 Google의 AI인 Gemini에 보내요.</li><!--end helium-only-->
-<!--if deepseek--><li>질문은 기본적으로 Google Gemini가 처리해요. 공개 질문을 선택하면 DeepSeek로 보낼 수 있어요.</li><!--end deepseek-->
+<!--if deepseek--><li>대화 이해와 답변은 Google Gemini가 맡고, 공개 학교 자료를 읽을 때만 DeepSeek를 함께 쓸 수 있어요.</li><!--end deepseek-->
 <li>학생포털, e-Class, 도서관에서 읽은 기록은 서버에 저장하지 않아요.</li>
 </ul>
 
@@ -74,7 +74,7 @@
 <dl>
 <!--if deepseek-->
 <dt>DeepSeek</dt>
-<dd>공개 질문을 선택하면 새 질문과 첨부한 공개 공지, 검색 자료와 이미지가 DeepSeek로 전송될 수 있어요. 예시 질문을 고르면 이 옵션이 켜질 수 있어요. 프로필, 이전 대화, 로그인 후 조회한 기록은 보내지 않아요. 개인정보를 입력하지 마세요. 링크나 연락처가 감지되면 Google Gemini가 처리할 수 있고, 이미지 분석에 실패하거나 근거가 충돌하면 Gemini가 다시 확인할 수 있어요. 공개 공지와 학사일정도 DeepSeek로 읽을 수 있어요.</dd>
+<dd>Google Gemini가 질문에서 정리한 공개 확인 항목과 첨부한 공개 공지, 공개 웹페이지·첨부파일·이미지를 읽어 근거를 찾는 데 쓰여요. 원래 질문 글, 이전 대화, 프로필의 자유 메모, 직접 붙여 넣은 링크, 로그인 후 조회한 기록은 보내지 않아요. 개인정보나 연락처가 감지되면 모든 단계가 Google Gemini에서 처리되고, 이미지 읽기에 실패해도 Gemini가 다시 확인해요. 공개 공지와 학사일정도 DeepSeek로 읽을 수 있어요.</dd>
 <!--end deepseek-->
 <dt>Google (Gemini)</dt>
 <dd>질문과 앞서 나눈 대화, 이름과 아바타를 뺀 프로필, 질문에 붙인 공지, 그리고 위에서 말한 글을 받아요. 프로필이 있으면 나에게 맞는 공지를 고를 때도 보내요. 이 글은 한국 밖에 있는 서버로 갈 수 있어요. Google의 <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">약관</a>에 따르면 유료로 쓰는 글은 제품을 개선하는 데 쓰지 않아요. 잘못된 사용을 찾으려고 <a href="https://aistudio.google.com/docs/usage-policies" target="_blank" rel="noopener noreferrer">55일 동안 보관해요</a>.</dd>
@@ -140,7 +140,7 @@
 <li>It never reads or saves your university password.</li>
 <li>Your chats and your profile stay on the server until you delete them. <a href="#en-delete">You can delete everything at once.</a></li>
 <!--if helium-only--><li>To find an answer, it sends your question to Gemini, an AI by Google.</li><!--end helium-only-->
-<!--if deepseek--><li>Google Gemini processes questions by default. You can choose DeepSeek for a public question.</li><!--end deepseek-->
+<!--if deepseek--><li>Google Gemini handles your conversation and writes the answer; DeepSeek may read public BUFS pages and documents for it.</li><!--end deepseek-->
 <li>It does not save the records it reads in the student portal, e-Class, or the library.</li>
 </ul>
 
@@ -185,7 +185,7 @@
 <dl>
 <!--if deepseek-->
 <dt>DeepSeek</dt>
-<dd>Choosing Public question can send your new question, attached public notices, research sources and images to DeepSeek. Picking a sample question can select this option. Your profile, earlier chat and signed-in records stay out of these requests. Leave personal details out of your question. Google Gemini can handle detected links or identifiers, retry a failed image reading or review conflicting evidence. DeepSeek may also read public notices and the academic calendar.</dd>
+<dd>Reads public BUFS web pages, attached public notices, documents, and images using anonymized research checks prepared by Google Gemini. Your raw messages, chat history, free-text profile note, pasted links, and signed-in records stay out of these requests. If personal identifiers or pasted links appear, Google Gemini handles all steps, and Gemini retries any failed image reading. DeepSeek may also read public notices and the academic calendar.</dd>
 <!--end deepseek-->
 <dt>Google (Gemini)</dt>
 <dd>Your question and the chat before it, your profile without your name or avatar, the notices you attach, and the texts named above. If you have a profile, it is also sent to pick the notices that fit you. This text can go to servers outside Korea. Under Google’s <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">terms</a>, text from paid use does not improve its products. Google <a href="https://aistudio.google.com/docs/usage-policies" target="_blank" rel="noopener noreferrer">keeps it for 55 days</a> to find misuse.</dd>

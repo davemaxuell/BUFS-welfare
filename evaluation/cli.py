@@ -55,7 +55,9 @@ def execution(parser: argparse.ArgumentParser, resume: bool = False):
 	parser.add_argument('--output', type=Path, default=OUTPUT, help='Parent directory for batches.')
 	parser.add_argument('--live', action='store_true', help='Allow paid model calls. Without this flag only preview the plan.')
 	parser.add_argument(
-		'--public-only', action='store_true', help='Use the public route for synthetic first turns. Requires a DeepSeek key.'
+		'--helium-only',
+		action='store_true',
+		help='Use Gemini Helium for all roles even when DEEPSEEK_API_KEY is set.',
 	)
 	parser.add_argument('--max-turns', type=positive, help='Hard limit on new student turns this invocation.')
 	parser.add_argument(
@@ -81,7 +83,7 @@ def run_batch(args):
 			if plan
 			else Settings(
 				build=args.build or name,
-				model='public-only' if args.public_only else 'configured',
+				model='helium-only' if args.helium_only else 'configured',
 				steps=args.steps,
 				timeout_seconds=args.timeout,
 				mixed_language=args.mixed_language,
@@ -101,9 +103,7 @@ def run_batch(args):
 
 	from . import search
 
-	if args.public_only and not ai_model.deepseek_enabled():
-		raise ValueError('Set DEEPSEEK_API_KEY for a public evaluation.')
-	model = ai_model.research_route() if args.public_only else ai_model.MODEL
+	model = ai_model.MODEL if args.helium_only else ai_model.research_route()
 	if plan:
 		if plan.config.model != model:
 			raise ValueError('Configured model changed. Start a new batch.')
@@ -120,7 +120,7 @@ def run_batch(args):
 	return asyncio.run(
 		execute(
 			folder,
-			partial(search.evaluate, record=True, public_only=args.public_only),
+			partial(search.evaluate, record=True, public_readers=not args.helium_only),
 			max_turns=args.max_turns,
 			budget=budget,
 			on_record=progress,

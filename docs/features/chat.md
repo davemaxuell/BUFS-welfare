@@ -17,12 +17,6 @@ A student asks, gets an answer, and finds the conversation again later.
 
 [Request lifecycle](../architecture/request-lifecycle.md) follows one question from the click to the answer.
 
-## Public questions
-
-With `DEEPSEEK_API_KEY` configured, the student can select **Public question** before starting a chat. This leaves the saved profile out. A built-in example selects the option automatically. Editing the example clears it. A typed question starts with the box clear. The student should leave personal details out of a public question.
-
-The server checks the request again. Follow-ups and retries always use Gemini Helium. A question with a detected link or identifier also goes to Helium, still without the profile if the box was checked. See [How we choose the model](../decisions/deepseek-first.md).
-
 ## Numbers that belong to a question
 
 | ID | Created by | Purpose |

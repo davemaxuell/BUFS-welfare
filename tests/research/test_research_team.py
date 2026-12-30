@@ -49,8 +49,11 @@ def picture(path):
 class World:
 	"""Public pages by path, and one scripted reply per agent. Keeps what each agent was shown."""
 
-	def __init__(self, monkeypatch, pages, *, checks=('When is the deadline?',), start=None, hits=()):
+	def __init__(
+		self, monkeypatch, pages, *, checks=('When is the deadline?',), start=None, hits=(), constraints=(), profile_used=()
+	):
 		self.pages, self.checks, self.start, self.hits = (pages, checks, start, list(hits))
+		self.constraints, self.profile_used = list(constraints), list(profile_used)
 		self.opened, self.seen, self.events, self.handovers = [], [], [], []
 		self.active = self.most_active = 0
 		self.three_at_once = asyncio.Event()
@@ -96,7 +99,14 @@ class World:
 		finally:
 			self.active -= 1
 		if name == 'Goal':
-			value = Goal(objective='Deadline', checks=list(self.checks), constraints=[], unknowns=[], plan=[]).model_dump()
+			value = Goal(
+				objective='Deadline',
+				checks=list(self.checks),
+				constraints=self.constraints,
+				unknowns=[],
+				plan=[],
+				profile_used=self.profile_used,
+			).model_dump()
 			value['start'] = self.start
 		elif name == 'Moves':
 			value = self.scout(text)
@@ -107,10 +117,14 @@ class World:
 		data = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
 		return ModelResponse(parts=[TextPart(data)], usage=RequestUsage(input_tokens=100, output_tokens=10))
 
-	def drive(self, question='When is the deadline?', *, steps=8, limits=None, **options):
+	def drive(self, question='When is the deadline?', *, steps=8, limits=None, public_readers=True, **options):
 		asked = question if isinstance(question, Question) else Question(question, **options)
 		with override_allow_model_requests(False):
-			return asyncio.run(research_run.drive(asked, steps, self.events.append, scope_check=False, limits=limits))
+			return asyncio.run(
+				research_run.drive(
+					asked, steps, self.events.append, scope_check=False, limits=limits, public_readers=public_readers
+				)
+			)
 
 	def agents(self, name):
 		return [seen for seen in self.seen if seen.agent == name]
@@ -158,28 +172,56 @@ def searching():
 	return {'open': [], 'searches': [look_for()]}
 
 
-def test_one_public_question_can_use_flash_end_to_end_without_sending_a_profile(monkeypatch, searching):
+def test_split_team_keeps_student_context_on_helium_and_reads_public_sources_on_flash(monkeypatch, searching):
 	monkeypatch.setenv('DEEPSEEK_API_KEY', 'fake-key')
 	world = World(
-		monkeypatch, {'apply': page('apply', 'Apply online until 19 June.')}, start=searching, hits=['a', 'b', 'c', 'apply']
+		monkeypatch,
+		{'apply': page('apply', 'Apply online until 19 June.')},
+		start=searching,
+		hits=['a', 'b', 'c', 'apply'],
+		profile_used=['department'],
 	)
 	world.scout = lambda text: {'open': [links_in(text, 'apply')], 'searches': []}
-	calls = []
+	flash_calls, helium_calls = [], []
 
 	async def flash(messages, info):
-		assert 'my-secret-profile-321' not in str(messages)
-		calls.append(
+		body = str(messages)
+		for secret in ('my-secret-profile-321', 'secret-history-789', 'Raw student question 456'):
+			assert secret not in body
+		flash_calls.append(
 			(info.model_request_parameters.output_object.name, (info.model_settings or {}).get('openai_reasoning_effort'))
 		)
 		return await world.respond(messages, info)
 
+	async def helium(messages, info):
+		helium_calls.append((info.model_request_parameters.output_object.name, str(messages)))
+		return await world.respond(messages, info)
+
 	monkeypatch.setattr(research_run, 'public_model', lambda: FunctionModel(flash, model_name=FLASH))
-	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: pytest.fail('Unexpected Google call'))
-	result = world.drive(public_only=True, profile=Profile(note='my-secret-profile-321'), limits=RunLimits())
+	monkeypatch.setattr(
+		ChatGoogle,
+		'pydantic_model',
+		lambda _: FunctionModel(
+			helium, model_name=MODEL, profile=ModelProfile(supports_thinking=True, supports_json_schema_output=True)
+		),
+	)
+	result = world.drive(
+		'Raw student question 456',
+		history=[{'role': 'user', 'text': 'secret-history-789'}],
+		profile=Profile(department='영어전공', note='my-secret-profile-321'),
+		limits=RunLimits(),
+	)
 	assert result['answer'] == 'It closes on 19 June.'
-	assert calls[0][0] == 'Goal'
-	assert calls[1:] == [('Moves', 'none'), ('Reading', 'low'), ('Step', 'high')]
+	assert [name for name, _ in helium_calls] == ['Goal', 'Step']
+	assert 'my-secret-profile-321' in helium_calls[0][1] and 'secret-history-789' in helium_calls[0][1]
+	assert 'Raw student question 456' in helium_calls[1][1] and 'secret-history-789' in helium_calls[1][1]
+	assert flash_calls == [('Moves', 'none'), ('Reading', 'low')]
 	assert {k.split('/')[0] for k in result['model_usage']} == {'goal', 'scout', 'reader', 'lead'}
+	assert result['model_usage']['goal/gemini-helium']['requests'] == 1
+	assert result['model_usage']['lead/gemini-helium']['requests'] == 1
+	assert any(k.startswith('scout/deepseek-') for k in result['model_usage'])
+	assert any(k.startswith('reader/deepseek-') for k in result['model_usage'])
+	assert result['cost_usd'] == pytest.approx(sum(row['cost_usd'] for row in result['model_usage'].values()))
 	assert result['cost_usd'] < estimate_cost(result['tokens'])
 
 
@@ -194,63 +236,42 @@ def test_an_invalid_visual_read_uses_its_second_attempt_on_helium(monkeypatch, s
 		return await world.respond(messages, info)
 
 	monkeypatch.setattr(research_run, 'public_model', lambda: FunctionModel(flash, model_name=FLASH))
-	result = world.drive(public_only=True)
+	result = world.drive()
 	assert result['answer'] == 'It closes on 19 June.'
 	assert result['model_usage']['image_review/gemini-helium']['requests'] == 1
 	assert sum(row['requests'] for name, row in result['model_usage'].items() if name.startswith('reader/')) == 1
 
 
-def test_conflict_uses_one_independent_helium_attempt_and_charges_both_models(monkeypatch, searching):
-	monkeypatch.setenv('DEEPSEEK_API_KEY', 'fake-key')
-	monkeypatch.setenv('BUFS_DEEPSEEK_LEAD_EFFORT', 'max')
-	world = World(monkeypatch, {'apply': page('apply', 'Apply until 19 June.')}, start=searching, hits=['apply'])
-	world.lead = lambda *_: answer('Unresolved draft', verdict='conflict')
-	google = []
-
-	async def helium(messages, info):
-		assert 'Unresolved draft' not in str(messages)
-		google.append(info.model_request_parameters.thinking)
-		return ModelResponse(
-			parts=[TextPart(json.dumps(answer(read_ids=[1])))], usage=RequestUsage(input_tokens=150, output_tokens=50)
-		)
-
-	async def flash(messages, info):
-		if info.model_request_parameters.output_object.name == 'Step':
-			assert info.model_settings['openai_reasoning_effort'] == 'max'
-		return await world.respond(messages, info)
-
-	monkeypatch.setattr(research_run, 'public_model', lambda: FunctionModel(flash, model_name=FLASH))
-	monkeypatch.setattr(
-		ChatGoogle,
-		'pydantic_model',
-		lambda _: FunctionModel(
-			helium, model_name=MODEL, profile=ModelProfile(supports_thinking=True, supports_json_schema_output=True)
-		),
-	)
-	result = world.drive(public_only=True)
-	assert result['answer'] == 'It closes on 19 June.'
-	assert google == ['high']
-	assert result['model_usage']['conflict/gemini-helium']['requests'] == 1
-	assert result['cost_usd'] == pytest.approx(sum(row['cost_usd'] for row in result['model_usage'].values()))
-	assert result['cost_usd'] > estimate_cost({'input': 150, 'output': 50})
-
-
 @pytest.mark.parametrize(
-	'text,marked',
+	('text', 'constraints', 'profile_used', 'public_readers'),
 	[
-		('Personal question', False),
-		('My email is fake@example.com', True),
-		('ID 202612345', True),
-		('https://example.org/private', True),
+		('When?', ['Contact fake@example.com'], [], True),
+		('When?', ['Student ID 202612345'], [], True),
+		('When?', ['Check https://example.org/private'], [], True),
+		('When?', [], ['note'], True),
+		('Check https://example.org/private please', [], [], True),
+		('When?', [], [], False),
 	],
 )
-def test_an_ordinary_or_identifying_message_stays_on_google(monkeypatch, text, marked):
+def test_sensitive_goal_profile_note_or_student_url_keeps_scouts_and_readers_on_helium(
+	monkeypatch, searching, text, constraints, profile_used, public_readers
+):
 	monkeypatch.setenv('DEEPSEEK_API_KEY', 'fake-key')
 	monkeypatch.setattr(research_run, 'public_model', lambda: pytest.fail('Question released to another provider'))
-	world = World(monkeypatch, {})
-	world.lead = lambda *_: answer(verdict='open')
-	world.drive(text, public_only=marked)
-	assert world.agents('Goal')
+	world = World(
+		monkeypatch,
+		{'apply': page('apply', 'Apply online until 19 June.')},
+		start=searching,
+		hits=['apply'],
+		constraints=constraints,
+		profile_used=profile_used,
+	)
+	result = world.drive(
+		text,
+		profile=Profile(note='personal medical note') if profile_used else Profile(),
+		public_readers=public_readers,
+	)
+	assert result['answer'] == 'It closes on 19 June.' and world.agents('Reading')
 
 
 def test_a_searched_notice_is_picked_read_and_answered_without_a_browser(monkeypatch, searching):

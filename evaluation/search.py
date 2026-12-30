@@ -97,13 +97,9 @@ async def evaluate(
 	campus: str | None = None,
 	simulate_empty: bool | None = None,
 	record: bool = False,
-	public_only: bool | None = None,
+	public_readers: bool = True,
 ) -> dict:
-	if public_only is None:
-		public_only = question is None
 	question = question or CASES[name]
-	if public_only and ai_model.deepseek_enabled() and not (question.history or question.approved_history or question.retry):
-		question = question.as_public()
 	limit = steps if steps is not None else (4 if name == 'dorm' else 5)
 	if not 1 <= limit <= research_limits.STEPS_LIMIT:
 		raise ValueError(f'Steps must be between 1 and {research_limits.STEPS_LIMIT}.')
@@ -111,7 +107,7 @@ async def evaluate(
 		raise ValueError('Timeout must be positive.')
 	report: dict = {
 		'case': name,
-		'model': ai_model.research_route() if public_only else ai_model.MODEL,
+		'model': ai_model.research_route() if public_readers else ai_model.MODEL,
 		'question': question.text,
 		'step_limit': limit,
 		'timeout_seconds': timeout,
@@ -212,7 +208,8 @@ async def evaluate(
 			# The driver ends the turn at its own deadline, shared by intake, research and delivery. This is the backstop.
 			async with asyncio.timeout(timeout + 5):
 				limits = RunLimits(max_seconds=timeout)  # as in chat, so the team knows when to stop and reply
-				result = await research_run.drive(question, limit, capture, scope_check=False, limits=limits)
+				extra = {} if public_readers else {'public_readers': False}
+				result = await research_run.drive(question, limit, capture, scope_check=False, limits=limits, **extra)
 		except Exception as error:
 			if not record:
 				raise

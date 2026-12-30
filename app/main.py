@@ -163,7 +163,7 @@ def build_app(
 	app.state.library_factory = DemoLibrary if portal_demo or sample_records else LiveLibrary
 	app.state.private_commands = PRIVATE_COMMANDS
 	app.state.public_origin = public_origin
-	app.state.public_questions = deepseek_enabled()
+	app.state.deepseek = deepseek_enabled()
 	app.state.database = database
 	app.state.private_interpreter = GeminiInterpreter() if private_interpreter is None else private_interpreter
 	app.state.driver = driver if driver is not None else partial(drive, scope_check=scope_check, limits=limits)

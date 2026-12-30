@@ -249,9 +249,7 @@ async function send(again = false) {
   const parent_id = lastTurn()?.messageId ?? null;
   const noticeKeys = state.attached.map((notice) => notice.key);
   const content = again ? { retry_of: parent_id } : { task, ...(noticeKeys.length > 0 && { notice_keys: noticeKeys }) };
-  if (!again && !parent_id && publicSubmission()) content.public_only = true;
-  const asked = ({ parent_id, task, retry_of, notice_keys, public_only }) =>
-    JSON.stringify([parent_id, task, retry_of, notice_keys, public_only]);
+  const asked = ({ parent_id, task, retry_of, notice_keys }) => JSON.stringify([parent_id, task, retry_of, notice_keys]);
   if (!pending || asked(pending) !== asked({ parent_id, ...content })) {
     rememberPending({ message_id: crypto.randomUUID(), parent_id, max_steps: MAX_STEPS, ...content });
   }

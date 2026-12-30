@@ -64,24 +64,6 @@ const input = $('#ask-text');
 const chatLimit = input.maxLength;
 const form = $('#ask');
 const submit = form.querySelector('button[type="submit"]');
-const publicOptIn = h('input', { type: 'checkbox', autocomplete: 'off' });
-const publicText = h('span');
-const publicChoice = h('label', { className: 'public-choice', hidden: true }, publicOptIn, publicText);
-if (document.documentElement.hasAttribute('data-deepseek')) {
-  form.querySelector('.composer-row').prepend(publicChoice);
-  $('#hint-text [data-t="askHint"]').dataset.t = 'publicAskHint';
-}
-let publicExample = '';
-
-function choosePublicExample() {
-  publicExample = state.draft;
-  publicOptIn.checked = true;
-}
-
-function publicSubmission() {
-  return publicChoice.isConnected && !publicChoice.hidden && publicOptIn.checked
-    && (!publicExample || state.draft === publicExample);
-}
 
 function buildAttachment(key) {
   const card = h(
@@ -140,18 +122,8 @@ function paintAttached(t) {
 
 function paintComposer(t, view) {
   const records = window.Portal.composer();
-  publicChoice.hidden = view !== 'home' || !!records || window.Portal.active();
   // A card that is open can be finished. It asks the server itself before anything new.
   const closed = !records && isBlocked();
-  publicOptIn.disabled = state.sending || closed;
-  if (publicChoice.hidden || !state.draft || (publicExample && publicExample !== state.draft)) {
-    publicExample = '';
-    publicOptIn.checked = false;
-  }
-  setText(publicText, state.lang === 'ko' ? '공개 질문 · 프로필 없이 DeepSeek 사용' : 'Public question · Use DeepSeek without my profile');
-  publicChoice.title = state.lang === 'ko'
-    ? '개인정보는 입력하지 마세요. Google Gemini가 답변을 확인할 수 있어요.'
-    : 'Leave out personal details. Google Gemini may review the answer.';
   const label = records ? (records.ready ? records.question ?? t.recordQuestion : t.recordDraft)
     : view === 'home' ? t.askLabel : view === 'working' ? t.updating : t.followUp;
   setText($('#ask-label'), label);
@@ -190,12 +162,7 @@ function paintComposer(t, view) {
 
 
 function wireComposer() {
-  publicOptIn.addEventListener('change', () => { publicExample = ''; });
   input.addEventListener('input', () => {
-    if (publicExample) {
-      publicExample = '';
-      publicOptIn.checked = false;
-    }
     const records = window.Portal.composer();
     if (records) {
       records.draft = input.value;

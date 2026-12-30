@@ -16,13 +16,22 @@ from pydantic_ai.models import Model
 from pydantic_ai.usage import RequestUsage
 
 from app import config
-from app.core.ai.model import FLASH, MODEL, chat_model, deepseek_enabled, estimate_cost, price_band, public_model
-from app.research.agents.goals import BROWSER_INSTRUCTIONS, Assessment, Goal, GoalFailure, browser_task, understand_goal
+from app.core.ai.model import MODEL, chat_model, deepseek_enabled, estimate_cost, price_band, public_model
+from app.research.agents.goals import (
+	BROWSER_INSTRUCTIONS,
+	Assessment,
+	Goal,
+	GoalFailure,
+	allows_public_readers,
+	browser_task,
+	understand_goal,
+)
 from app.research.agents.progress import UNCONFIRMED, ResearchAnswer, ResearchModel, limited_delivery
 from app.research.agents.scope_replies import PRIVATE_LOOKUP, UNAVAILABLE, scope_message
 from app.research.agents.team import Outcome, Team
 from app.research.evidence.reader_log import ReaderLog
 from app.research.memory.notes import ResearchMemory
+from app.research.search.leads import LinkBook
 from app.research.search.public_search import register_search_tools
 from app.research.search.source_directory import bufs_sources
 from app.tools import vision_reader
@@ -39,6 +48,7 @@ for _handler in logging.getLogger('browser_use').handlers:
 
 Line = dict[str, Any]
 log_scope: ContextVar[logging.Handler | None] = ContextVar('browser_run', default=None)
+_public_readers: ContextVar[bool] = ContextVar('public_readers', default=True)
 
 
 class StepHandler(logging.Handler):
@@ -70,14 +80,18 @@ def stats(seconds: float, goal_usage: RequestUsage, browser_usage: dict | None =
 
 
 async def drive(
-	question: Question, max_steps: int, on_step: Progress, *, scope_check: bool = True, limits: RunLimits | None = None
+	question: Question,
+	max_steps: int,
+	on_step: Progress,
+	*,
+	scope_check: bool = True,
+	limits: RunLimits | None = None,
+	public_readers: bool = True,
 ) -> Line:
 	"""A queued request enters here only once it owns a worker. Evaluators may supply their own deadline."""
 	started = time.monotonic()
-	if question.public_only:
-		question = question.as_public()
-	use_flash = question.public_only and deepseek_enabled()
-	initial_band = price_band(FLASH if use_flash else MODEL)
+	use_flash = public_readers and deepseek_enabled()
+	initial_band = price_band(MODEL)
 	meter = RunMeter(limits, max_steps, on_step) if limits else None
 	if use_flash and meter is None:
 		# Offline replay and unbounded evaluations also need per-request pricing for mixed runs.
@@ -119,7 +133,7 @@ async def drive(
 
 	try:
 		async with deadline:
-			model = public_model() if use_flash else chat_model()
+			model = chat_model()
 			goal_model = MeteredModel(model, meter, 'goal') if meter else model
 			intake, usage = await understand_goal(goal_model, question, scope_check=scope_check, failures=failures)
 			if intake is None:
@@ -152,7 +166,11 @@ async def drive(
 			memory = ResearchMemory(goal.checks)
 			if meter:
 				meter.check()
-			result, vision_usage = await _research(question, intake, max_steps, on_step, model, memory, meter)
+			token = _public_readers.set(public_readers)
+			try:
+				result, vision_usage = await _research(question, intake, max_steps, on_step, model, memory, meter)
+			finally:
+				_public_readers.reset(token)
 	except TimeoutError:
 		if not deadline.expired():
 			raise
@@ -208,7 +226,14 @@ async def _research(
 	async def browse(steps: int, handover: str):
 		return await _browse(question, intake, steps, on_step, model, memory, meter, handover)
 
-	return await Team(question, intake, max_steps, on_step, model, memory, meter, Library()).run(browse)
+	goal = intake if isinstance(intake, Goal) else intake.goal
+	book = LinkBook(question)
+	reader_model = (
+		public_model() if _public_readers.get() and deepseek_enabled() and goal and allows_public_readers(goal, book) else model
+	)
+	return await Team(
+		question, intake, max_steps, on_step, model, memory, meter, Library(), reader_model=reader_model, book=book
+	).run(browse)
 
 
 async def _browse(

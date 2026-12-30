@@ -154,9 +154,6 @@ async def error_response(request: Request, error: Exception) -> Response:
 async def index(request: Request) -> Response:
 	"""The page, with what it may load. A new browser gets the cookie by which every later request knows it."""
 	page = marked(request, await run_in_threadpool((config.FRONTEND / 'index.html').read_text, 'utf-8'))
-	if request.app.state.public_questions:
-		# Only a capability is exposed. Static assets and the content policy stay identical.
-		page = page.replace('<html ', '<html data-deepseek ', 1)
 	student = account(request) if request.app.state.google else known(request)
 	if student and (until := request.app.state.misuse.until(student)):
 		# The page shows at once that it takes no question, also after it was closed and opened again.

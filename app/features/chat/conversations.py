@@ -6,7 +6,7 @@ import sqlite3
 import time
 from collections import OrderedDict
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from functools import lru_cache
 from typing import TypedDict
 from uuid import uuid4
@@ -180,7 +180,6 @@ class Conversations:
 		notices: list[dict] | tuple[dict, ...] = (),
 		*,
 		retry: bool = False,
-		public_only: bool = False,
 		admit: Callable[[str | None], None] | None = None,
 	) -> Receipt:
 		with self.db:
@@ -193,14 +192,12 @@ class Conversations:
 					old['max_steps'],
 					[n['key'] for n in stored_notices(old)],
 					bool(old['retry']),
-					bool(old['public_only']),
 				) != (
 					parent_id,
 					task,
 					max_steps,
 					[n['key'] for n in notices],
 					retry,
-					public_only,
 				):
 					raise Conflict('That message ID has already been used for a different request.')
 				return Receipt(old['conversation_id'], message_id, old['run_id'], False)
@@ -225,8 +222,8 @@ class Conversations:
 			run_id = str(uuid4())
 			self.db.execute(
 				"""INSERT INTO turns(owner, conversation_id, message_id, parent_id, task, max_steps, run_id,
-				created_at, status, notice, retry, public_only)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)""",
+				created_at, status, notice, retry)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?)""",
 				(
 					owner,
 					conversation_id,
@@ -238,7 +235,6 @@ class Conversations:
 					time.time(),
 					json.dumps(list(notices), ensure_ascii=False) if notices else None,
 					int(retry),
-					int(public_only),
 				),
 			)
 			return Receipt(conversation_id, message_id, run_id, True, replaced)
@@ -653,7 +649,7 @@ class Conversations:
 			if result.get('type') == 'done' and result.get('decision') == 'answer':
 				approved.extend(turn)
 		asked = self.run(owner, receipt.run_id)
-		question = Question(
+		return Question(
 			task,
 			language,
 			history,
@@ -662,7 +658,5 @@ class Conversations:
 			notices=tuple(stored_notices(asked)),
 			retry=bool(asked['retry']),
 			answer_images=AnswerImages(),
+			profile=self.profiles.get(owner),
 		)
-		if asked['public_only']:
-			return question.as_public()
-		return replace(question, profile=self.profiles.get(owner))

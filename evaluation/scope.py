@@ -66,7 +66,7 @@ def refused_before(language: Language, second: str | None) -> list[dict[str, str
 	return history
 
 
-async def evaluate(messages: list[Message], model: Model, *, public: bool, threshold_usd: float, max_requests: int) -> dict:
+async def evaluate(messages: list[Message], model: Model, *, threshold_usd: float, max_requests: int) -> dict:
 	"""Ask one after the other, as the app asks for a message of a new chat. It stops at a limit, and after a request whose price
 	nobody knows."""
 	meter = RunMeter(RunLimits(max_seconds=None, max_usd=threshold_usd), max_requests, lambda _: None)
@@ -78,9 +78,9 @@ async def evaluate(messages: list[Message], model: Model, *, public: bool, thres
 			break
 		language: Language = 'ko' if message.language in ('ko', 'mixed') else 'en'
 		history = refused_before(language, message.before) if message.group in ('after', 'explains') else []
-		question = Question(message.text, language, history, public_only=public)
+		question = Question(message.text, language, history)
 		try:
-			found, _ = await understand_goal(metered, question.as_public() if public else question)
+			found, _ = await understand_goal(metered, question)
 		except LimitReached as error:
 			stopped = error.reason
 			break
@@ -125,14 +125,10 @@ if __name__ == '__main__':
 	if public and not deepseek_enabled():
 		parser.error('Configure DEEPSEEK_API_KEY first.')
 	chosen = [message for message in load_messages() if not args.group or message.group in args.group]
-	if public:
-		# A public question always begins a new chat.
-		chosen = [message for message in chosen if message.group not in ('after', 'explains')]
 	report = asyncio.run(
 		evaluate(
 			chosen,
 			public_model() if public else chat_model(),
-			public=public,
 			threshold_usd=args.threshold_usd,
 			max_requests=args.max_requests,
 		)

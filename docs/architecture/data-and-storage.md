@@ -30,7 +30,7 @@ The command line tools of [the notices](../features/notices.md) and [the academi
 
 ## Tables of the database
 
-The existing usage record may include `model_usage` with counts and estimated costs by job and price band. The [public model option](../decisions/deepseek-first.md) applies to a single submission. It does not change the saved profile or add a table.
+The existing usage record may include `model_usage` with counts and estimated costs by job and price band when [DeepSeek Flash](../decisions/deepseek-first.md) reads public sources for the research team. It does not change the saved profile or add a table.
 
 ```mermaid
 erDiagram
@@ -126,7 +126,7 @@ erDiagram
 ```
 
 - One row of `turns` is one question with its answer. A chat is all rows with the same `conversation_id`.
-- `public_only` records the student's choice for this message so a repeated ID cannot change it. Earlier rows count as false. Actual provider use appears in the usage record.
+- `public_only` is a retired column kept for compatibility with earlier database files. Actual provider use appears in the usage record.
 - `chats` has a row only for a chat that was renamed or pinned.
 - `owner` is the student. With [accounts](../features/account.md#signing-in-with-google) it is `google:` and the SHA-256 hash of the number of the Google account. Without them it is the SHA-256 hash of the cookie. Neither the number nor the cookie is saved.
 - `sign_ins` has one row for each browser that is signed in. `browser` is the hash of its cookie. `until` is 90 days after the sign-in. A row whose time is over counts for nothing. The next sign-in of anybody removes it, and so does the next start of the server.

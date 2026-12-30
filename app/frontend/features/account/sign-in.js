@@ -25,7 +25,7 @@ let sendAfterSignIn = false;
 /** `send` says that the words go out by themselves afterwards. */
 function keepWriting(send = false) {
   try {
-    sessionStorage.setItem(WRITING, JSON.stringify({ send, draft: state.draft, attached: state.attached, publicOnly: publicSubmission() }));
+    sessionStorage.setItem(WRITING, JSON.stringify({ send, draft: state.draft, attached: state.attached }));
   } catch {}
 }
 
@@ -53,7 +53,6 @@ async function backFromGoogle() {
     state.draft = writing.draft;
     attach(writing.attached);
     render();
-    publicOptIn.checked = writing.publicOnly; // the student chose to ask without their profile
   }
   if (location.hash === '#sign-in-failed') {
     history.replaceState(null, '', location.pathname);

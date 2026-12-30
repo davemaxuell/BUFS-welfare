@@ -16,6 +16,7 @@ from pydantic_ai.output import OutputObjectDefinition
 from pydantic_ai.usage import RequestUsage
 
 from app.core.clock import KST
+from app.core.personal_data import PRIVATE
 from app.features.profile.profiles import AskableField, Profile, ProfileField
 from app.features.student_portal.container.catalog import FORMS, REPORTS
 from app.research.question import Question
@@ -421,3 +422,26 @@ def browser_task(question: Question, assessment: Assessment | Goal) -> str:
 		elif question.notices:
 			task += f'\n\nNotices the student attached (JSON)\n{json.dumps(list(question.notices), ensure_ascii=False)}'
 	return f'{task}\n\n{RETRY_NOTE}' if question.retry else task
+
+
+def reader_task(question: Question, assessment: Assessment | Goal) -> str:
+	"""Sanitized public brief for scouts and readers. Never includes raw student text, chat history or profile."""
+	goal = assessment if isinstance(assessment, Goal) else assessment.goal
+	if goal is None:
+		raise ValueError('This decision cannot start research.')
+	if goal.records == 'only':
+		raise ValueError('A personal lookup cannot start public research.')
+	task = f'{_now()}\nPublic research goal (JSON)\n{goal.research_json()}'
+	if question.notices:
+		task += f'\n\nNotices the student attached (JSON)\n{json.dumps(list(question.notices), ensure_ascii=False)}'
+	return f'{task}\n\n{RETRY_NOTE}' if question.retry else task
+
+
+def allows_public_readers(goal: Goal, book: LinkBook | None = None) -> bool:
+	"""Whether scouts and readers may run on the public provider without exposing personal details or student links."""
+	if 'note' in goal.profile_used:
+		return False
+	if book and book.student_urls:
+		return False
+	brief = goal.research_json()
+	return '://' not in brief and '@' not in brief and not any(pattern.search(brief) for pattern, _ in PRIVATE)

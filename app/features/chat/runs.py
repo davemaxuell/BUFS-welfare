@@ -54,7 +54,6 @@ class Runs:
 		notices: list[dict] | tuple[dict, ...] = (),
 		*,
 		retry: bool = False,
-		public_only: bool = False,
 		sent_at: float | None = None,
 	) -> Receipt:
 		"""`sent_at` is when the student sent what they had just written. Without it a refusal brings them no closer to a block."""
@@ -63,9 +62,7 @@ class Runs:
 			self.spending.may_ask(owner)
 			self.queue.admit(owner, replaced)
 
-		receipt = self.store.submit(
-			owner, message_id, parent_id, task, max_steps, notices=notices, retry=retry, public_only=public_only, admit=admit
-		)
+		receipt = self.store.submit(owner, message_id, parent_id, task, max_steps, notices=notices, retry=retry, admit=admit)
 		if not receipt.created:
 			return receipt
 		self.spending.add(owner, UNKNOWN_USD)

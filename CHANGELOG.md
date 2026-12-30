@@ -17,6 +17,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Changed
 
+- **DeepSeek runs automatically behind the scenes for public source reading.** Removed the manual "Public question" checkbox from the chat box. When `DEEPSEEK_API_KEY` is set, Gemini Helium handles intake, scope checks, student context, and final answers, while DeepSeek Flash reads public BUFS pages, documents, and images using anonymized research checks (falling back to Gemini if identifiers, free-text profile notes, or pasted links are involved). See [How we choose the model](docs/decisions/deepseek-first.md).
 - **The sign-in window and main-page hints are shorter.** The sign-in window drops its extra intro and password blurbs when opened directly, and long usage, settings, and delivery notices are trimmed in both Korean and English.
 - **The profile window is cleaner and better organized.** Interests sit in an even icon grid with a live selection count, nationality and visa open directly above year of study, a live summary bar tracks completeness, quick-fill chips and a character counter help with the note, and the intro hint and note disclaimer were removed.
 - **The notice boards are checked less often.** A new notice appears within about 3 hours instead of 1, and a changed one within about 4 hours instead of 2. This means fewer requests to the university. See [Notices](docs/features/notices.md#how-it-works).

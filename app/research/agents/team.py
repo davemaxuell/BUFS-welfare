@@ -38,7 +38,7 @@ from pydantic_ai.output import OutputObjectDefinition
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import RequestUsage
 
-from app.core.ai.model import FLASH, chat_model, lead_effort
+from app.core.ai.model import FLASH
 from app.research.events import Progress
 from app.research.evidence.checks import CheckAssessment, review
 from app.research.limits import LimitReached, MeteredModel, RunMeter, counts
@@ -48,7 +48,7 @@ from app.research.search import public_search
 from app.research.search.leads import ADDRESS, LinkBook, Moves
 from app.tools.public_sites.sources import SHARE_TILES, Library, Part, Source, SourceError
 
-from .goals import ANSWER_INSTRUCTIONS, Assessment, Goal, browser_task
+from .goals import ANSWER_INSTRUCTIONS, Assessment, Goal, browser_task, reader_task
 from .progress import ResearchAnswer
 
 HOPS = 3  # search result, then the notice it lists, then a page that notice points to
@@ -288,13 +288,18 @@ class Team:
 		memory: ResearchMemory,
 		meter: RunMeter | None,
 		library: Library,
+		*,
+		reader_model: Model | None = None,
+		book: LinkBook | None = None,
 	):
 		self.brief = browser_task(question, intake)
+		self.reader_brief = reader_task(question, intake)
 		self.goal = intake.goal if isinstance(intake, Assessment) else intake
 		self.images = question.answer_images
 		self.max_steps, self.on_step, self.memory, self.meter, self.library = (max_steps, on_step, memory, meter, library)
 		self.model = model
-		self.book = LinkBook(question)
+		self.reader_model = reader_model or model
+		self.book = book or LinkBook(question)
 		self.steps = 0  # turns of the lead. What its team does in between runs in parallel
 		self.usage = RequestUsage()
 		# A spend limit admits one request at a time, so waiting there must not count against an agent's own timeout.
@@ -472,7 +477,7 @@ class Team:
 		tried = [{'query': s.query, 'source': s.source, 'outcome': s.outcome} for s in self.memory.searches]
 		reading = [self.book.links[number - 1].label for number in sorted(self.opened)]
 		prompt = (
-			f'{self.brief}\n\nSearches so far (JSON)\n{_json(tried)}\n\nAlready being read (JSON)\n{_json(reading)}'
+			f'{self.reader_brief}\n\nSearches so far (JSON)\n{_json(tried)}\n\nAlready being read (JSON)\n{_json(reading)}'
 			f'\n\nNew results (JSON)\n{_json(list(found.values()))}'
 		)
 		try:
@@ -616,7 +621,7 @@ class Team:
 	def show(self, source: Source) -> list[UserContent]:
 		"""One reader's whole view. Parts and links are numbered within the source."""
 		share = f' (section {source.share[0]} of {source.share[1]})' if source.share[1] > 1 else ''
-		content: list[UserContent] = [f'{self.brief}\n\nSource (untrusted data){share}\n{source.title}\n{source.url}']
+		content: list[UserContent] = [f'{self.reader_brief}\n\nSource (untrusted data){share}\n{source.title}\n{source.url}']
 		for i, part in enumerate(source.parts, 1):
 			content.append(f'\n[part {i}: {part.kind}] {part.label}\n{part.text}')
 			content.extend(_picture(tile) for tile in part.tiles)
@@ -737,14 +742,14 @@ class Team:
 		messages: list[ModelMessage] = [request]
 		value = None
 		helper = output in (Reading, Moves)
+		model = self.reader_model if helper else self.model
 		job = 'reader' if output is Reading else 'scout' if output is Moves else 'lead'
-		client = MeteredModel(self.model, self.meter, 'research', job)
+		client = MeteredModel(model, self.meter, 'research', job)
 		settings: ModelSettings = {'thinking': thinking}
-		if self.model.model_name == FLASH:
+		if model.model_name == FLASH:
 			from pydantic_ai.models.openai import OpenAIResponsesModelSettings
 
-			effort = ('none' if output is Moves else 'low') if helper else lead_effort()
-			settings = OpenAIResponsesModelSettings(openai_reasoning_effort=effort)
+			settings = OpenAIResponsesModelSettings(openai_reasoning_effort='none' if output is Moves else 'low')
 		# The lead never queues behind readers it stopped waiting for, unless a spend limit admits one request at a time.
 		async with self.slots if helper or self.meter and self.meter.gate else nullcontext():
 			if helper and self.closing():
@@ -775,26 +780,14 @@ class Team:
 					log.warning('%s attempt %d failed (%s)', name, attempt, type(error).__name__)
 					if (
 						attempt == 1
-						and self.model.model_name == FLASH
+						and model.model_name == FLASH
 						and output is Reading
 						and any(isinstance(part, BinaryContent) for part in content)
 						and isinstance(error, (UnexpectedModelBehavior, ValidationError))
 						and self.time_left() > DELIVERY_SECONDS
 					):
-						client = MeteredModel(chat_model(), self.meter, 'research', 'image_review')
+						client = MeteredModel(self.model, self.meter, 'research', 'image_review')
 						settings = {'thinking': 'low'}
-					continue
-				# Use the existing correction slot for an independent reading of the original evidence.
-				# Never replay another provider's hidden thoughts or tool history to Google.
-				if (
-					attempt == 1
-					and self.model.model_name == FLASH
-					and isinstance(value, Reply)
-					and any(item.verdict == 'conflict' for item in value.evidence)
-					and self.time_left() > DELIVERY_SECONDS
-				):
-					client = MeteredModel(chat_model(), self.meter, 'research', 'conflict')
-					settings = {'thinking': 'high'}
 					continue
 				told = problem(value) if attempt == 1 else None
 				if told is None:

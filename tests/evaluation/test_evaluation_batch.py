@@ -96,13 +96,13 @@ def test_missing_usage_pauses_budgeted_calls(tmp_path):
 	assert status['unknown_cost_runs'] == 1
 
 
-@pytest.mark.parametrize('public', [False, True])
-def test_cli_preview_and_real_entry_point_with_local_driver(tmp_path, monkeypatch, capsys, public):
+@pytest.mark.parametrize('helium_only', [False, True])
+def test_cli_preview_and_real_entry_point_with_local_driver(tmp_path, monkeypatch, capsys, helium_only):
 	monkeypatch.setenv('DEEPSEEK_API_KEY', 'offline')
 	calls = []
 
-	async def offline(question, limit, emit, *, scope_check, limits):
-		calls.append((question, limit, scope_check))
+	async def offline(question, limit, emit, *, scope_check, limits, public_readers=True):
+		calls.append((question, limit, scope_check, public_readers))
 		return {
 			'type': 'done',
 			'status': 'completed',
@@ -114,8 +114,8 @@ def test_cli_preview_and_real_entry_point_with_local_driver(tmp_path, monkeypatc
 
 	monkeypatch.setattr(research_run, 'drive', offline)
 	flags = ['--run', 'baseline', '--output', str(tmp_path)]
-	if public:
-		flags.append('--public-only')
+	if helium_only:
+		flags.append('--helium-only')
 	request = ['run', *flags, '--case', CASES[0].id, '--steps', '7', '--max-turns', '1']
 	with override_allow_model_requests(False):
 		cli.main(request)
@@ -126,11 +126,10 @@ def test_cli_preview_and_real_entry_point_with_local_driver(tmp_path, monkeypatc
 		assert json.loads(capsys.readouterr().out)['preview'] and len(calls) == 1
 		cli.main(['resume', *flags, '--live'])
 		assert json.loads(capsys.readouterr().out)['new_turns'] == 1
-	assert [c[1:] for c in calls] == [(7, False), (7, False)]
-	assert [c[0].public_only for c in calls] == [public, False]
+	assert [c[1:] for c in calls] == [(7, False, not helium_only), (7, False, not helium_only)]
 	assert calls[1][0].history[-1]['text'] == 'Scripted'
 	runs = [EvaluationRun.model_validate_json(p.read_bytes()) for p in (tmp_path / 'baseline' / 'runs').glob('*.json')]
 	assert len(runs) == 2 and len({r.run_id for r in runs}) == 2
 	assert len({r.conversation_id for r in runs}) == 1
 	assert all(r.prompts and CASES[0].evaluation_intent not in r.model_dump_json() for r in runs)
-	assert {r.model for r in runs} == {'deepseek-flash-high+gemini-helium' if public else 'gemini-helium'}
+	assert {r.model for r in runs} == {'gemini-helium' if helium_only else 'gemini-helium+deepseek-flash-readers'}

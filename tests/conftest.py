@@ -9,7 +9,6 @@ os.environ |= {
 	'GEMINI_API_KEY': 'offline-test',
 	'DEEPSEEK_API_KEY': '',
 	'BUFS_MENU_PLAN': '',
-	'BUFS_DEEPSEEK_LEAD_EFFORT': 'high',
 	'NAVER_CLIENT_ID': '',
 	'NAVER_CLIENT_SECRET': '',
 	'GOOGLE_CLIENT_ID': '',

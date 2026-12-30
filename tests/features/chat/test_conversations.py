@@ -39,27 +39,21 @@ def assistant(directory, calls):
 		yield client
 
 
-def test_only_an_explicit_new_public_chat_skips_the_saved_profile(tmp_path, monkeypatch):
+def test_deepseek_key_never_leaks_to_the_page_and_keeps_the_saved_profile_in_chat(tmp_path, monkeypatch):
 	calls = []
-	with assistant(tmp_path, calls) as client:
-		assert 'data-deepseek' not in client.get('/').text
 	monkeypatch.setenv('DEEPSEEK_API_KEY', 'made-up-provider-key')
 	with assistant(tmp_path, calls) as client:
 		page = client.get('/').text
-		assert 'data-deepseek' in page and 'made-up-provider-key' not in page
+		assert 'data-deepseek' not in page and 'made-up-provider-key' not in page
 		assert client.patch('/api/profile', json={'department': '영어학부'}).status_code == 200
 		data = question('Shuttle fares?')
-		assert client.post('/api/messages', json={**data, 'public_only': 'yes'}).status_code == 400
-		first = client.post('/api/messages', json={**data, 'public_only': True}).json()
+		first = client.post('/api/messages', json=data).json()
 		client.get(f'/api/runs/{first["run_id"]}/events')
-		assert calls[0].public_only and not calls[0].profile.department
-		assert client.post('/api/messages', json=data).status_code == 409
-		assert client.post('/api/messages', json={**data, 'public_only': True}).json() == first
+		assert calls[0].profile.department == '영어학부'
 		follow = question('And on Sundays?', first['message_id'])
-		assert client.post('/api/messages', json={**follow, 'public_only': True}).status_code == 400
 		second = client.post('/api/messages', json=follow).json()
 		client.get(f'/api/runs/{second["run_id"]}/events')
-		assert not calls[1].public_only and calls[1].profile.department == '영어학부'
+		assert calls[1].profile.department == '영어학부'
 
 
 def test_retry_reopen_and_follow_up(tmp_path):

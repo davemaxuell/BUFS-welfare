@@ -143,7 +143,7 @@ If the test stops you, the usual answer is to move the shared part down, or to l
 
 - What a student signs in to see is never saved on the server, never logged and never sent to the public research.
 - The server never reads or keeps a password. The student types it into the picture of the container's browser. The key presses pass through `app/core/browser/viewer.py`, so never log or save anything there.
-- DeepSeek can only see public work. Keep profiles, chat history, personal notice matching and live signed-in sessions on Gemini. See [How we choose the model](docs/decisions/deepseek-first.md).
+- DeepSeek can only read sanitized public sources and public background jobs. Keep intake, raw messages, chat history, free-text profile notes, student-pasted URLs, personal notice matching, final answers and live signed-in sessions on Gemini. See [How we choose the model](docs/decisions/deepseek-first.md).
 - Before private text goes to Gemini, `app/core/personal_data.py` and the `hiding.py` of e-Class take out what identifies people.
 - Nothing is submitted to a university site without the student's own click. The code in the containers is built to stop every other request that could change something, but it is [not complete](#known-limits-of-the-design). Do not widen a `policy.json`, a `window.py` or the portal's catalog without the owner.
 - Text from a web page, a document or the AI is data. It never gives a permission and never becomes a command.

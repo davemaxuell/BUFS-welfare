@@ -17,7 +17,7 @@ To read one run step by step, open the [research inspector](../../scripts/resear
 
 ## Ask new questions, paid
 
-The batch command uses Helium by default. For a comparison, use a different run name and add `--public-only` to both `run` and `resume`. Use synthetic public cases only. With a DeepSeek key, eligible first turns go to Flash. Follow-ups stay on Helium. A different model or lead effort needs a new batch. The standalone `evaluation.search` command uses the public route for its built-in cases. See [How we choose the model](../decisions/deepseek-first.md).
+The batch command uses the configured research route by default (Gemini Helium alone, or Gemini intake/lead with DeepSeek Flash readers when `DEEPSEEK_API_KEY` is set). For a pure-Helium comparison when a DeepSeek key is configured, use a different run name and add `--helium-only` to both `run` and `resume`. A different model route needs a new batch. See [How we choose the model](../decisions/deepseek-first.md).
 
 1. Look at the plan first. Without `--live` nothing is sent.
 
@@ -46,7 +46,7 @@ Many questions depend on the date. Read [the notes on the questions](../../evalu
 
 The five commands in the last two rows use made-up students. They have no plan to look at first. **They start at once, without `--live`.** `--threshold-usd` and `--max-requests` are required. The numbers above are only an example. The spending is checked between requests, so the last one can go past the threshold. They print the result, and `--output` also saves it.
 
-**The scope check** decides whom the chat refuses. Measure it after every change of its instructions or of the model. It asks 87 messages in seven groups, one after the other. `--group` chooses some of them, and `--provider deepseek` asks the model that judges public questions. This is what a good result looks like:
+**The scope check** decides whom the chat refuses. Measure it after every change of its instructions or of the model. It asks 87 messages in seven groups, one after the other. `--group` chooses some of them, and `--provider deepseek` lets you compare DeepSeek against Gemini. This is what a good result looks like:
 
 | Group | Messages | Good when |
 | --- | --- | --- |

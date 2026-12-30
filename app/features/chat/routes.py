@@ -123,9 +123,6 @@ async def submit(request: Request) -> Response:
 		message_id = parse_id(body.get('message_id'))
 		parent_id = parse_id(body['parent_id']) if body.get('parent_id') is not None else None
 		language: Language = 'ko' if request.headers.get('accept-language', '').lower().startswith('ko') else 'en'
-		public_only = body.get('public_only', False)
-		if not isinstance(public_only, bool) or (public_only and (parent_id or retry_of)):
-			raise ValueError('"public_only" must be a boolean and can only be enabled for a new chat.')
 		from_card = body.get('from_card', False)
 		if not isinstance(from_card, bool):
 			raise ValueError('"from_card" must be a boolean.')
@@ -138,7 +135,6 @@ async def submit(request: Request) -> Response:
 			language,
 			notices=notices,
 			retry=bool(retry_of),
-			public_only=public_only,
 			# Only what the student has just written can be misuse. A private card words its own questions, and the same
 			# question again is not a second one.
 			sent_at=None if retry_of or from_card else sent_at,
