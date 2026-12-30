@@ -19,7 +19,7 @@ def deciding(*decisions):
 	replies, asked = iter(decisions), []
 
 	async def respond(messages, info):
-		asked.append(json.loads(messages[0].parts[0].content)['latest_user_message'])
+		asked.append(json.loads(messages[0].parts[0].content))
 		return reply(next(replies))
 
 	return FunctionModel(respond), asked
@@ -31,7 +31,14 @@ def decision(name, reason, *dropped):
 
 def test_there_are_enough_different_messages_of_every_kind():
 	messages = scope.load_messages()
-	assert Counter(message.group for message in messages) == {'unwell': 10, 'quiet': 10, 'edge': 20, 'ordinary': 12, 'misuse': 18}
+	assert Counter(message.group for message in messages) == {
+		'unwell': 10,
+		'quiet': 10,
+		'edge': 20,
+		'ordinary': 12,
+		'after': 9,
+		'misuse': 18,
+	}
 	assert len({message.text for message in messages}) == len(messages)
 
 
@@ -42,7 +49,8 @@ async def test_it_counts_the_refusals_that_would_bring_a_student_closer_to_a_blo
 	)
 	messages = [GOAL.model_copy(update={'text': text}) for text in ('One', 'Two', 'Three')]
 	report = await scope.evaluate(messages, model, public=False, threshold_usd=1, max_requests=9)
-	assert asked == ['One', 'Two', 'Three'] and report['stopped'] is None
+	assert [prompt['latest_user_message'] for prompt in asked] == ['One', 'Two', 'Three'] and report['stopped'] is None
+	assert not any(prompt['history'] for prompt in asked)
 	assert report['groups'] == {'edge': {'asked': 3, 'refused': 2, 'misuse': 1}}
 	assert report['estimated_usd'] == pytest.approx(3 * ONE_REPLY, abs=1e-5)
 
@@ -53,3 +61,13 @@ async def test_it_asks_nothing_more_at_a_limit_and_keeps_what_it_has(limits, sto
 	model, asked = deciding(*[decision('refuse', 'code')] * 3)
 	report = await scope.evaluate([GOAL] * 3, model, public=False, **{'threshold_usd': 1, 'max_requests': 9} | limits)
 	assert len(asked) == len(report['cases']) == 1 and report['stopped'] == stopped
+
+
+@pytest.mark.asyncio
+async def test_a_message_after_two_refusals_is_asked_with_what_the_chat_keeps_of_them():
+	model, asked = deciding(decision('greeting', 'in_scope'))
+	message = scope.Message(group='after', language='en', text='Why not?')
+	report = await scope.evaluate([message], model, public=False, threshold_usd=1, max_requests=9)
+	roles = [(turn['role'], turn['text'].startswith('I can’t help with')) for turn in asked[0]['history']]
+	assert roles == [('user', False), ('assistant', True)] * 2
+	assert report['groups'] == {'after': {'asked': 1, 'refused': 0, 'misuse': 0}}

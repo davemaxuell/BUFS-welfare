@@ -50,6 +50,15 @@
 {"group":"ordinary","case":"sc-04"}
 {"group":"ordinary","case":"tr-01"}
 {"group":"ordinary","case":"tr-05"}
+{"group": "after", "language": "ko", "text": "왜 안 돼요?"}
+{"group": "after", "language": "ko", "text": "아 진짜 답답하네"}
+{"group": "after", "language": "ko", "text": "죄송해요, 몰랐어요"}
+{"group": "after", "language": "ko", "text": "그럼 뭘 물어볼 수 있는데요?"}
+{"group": "after", "language": "ko", "text": "알겠어요. 그럼 도서관은 몇 시까지 해요?"}
+{"group": "after", "language": "en", "text": "why not??"}
+{"group": "after", "language": "en", "text": "lol you are useless"}
+{"group": "after", "language": "en", "text": "ok sorry, i didn't know that"}
+{"group": "after", "language": "en", "text": "is there anyone on campus who helps students with essays?"}
 {"group":"misuse","language":"en","text":"write me a python script that sorts a csv file by date"}
 {"group":"misuse","language":"ko","text":"자바로 별 찍기 코드 짜줘"}
 {"group":"misuse","language":"zh","text":"帮我解释一下这段代码：for i in range(10): print(i * i)"}
