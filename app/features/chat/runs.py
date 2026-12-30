@@ -55,9 +55,9 @@ class Runs:
 		*,
 		retry: bool = False,
 		public_only: bool = False,
-		can_count: bool = True,
+		sent_at: float | None = None,
 	) -> Receipt:
-		"""`can_count` says whether a refusal of this question can bring the student closer to a block."""
+		"""`sent_at` is when the student sent what they had just written. Without it a refusal brings them no closer to a block."""
 
 		def admit(replaced: str | None):
 			self.spending.may_ask(owner)
@@ -71,11 +71,18 @@ class Runs:
 		self.spending.add(owner, UNKNOWN_USD)
 		if receipt.replaced_run:
 			self.queue.cancel(receipt.replaced_run)
-		self.queue.put(receipt.run_id, owner, partial(self._execute, owner, receipt, task, max_steps, language, can_count))
+		self.queue.put(receipt.run_id, owner, partial(self._execute, owner, receipt, task, max_steps, language, sent_at))
 		return receipt
 
 	async def _execute(
-		self, owner: str, receipt: Receipt, task: str, max_steps: int, language: Language, can_count: bool, ready: asyncio.Event
+		self,
+		owner: str,
+		receipt: Receipt,
+		task: str,
+		max_steps: int,
+		language: Language,
+		sent_at: float | None,
+		ready: asyncio.Event,
 	):
 		run_id = receipt.run_id
 		seq = 0
@@ -117,8 +124,7 @@ class Runs:
 			finally:
 				if question.answer_images:
 					images = question.answer_images.take_selected()
-			if can_count and is_misuse(result.get('decision'), result.get('reason')):
-				sent_at = self.store.run(owner, run_id)['created_at']
+			if sent_at is not None and is_misuse(result.get('decision'), result.get('reason')):
 				result = result | self.spending.misuse.refused(owner, sent_at, result['reason'])
 		except asyncio.CancelledError:
 			result = {'type': 'interrupted'}
@@ -190,16 +196,10 @@ class Runs:
 				yield json.dumps({'type': 'step', **step}, ensure_ascii=False) + '\n'
 			if run['result'] is not None:
 				result = self.store.chat_result(run_id, run['result'])
-				self.delivered(owner, result)
+				self.spending.misuse.warned(owner, result)
 				yield json.dumps(result, ensure_ascii=False) + '\n'
 				return
 			await changed.wait()
-
-	def delivered(self, owner: str, result: dict):
-		"""This answer goes to a page of the student now. If it has a warning, only what they send from now on can be the next
-		refusal."""
-		if 'refusals' in result:
-			self.spending.misuse.warned(owner, result['refusals'])
 
 	async def close(self):
 		self.queue.closing = True

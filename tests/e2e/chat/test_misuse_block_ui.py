@@ -59,9 +59,8 @@ def page(chrome, tmp_path, monkeypatch):
 			}
 		if question.text == CREDITS:
 			(student,) = app.state.runs.store.db.execute('SELECT DISTINCT owner FROM turns').fetchone()
-			for number in range(1, REFUSALS + 1):
-				app.state.misuse.refused(student, time.time(), 'code')
-				app.state.misuse.warned(student, number)
+			for _ in range(REFUSALS):
+				app.state.misuse.warned(student, app.state.misuse.refused(student, time.time(), 'code'))
 			return {'type': 'done', 'success': True, 'offer': 'student_records', 'portal_only': True, 'answer': 'Report.'}
 		emit(GOAL.model_copy(update={'profile_missing': ['entry_year']}))
 		return {'type': 'done', 'success': True, 'answer': 'On 26 February.'}
@@ -158,6 +157,18 @@ def test_the_box_closes_also_when_the_third_answer_is_there_before_the_page_asks
 	})()""")
 	submit(tab, ESSAY)
 	wait_for(tab, f'{BOX} && {SAYS}.startsWith("There were three requests")')
+
+
+def test_the_box_closes_also_when_another_tab_sent_the_third_request(page):
+	tab, _ = page
+	language(tab, 'en')
+	chat = refused_elsewhere(tab, REFUSALS - 1)
+	load(tab, chat, NOTE)
+	assert tab.js(SILENT) and not tab.js('document.querySelector("#ask-text").readOnly')
+	seed(tab, ESSAY, chat.rsplit('/', 1)[1])
+	submit(tab, FEE)
+	wait_for(tab, f'state.turns.length === 2 && {BOX} && {SAYS}.startsWith("There were three requests")')
+	assert draft(tab) == FEE
 
 
 def test_a_page_that_hears_of_the_block_late_keeps_the_words_and_opens_by_itself(page):

@@ -33,7 +33,7 @@ These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py).
 | Address | What it does |
 | --- | --- |
 | `POST /api/messages` | Ask a question |
-| `GET /api/messages/{message_id}` | The whole conversation, with the goal, the saved progress, and the result of each turn |
+| `GET /api/messages/{message_id}` | The whole conversation, with the goal, the saved progress, and the result of each turn. `blocked_until` is the end of a block for `misuse`, or null. |
 | `GET /api/runs/{run_id}/events?after=0` | Stream the progress as `application/x-ndjson`, one JSON object on each line. The last line is the result. To continue, pass the number of the last step. |
 | `POST /api/runs/{run_id}/stop` | Stop the search. The body is not read, but the content type must be JSON. It answers 204. |
 | `GET /api/runs/{run_id}/research` | The goal, notes, searches, reads, evidence, open leads, and usage |
@@ -65,7 +65,7 @@ The language of the page travels in `Accept-Language`. The answer holds the thre
 
 A question can wait in the queue until the amount of the day is used up or the student is blocked. It then ends as `error` with the same `limit` and `until`, and nobody was asked.
 
-The result of a refusal for misuse has `refusals`, from 1 to 3. That is how many count now. With 3 it also has `until`. Whoever reads such a result, in the stream or with the chat, has got the warning, and only then can the next refusal count.
+The result of a refusal for misuse has `refusals`, from 1 to 3. That is how many count now. With 1 or 2 it also has `count_ends_at`, the end of this count, so a chat of another day is no warning for today. With 3 it has `until`, the end of the block. Whoever reads such a result, in the stream or with the chat, has got the warning, and only then can the next refusal count.
 
 A result keeps `queue_seconds` apart from the active `seconds`. A run that met a limit can return `completion: partial` with a `limit_reason`. With `usage_incomplete`, the totals hold only the usage that was reported. `model_usage`, when present, groups request counts, tokens and estimated `cost_usd` by job and price band.
 

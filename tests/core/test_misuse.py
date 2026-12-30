@@ -42,29 +42,29 @@ def misuse(tmp_path, clock):
 
 
 def refuse(misuse, owner='A', times=1):
-	"""Refuse this many messages, each sent a second after the student got the answer before. Returns what the page gets to know
-	each time."""
+	"""Refuse this many messages, each sent a second after the student got the answer before. Returns the numbers in the answers."""
 	told = []
 	for _ in range(times):
 		misuse.clock.now += 1
 		told.append(misuse.refused(owner, misuse.clock.now, 'code'))
-		misuse.warned(owner, told[-1]['refusals'])
-	return told
+		misuse.warned(owner, told[-1])
+	return [answer['refusals'] for answer in told]
 
 
 def test_the_third_refusal_blocks_for_exactly_a_day_and_the_count_starts_again(misuse, clock, caplog):
-	told = refuse(misuse, times=3)
+	assert refuse(misuse, times=3) == [1, 2, 3]
 	end = clock.now + DAY
-	assert told == [{'refusals': 1}, {'refusals': 2}, {'refusals': 3, 'until': end}] and misuse.until('A') == end
+	assert misuse.until('A') == end
 	assert misuse.until('B') is None
 	assert [record.getMessage() for record in caplog.records] == [
 		'A student can ask nothing new for a day. The last refusal: code'
 	]
-	assert refuse(misuse) == [{'refusals': 3, 'until': end}] and misuse.until('A') == end, 'a block never gets longer'
+	clock.now += 3600
+	assert misuse.refused('A', clock.now, 'code') == {'refusals': 3, 'until': end}, 'a block never gets longer'
 	clock.now = end - 0.1
 	assert misuse.until('A')
 	clock.now = end
-	assert misuse.until('A') is None and refuse(misuse) == [{'refusals': 1}]
+	assert misuse.until('A') is None and refuse(misuse) == [1]
 
 
 def test_refusals_count_for_a_day_from_the_first_one(misuse, clock):
@@ -73,24 +73,24 @@ def test_refusals_count_for_a_day_from_the_first_one(misuse, clock):
 	assert misuse.refused('A', clock.now, 'code')['refusals'] == 3
 	refuse(misuse, 'B', times=2)
 	clock.now += DAY - 1
-	assert refuse(misuse, 'B') == [{'refusals': 1}]
+	assert refuse(misuse, 'B') == [1]
 
 
 def test_a_refusal_counts_only_if_the_student_had_got_the_warning_before_it(misuse, clock):
 	def sent(at):
-		return misuse.refused('A', at, 'code')['refusals']
+		return misuse.refused('A', at, 'code')
 
-	assert sent(clock.now) == 1
+	first = sent(clock.now)
 	clock.now += 60
-	assert sent(clock.now) == 1, 'nobody has seen the first warning yet'
-	misuse.warned('A', 1)
-	assert sent(clock.now - 1) == 1, 'sent before it came'
-	assert sent(clock.now) == 2
+	assert sent(clock.now) == first and first['refusals'] == 1, 'nobody has seen the first warning yet'
+	misuse.warned('A', first)
+	assert sent(clock.now - 1) == first, 'sent before it came'
+	second = sent(clock.now)
 	clock.now += 60
-	misuse.warned('A', 1)
-	assert sent(clock.now) == 2, 'an old chat shows the first warning once more, and nobody has seen the second'
-	misuse.warned('A', 2)
-	assert sent(clock.now) == 3
+	misuse.warned('A', first)
+	assert sent(clock.now) == second and second['refusals'] == 2, 'an old chat shows the first warning once more'
+	misuse.warned('A', second)
+	assert sent(clock.now)['refusals'] == 3
 
 
 def test_a_restart_lifts_nothing_and_removes_what_has_ended(misuse, clock):
@@ -222,15 +222,52 @@ def test_messages_sent_at_the_same_time_count_as_one_and_each_answer_has_the_war
 		assert student.ask()['refusals'] == 2
 
 
+def test_a_warning_that_comes_while_a_notice_is_opened_is_too_late_for_that_question(server):
+	"""The server opens the page of an attached notice before it saves the question, and that can take seconds."""
+	with server() as client:
+		student = Student(client)
+		student.ask()
+		second = student.send()
+
+		async def opens_slowly(key):
+			await asyncio.sleep(0.05)
+			assert (await asyncio.to_thread(student.end, second))['refusals'] == 2
+			return {'key': key, 'url': 'https://www.bufs.ac.kr/1', 'title': 'Notice', 'board': 'Board', 'text': 'Words.'}
+
+		client.app.state.notice_background = opens_slowly
+		assert student.ask(notice_keys=['fake.a:1'])['refusals'] == 2 and not student.closed()
+		assert student.ask()['refusals'] == 3
+
+
+def test_a_chat_of_another_day_is_no_warning_for_today(server):
+	with server() as client:
+		student, misuse = Student(client), client.app.state.misuse
+		misuse.clock = lambda: time.time() - 2 * DAY
+		student.ask()
+		old = student.send()
+		assert student.end(old)['refusals'] == 2
+		misuse.clock = time.time
+		assert student.ask()['refusals'] == 1
+		all_ended(client, student.send())
+		opened = client.get(old.json()['url'].replace('/t/', '/api/messages/')).json()
+		assert opened['turns'][-1]['result']['refusals'] == 2
+		assert student.ask()['refusals'] == 2, 'the second warning of today has not gone to any page'
+		assert student.ask()['refusals'] == 3
+
+
+def all_ended(client, sent):
+	assert sent.status_code == 201, sent.text
+	while any(chat['status'] in ('queued', 'running') for chat in client.get('/api/conversations').json()):
+		time.sleep(0.01)
+
+
 def test_nobody_is_blocked_who_has_never_got_a_warning(server):
 	"""This student goes on in a new chat each time and never looks at an answer. The list of the chats tells them nothing."""
 	with server() as client:
 		student = Student(client)
 		for _ in range(4):
 			sent = student.send()
-			assert sent.status_code == 201
-			while any(chat['status'] in ('queued', 'running') for chat in client.get('/api/conversations').json()):
-				time.sleep(0.01)
+			all_ended(client, sent)
 		assert not student.closed()
 		opened = client.get(sent.json()['url'].replace('/t/', '/api/messages/')).json()
 		assert opened['turns'][-1]['result']['refusals'] == 1 and student.ask()['refusals'] == 2

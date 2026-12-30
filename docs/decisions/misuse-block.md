@@ -48,7 +48,7 @@ These were the other choices.
 
 - A student can be blocked wrongly, and nobody can lift the block. The app knows no names, so the owner cannot find the student's row. It ends by itself.
 - Somebody with a second Google account can go on. Without accounts it is enough to delete everything on the privacy page, or the cookie.
-- The server knows what went to a page, not what somebody read. A warning in a tab in the background counts as given.
+- The server knows what it has sent, not what arrived or what somebody read. So a warning counts as given in a tab in the background, and on a phone that has just lost its network.
 - The page tells the server which questions a private card has worded, and those do not count. Somebody who writes requests by hand can say the same about their own questions. The amount of the day still stops them.
 - One more thing about a student is saved, and it stays after they delete everything, until its time is over.
 

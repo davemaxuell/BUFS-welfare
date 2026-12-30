@@ -95,6 +95,7 @@ function showThread(thread, sent, again = false) {
   // A thread opened from a link or a reload is history, so its turns paint quietly instead of arriving.
   if (!sent && !turnNodes.length) paintedWords = null;
   state.conversationId = thread.conversation_id;
+  state.blockedUntil = thread.blocked_until ?? 0;
   clearSendingTimer();
   state.opening = state.sending = false;
   state.turns = thread.turns.map((item, i) => {
@@ -119,7 +120,6 @@ function showThread(thread, sent, again = false) {
     });
   });
   if (sent && !again) state.draft = '';
-  if (sent) state.blockedUntil = lastTurn().result?.raw.until ?? state.blockedUntil;
   render();
   if (!sent) {
     const index = state.turns.findIndex(turn => turn.messageId === thread.message_id);

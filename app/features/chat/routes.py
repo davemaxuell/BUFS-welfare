@@ -105,6 +105,8 @@ class NoticeTrouble(Exception):
 async def submit(request: Request) -> Response:
 	require_json(request)
 	owner(request)  # whoever may not ask hears it at once, and no page of a notice is opened for them
+	# Before the page of a notice is opened. A warning that comes meanwhile is one that the student had not got yet.
+	sent_at = request.app.state.misuse.clock()
 	try:
 		body = await request.json()
 		retry_of = parse_retry(body)
@@ -139,7 +141,7 @@ async def submit(request: Request) -> Response:
 			public_only=public_only,
 			# Only what the student has just written can be misuse. A private card words its own questions, and the same
 			# question again is not a second one.
-			can_count=not retry_of and not from_card,
+			sent_at=None if retry_of or from_card else sent_at,
 		)
 	except NoticeTrouble as error:
 		gone = error.reason == 'gone'
@@ -168,14 +170,14 @@ async def submit(request: Request) -> Response:
 
 
 async def snapshot(request: Request) -> Response:
-	runs, who = request.app.state.runs, owner(request)
+	runs, misuse, who = request.app.state.runs, request.app.state.misuse, owner(request)
 	data = runs.store.snapshot(who, str(request.path_params['message_id']))
 	for turn in data['turns']:
 		if turn['status'] == 'queued':
 			turn['queue_position'] = runs.queue.position(turn['run_id'])
 		if turn['result']:
-			runs.delivered(who, turn['result'])
-	return JSONResponse(data, headers=NO_STORE)
+			misuse.warned(who, turn['result'])
+	return JSONResponse(data | {'blocked_until': misuse.until(who)}, headers=NO_STORE)
 
 
 async def recent(request: Request) -> Response:

@@ -47,8 +47,9 @@ const state = {
   sendingSlow: false,
   issue: '',
   /**
-   * Until when the server takes no new question after three refusals, in seconds. The page brings it along, and so do the third refusal
-   * and a question that the server did not take. A saved answer does not count, because only the server knows if its block still holds.
+   * Until when the server takes no new question after three refusals, in seconds. The page brings it along, and so do every chat that
+   * is opened, the third refusal and a question that the server did not take. The answers in a chat do not count, because only the
+   * server knows if a block still holds.
    */
   blockedUntil: Number(root.dataset.blockedUntil ?? 0),
   /** @type {(keyof typeof EXAMPLES)[]} */

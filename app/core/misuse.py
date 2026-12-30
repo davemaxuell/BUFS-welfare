@@ -42,8 +42,8 @@ class Misuse:
 		return row['ends_at'] if row else None
 
 	def refused(self, owner: str, sent_at: float, reason: str) -> dict:
-		"""Count one refusal. Returns what the student is told below it, which is how many count now, and after the last one until when
-		they can ask nothing new.
+		"""Count one refusal. Returns what the answer says about it, which is how many count now and when this count ends. After the
+		last one it is until when the student can ask nothing new.
 
 		It counts only if the student had got the warning before it when they sent this message. Otherwise the answer has the same
 		warning once more. So nobody is blocked who has not got both."""
@@ -59,16 +59,17 @@ class Misuse:
 					ends_at = now + DAY
 					logging.getLogger('misuse').warning('A student can ask nothing new for a day. The last refusal: %s', reason)
 				self.db.execute('INSERT OR REPLACE INTO misuse VALUES (?, ?, ?, NULL)', (owner, refusals, ends_at))
-		return {'refusals': refusals, 'until': ends_at} if refusals == REFUSALS else {'refusals': refusals}
+		return {'refusals': refusals, 'until' if refusals == REFUSALS else 'count_ends_at': ends_at}
 
-	def warned(self, owner: str, refusals: int):
-		"""An answer with this number has gone to a page of the student. If the number is lower than the last one, an old chat was
-		opened again, and the last warning is still to come."""
-		with self.db:
-			self.db.execute(
-				'UPDATE misuse SET warned_at = ? WHERE owner = ? AND refusals = ? AND warned_at IS NULL',
-				(self.clock(), owner, refusals),
-			)
+	def warned(self, owner: str, answer: dict):
+		"""This answer goes to a page of the student now. If it has the newest warning, what they send from now on can be the next
+		refusal. An old chat has a lower number, or the same number from a count of another day."""
+		if 'count_ends_at' in answer:
+			with self.db:
+				self.db.execute(
+					'UPDATE misuse SET warned_at = ? WHERE owner = ? AND refusals = ? AND ends_at = ? AND warned_at IS NULL',
+					(self.clock(), owner, answer['refusals'], answer['count_ends_at']),
+				)
 
 	def hand_over(self, owner: str, to: str):
 		"""These refusals belong to another owner from now on. If that one has some already, those stay and these go."""

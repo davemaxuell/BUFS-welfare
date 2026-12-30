@@ -75,7 +75,7 @@ The [scope check](research.md#understand-the-goal) refuses what the assistant is
 
 The block belongs to the student. With [accounts](account.md#signing-in-with-google) this is the Google account, so another browser, signing out and deleting everything do not lift it. Without them it is the browser, and deleting everything makes a new student of it. When the time is over, the page opens the box by itself and the count begins again at zero.
 
-In `app/features/chat/runs.py` `Runs._execute` counts, and `Runs.delivered` notes that a warning goes to a page. `app/core/misuse.py` keeps the number, and `Spending.may_ask` in `app/core/spending.py` refuses. On your own computer `start.bat` runs without the scope check. It refuses nothing there, and a block from another start of the server does not hold.
+`Runs._execute` in `app/features/chat/runs.py` counts. `app/core/misuse.py` keeps the number and the time when a warning went to a page. `Spending.may_ask` in `app/core/spending.py` refuses. On your own computer `start.bat` runs without the scope check. It refuses nothing there, and a block from another start of the server does not hold.
 
 ## What later questions may know
 
