@@ -36,10 +36,10 @@ from ._state import GONE, HOME, LOOKBACK, RUN_LIMIT, Lead, Pick, Post, State, St
 logger = logging.getLogger('notices')
 
 TICK_EVERY = timedelta(minutes=10)  # how often keep() ticks; a cron line may call tick() at any other rate
-READ_BOARD_EVERY = timedelta(hours=1)
+READ_BOARD_EVERY = timedelta(hours=3)
 READ_BOARD_MAX = timedelta(hours=6)  # after failures in a row the wait doubles, up to this
-WATCH_SHOWN_EVERY = timedelta(hours=2)
-WATCH_STANDBY_EVERY = timedelta(hours=6)
+WATCH_SHOWN_EVERY = timedelta(hours=4)
+WATCH_STANDBY_EVERY = timedelta(hours=12)
 MAX_PAGES = 3  # list pages read per board in one tick; enough for LOOKBACK on every board surveyed
 SHORTLIST = 8
 FIRST_SHORTLIST = 12  # the screen's limit when the inbox holds a backlog

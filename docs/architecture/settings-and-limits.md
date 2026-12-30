@@ -155,8 +155,8 @@ The document reader has [limits of its own](../../app/tools/document_reader/READ
 | `UNDATED_DAYS` | A notice without a deadline closes after 45 days | `app/features/notices/_state.py`, and `UNDATED` in `app/frontend/features/home/closing-soon.js` |
 | `DAILY_BUDGET_USD` | $1.00 a day in Korea for reading and rating new notices. The labels for one student (`_match.py`) count for that student instead. | `app/features/notices/_state.py` |
 | `TICK_EVERY` | 10 minutes | `app/features/notices/_keeper.py` |
-| `READ_BOARD_EVERY`, `READ_BOARD_MAX` | Each board every hour. After failures the wait doubles, up to 6 hours. | `app/features/notices/_keeper.py` |
-| `WATCH_SHOWN_EVERY`, `WATCH_STANDBY_EVERY` | 2 hours for a shown notice, 6 for one that stands by | `app/features/notices/_keeper.py` |
+| `READ_BOARD_EVERY`, `READ_BOARD_MAX` | Each board every 3 hours. After failures the wait doubles, up to 6 hours. | `app/features/notices/_keeper.py` |
+| `WATCH_SHOWN_EVERY`, `WATCH_STANDBY_EVERY` | 4 hours for a shown notice, 12 for one that stands by | `app/features/notices/_keeper.py` |
 | `MAX_PAGES` | 3 pages of a list in one round | `app/features/notices/_keeper.py` |
 | `JUDGES_AT_ONCE` | 4 notices judged at the same time | `app/features/notices/_keeper.py` |
 | `SECONDS`, `REMEMBERED` | 40 seconds to match notices with a profile, 500 sets of details kept in memory | `app/features/notices/_match.py` |

@@ -14,8 +14,10 @@ Use a shared trial password over HTTPS to limit who can start paid work. Each br
 
 Use `--sample-records` in this image. The portal's local demo normally drives a browser through fictional pages. In the local Docker check, its sandbox could not start with the standard container settings. The trial uses the existing fictional rows and the same review step. The separate sign-in images and their security settings stay unchanged.
 
+**Added on 30 December 2026: the server may sleep, and a cron job wakes it.** The owner wants the server to sleep while nobody uses it. The checks of the notices stay in the server, because they write to its volume. The cron job only opens `/healthz` once an hour from a public image, so there is no second copy of the code or the keys. A cron job that does the checks itself would need a database that both services can reach. Several copies of the server would need that too, and also a shared queue and shared sign-ins. Fewer than fifteen students do not need it.
+
 ## What it costs
 
-There is a pause during deployment. A restart ends private sessions. The test cannot check university sign-in, portal navigation or forms. A separate database would add a second service while the queue and sessions would still belong to one process.
+There is a pause during deployment. A restart ends private sessions. The first visitor after a sleep waits, and may see an error once. The test cannot check university sign-in, portal navigation or forms. A separate database would add a second service while the queue and sessions would still belong to one process.
 
 The [trial guide](../how-to/railway.md) explains access and costs. Revisit this choice before a test with real records or when one process can no longer handle the load.

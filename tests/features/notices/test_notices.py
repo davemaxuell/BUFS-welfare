@@ -276,6 +276,28 @@ def test_now_reopens_every_page_and_reads_every_list_but_asks_the_judge_nothing(
 	assert w.keys(at(minutes=5)) == shown
 
 
+def test_boards_shown_notices_and_standbys_are_each_looked_at_at_their_own_pace(w: World) -> None:
+	w.script.ignore_limit = True
+	for i in range(1, 13):
+		w.script.importance[w.a.post(str(i), f'post {i}', days_ago=i)] = max(1, 11 - i)
+	w.tick(now=NOW)
+	shown, standby = [str(i) for i in range(1, 11)], ['11', '12']
+
+	def looks(now: datetime) -> tuple[bool, list[str]]:
+		"""Whether the tick read the board's list, and which notices it opened."""
+		w.a.listed.clear()
+		w.a.opened.clear()
+		w.tick(now=now)
+		return bool(w.a.listed), sorted(w.a.opened, key=int)
+
+	assert looks(at(hours=2, minutes=59)) == (False, [])
+	assert looks(at(hours=3)) == (True, [])
+	assert looks(at(hours=3, minutes=59)) == (False, [])
+	assert looks(at(hours=4)) == (False, shown)
+	assert looks(at(hours=11, minutes=59)) == (True, shown)
+	assert looks(at(hours=12)) == (False, standby)
+
+
 # ───────────────────────────────────────────── 4-8: kept notices and failing pages
 
 
@@ -283,16 +305,16 @@ def test_an_edit_that_leaves_the_standing_alone_is_judged_again_without_a_rankin
 	settled(w)
 	w.a.edit('1', title='Scholarship (updated)', text='new rules')
 
-	report = w.tick(now=at(hours=3))
+	report = w.tick(now=at(hours=5))
 
 	assert report.edited == 1
 	assert w.script.calls == [('judge', A1)]
-	items = notices.view(w.home, at(hours=3))['items']
+	items = notices.view(w.home, at(hours=5))['items']
 	assert [item['key'] for item in items] == [A2, A1]
 	assert items[1]['title'] == {'ko': 'Scholarship (updated)', 'en': 'EN Scholarship (updated)'}
 
 	w.script.calls.clear()
-	assert w.tick(now=at(hours=3, minutes=5)).outcome == 'idle'
+	assert w.tick(now=at(hours=5, minutes=5)).outcome == 'idle'
 	assert w.script.calls == []
 
 
@@ -301,11 +323,11 @@ def test_an_edit_that_moves_the_deadline_asks_for_a_new_ranking(w: World) -> Non
 	w.a.edit('1', text='the deadline moved')
 	w.script.verdicts = {A1: {'deadline': TODAY + timedelta(days=9)}}
 
-	w.tick(now=at(hours=3))
+	w.tick(now=at(hours=5))
 
 	assert [name for name, _ in w.script.calls] == ['judge', 'rank']
 	assert sorted(w.script.asked('rank')[0]) == [A1, A2]
-	assert notices.view(w.home, at(hours=3))['items'][1]['deadline'] == (TODAY + timedelta(days=9)).isoformat()
+	assert notices.view(w.home, at(hours=5))['items'][1]['deadline'] == (TODAY + timedelta(days=9)).isoformat()
 
 
 def test_the_new_title_shows_before_its_verdict_and_the_edit_survives_a_judge_outage(w: World) -> None:
@@ -313,18 +335,18 @@ def test_the_new_title_shows_before_its_verdict_and_the_edit_survives_a_judge_ou
 	w.a.edit('1', title='Scholarship (updated)')
 	w.script.down = {'judge'}
 
-	w.tick(now=at(hours=3))
+	w.tick(now=at(hours=5))
 
-	item = notices.view(w.home, at(hours=3))['items'][1]
+	item = notices.view(w.home, at(hours=5))['items'][1]
 	assert item['key'] == A1
 	assert item['title'] == {'ko': 'Scholarship (updated)', 'en': 'EN Scholarship'}
 
 	w.script.down = set()
 	w.script.calls.clear()
-	w.tick(now=at(hours=3, minutes=11))
+	w.tick(now=at(hours=5, minutes=11))
 
 	assert w.script.calls == [('judge', A1)]
-	assert notices.view(w.home, at(hours=3, minutes=11))['items'][1]['title']['en'] == 'EN Scholarship (updated)'
+	assert notices.view(w.home, at(hours=5, minutes=11))['items'][1]['title']['en'] == 'EN Scholarship (updated)'
 
 
 def test_an_edit_judged_not_for_students_takes_the_notice_off_the_panel(w: World) -> None:
@@ -332,9 +354,9 @@ def test_an_edit_judged_not_for_students_takes_the_notice_off_the_panel(w: World
 	w.a.edit('1', text='now only for staff')
 	w.script.verdicts = {A1: {'for_students': False}}
 
-	w.tick(now=at(hours=3))
+	w.tick(now=at(hours=5))
 
-	assert w.keys(at(hours=3)) == [A2]
+	assert w.keys(at(hours=5)) == [A2]
 	assert w.script.calls == [('judge', A1)]
 
 
@@ -343,22 +365,22 @@ def test_a_removed_notice_leaves_without_a_judge_call(w: World) -> None:
 	w.a.pages['1'] = GONE
 	w.a.rows = [row for row in w.a.rows if row.native_id != '1']
 
-	report = w.tick(now=at(hours=3))
+	report = w.tick(now=at(hours=5))
 
 	assert report.removed == 1
-	assert w.keys(at(hours=3)) == [A2]
+	assert w.keys(at(hours=5)) == [A2]
 	assert w.script.calls == []
-	assert w.tick(now=at(hours=6)).removed == 0 and w.keys(at(hours=6)) == [A2]
+	assert w.tick(now=at(hours=10)).removed == 0 and w.keys(at(hours=10)) == [A2]
 
 
 def test_a_kept_notice_whose_page_will_not_open_stays(w: World) -> None:
 	settled(w)
 	w.a.pages['1'] = Unreadable('boom')
 
-	report = w.tick(now=at(hours=3))
+	report = w.tick(now=at(hours=5))
 
 	assert len(report.trouble) == 1 and A1 in report.trouble[0]
-	assert w.keys(at(hours=3)) == [A2, A1]
+	assert w.keys(at(hours=5)) == [A2, A1]
 	assert w.script.calls == []
 
 
@@ -366,7 +388,7 @@ def test_a_new_post_whose_page_will_not_open_waits_in_the_inbox_and_is_judged_wh
 	settled(w)
 	w.a.post('4', 'Exam schedule', days_ago=0)
 	w.a.pages['4'] = Unreadable('boom')
-	first = at(hours=1, minutes=10)
+	first = at(hours=3, minutes=10)
 
 	w.tick(now=first)
 
@@ -395,7 +417,7 @@ def test_when_gemini_is_down_nothing_is_charged_the_leads_wait_and_the_judge_res
 	w.script.cost = 0.01
 	w.a.post('4', 'Exam schedule', days_ago=0)
 	w.script.down = {'judge'}
-	first = at(hours=1, minutes=10)
+	first = at(hours=3, minutes=10)
 
 	w.tick(now=first)
 
@@ -421,7 +443,7 @@ def test_a_post_the_model_cannot_judge_is_charged_and_given_up_after_two_tries(w
 	settled(w)
 	w.a.post('4', 'Scan only', days_ago=0)
 	w.script.unusable = {A4}
-	first = at(hours=1, minutes=10)
+	first = at(hours=3, minutes=10)
 
 	w.tick(now=first)
 	assert w.state().inbox[0].tries == 1 and w.state().judge.failures == 0
@@ -436,7 +458,7 @@ def test_each_failure_in_a_row_doubles_the_rest_up_to_six_hours(w: World) -> Non
 	settled(w)
 	w.a.post('4', 'Exam schedule', days_ago=0)
 	w.script.down = {'judge'}
-	when = at(hours=1, minutes=10)
+	when = at(hours=3, minutes=10)
 	waits = []
 	for _ in range(7):
 		w.tick(now=when)
@@ -492,7 +514,7 @@ def test_a_ranking_that_names_too_little_reorders_what_it_names_and_loses_nothin
 	settled(w)
 	w.a.post('4', 'Exam schedule', days_ago=0)
 	w.script.ranking = lambda picks: answer
-	first = at(hours=1, minutes=10)
+	first = at(hours=3, minutes=10)
 
 	w.tick(now=first)
 
@@ -678,17 +700,17 @@ def test_a_board_that_will_not_load_waits_longer_each_time_and_does_not_hold_bac
 	assert w.state().boards[BoardId('fake.a')].failures == 1
 	assert notices.view(w.home, NOW)['checked_at'] is None  # not every board has been read
 
-	w.tick(now=at(minutes=90))  # fake.b is due again; fake.a, after one failure, waits 2 h and not 1 h
+	w.tick(now=at(hours=3, minutes=30))  # fake.b is due again; fake.a, after one failure, waits 6 h and not 3 h
 	assert w.a.listed == [1]
-	w.tick(now=at(hours=2, minutes=1))
+	w.tick(now=at(hours=6, minutes=1))
 	assert w.a.listed == [1, 1]
 	assert w.state().boards[BoardId('fake.a')].failures == 2
 
 	w.a.down = None
 	w.a.post('1', 'Scholarship')
-	w.tick(now=at(hours=6, minutes=2))  # two failures: 4 h after 2:01
+	w.tick(now=at(hours=12, minutes=2))  # two failures: 6 h after 6:01, the longest wait
 	assert w.state().boards[BoardId('fake.a')].failures == 0
-	assert A1 in w.keys(at(hours=6, minutes=2))
+	assert A1 in w.keys(at(hours=12, minutes=2))
 
 
 # ───────────────────────────────────────────── 13: crashes
@@ -755,6 +777,26 @@ def test_a_state_file_that_does_not_validate_is_refused_everywhere_and_left_alon
 		w.tick(now=NOW, force=True)
 	assert path.read_text(encoding='utf-8') == text
 	assert w.a.listed == [] and w.script.calls == []
+
+
+def test_a_server_that_was_off_or_asleep_reads_the_overdue_boards_as_soon_as_it_starts(
+	w: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	settled(w)
+
+	async def start() -> None:
+		looked = asyncio.Event()
+
+		async def listing(web: Web, page: int, today: date) -> list[Listed]:
+			looked.set()
+			return []
+
+		monkeypatch.setattr(w.a, 'listing', listing)
+		keeping = asyncio.create_task(notices.keep(w.home))
+		await asyncio.wait_for(looked.wait(), 5)  # far less than the 10 minutes between two looks
+		keeping.cancel()
+
+	run(start())
 
 
 def test_keep_goes_on_ticking_when_the_state_file_is_broken(
@@ -839,8 +881,8 @@ def test_a_board_taken_out_of_the_registry_takes_its_notices_with_it(w: World) -
 	w.use(other)
 
 	assert w.keys(NOW) == [NoticeKey('fake.b:7')]
-	w.tick(now=at(hours=3))
-	assert w.keys(at(hours=3)) == [NoticeKey('fake.b:7')]
+	w.tick(now=at(hours=5))
+	assert w.keys(at(hours=5)) == [NoticeKey('fake.b:7')]
 	assert [pick.post.key for pick in w.state().lineup] == [NoticeKey('fake.b:7')]
 	assert w.a.listed == [] and w.a.opened == []
 
@@ -1368,7 +1410,7 @@ def test_the_library_keeps_its_own_places_below_the_universitys_and_www_loses_no
 
 	www.opened.clear()
 	lib.opened.clear()
-	w.tick(now=at(hours=3))  # the panel's pages are due again, the standbys' are not
+	w.tick(now=at(hours=5))  # the panel's pages are due again, the standbys' are not
 	assert (len(www.opened), len(lib.opened)) == (10, 5)
 
 

@@ -47,7 +47,7 @@ The server never builds an image itself. See [Change a container](../how-to/chan
 
 ## On Railway
 
-The [trial image](../how-to/railway.md) uses its own startup script. It checks the disk, domain, Gemini key and trial password, gives the service account the top folder of the volume and switches to that account. It runs one server with one chat slot and fictional records. Railway checks `GET /healthz` after the server starts.
+The [trial image](../how-to/railway.md) uses its own startup script. It checks the disk, domain, Gemini key and trial password, gives the service account the top folder of the volume and switches to that account. It runs one server with one chat slot and fictional records. Railway checks `GET /healthz` after the server starts. If the server may sleep, [a cron job wakes it](../how-to/railway.md#let-it-sleep), because the background tasks sleep with it.
 
 ## Options
 
@@ -128,7 +128,7 @@ Each task looks once right after the start, and then goes on for the life of the
 
 | Task | Looks | Does | Paid |
 | --- | --- | --- | --- |
-| `keep` in `app/features/notices/_keeper.py` | Every 10 minutes | Reads each board once an hour, and opens shown notices every 2 hours and those that stand by every 6 hours. Gemini judges and ranks new ones. | **Yes.** No paid request starts once the day in Korea has cost $1. |
+| `keep` in `app/features/notices/_keeper.py` | Every 10 minutes | Reads each board every 3 hours, and opens shown notices every 4 hours and those that stand by every 12 hours. Gemini judges and ranks new ones. | **Yes.** No paid request starts once the day in Korea has cost $1. |
 | `keep` in `app/features/academic_calendar/academic.py` | Every 10 minutes | Reads the academic dates if no update has succeeded since the 1st of this month. After a failure it waits 10 minutes, then longer, up to a day. | **Yes** |
 | `keep` in `app/features/academic_calendar/holidays.py` | Every hour | Reads the public holidays if the saved ones are a day old. | No |
 

@@ -24,7 +24,7 @@ The [Docker filter](../../.dockerignore) and [Railway filter](../../.railwayigno
 1. Use the existing `bufs-welfare` service in the `staging` environment. For a new installation, use an empty service with the project root as its root directory. Set the [Dockerfile](../../infrastructure/docker/railway/server.Dockerfile) path to `infrastructure/docker/railway/server.Dockerfile`, region to [Singapore](https://docs.railway.com/deployments/regions), replicas to one and the health check to `/healthz`. Leave the build and start commands empty. The service settings are authoritative. [railway.toml](../../railway.toml) records the values locally because Railway has [deprecated the file](https://docs.railway.com/config-as-code/reference).
 2. Attach a new [persistent volume](https://docs.railway.com/volumes) to that service in the same region at exactly `/app/data`. Keep the volume between deployments. No separate database service is needed.
 3. Choose the address the testers will use. For an access-controlled HTTPS proxy, set `BUFS_PUBLIC_ORIGIN` to its exact origin, for example `https://trial.example.edu`. Preserve the original host and origin. When using a [Railway domain](https://docs.railway.com/networking/public-networking), the [startup script](../../infrastructure/docker/railway/start.sh) uses [`RAILWAY_PUBLIC_DOMAIN`](https://docs.railway.com/variables/reference) automatically. A generated domain is public. Keep the service private until access is controlled.
-4. Set `BUFS_STAGING_PASSWORD` to a long random ASCII password. With the owner's approval for Gemini use, add `GOOGLE_API_KEY` as a service variable. `GEMINI_API_KEY` also works. Leave `PORT` to Railway. The image starts one server with one active question at a time. It keeps the university scope check on.
+4. Set `BUFS_STAGING_PASSWORD` to a long random ASCII password. With the owner's approval for Gemini use, add `GOOGLE_API_KEY` as a service variable. `GEMINI_API_KEY` also works. To use [DeepSeek Flash](../decisions/deepseek-first.md) for the notices, the calendar and other public work, add `DEEPSEEK_API_KEY` too. The Google key stays required. Leave `PORT` to Railway. The image starts one server with one active question at a time. It keeps the university scope check on.
 
 ## Upload only after approval
 
@@ -35,6 +35,26 @@ The following command sends code to Railway and starts the deployment. Check the
 ```sh
 railway up --environment staging --service bufs-welfare
 ```
+
+## Let it sleep
+
+The server can sleep while nobody uses it. A sleeping server does not read the notice boards or the calendar. So a second, very small service opens its health address once an hour. That wakes the server, and the server does what is overdue. The cost of the AI stays about the same. **Not tried on Railway yet.** Get the owner's approval first, because both steps change the running project.
+
+1. In the settings of `bufs-welfare`, turn on [Serverless](https://docs.railway.com/deployments/serverless). It takes effect with the next deployment.
+2. In the same project and environment, add a service from the Docker image `curlimages/curl:8.24.0` and name it `wake`. It needs no code, volume, domain, variable or password.
+3. Give `wake` this start command, with the address of the trial in place of the example:
+
+   ```sh
+   curl --fail --silent --show-error --max-time 60 --retry 6 --retry-delay 10 --retry-all-errors https://trial.example.edu/healthz
+   ```
+
+4. Set its [Cron Schedule](https://docs.railway.com/cron-jobs) to `0 * * * *` and its restart policy to **Never**. Never set a schedule on `bufs-welfare` itself. Railway expects a service with a schedule to end.
+
+**Why every hour.** A board is due 3 hours after the last look, to the second. An alarm every 3 hours can come a moment too early, and the server can be asleep again before it looks the next time. With an alarm every hour, a check comes at most about an hour late.
+
+**What to expect.** The server sleeps 5 to 10 minutes after it last sent something. An open page asks for the notices every 10 minutes, so it often keeps the server awake. The first visitor after a sleep waits a little and may see error 502. Loading the page again helps. The command tries again by itself for the same reason.
+
+**Check it.** Close all pages of the trial and wait 15 minutes. Railway should show that the server sleeps. After the next full hour, `wake` should have ended without an error. Some hours later, open `/api/notices`. `checked_at` should be a few minutes after a full hour. Railway does not say whether a server that wakes starts again or goes on. Both should work. A server that starts looks at once, and one that goes on has its wait of 10 minutes behind it.
 
 ## Check the trial
 

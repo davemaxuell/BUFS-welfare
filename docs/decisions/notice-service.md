@@ -60,7 +60,7 @@ Holes the judge found, and how this design closes them:
 
 ## Tradeoffs accepted
 
-- We accept about 300 polite GETs a day to www.bufs.ac.kr (7 boards hourly at the time, plus the watches), up from about 22, in exchange for new posts within about an hour and edits within about 2 hours. This is computed from the cadences, not measured.
+- We accept about 300 polite GETs a day to www.bufs.ac.kr (7 boards hourly at the time, plus the watches), up from about 22, in exchange for new posts within about an hour and edits within about 2 hours. This is computed from the cadences, not measured. Since 30 December 2026 the checks are less frequent: boards every 3 hours, shown notices every 4 and standbys every 12. With the 8 boards of today that is about 170 requests a day instead of about 400, also computed. New posts and edits arrive later in exchange.
 - We accept more, smaller Gemini batches than one each morning, in exchange for same-hour notices. The $1 daily cap bounds the worst day.
 - We accept one cold start at the switch, which costs about $0.21. The old `notices.json` is not read.
 - We accept a whole-file commit per change, a few dozen in a busy tick, in exchange for never paying twice after a crash.
@@ -106,7 +106,7 @@ Verification, 2026-12-19:
 
 ## Open questions and risks
 
-- Is hourly the right scan rate for the university's site? Should the keeper rest overnight?
+- Should the keeper rest overnight?
 - Will the cloud host give one machine with a persistent disk? The lock covers one machine only.
 - Should the local `start.bat` app keep its own checker, or show the cloud's list?
 - Which of dorm and OIA should be added, and in what order?
