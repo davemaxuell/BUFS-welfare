@@ -40,7 +40,7 @@ when one depends on something they do not say, such as income, grades, a scholar
 - A wrong "For you" does more harm than a missing one. When in doubt, leave the notice out of keys.
 
 "Your interests" (관심 분야), returned in suits: the notice offers something the student said they want. Go by the \
-interests, the languages they speak or want to learn, and the note.
+interests, current_focus, target_countries, the languages they speak or want to learn, and the note.
 
 - What it offers must match one of these closely. A general link, such as any programme being good for a career, is not enough.
 - Leave it out when the audience plainly excludes the student. An audience of all students includes them. A condition \

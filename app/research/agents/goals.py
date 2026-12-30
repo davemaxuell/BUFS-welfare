@@ -242,8 +242,8 @@ put it in constraints and in the check it changes, and name its field in profile
 wins over it, and a field it overrides is not used. Never list a detail it gives in unknowns.
 Name a field in profile_missing when the official answer differs by it and neither student_profile nor the messages give
 it, such as a requirement set separately for each entry year. Leave it out when it would only be nice to know, and leave
-it out of unknowns. Name nationality or visa_type only for an international student.
-Interests, the two language fields and a wish in the note say what would suit the student. Use them when the student asks
+it out of unknowns. Name nationality or visa_type only for an international student, and commute_mode only when housing is commuting.
+Interests, current_focus, target_countries, the two language fields and a wish in the note say what would suit the student. Use them when the student asks
 what to join, apply for, learn or aim at, or wants a recommendation: put what would suit them in constraints and have the
 checks look for programmes that fit. A wish never changes a rule, a date or a requirement. A fact the student gives about
 themselves there, such as a language test level, may decide whether they meet a requirement. Use it then like any other
