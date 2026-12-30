@@ -76,6 +76,7 @@ def chats(tab):
 
 
 def test_a_question_waits_for_the_sign_in_and_then_goes_out_by_itself_once(tab, site):
+	wait_for(tab, '!!document.querySelector("[data-notice-key]")')
 	click(tab, '[data-notice-key]')
 	submit(tab, 'When does the term start?')
 	wait_for(tab, WINDOW)
@@ -259,10 +260,13 @@ def test_a_second_tab_notices_the_sign_in_and_keeps_its_words(tab, site):
 		tab.send('Page.bringToFront')
 		wait_for(tab, f'{SIGNED_IN} && document.querySelector("#ask-text").value === "half a"')
 		assert chats(tab) == []
-	with another_tab(tab, site) as third:
-		tab.js('window.same = true')
-		wait_for(third, SIGNED_IN)
-		assert tab.js('window.same'), 'one more tab of the same student starts nothing again'
+	tab.js(
+		"void (window.heard = new Promise((done) => { new BroadcastChannel('forget').onmessage = () => setTimeout(done, 200, true); }))"
+	)
+	with another_tab(tab, site):
+		# Chrome gives a hidden tab almost no time while the computer is busy. It can need half a minute for an answer.
+		tab.send('Page.bringToFront')
+		assert tab.js('window.heard'), 'one more tab of the same student starts nothing again'
 
 
 def test_the_privacy_page_never_says_that_it_deleted_something_after_the_sign_in_has_ended(tab, site, app):
@@ -295,7 +299,10 @@ def test_whoever_wants_to_delete_everything_signs_in_first(tab, site):
 	click(tab, '#en .google-button')
 	wait_for(tab, 'document.title === "A made-up Google"')
 	click(tab, '#account-1001')
-	wait_for(tab, 'location.hash === "#en-delete" && !!document.querySelector("#en .forget button")')
+	wait_for(
+		tab,
+		'location.hash === "#en-delete" && document.readyState === "complete" && !!document.querySelector("#en .forget button")',
+	)
 	click(tab, '#en .forget button')
 	click(tab, '#en .forget button')
 	says(tab, '#en .forget', 'Nothing is saved any more')
