@@ -242,7 +242,7 @@ async function restore() {
  */
 async function send(again = false) {
   const task = again ? '' : state.draft.trim();
-  if ((!task && !again) || state.sending || state.opening || window.Portal.active()) return;
+  if ((!task && !again) || state.sending || state.opening || window.Portal.active() || isBlocked()) return;
   if (again && !lastTurn()?.result) return;
   const parent_id = lastTurn()?.messageId ?? null;
   const noticeKeys = state.attached.map((notice) => notice.key);
@@ -276,8 +276,10 @@ async function send(again = false) {
       rememberPending(null);
       askToSignIn(again ? 'signInWhy' : 'signInToAsk', !again);
     } else if (response.status === 429) {
-      const { limit } = await response.json().catch(() => ({}));
-      state.issue = LIMIT_WORDS[limit] ?? 'queueFull';
+      const { limit, until = state.blockedUntil } = await response.json().catch(() => ({}));
+      state.blockedUntil = until;
+      // A closed box says by itself why it is closed. A device whose clock is ahead leaves it open, so there the words stand here.
+      state.issue = isBlocked() ? '' : LIMIT_WORDS[limit] ?? 'queueFull';
     } else if (response.status === 400 || response.status === 503) {
       const { reason, notice_keys } = await response.json().catch(() => ({}));
       if (reason === 'gone') state.goneNotices = notice_keys;

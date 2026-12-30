@@ -22,14 +22,15 @@ JSON = {'content-type': 'application/json'}
 
 
 async def thorough(asked, steps, emit):
-	"""An answer that leaves something in every table that belongs to a run."""
+	"""An answer that leaves something in every table that a question can fill. So it is refused as well."""
 	emit(GOAL)
 	emit('leftover step, 남은 글')
 	emit(ResearchBatch(1, (FARE,)))
 	emit(SearchAttempt(id=1, check_id=1, origin='browser', query='leftover', source='Site', page=1, outcome='blocked'))
 	emit(READ)
 	asked.answer_images.selected = [AnswerImage('https://www.bufs.ac.kr/p.png', 'leftover', 1, 8, 8, b'leftover', b'leftover')]
-	return {'type': 'done', 'status': 'completed', 'answer': 'leftover answer, 남은 글'}
+	refused = {'decision': 'refuse', 'reason': 'code'}
+	return {'type': 'done', 'status': 'completed', 'answer': 'leftover answer, 남은 글'} | refused
 
 
 @pytest.fixture(params=[False, True], ids=['without accounts', 'with accounts'])
@@ -98,8 +99,9 @@ def test_nothing_of_the_student_is_left_in_any_table_or_in_the_file(client, tmp_
 	assert answer.status_code == 204 and answer.headers['cache-control'] == 'no-store'
 	assert COOKIE not in client.cookies
 
-	# What this student has cost today still counts for everybody, so that deleting does not give the money back.
-	assert rows(client) == dict.fromkeys(before, 0) | {'spending': 1}
+	# What this student has cost today still counts for everybody, so that deleting does not give the money back. The number of
+	# refusals stays too, so that deleting does not lift a block.
+	assert rows(client) == dict.fromkeys(before, 0) | {'spending': 1, 'misuse': 1}
 	assert_absent_from_disk(tmp_path, *(mark.encode() for mark in MARKS))
 
 
@@ -108,7 +110,7 @@ def test_other_students_keep_everything(client):
 	before = rows(client)
 	new_student(client)
 	assert client.request('DELETE', '/api/me', headers=JSON).status_code == 204
-	assert rows(client) == before | {'spending': 2}
+	assert rows(client) == before | {'spending': 2, 'misuse': 2}
 	client.cookies.set(COOKIE, first)
 	assert client.get('/api/profile').json()['note'] == 'leftover note'
 	assert [chat['title'] for chat in client.get('/api/conversations').json()] == ['leftover title']

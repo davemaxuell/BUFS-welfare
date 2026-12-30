@@ -6,7 +6,7 @@ Everything that the server keeps is in the folder `data/` of the project. It hol
 
 | File | What it holds | Owner | If it is missing |
 | --- | --- | --- | --- |
-| `data/conversations.sqlite3` | Chats, pictures of answers, profiles, who is signed in in which browser, and what each student has cost today, in SQLite | `app/core/database.py` opens it. `app/features/chat/conversations.py`, `app/features/profile/store.py`, `app/features/account/accounts.py` and `app/core/spending.py` own the tables. | The server makes an empty one. All chats and profiles are gone, and everybody has to sign in again. |
+| `data/conversations.sqlite3` | Chats, pictures of answers, profiles, who is signed in in which browser, what each student has cost today, and how often a student was refused, in SQLite | `app/core/database.py` opens it. `app/features/chat/conversations.py`, `app/features/profile/store.py`, `app/features/account/accounts.py`, `app/core/spending.py` and `app/core/misuse.py` own the tables. | The server makes an empty one. All chats and profiles are gone, and everybody has to sign in again. |
 | `data/conversations.sqlite3-wal` | The latest changes to the database, while the server runs | SQLite | Normal after a clean stop. After a crash it holds changes that are nowhere else. |
 | `data/notices/state.json` | The notices on the panel, those that wait, every post seen in the last 30 days, and the money spent | `app/features/notices/_state.py` | The state is empty. The next round reads all boards and **pays** again to judge the posts of the last 30 days. |
 | `data/notices/state.tmp` | A draft of that file | `app/features/notices/_state.py` | Normal |
@@ -107,6 +107,12 @@ erDiagram
         TEXT owner PK
         REAL usd
     }
+    misuse {
+        TEXT owner PK
+        INTEGER refusals "1 to 3"
+        REAL first_at
+        REAL last_at
+    }
     turns ||--o{ steps : "run_id"
     turns ||--o{ research_notes : "run_id"
     turns ||--o{ research_searches : "run_id"
@@ -115,6 +121,7 @@ erDiagram
     chats |o..|{ turns : "same chat, no foreign key"
     profiles |o..o{ turns : "same owner, no foreign key"
     spending |o..o{ turns : "same owner, no foreign key"
+    misuse |o..o{ turns : "same owner, no foreign key"
     sign_ins }o..o{ turns : "account is the owner, no foreign key"
 ```
 
@@ -125,6 +132,7 @@ erDiagram
 - `sign_ins` has one row for each browser that is signed in. `browser` is the hash of its cookie. `until` is 90 days after the sign-in. A row whose time is over counts for nothing. The next sign-in of anybody removes it, and so does the next start of the server.
 - `parent_id` can be used once for each owner, so a chat never branches.
 - `spending` holds the estimated cost of the current day in Korea. The rows of an earlier day go when the next cost is written.
+- `misuse` counts [refused requests](../features/chat.md#after-three-refusals). One or two count until 24 hours after `first_at`, and three block until 24 hours after `last_at`. A row whose time is over counts for nothing. The next counted refusal of anybody removes it, and so does the next start of the server.
 
 Chats stay until the student deletes them. Deleting a chat removes its rows from every table. A profile stays until the student clears it. Pictures share 128 MiB, and the oldest galleries go first.
 

@@ -94,6 +94,7 @@ The commands of the private cards are joined in `PRIVATE_COMMANDS` while the mod
 | `driver` | The function that answers a question. It is `drive` in `app/research/run.py`, with the scope check and the limits filled in. | `build_app` |
 | `workers`, `queue_size` | The size of the queue | `build_app` |
 | `public_origin` | The outside address, or `None` | `build_app` |
+| `scope_check` | Whether questions are refused, and whether refusals can block a student | `build_app` |
 | `daily_limits` | What a day may cost | `build_app` |
 | `contact` | Whom a student can ask, or `None` | `build_app` |
 | `portal_factory`, `eclass_factory`, `library_factory` | What opens a private browser. With `--portal-demo` it is a made-up one. | `build_app` |
@@ -104,6 +105,7 @@ The commands of the private cards are joined in `PRIVATE_COMMANDS` while the mod
 | `notice_background`, `matcher` | The text of an attached notice, and the labels for one student | `build_app` |
 | `profiles` | The saved profiles | `lifespan` |
 | `spending` | What each student has cost today | `lifespan` |
+| `misuse` | How often a student was refused | `lifespan` |
 | `forget` | The function that deletes everything about one student | `lifespan` |
 | `runs` | The questions that wait or run, with `runs.store` for the saved chats | `lifespan` |
 | `private_sessions` | Who is signed in | `lifespan` in `app/core/sessions/api.py` |
@@ -111,7 +113,7 @@ The commands of the private cards are joined in `PRIVATE_COMMANDS` while the mod
 ## What the lifespan opens, in this order
 
 1. **The database.** `connect` in `app/core/database.py` creates `data/` if it is missing, and locks the file for this process. A second server with the same file fails to start, so it cannot end the questions of the first one.
-2. **The profiles and the costs of the day.** `Profiles` and `Spending` create one table each.
+2. **The profiles, the refusals and the costs of the day.** `Profiles`, `Misuse` and `Spending` create one table each.
 3. **The chats.** `Conversations` creates its tables and adds columns that an older file lacks. Then it ends every question that has no result.
 4. **The queue.** `Runs` starts empty.
 5. **The log lines** of the notices and the calendar.

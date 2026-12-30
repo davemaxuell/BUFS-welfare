@@ -8,7 +8,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response, StreamingResponse
 
 from app.core.queue import QueueFull
-from app.core.spending import DailyLimitReached
+from app.core.spending import NothingNew
 from app.core.web_policy import NO_STORE, owner, parse_id, require_json
 from app.features.notices import Unreachable as NoticeUnreachable
 from app.research.limits import DEFAULT_STEPS, STEPS_LIMIT
@@ -124,6 +124,9 @@ async def submit(request: Request) -> Response:
 		public_only = body.get('public_only', False)
 		if not isinstance(public_only, bool) or (public_only and (parent_id or retry_of)):
 			raise ValueError('"public_only" must be a boolean and can only be enabled for a new chat.')
+		from_card = body.get('from_card', False)
+		if not isinstance(from_card, bool):
+			raise ValueError('"from_card" must be a boolean.')
 		receipt = request.app.state.runs.submit(
 			owner(request),
 			message_id,
@@ -134,6 +137,9 @@ async def submit(request: Request) -> Response:
 			notices=notices,
 			retry=bool(retry_of),
 			public_only=public_only,
+			# Only what the student has just written can be misuse. A private card words its own questions, and the same
+			# question again is not a second one.
+			can_count=not retry_of and not from_card,
 		)
 	except NoticeTrouble as error:
 		gone = error.reason == 'gone'
@@ -147,8 +153,8 @@ async def submit(request: Request) -> Response:
 		raise HTTPException(400, str(error)) from error
 	except Conflict as error:
 		raise HTTPException(409, str(error)) from error
-	except DailyLimitReached as error:
-		return JSONResponse({'message': error.message, 'limit': error.whose}, status_code=429, headers=NO_STORE)
+	except NothingNew as error:
+		return JSONResponse({'message': error.message, **error.why}, status_code=429, headers=NO_STORE)
 	except QueueFull as error:
 		raise HTTPException(
 			429, 'The search queue is full. Please try again shortly.', headers={**NO_STORE, 'Retry-After': '5'}

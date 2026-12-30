@@ -114,6 +114,19 @@ def visible(tab, text):
 	)
 
 
+def language(tab, name):
+	click(tab, f'[data-lang={name}]')
+	wait_for(tab, f'document.documentElement.lang === "{name}"')
+
+
+def in_the_chat(tab, text):
+	wait_for(tab, f'[...document.querySelectorAll(".answer .run-note")].some((note) => note.innerText === "{text}")')
+
+
+def draft(tab):
+	return tab.js('document.querySelector("#ask-text").value')
+
+
 MENU_OPEN = "document.querySelector('#recent-menu').matches(':popover-open')"
 
 

@@ -90,6 +90,8 @@ body { font-family: NanumSquareRound, "Pretendard Variable", Pretendard, -apple-
 #message-status, #recent-list { color: var(--ink-2); font-size: var(--t-small); line-height: 1.5; }
 #message-status { margin-bottom: var(--s-2); text-align: center; }
 #message-status .mini { color: var(--ink); }
+/* Closed after three refusals. The words in it stay readable, and an open card keeps its own box. */
+:root[data-blocked] .composer:not([data-private]) { opacity: 0.55; box-shadow: none; }
 #app[data-task="run"]:has(#ask[hidden]) .dock { position: static; margin: auto; }
 /* The recent chats are the menu's first section, above the notices: a search field, then the chats in groups, a small heading over one box per chat. */
 #recent-list { flex: none; margin: 0; padding: 0; overflow: visible; border-bottom: 0; }
@@ -210,6 +212,7 @@ html:has(main:not([data-task=""]) .dock > .wait:not([hidden])) { scroll-padding-
 /* The result card: the model's text keeps its line breaks, and a quiet line of numbers closes it. */
 .answer-text { white-space: pre-wrap; }
 .run-note { margin: 0 0 var(--s-1); white-space: pre-wrap; }
+.answer-body + .run-note { margin-top: var(--s-2); }
 .run-stats { margin: var(--s-3) 0 0; padding-top: var(--s-3); color: var(--ink-2); font-size: var(--t-small); letter-spacing: 0; }
 
 /* The campus scenes (docs/assets/art, inlined in the hero): features/home/home.js shows one per visit. Two scenes add a colour of their own. */

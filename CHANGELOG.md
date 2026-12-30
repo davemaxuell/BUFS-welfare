@@ -12,6 +12,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 - **Optional DeepSeek Flash for public work.** Students can ask a new question without their profile. Public notices and academic dates can use Flash too. Personal work stays on Gemini Helium. See [How we choose the model](docs/decisions/deepseek-first.md).
 
 - **More details and avatar styling in the student profile.** Students can save a double major or minor, expected graduation term, enrollment status, academic track, housing and commute mode, current semester focus, target countries, language test levels (presets with flags plus custom scores), an international student's visa type alongside nationality, and a UI-only avatar colour and icon. Chosen nationalities tag the avatar with their flag, and both language pickers show flags. See [Student profile](docs/features/profile.md).
+- **Three refused requests block new questions for 24 hours.** Only what the assistant is not for counts, for example homework, code or topics that have nothing to do with BUFS. A student reads a warning below the first and the second one. Notices, the calendar and saved chats stay open, and the chat box opens again by itself. `start.bat` refuses nothing, so nobody is blocked there. See [After three refusals](docs/features/chat.md#after-three-refusals).
 - **Instructions to let the Railway trial sleep.** A small cron job wakes the server once an hour, so that the notices stay current. It is not set up on Railway yet. See [Let it sleep](docs/how-to/railway.md#let-it-sleep).
 
 ### Changed

@@ -55,7 +55,7 @@ sequenceDiagram
 
 1. `send` in `app/frontend/features/chat/send.js` makes a new `message_id` and keeps the whole message in the tab's session storage until the server has accepted it.
 2. `submit` in `app/features/chat/routes.py` reads the question. For each attached notice it opens the notice's page, so this can take a moment.
-3. `Conversations.submit` saves the turn. In the same database transaction it asks whether the amount of the day allows the question, and the queue for a place. A question that is refused leaves nothing behind.
+3. `Conversations.submit` saves the turn. In the same database transaction it asks whether the student may ask something new today, and the queue for a place. A [block](../features/chat.md#after-three-refusals) and the amount of the day can forbid it. A question that is refused leaves nothing behind.
 4. The page goes to `/t/{message_id}`, loads the conversation and calls `follow`, which opens the stream.
 5. `Runs._execute` waits for a free place, makes a `Question` from the saved conversation and calls `drive`. [The research](research-workflow.md) explains what happens there.
 6. `app/frontend/features/chat/turns.js` draws the answer as a card. `AnswerView` in `app/frontend/features/chat/answer-view.js` turns the Markdown into elements of the page. If the result has an `offer`, `window.Portal.mount` adds a private card or a button for one below the answer.
@@ -201,7 +201,9 @@ A question that was accepted cannot fail with a status any more. Its failure is 
 | --- | --- |
 | `done` with `completion` `complete`, `partial` or `clarify` | An answer, a part of it, or a question to the student |
 | `done` with `limit_reason` | A limit ended the run. The answer holds what was found until then. |
+| `done` with `refusals` | A refusal that counts toward [a block](../features/chat.md#after-three-refusals) |
 | `error` | The run failed. `message` holds a fixed sentence. |
+| `error` with `limit` | The question waited, and nothing new could be asked when its turn came. |
 | `stopped`, `superseded` | The student stopped or replaced it. |
 | `interrupted` | The server stopped. |
 

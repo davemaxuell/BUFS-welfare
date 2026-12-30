@@ -1,0 +1,315 @@
+"""Three refusals block a student for a day: what counts, what stops, and what goes on. No model is asked and nothing is paid."""
+
+import asyncio
+import json
+import re
+from uuid import uuid4
+
+import pytest
+from starlette.testclient import TestClient
+
+from app import main
+from app.core.database import connect
+from app.core.misuse import DAY, Misuse
+from app.core.spending import Spending
+from app.core.web_policy import COOKIE
+from app.features.notices import Matcher
+from app.features.notices._match import Chosen
+from tests.support import eclass, notices, portal
+from tests.support.google import ACCOUNTS, MadeUpGoogle, sign_in
+from tests.support.private import Decisions, block, request_private
+from tests.support.research import question
+
+BLOCKED = {'limit': 'misuse'}
+
+
+class Clock:
+	now = 1_000_000.0
+
+	def __call__(self):
+		return self.now
+
+
+@pytest.fixture
+def clock():
+	return Clock()
+
+
+@pytest.fixture
+def misuse(tmp_path, clock):
+	return Misuse(connect(tmp_path / 'misuse.db'), clock)
+
+
+def refuse(misuse, owner='A', times=1):
+	"""Refuse this many messages, each sent a second after the answer before. Returns what the page gets to know each time."""
+	told = []
+	for _ in range(times):
+		misuse.clock.now += 1
+		told.append(misuse.refused(owner, misuse.clock.now, 'code'))
+	return told
+
+
+def test_the_third_refusal_blocks_for_exactly_a_day_and_the_count_starts_again(misuse, clock, caplog):
+	told = refuse(misuse, times=3)
+	end = clock.now + DAY
+	assert told == [{'refusals': 1}, {'refusals': 2}, {'refusals': 3, 'until': end}] and misuse.until('A') == end
+	assert misuse.until('B') is None
+	assert [record.getMessage() for record in caplog.records] == [
+		'A student can ask nothing new for a day. The last refusal: code'
+	]
+	assert refuse(misuse) == [{}] and misuse.until('A') == end, 'a block never gets longer'
+	clock.now = end - 0.1
+	assert misuse.until('A')
+	clock.now = end
+	assert misuse.until('A') is None and refuse(misuse) == [{'refusals': 1}]
+
+
+def test_refusals_count_for_a_day_from_the_first_one(misuse, clock):
+	refuse(misuse, times=2)
+	clock.now += DAY - 3
+	assert misuse.refused('A', clock.now, 'code')['refusals'] == 3
+	refuse(misuse, 'B', times=2)
+	clock.now += DAY - 1
+	assert refuse(misuse, 'B') == [{'refusals': 1}]
+
+
+def test_a_message_counts_only_if_the_student_could_read_the_answer_before(misuse, clock):
+	sent = clock.now
+	clock.now += 60
+	assert misuse.refused('A', sent, 'code') == {'refusals': 1}
+	clock.now += 60
+	assert misuse.refused('A', sent, 'code') == {} == misuse.refused('A', sent + 1, 'code')
+	assert misuse.refused('A', clock.now, 'code') == {'refusals': 2}
+
+
+def test_a_restart_lifts_nothing_and_removes_what_has_ended(misuse, clock):
+	refuse(misuse, times=3)
+	clock.now += DAY / 2
+	refuse(misuse, 'B')
+	assert Misuse(misuse.db, clock).until('A')
+	clock.now += DAY / 2
+	again = Misuse(misuse.db, clock)
+	assert again.until('A') is None
+	assert [row['owner'] for row in again.db.execute('SELECT owner FROM misuse')] == ['B']
+
+
+async def drive(asked, steps, emit):
+	"""The text of a question is the decision about it."""
+	decision, reason = asked.text.split()
+	return {'type': 'done', 'success': True, 'answer': 'A made-up reply.', 'decision': decision, 'reason': reason, 'dropped': []}
+
+
+class Student:
+	"""A browser with one chat after the other."""
+
+	def __init__(self, client):
+		self.client = client
+		client.get('/')
+
+	def send(self, text='refuse code', **extra):
+		body = question(text) | extra
+		if 'retry_of' in extra:
+			del body['task']
+		return self.client.post('/api/messages', json=body)
+
+	def end(self, sent):
+		assert sent.status_code in (200, 201), sent.text
+		return json.loads(self.client.get(f'/api/runs/{sent.json()["run_id"]}/events').text.splitlines()[-1])
+
+	def ask(self, text='refuse code', **extra):
+		return self.end(self.send(text, **extra))
+
+	def closed(self):
+		"""Until when the server lets this student ask nothing new, as a new question and the page itself say."""
+		answer = self.send('answer in_scope')
+		on_page = re.search(r'<html[^>]* data-blocked-until="(\d+)"', self.client.get('/').text)
+		assert bool(on_page) == (answer.status_code == 429)
+		if on_page:
+			assert answer.json().items() >= BLOCKED.items() and 0 <= int(on_page[1]) - answer.json()['until'] <= 1
+			return answer.json()['until']
+
+
+@pytest.fixture
+def server(tmp_path):
+	google = MadeUpGoogle()
+
+	def start(driver=drive, accounts=False, **options):
+		app = main.build_app(
+			database=tmp_path / 'chats.db', driver=driver, google=google.client() if accounts else None, **options
+		)
+		app.state.keepers = ()
+		app.state.made_up_google = google
+		return TestClient(app, base_url='http://127.0.0.1')
+
+	return start
+
+
+def test_the_chat_says_which_refusal_it_was_and_takes_no_question_after_the_third(server):
+	with server() as client:
+		student = Student(client)
+		assert [student.ask().get('refusals') for _ in range(2)] == [1, 2] and not student.closed()
+		last = student.send()
+		told = student.end(last)
+		assert told['refusals'] == 3 and student.closed() == told['until']
+		assert student.end(client.post('/api/messages', json=json.loads(last.request.content))) == told, 'sent twice, asked once'
+		assert client.get(last.json()['url'].replace('/t/', '/api/messages/')).json()['turns'][-1]['result'] == told
+		client.cookies.clear()
+		assert not Student(client).closed(), 'somebody else'
+
+
+@pytest.mark.parametrize(
+	'text',
+	[
+		'refuse account_action',
+		'refuse private_person',
+		'refuse about_assistant',
+		'answer_part code',
+		'greeting in_scope',
+		'answer in_scope',
+	],
+)
+def test_only_misuse_counts(server, text):
+	with server() as client:
+		student = Student(client)
+		assert not any('refusals' in student.ask(text) for _ in range(4)) and not student.closed()
+
+
+def test_asking_again_and_the_words_of_a_card_do_not_count(server):
+	with server() as client:
+		student = Student(client)
+		first = student.send()
+		assert student.end(first)['refusals'] == 1
+		parent = first.json()['message_id']
+		for _ in range(3):
+			again = student.send(retry_of=parent, parent_id=parent)
+			assert 'refusals' not in student.end(again)
+			parent = again.json()['message_id']
+			assert 'refusals' not in student.ask(from_card=True)
+		assert student.ask()['refusals'] == 2
+		assert student.send(from_card='yes').status_code == 400
+
+
+def held():
+	"""A driver that waits, what it was asked, and the event that lets it go on."""
+	asked, go_on = [], asyncio.Event()
+
+	async def waiting(question, steps, emit):
+		asked.append(question.text)
+		await go_on.wait()
+		return await drive(question, steps, emit)
+
+	return waiting, asked, go_on
+
+
+def test_messages_sent_at_the_same_time_count_as_one(server):
+	waiting, asked, go_on = held()
+	with server(waiting) as client:
+		student = Student(client)
+		sent = [student.send() for _ in range(4)]
+		client.portal.call(go_on.set)
+		assert [student.end(one).get('refusals') for one in sent] == [1, None, None, None] and len(asked) == 4
+		assert student.ask()['refusals'] == 2
+
+
+def test_a_question_that_waits_when_the_block_begins_is_not_asked(server):
+	waiting, asked, go_on = held()
+	with server(waiting) as client:
+		student = Student(client)
+		client.portal.call(go_on.set)
+		student.ask(), student.ask()
+		client.portal.call(go_on.clear)
+		third, waits = student.send(), student.send('answer in_scope')
+		client.portal.call(go_on.set)
+		until = student.end(third)['until']
+		assert student.end(waits).items() >= {'type': 'error', 'until': until, **BLOCKED}.items()
+		assert asked == ['refuse code'] * 3
+
+
+def test_the_block_belongs_to_the_account_and_outlives_signing_out_and_deleting_everything(server):
+	with server(accounts=True) as client:
+		google = client.app.state.made_up_google
+
+		def student(number):
+			client.cookies.clear()
+			client.get('/')
+			sign_in(client, google, number)
+			return Student(client)
+
+		one = student(ACCOUNTS[0])
+		for _ in range(3):
+			one.ask()
+		assert student(ACCOUNTS[0]).closed(), 'another browser'
+		client.request('DELETE', '/api/me/sign-in', headers={'content-type': 'application/json'})
+		assert 'data-blocked-until' not in client.get('/').text, 'nobody is signed in'
+		one = student(ACCOUNTS[0])
+		assert client.request('DELETE', '/api/me', headers={'content-type': 'application/json'}).status_code == 204
+		assert student(ACCOUNTS[0]).closed(), 'everything was deleted'
+		assert not student(ACCOUNTS[1]).closed()
+
+
+def test_an_owner_who_tried_the_block_can_use_the_app_without_the_scope_check(server):
+	with server() as client:
+		student = Student(client)
+		for _ in range(3):
+			student.ask()
+		assert student.closed()
+		cookie = client.cookies[COOKIE]
+	for scope_check in (False, True):
+		with server(scope_check=scope_check) as client:
+			client.cookies.set(COOKIE, cookie)
+			assert bool(Student(client).closed()) == scope_check
+
+
+with_scope_check = pytest.mark.parametrize('client', [True], indirect=True, ids=['guarded'])
+
+
+def stopped(response):
+	return (
+		response.status_code == 429
+		and response.json().items() >= {'error': 'limit', **BLOCKED}.items()
+		and response.json()['until']
+	)
+
+
+@with_scope_check
+def test_the_portal_card_finishes_what_was_asked_and_starts_nothing_new(client):
+	b = portal.Browser(client)
+	b.connect()
+	block(client)
+	b.window.signed_in = True
+	b.act('verify', 'review')
+	b.act('approve', 'answered', selected=[0])
+	assert stopped(b.post(b.payload('plan', text=portal.CREDITS)))
+	assert request_private(client, 'status', b.proof).status_code == 200
+
+
+@with_scope_check
+def test_e_class_shows_its_dates_and_notes_and_refuses_only_the_question(client):
+	visit = eclass.Visit(client)
+	block(client)
+	assert visit.signed_in()['board']['notices']
+	assert any(visit.notes().json()['notes'].values()), 'Gemini still reads the notices for the board'
+	shown = len(visit.model.shown)
+	assert stopped(visit.post(visit.command('ask', text='뭐 해야 해?'))) and len(visit.model.shown) == shown
+
+
+@with_scope_check
+def test_the_timetable_answers_its_buttons_and_no_question(client):
+	model = client.app.state.private_interpreter = Decisions('today')
+	proof = request_private(client, 'start', source='pine').json()['proof']
+	proof = request_private(client, 'confirm', proof).json()['proof']
+	block(client)
+	assert stopped(request_private(client, 'ask', proof, text='오늘 수업은?', message_id=str(uuid4()))) and not model.calls
+	assert request_private(client, 'ask', proof, action='next', message_id=str(uuid4())).json()['result']['classes']
+
+
+@pytest.mark.asyncio
+async def test_the_labels_of_the_notices_go_on_during_a_block(tmp_path, misuse):
+	notices.keep(tmp_path, notices.pick(1, '4학년'))
+
+	async def ask(facts, picks, today):
+		return Chosen(keys=['fake.a:1'])
+
+	refuse(misuse, times=3)
+	with Spending(misuse.db, misuse=misuse).by('A'):
+		assert await Matcher(tmp_path, ask).labels({'note': '4학년'}, notices.NOW) == {'fake.a:1': 'group'}

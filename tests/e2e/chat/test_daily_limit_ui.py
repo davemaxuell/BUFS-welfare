@@ -8,7 +8,7 @@ import pytest
 from app import main
 from app.core.spending import DailyLimits
 from app.features.notices import routes as notices_routes
-from tests.support.chat_page import click, serve_app, submit, visible, wait_for
+from tests.support.chat_page import click, draft, in_the_chat, language, serve_app, submit, visible, wait_for
 from tests.support.chrome import another_tab
 from tests.support.portal import Local
 
@@ -40,19 +40,6 @@ def page(chrome, tmp_path, monkeypatch):
 		tab.goto(base, '!!document.querySelector("#ask-text")')
 		yield tab, app, offers
 		tab.goto('about:blank')
-
-
-def language(tab, name):
-	click(tab, f'[data-lang={name}]')
-	wait_for(tab, f'document.documentElement.lang === "{name}"')
-
-
-def in_the_chat(tab, text):
-	wait_for(tab, f'[...document.querySelectorAll(".answer .run-note")].some((note) => note.innerText === "{text}")')
-
-
-def draft(tab):
-	return tab.js('document.querySelector("#ask-text").value')
 
 
 def test_a_refused_question_stays_in_the_field_with_the_time_to_come_back(page):

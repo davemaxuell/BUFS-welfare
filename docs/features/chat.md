@@ -10,9 +10,9 @@ A student asks, gets an answer, and finds the conversation again later.
 | Entry points | `app/main.py` maps the addresses to functions in `app/features/chat/routes.py`.<br>`POST /api/messages` sends a question to `submit`. `GET /api/messages/{id}` gives its state.<br>`/api/conversations` and `/api/conversations/{id}` list, rename, pin and delete chats.<br>`/api/runs/{id}/…` gives the events, the research record and the pictures of one run, and stops it.<br>[Server addresses](../architecture/http-api.md) lists them all. |
 | Source files | `app/features/chat/routes.py` checks what the page sends and answers it.<br>`app/features/chat/runs.py` starts, stops and streams runs.<br>`app/features/chat/conversations.py` owns the saved chats and decides what a later question may know. |
 | Frontend files | In `app/frontend/features/chat/`:<br>`state.js` holds the state of the page.<br>`send.js` sends, tries again and follows a run.<br>`composer.js` is the input with its attached notices.<br>`turns.js` builds the cards of questions and answers.<br>`recent-chats.js` is the list in the side menu.<br>`answer-view.js` and `answer-view.css` draw an [answer](answers.md).<br>`wait-progress.js` and `wait-progress.css` say what happens while a student waits.<br>`app/frontend/components/render.js` draws the whole page. |
-| Dependencies | `app/core/queue.py` for the order of the runs, `app/core/spending.py` for the amount of the day, `app/core/web_policy.py` for the cookie and the request checks, and `app/core/database.py`, which opens the database.<br>`app/research/` finds the answer.<br>`app/features/profile/` and `app/features/notices/` supply the student's details and the attached notices. |
+| Dependencies | `app/core/queue.py` for the order of the runs, `app/core/spending.py` for the amount of the day, `app/core/misuse.py` for the block after three refusals, `app/core/web_policy.py` for the cookie and the request checks, and `app/core/database.py`, which opens the database.<br>`app/research/` finds the answer.<br>`app/features/profile/` and `app/features/notices/` supply the student's details and the attached notices. |
 | Configuration | `--workers`, `--queue-size`, `--daily-usd-per-student` and `--daily-usd` of `app/main.py`.<br>Lengths and counts of a request in `app/features/chat/routes.py`.<br>`CHATS_SHOWN` and `IMAGE_STORE_BYTES` in `app/features/chat/conversations.py`.<br>[Settings and limits](../architecture/settings-and-limits.md) lists the values. |
-| Tests | `tests/features/chat/`. `test_answer_images.py` and `test_answer_view.py` there also use Chrome, and the second needs Node.<br>`tests/e2e/chat/` needs Chrome. |
+| Tests | `tests/features/chat/`. `test_answer_images.py` and `test_answer_view.py` there also use Chrome, and the second needs Node.<br>`tests/e2e/chat/` needs Chrome.<br>`tests/core/test_misuse.py` is about the block after three refusals. |
 | Extension points | A new address needs a function in `app/features/chat/routes.py` and a line in `app/main.py`.<br>A new part of an answer card belongs in `buildCard` in `app/frontend/features/chat/turns.js`.<br>What a later question may know is decided in `Conversations.question`.<br>To change a number, see [Change a limit](../how-to/change-a-limit.md). |
 
 [Request lifecycle](../architecture/request-lifecycle.md) follows one question from the click to the answer.
@@ -46,11 +46,36 @@ The server keeps questions, step logs and results in `data/conversations.sqlite3
 
 ## The queue
 
-`app/features/chat/runs.py` runs two questions at a time and lets eight wait. A question that finds no place gets 429, and the page keeps the text so that the student can send it again. The same happens when [the amount for one day](research-reliability.md#the-amount-for-one-day) is used up.
+`app/features/chat/runs.py` runs two questions at a time and lets eight wait. A question that finds no place gets 429, and the page keeps the text so that the student can send it again. The same happens when [the amount for one day](research-reliability.md#the-amount-for-one-day) is used up, and to a student who is [blocked](#after-three-refusals).
 
 `app/core/queue.py` decides the order. Each browser has one active question. When a place opens, the oldest question that may start does so. A follow-up replaces a question that is still running. The place becomes free only after the earlier run has cleaned up.
 
 After a restart, unfinished questions are marked as interrupted. The server never sends them again by itself, because each one costs money.
+
+## After three refusals
+
+The [scope check](research.md#understand-the-goal) refuses what the assistant is not for. The third such refusal within 24 hours blocks the student for 24 hours. [The decision](../decisions/misuse-block.md) says why, and how often the check was wrong in a test.
+
+| Refusal | What stands below the usual reply |
+| --- | --- |
+| The first | After three requests like this, nothing new can be asked for 24 hours. |
+| The second | One more is left. A student who needs this for their life at BUFS can say how. |
+| The third | The day and the time from which new questions are possible. The closed chat box says the same. |
+
+- **What counts.** Code, coursework, personal writing, topics that have nothing to do with BUFS, other browsing, and attempts to change the rules of the assistant. The model chooses the reason by meaning, and `MISUSE` in `app/research/agents/scope_replies.py` says which reasons count.
+- **What does not count.** A request to sign in or to apply for the student, a question about another person or about the assistant, and a message that is answered in part. The same question again with **다시 찾아보기** does not count, and neither does anything that a private card asks.
+- **Messages sent together count as one.** A message counts only if it was sent after the refusal before it. So a student has always seen both warnings.
+
+| | What happens during a block |
+| --- | --- |
+| A new question | It is refused, in the chat, the student portal, e-Class and the timetable. The words stay in the field. **다시 찾아보기** and the examples are switched off. |
+| A question that waits in the queue | It is not asked when its turn comes. Its chat says why. |
+| A question that has started, and what was begun in an open card | It is finished. |
+| Notices and their labels, the calendar, saved chats, the library, the profile | Nothing changes. |
+
+The block belongs to the student. With [accounts](account.md#signing-in-with-google) this is the Google account, so another browser, signing out and deleting everything do not lift it. When the time is over, the page opens the box by itself and the count begins again at zero.
+
+`Runs._execute` counts, `app/core/misuse.py` keeps the number, and `Spending.may_ask` in `app/core/spending.py` refuses. On your own computer `start.bat` runs without the scope check. It refuses nothing there, and a block from another start of the server does not hold.
 
 ## What later questions may know
 

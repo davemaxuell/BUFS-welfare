@@ -76,7 +76,7 @@ async def ask(call: Call, command: Ask) -> JSONResponse:
 		now = seoul_now() if session.source == 'manual' else DEMO_NOW
 		action = command.action
 		if command.text:
-			call.state.spending.begin(call.owner)
+			call.state.spending.ask(call.owner)
 			decision = await interpreter.decide(command.text, context) if interpreter is not None else None
 			if decision == 'repeat':
 				previous = access.current().last_answer

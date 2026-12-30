@@ -96,6 +96,7 @@ The package browser-use reads more names of its own, which start with `BROWSER_U
 | `HOSTED_LIMITS` | $1.00 a day for one student and $5.00 for all, on a server with a public origin | `app/core/spending.py` |
 | `UNKNOWN_USD` | A new question or a request for notice labels counts $0.01 at once, and so does a request that is cut off | `app/core/spending.py` |
 | `OPEN_CARD_TIMES` | An open private card ends at twice the amount | `app/core/spending.py` |
+| `REFUSALS`, `DAY` | 3 [refusals](../features/chat.md#after-three-refusals) within 24 hours block new questions for 24 hours. The page has both numbers in its texts, `refused` and `limitMisuse`. | `app/core/misuse.py`, and `app/frontend/components/words.js` |
 | No constant | One running question for each student, whatever `--workers` says | `Queue._available` in `app/core/queue.py` |
 | `MAX_TASK_CHARS` | 4,000 characters in a question | `app/features/chat/routes.py` |
 | `MAX_TITLE_CHARS` | 80 characters in the title of a chat | `app/features/chat/routes.py` |

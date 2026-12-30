@@ -17,7 +17,7 @@ All addresses are listed in [`app/main.py`](../../app/main.py). The tables name 
 | Address | What it gives | File |
 | --- | --- | --- |
 | `GET /healthz` | Plain text `ok` after startup. It sets no cookie. A hosted server also accepts the host `healthcheck.railway.app` for this one request. | `app/core/web_policy.py` |
-| `GET /` | The page | `app/core/web_policy.py` |
+| `GET /` | The page. For a [blocked](../features/chat.md#after-three-refusals) student `data-blocked-until` in its first tag says when the block ends. | `app/core/web_policy.py` |
 | `GET /t/{message_id}` | The same page. It opens the chat of that question. | `app/core/web_policy.py` |
 | `GET /privacy` | What is saved and who receives it, in both languages. It needs no cookie and sets none. | `app/features/account/routes.py` |
 | `GET /static/…` | The files of `app/frontend/` | `app/core/web_policy.py` |
@@ -50,6 +50,7 @@ These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py).
 | `notice_keys` | Up to 5 notices to attach, also saved ones that left the panel |
 | `retry_of` | Ask the latest answer again. It has the same value as `parent_id`. The server repeats the question and the notices, so `task` and `notice_keys` can be left out. |
 | `max_steps` | 1 to 100. The default is 30. |
+| `from_card` | Optional boolean. A private card sends `true` with a question that the server has worded. A refusal of it does not count toward [a block](../features/chat.md#after-three-refusals). |
 
 The language of the page travels in `Accept-Language`. The answer holds the three IDs and the address of the question.
 
@@ -59,10 +60,12 @@ The language of the page travels in `Accept-Language`. The answer holds the thre
 | 200 | This message was accepted before. The IDs are the first ones. |
 | 400 | Something in the request is wrong. With `reason` `gone`, `notice_keys` names every attached notice that was removed from its site. |
 | 409 | The same `message_id` with another content, a parent that is not the latest message, or a turn to repeat that is still running |
-| 429 | The queue is full. `Retry-After` is 5 seconds. With `limit`, the amount of the day is used up instead, for this `student` or for `everyone`. |
+| 429 | The queue is full. `Retry-After` is 5 seconds. With `limit`, it is something else. The amount of the day is used up for this `student` or for `everyone`, or the student is blocked for `misuse`. Then `until` is the end of the block, in seconds since 1970. |
 | 503 | With `reason` `unreachable`, the site of an attached notice did not answer. |
 
-A question can wait in the queue until the amount of the day is used up. It then ends as `error` with the same `limit`, and nobody was asked.
+A question can wait in the queue until the amount of the day is used up or the student is blocked. It then ends as `error` with the same `limit` and `until`, and nobody was asked.
+
+The result of a refusal that counts has `refusals`, from 1 to 3. The third one also has `until`.
 
 A result keeps `queue_seconds` apart from the active `seconds`. A run that met a limit can return `completion: partial` with a `limit_reason`. With `usage_incomplete`, the totals hold only the usage that was reported. `model_usage`, when present, groups request counts, tokens and estimated `cost_usd` by job and price band.
 
@@ -135,7 +138,7 @@ Opening a card, `status` and `confirm` answer with `status`, `source` and `expir
 | 413 | `size` | The body is larger than 64 KiB. |
 | 415 | `format` | The body is not JSON. |
 | 429 | `busy` | The server has no free place for another session, or another command of this session is still running. |
-| 429 | `limit` | A new question, but the amount of the day is used up. `limit` says for whom, `student` or `everyone`. The session goes on. |
+| 429 | `limit` | A new question, but nothing new can be asked. `limit` says why, with the same words and the same `until` as [a question in the chat](#post-apimessages). The session goes on. |
 | 503 | `browser_error` | The browser in the container failed. |
 | 503 | `unavailable` | A step failed for another reason. The answer does not say which. |
 

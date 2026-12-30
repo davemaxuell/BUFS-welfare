@@ -7,8 +7,9 @@ from collections.abc import Awaitable, Callable
 from functools import partial
 
 from app.core.queue import Queue
-from app.core.spending import UNKNOWN_USD, DailyLimitReached, Spending
+from app.core.spending import UNKNOWN_USD, NothingNew, Spending
 from app.research.agents.goals import Goal
+from app.research.agents.scope_replies import is_misuse
 from app.research.events import Progress, Update
 from app.research.limits import UsageUpdate
 from app.research.memory.notes import ResearchBatch, SearchAttempt, SourceRead
@@ -54,9 +55,12 @@ class Runs:
 		*,
 		retry: bool = False,
 		public_only: bool = False,
+		can_count: bool = True,
 	) -> Receipt:
+		"""`can_count` says whether a refusal of this question can bring the student closer to a block."""
+
 		def admit(replaced: str | None):
-			self.spending.check(owner)
+			self.spending.may_ask(owner)
 			self.queue.admit(owner, replaced)
 
 		receipt = self.store.submit(
@@ -67,10 +71,12 @@ class Runs:
 		self.spending.add(owner, UNKNOWN_USD)
 		if receipt.replaced_run:
 			self.queue.cancel(receipt.replaced_run)
-		self.queue.put(receipt.run_id, owner, partial(self._execute, owner, receipt, task, max_steps, language))
+		self.queue.put(receipt.run_id, owner, partial(self._execute, owner, receipt, task, max_steps, language, can_count))
 		return receipt
 
-	async def _execute(self, owner: str, receipt: Receipt, task: str, max_steps: int, language: Language, ready: asyncio.Event):
+	async def _execute(
+		self, owner: str, receipt: Receipt, task: str, max_steps: int, language: Language, can_count: bool, ready: asyncio.Event
+	):
 		run_id = receipt.run_id
 		seq = 0
 		images = None
@@ -100,8 +106,8 @@ class Runs:
 		try:
 			if not ready.is_set():
 				await ready.wait()
-				# The questions before it in the queue may have used up the amount of the day.
-				self.spending.check(owner)
+				# The questions before it in the queue may have used up the amount of the day, or were refused.
+				self.spending.may_ask(owner)
 			self.store.start(run_id)
 			self._notify()
 			question = self.store.question(owner, receipt, task, language)
@@ -111,10 +117,13 @@ class Runs:
 			finally:
 				if question.answer_images:
 					images = question.answer_images.take_selected()
+			if can_count and is_misuse(result.get('decision'), result.get('reason')):
+				sent_at = self.store.run(owner, run_id)['created_at']
+				result = result | self.spending.misuse.refused(owner, sent_at, result['reason'])
 		except asyncio.CancelledError:
 			result = {'type': 'interrupted'}
-		except DailyLimitReached as error:
-			result = {'type': 'error', 'message': error.message, 'limit': error.whose}
+		except NothingNew as error:
+			result = {'type': 'error', 'message': error.message, **error.why}
 		except Exception as error:
 			logging.getLogger('runs').error('Run %s failed (%s)', run_id, type(error).__name__)
 			result = {'type': 'error', 'message': 'The browser agent could not complete this request.'}

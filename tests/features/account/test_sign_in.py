@@ -20,7 +20,7 @@ from app.features.profile.profiles import Profile
 from app.main import build_app
 from tests.support.chat_page import assert_absent_from_disk, idle_driver
 from tests.support.google import MadeUpGoogle, sign_in
-from tests.support.private import BASE, request_private, use_up
+from tests.support.private import BASE, block, request_private, use_up
 from tests.support.research import question
 
 JSON = {'content-type': 'application/json'}
@@ -361,6 +361,7 @@ def test_what_a_browser_had_before_there_were_accounts_moves_into_the_account(se
 	chat = ask(without, 'from before')
 	assert without.patch(f'/api/conversations/{chat["conversation_id"]}', json={'title': 'Named', 'pinned': True}).is_success
 	without.patch('/api/profile', json={'note': 'from before'})
+	block(without)
 	cookie = without.cookies[COOKIE]
 	browser = sha256(cookie.encode()).hexdigest()
 	assert tables(without, browser) == tables(without), 'a table is empty, so this test proves nothing about it'
@@ -373,7 +374,8 @@ def test_what_a_browser_had_before_there_were_accounts_moves_into_the_account(se
 	assert (moved['title'], moved['pinned']) == ('Named', True)
 	assert client.get(f'/api/messages/{chat["message_id"]}').json()['turns'][0]['task'] == 'from before'
 	assert client.get('/api/profile').json()['note'] == 'from before'
-	assert tables(client, browser) == {'spending'}, 'something stayed behind. Hand it over in `sign_in` in app/main.py'
+	ends_by_itself = {'spending', 'misuse'}  # within a day
+	assert tables(client, browser) == ends_by_itself, 'something stayed behind. Hand it over in `sign_in` in app/main.py'
 	assert client.post('/api/messages', json=question('and more') | {'parent_id': chat['message_id']}).status_code == 201
 
 

@@ -517,7 +517,8 @@ def test_a_general_question_is_searched_right_away(card):
 	portal = Portal(plan=[{'stage': 'general', 'public': 'When does the library open?', 'can_clarify': True}, CONSENT])
 	page = card(portal)
 	page.locator('.record-public .answer-body').wait_for()
-	assert portal.sent('public')[0]['task'] == 'When does the library open?'
+	# The server worded this question and not the student, so a refusal of it must not count.
+	assert portal.sent('public')[0].items() >= {'task': 'When does the library open?', 'from_card': True}.items()
 	say(page, 'And help me with my leave')
 	page.locator('#record-connect').wait_for()
 	# The answer stays in view above the next question.

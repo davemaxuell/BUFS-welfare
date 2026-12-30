@@ -44,6 +44,13 @@ def use_up(client):
 	client.portal.call(day.add, sha256(client.cookies[COOKIE].encode()).hexdigest(), 1.0)
 
 
+def block(client):
+	"""From now on this student can ask nothing new, because of three refusals."""
+	misuse, student = client.app.state.misuse, sha256(client.cookies[COOKIE].encode()).hexdigest()
+	for _ in range(3):
+		client.portal.call(misuse.refused, student, misuse.clock(), 'code')
+
+
 def refused(response, whose='student'):
 	return (response.status_code, response.json()) == (429, {'error': 'limit', 'limit': whose})
 

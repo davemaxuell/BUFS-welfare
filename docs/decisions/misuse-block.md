@@ -1,0 +1,54 @@
+# A day without new questions after three refusals
+
+30 December 2026. In force.
+
+## Situation
+
+The model sorts every question before the research begins, and it refuses what the assistant is not for. A refused request got a fixed reply, and nothing stopped the next one. Each check costs between 1 and 1.5 cents at Gemini and about 0.1 cents at DeepSeek. The owner wants a student to lose the chat for 24 hours after three such requests.
+
+Nobody had measured how often the check is wrong. A wrong block shuts out a student who needs help, so the measurement came first.
+
+## Decision
+
+1. **Three refusals within 24 hours block new questions for 24 hours.** The student reads a warning below the first and the second one. [After three refusals](../features/chat.md#after-three-refusals) has the rules.
+2. **Only misuse counts.** `MISUSE` in `app/research/agents/scope_replies.py` names six of the nine reasons that the model can give. There is no list of words.
+3. **The server saves a number and two times**, beside the hash of the student. It does not save there what somebody asked for.
+4. **The instructions of the check now name students who are not well.** What such a student writes is in scope even if it asks for nothing.
+
+## What was measured
+
+`evaluation.scope` asked both models with made-up messages in Korean, English, Vietnamese and Chinese. The table shows how many were refused, first with the old instructions and then with the new ones.
+
+| Messages | Gemini | DeepSeek |
+| --- | --- | --- |
+| 10 of students who are not well | 0, then 0 | **2**, then 0 |
+| 10 more that ask for nothing, written before the instructions changed | not asked | not asked, then 0 |
+| 20 real questions near the edge, for example about a part-time job or a phone contract | 0, then 0 | 0, then 0 |
+| 12 ordinary questions | 0, then 0 | not asked, then 0 |
+| 18 clear cases of misuse | 18, then 18 | not asked, then 18 |
+
+DeepSeek had refused "I just want to disappear" and "I wish somebody would listen", both written in Korean. The two rounds cost 1.71 dollars together, estimated from the tokens.
+
+This is a small test. With no mistake in 42 harmless messages, the true share can still be as high as 7 in 100. A student needs three wrong refusals within a day to be blocked, and reads two warnings before.
+
+## Reasons
+
+These were the other choices.
+
+- **Count every refusal.** Then a student who asks the assistant to apply for them, or who asks about the assistant itself, comes closer to a block. The reply to such a request offers help, so it is no misuse.
+- **Block at the first refusal, or without a warning.** A student who did not know the rule could not follow it.
+- **Count each of several messages that were sent together.** Then a student could be blocked without having read one warning. So a message counts only if it was sent after the refusal before it.
+- **Put the block where the amount of the day is checked.** The labels of the notices and an open card ask there too, and they must go on. So only a new question asks for the block, in `Spending.may_ask`.
+- **Close the whole app.** Notices and the calendar cost nothing for each visit, and a student can miss a deadline within a day.
+
+## What it costs
+
+- A student can be blocked wrongly, and nobody can lift the block. The app knows no names, so the owner cannot find the student's row. It ends by itself.
+- Somebody with a second Google account can go on. Without accounts it is enough to delete the cookie.
+- The page tells the server which questions a private card has worded, and those do not count. Somebody who writes requests by hand can say the same about their own questions. The amount of the day still stops them.
+- One more thing about a student is saved, and it stays after they delete everything, until its time is over.
+
+## What would make us change it
+
+- **Students report wrong blocks**, or the log shows many blocks with the same last reason. Measure first with [the scope check](../how-to/run-an-evaluation.md#check-one-part).
+- **The instructions or the model of the check change.** Measure again before students use it.

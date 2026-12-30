@@ -69,6 +69,11 @@ const WORDS = {
     queueFull: '검색 대기열이 가득 찼어요. 잠시 후 다시 보내 주세요.',
     limitStudent: '오늘 물어볼 수 있는 만큼 모두 물어보셨어요. 자정이 지나면 다시 물어볼 수 있어요.',
     limitEveryone: '오늘은 다른 학생들과 함께 쓰는 질문 한도를 모두 썼어요. 자정이 지나면 다시 물어볼 수 있어요.',
+    limitMisuse: (when) => `도와드릴 수 없는 요청이 세 번 있었어요. ${when}부터 다시 물어볼 수 있어요. 공지, 학사일정, 지난 대화는 지금도 볼 수 있어요.`,
+    refused: {
+      1: '이런 요청이 24시간 안에 세 번 있으면 24시간 동안 새 질문을 할 수 없어요.',
+      2: '두 번째예요. 한 번 더 있으면 24시간 동안 새 질문을 할 수 없어요. 학교생활에 필요한 질문이라면 어떤 점에서 필요한지 함께 적어 주세요.',
+    },
     liveStats: (step, tokens, cost) => `단계 ${step} · 토큰 ${tokens}\n예상 비용 ${cost}`,
     inFlight: '응답 대기 중',
     incomplete: '확인된 사용량만 표시',
@@ -417,6 +422,11 @@ const WORDS = {
     queueFull: 'The search queue is full. Please try again shortly.',
     limitStudent: 'You’ve asked as much as you can today. You can ask again after midnight, Korean time.',
     limitEveryone: 'Today’s questions for all students together are used up. You can ask again after midnight, Korean time.',
+    limitMisuse: (when) => `There were three requests I can’t help with. You can ask again from ${when}. Notices, the calendar and your chats are still open.`,
+    refused: {
+      1: 'After three requests like this within 24 hours, you can’t ask anything new for 24 hours.',
+      2: 'That was the second one. After one more, you can’t ask anything new for 24 hours. If you need this for your life at BUFS, tell me how and I can help.',
+    },
     liveStats: (step, tokens, cost) => `Step ${step} · ${tokens} tokens\nEst. cost ${cost}`,
     inFlight: 'Awaiting response',
     incomplete: 'Reported usage only',
@@ -730,10 +740,17 @@ const PLAIN = {
   },
 };
 
-/** The four voices, made once, so a voice is the same object every time and `paintTurns` can tell a new one by identity. */
-/** Which word says whose amount for today is used up, by the name that the server sends. */
-const LIMIT_WORDS = { student: 'limitStudent', everyone: 'limitEveryone' };
+/** Which word says why the server takes nothing new, by the name that it sends. */
+const LIMIT_WORDS = { student: 'limitStudent', everyone: 'limitEveryone', misuse: 'limitMisuse' };
+/**
+ * The same as a whole sentence, or undefined when the answer names no limit. Only a block has an `until`, in seconds. A minute that
+ * has begun counts as a whole one, so the time never comes before the chat box opens.
+ */
+const limitNote = ({ limit, until }) => until
+  ? words().limitMisuse(formatTurnTime(Math.ceil(until / 60) * 60_000, state.lang))
+  : words()[LIMIT_WORDS[limit]];
 
+/** The four voices, made once, so a voice is the same object every time and `paintTurns` can tell a new one by identity. */
 const VOICES = Object.fromEntries(Object.entries(WORDS).map(([lang, developer]) => [lang, { developer, student: { ...developer, ...PLAIN[lang] } }]));
 for (const [lang, plain] of Object.entries(PLAIN)) {
   for (const [key, value] of Object.entries(plain)) {

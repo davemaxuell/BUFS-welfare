@@ -149,7 +149,7 @@ function paintTell(tell, turn, t) {
     && (used.some(([field, value]) => JSON.stringify(saved[field]) !== JSON.stringify(value)) || [...tell.rows.keys()].some((field) => given(saved[field])));
   tell.changed.hidden = !changed;
   tell.root.hidden = !asking && !changed && !(tell.reply && newest);
-  const disabled = Boolean(tell.picked) || state.sending || state.opening;
+  const disabled = Boolean(tell.picked) || state.sending || state.opening || isBlocked();
   for (const control of tell.root.querySelectorAll('button, input')) control.disabled = disabled;
   for (const { field, picker, value } of tell.pickers) picker.paint({ value, lang: state.lang, t, label: t.tellMore[field], placeholder: t.pickHints[field], disabled });
 }

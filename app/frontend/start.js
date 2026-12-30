@@ -8,7 +8,11 @@ wireProfile();
 wireSignIn();
 wireNoticeFilter();
 
-setInterval(() => isRunning() && paintWait(), 1000);
+setInterval(() => {
+  if (isRunning()) paintWait();
+  // A block has just ended, or a card has just heard of one.
+  if (isBlocked() !== root.hasAttribute('data-blocked')) render();
+}, 1000);
 showScene();
 wireSideMenu();
 wireDates();

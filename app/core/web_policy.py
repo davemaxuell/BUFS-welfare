@@ -1,6 +1,7 @@
 """What every address shares: who the browser is, which requests are accepted and what the page may load."""
 
 import hashlib
+import math
 import secrets
 from base64 import b64encode
 from typing import Any
@@ -156,6 +157,10 @@ async def index(request: Request) -> Response:
 	if request.app.state.public_questions:
 		# Only a capability is exposed. Static assets and the content policy stay identical.
 		page = page.replace('<html ', '<html data-deepseek ', 1)
+	student = account(request) if request.app.state.google else known(request)
+	if student and (until := request.app.state.misuse.until(student)):
+		# The page shows at once that it takes no question, also after it was closed and opened again.
+		page = page.replace('<html ', f'<html data-blocked-until="{math.ceil(until)}" ', 1)
 	response = HTMLResponse(page, headers={'Content-Security-Policy': PAGE_POLICY, **NO_STORE})
 	if not known(request):
 		name_browser(request, response)

@@ -46,6 +46,8 @@ const state = {
   sending: false,
   sendingSlow: false,
   issue: '',
+  /** Until when the server takes no new question after three refusals, in seconds. The page brings it along, and so does a refused question. */
+  blockedUntil: Number(root.dataset.blockedUntil ?? 0),
   /** @type {(keyof typeof EXAMPLES)[]} */
   examples: pickExamples(),
   hero: pickHero(),
@@ -79,5 +81,8 @@ const state = {
 const words = () => VOICES[state.lang][state.mode];
 const lastTurn = () => state.turns.at(-1);
 const isRunning = () => lastTurn()?.result === null;
+/** The third refusal says it in its own answer, before anything new was asked. */
+const blockedUntil = () => Math.max(state.blockedUntil, ...state.turns.map(({ result }) => result?.raw.until ?? 0));
+const isBlocked = () => Date.now() < blockedUntil() * 1000;
 /** 'home' before the first question, 'working' while the last turn runs, 'answer' once it has ended. */
 const viewOf = () => state.opening ? 'opening' : !state.turns.length ? 'home' : isRunning() ? 'working' : 'answer';

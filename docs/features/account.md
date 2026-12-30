@@ -79,11 +79,11 @@ If the server fails, the page says so and keeps what is in the browser. The serv
 
 The marks are in memory only. The last 1000 are enough, because a mark has to outlive only the requests that are already on their way.
 
-Three things stay. The amount that the student has cost today stays beside the hash of the account or of the cookie, because it also counts for everybody together. So nobody gets a new amount by deleting and signing in again. What Gemini received cannot be taken back. A backup of `data/` keeps the text until the owner deletes the backup. Google also keeps a note that the account was used here. The privacy page says where a student can remove it.
+Four things stay. The amount that the student has cost today stays beside the hash of the account or of the cookie, because it also counts for everybody together. So nobody gets a new amount by deleting and signing in again. The number of refused requests stays for its 24 hours, or deleting would lift [a block](chat.md#after-three-refusals). What Gemini received cannot be taken back. A backup of `data/` keeps the text until the owner deletes the backup. Google also keeps a note that the account was used here. The privacy page says where a student can remove it.
 
 ## What the log holds
 
-The app writes no question and no answer into the log of the server. The package browser-use would write each task into it, and with the task the question. So `app/research/run.py` lets only the warnings of the package through. The app itself logs the type of an error and not its text, because the text can quote a question.
+The app writes no question and no answer into the log of the server. The package browser-use would write each task into it, and with the task the question. So `app/research/run.py` lets only the warnings of the package through. The app itself logs the type of an error and not its text, because the text can quote a question. When a student is [blocked](chat.md#after-three-refusals), the log says so once, with the reason of the last refusal and without the student.
 
 Two rare lines can still quote a few words. One is a warning of browser-use that repeats what Google answered to a failed request. The other is an error that nobody expected, because the server prints its text.
 

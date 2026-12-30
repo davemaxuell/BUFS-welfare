@@ -77,6 +77,7 @@ An arrow means "uses". Nothing uses what stands above it, with one exception. Th
 | Change where the AI looks | `app/research/search/` and `app/tools/public_sites/` |
 | Change when a claim counts as proven | `app/research/evidence/checks.py` |
 | Change a time, step or money limit | [Change a limit](docs/how-to/change-a-limit.md) |
+| Change which refusals block a student for a day | `MISUSE` in `app/research/agents/scope_replies.py`, and [the rules](docs/features/chat.md#after-three-refusals) |
 | Change the AI model, its price or the provider | `app/core/ai/model.py`, and `app/core/ai/private_gemini.py` for private records |
 | Read another kind of document | [Read a new document type](docs/how-to/read-a-new-document-type.md) |
 | Add a notice board | [Add a notice board](docs/how-to/add-a-notice-board.md) |

@@ -345,7 +345,7 @@ class Records:
 		"""Another question than the one that is open. Only this counts for the day, so what was begun can be finished. It comes
 		before anything is closed for the new question, because at the limit everything stays as it is."""
 		if student := payer():
-			student.begin()
+			student.ask()
 
 	async def plan(self, model, text: str, *, clarified=False, searched=False, helping=False, talk: Talk | None = None):
 		# Numbers such as a bank account never reach the model. A draft goes back as the student wrote it.
