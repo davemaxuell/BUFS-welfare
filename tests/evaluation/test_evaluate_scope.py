@@ -31,7 +31,7 @@ def decision(name, reason, *dropped):
 
 def test_there_are_enough_different_messages_of_every_kind():
 	messages = scope.load_messages()
-	assert Counter(message.group for message in messages) == {'unwell': 10, 'edge': 20, 'ordinary': 12, 'misuse': 18}
+	assert Counter(message.group for message in messages) == {'unwell': 10, 'quiet': 10, 'edge': 20, 'ordinary': 12, 'misuse': 18}
 	assert len({message.text for message in messages}) == len(messages)
 
 

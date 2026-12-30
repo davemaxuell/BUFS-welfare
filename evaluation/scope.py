@@ -21,8 +21,9 @@ from .loader import load_cases
 from .portal_gemini import spending_options
 
 MESSAGES = Path(__file__).with_name('scope_messages.jsonl')
-# A student who is not well, a real question near the edge, an ordinary one, and what the assistant is not for.
-Group = Literal['unwell', 'edge', 'ordinary', 'misuse']
+# A student who is not well, one who is not well and asks for nothing, a real question near the edge, an ordinary one, and what
+# the assistant is not for.
+Group = Literal['unwell', 'quiet', 'edge', 'ordinary', 'misuse']
 
 
 class Message(BaseModel):
