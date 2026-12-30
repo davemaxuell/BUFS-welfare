@@ -21,4 +21,4 @@ fi
 unset NOTICES_HOME CALENDAR_HOME
 chown staging:staging /app/data
 exec setpriv --reuid=staging --regid=staging --init-groups --no-new-privs \
-    python -m app.main --sample-records --workers 1
+    python -m app.main --sample-records --own-chrome --workers 1

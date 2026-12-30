@@ -53,7 +53,7 @@ They can stand in the environment or in `.env` in the project folder. The enviro
 
 ### Railway
 
-The [Railway startup script](../../infrastructure/docker/railway/start.sh) uses `https://` and `RAILWAY_PUBLIC_DOMAIN` when `BUFS_PUBLIC_ORIGIN` is absent. Railway supplies `PORT`. The script requires a Gemini key, ignores `NOTICES_HOME` and `CALENDAR_HOME` so the files stay on the mounted disk, and starts with `--sample-records --workers 1`. The image sets `ANONYMIZED_TELEMETRY=false`.
+The [Railway startup script](../../infrastructure/docker/railway/start.sh) uses `https://` and `RAILWAY_PUBLIC_DOMAIN` when `BUFS_PUBLIC_ORIGIN` is absent. Railway supplies `PORT`. The script requires a Gemini key, ignores `NOTICES_HOME` and `CALENDAR_HOME` so the files stay on the mounted disk, and starts with `--sample-records --own-chrome --workers 1`. The image sets `ANONYMIZED_TELEMETRY=false`.
 
 ### Names that `start.bat` reads
 

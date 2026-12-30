@@ -1,6 +1,6 @@
 # Signing in with the student's own Chrome
 
-30 December 2026. In force as a second way, for e-Class and the library. It is off unless the server starts with `--own-chrome`. [A private browser in a container](private-browser-in-a-container.md) stays the usual way.
+30 December 2026. In force as a second way, for e-Class and the library. It is off unless the server starts with `--own-chrome`. [The trial on Railway](railway-trial.md) does so since 31 December 2026. [A private browser in a container](private-browser-in-a-container.md) stays the usual way.
 
 ## Situation
 

@@ -68,8 +68,16 @@ The store also wants a public sentence that says that the extension follows [its
 
 ## Use it on Railway
 
-The trial starts with `--sample-records`. The two options work together. The student portal then shows its sample rows, and e-Class and the library are real. Add `--own-chrome` in `infrastructure/docker/railway/start.sh`. The manifest names the address of the trial already.
+The trial starts with `--sample-records --own-chrome`. The student portal shows its sample rows, and e-Class and the library are real.
+
+1. Put the extension into your Chrome with the first three steps of [Try it on this computer](#try-it-on-this-computer).
+2. Open the address of the trial in this Chrome, and sign in to the trial.
+3. Ask about your classes or your loans, and press the button for the sign-in. The rest is the same as on this computer.
+
+**Every tester needs the extension.** Until it is in the Chrome Web Store, give them the folder `app/extension` as a zip file. They unpack it and load it in the same way. Without the extension, the two cards only say that it is needed.
 
 No site of BUFS answers that server. The course plans and the documents of lessons come from public sites of the university without the extension, so the e-Class card has to do without them there.
 
-[The decision about the trial](../decisions/railway-trial.md) must be looked at again before real records are shown there.
+To switch it off, take `--own-chrome` out of `infrastructure/docker/railway/start.sh` and [put the trial up again](railway.md#upload-only-after-approval). The two cards then show made-up students.
+
+[The decision about the trial](../decisions/railway-trial.md) says what this means for the records of the testers.

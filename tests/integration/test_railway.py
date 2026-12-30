@@ -156,6 +156,8 @@ def inside_image():
 		assert client.get('/').status_code == 401
 		client.auth = login
 		assert 'Secure' in client.get('/').headers['set-cookie']
+		# Testers sign in to e-Class and the library with their own Chrome.
+		assert 'data-own-chrome' in client.get('/').text
 		assert client.get('/api/conversations').json() == []
 		assert client.get('/static/features/student_portal/student-records.js').status_code == 200
 		assert client.patch('/api/profile', json={'name': 'Example'}).status_code == 200

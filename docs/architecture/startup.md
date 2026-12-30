@@ -59,7 +59,7 @@ The [trial image](../how-to/railway.md) uses its own startup script. It checks t
 | `--public-origin` | `BUFS_PUBLIC_ORIGIN`, or none |
 | `--portal-demo` | On if `BUFS_PORTAL_DEMO` is `1` |
 | `--sample-records` | Off. The Railway image turns it on. |
-| `--own-chrome` | Off |
+| `--own-chrome` | Off. The Railway image turns it on. |
 | `--open` | Off. It has no effect together with a public origin. |
 | `--no-scope-check` | Off |
 | `--max-seconds` | 210 |
@@ -99,7 +99,8 @@ The commands of the private cards are joined in `PRIVATE_COMMANDS` while the mod
 | `daily_limits` | What a day may cost | `build_app` |
 | `contact` | Whom a student can ask, or `None` | `build_app` |
 | `portal_factory`, `eclass_factory`, `library_factory` | What opens a private browser. With `--portal-demo` it is a made-up one. | `build_app` |
-| `sample_records` | With this on, the portal has no browser and only offers sample rows. e-Class and the library use their demo readers. | `build_app` |
+| `sample_records` | With this on, the portal has no browser and only offers sample rows. e-Class and the library use their demo readers, unless `own_chrome` is on. | `build_app` |
+| `own_chrome` | Whether students sign in to e-Class and the library in their own Chrome | `build_app` |
 | `private_commands` | The commands of `POST /api/portal` | `build_app` |
 | `private_interpreter` | Private requests to Gemini | `build_app` |
 | `keepers` | The background tasks | `build_app` |
