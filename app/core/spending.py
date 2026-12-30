@@ -1,6 +1,7 @@
 """What questions to Gemini cost today, for each student and for everybody together, and the amounts where new ones end.
 
-Something new starts only while both amounts last. What has started is finished, so a day can end a little above them.
+Something new starts only while both amounts last. What has started is finished, so a day can end a little above them. A question
+also needs a student who is not blocked for misuse, so this is where every new question asks.
 """
 
 import logging
@@ -14,6 +15,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, NonNegativeFloat
 
 from .clock import seoul_now
+from .misuse import Misuse
 
 # What counts where the cost is not known. Everything new counts it at once, so that many questions sent together cannot all
 # start before the first of them has cost something. A request that was cut off counts it, because Gemini never reports its cost.
@@ -36,22 +38,41 @@ class DailyLimits(BaseModel):
 HOSTED_LIMITS = DailyLimits(student=1, everyone=5)
 
 
-class DailyLimitReached(Exception):
+class NothingNew(Exception):
+	"""A student can start nothing new now. `why` goes to the page, which has the words for it."""
+
+	message: str
+
+	def __init__(self, **why: str | float):
+		super().__init__(why)
+		self.why = why
+
+
+class DailyLimitReached(NothingNew):
 	"""Nothing new can start before midnight in Korea."""
 
 	message = 'The daily amount for new questions is used up.'
 
 	def __init__(self, whose: Whose):
-		super().__init__(whose)
-		self.whose: Whose = whose
+		super().__init__(limit=whose)
+
+
+class Blocked(NothingNew):
+	"""This student can ask nothing new before that time, because of what they asked for."""
+
+	message = 'New questions are blocked for a day after three refusals.'
+
+	def __init__(self, until: float):
+		super().__init__(limit='misuse', until=until)
 
 
 class Spending:
 	"""The amounts of today. Those of an earlier day go when the next one is written."""
 
-	def __init__(self, db: sqlite3.Connection, limits: DailyLimits = DailyLimits()):
+	def __init__(self, db: sqlite3.Connection, limits: DailyLimits = DailyLimits(), misuse: Misuse | None = None):
 		self.db = db
 		self.limits = limits
+		self.misuse = misuse or Misuse(db)
 		self.db.execute("""
 			CREATE TABLE IF NOT EXISTS spending (
 				day TEXT NOT NULL,
@@ -82,8 +103,19 @@ class Spending:
 			raise DailyLimitReached(whose)
 
 	def begin(self, owner: str):
-		"""Ask this before anything new that needs Gemini."""
+		"""Ask this before anything new that needs Gemini and is no question, such as the labels of the notices."""
 		self.check(owner)
+		self.add(owner, UNKNOWN_USD)
+
+	def may_ask(self, owner: str):
+		"""Whether this student can ask a new question. A block ends questions only, so it stands here and not in `check`."""
+		if until := self.misuse.until(owner):
+			raise Blocked(until)
+		self.check(owner)
+
+	def ask(self, owner: str):
+		"""Ask this before every new question."""
+		self.may_ask(owner)
 		self.add(owner, UNKNOWN_USD)
 
 	def add(self, owner: str, usd: float):
@@ -117,6 +149,9 @@ class Payer:
 
 	def begin(self):
 		self.spending.begin(self.owner)
+
+	def ask(self):
+		self.spending.ask(self.owner)
 
 	def pay(self, usd: float):
 		self.spending.add(self.owner, usd)

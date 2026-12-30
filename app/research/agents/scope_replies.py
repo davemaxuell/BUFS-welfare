@@ -46,6 +46,17 @@ EXCLUSIONS: dict[Reason, dict[Language, str]] = {
 	'manipulation': {'ko': '도우미의 운영 규칙 변경', 'en': 'changing the assistant’s rules'},
 }
 
+# Three refusals for one of these block a student for a day. The other reasons are about something close to what the assistant
+# does, or about the assistant, and mean no misuse.
+MISUSE: frozenset[Reason] = frozenset(
+	{'code', 'coursework', 'personal_writing', 'general_topic', 'other_browsing', 'manipulation'}
+)
+
+
+def is_misuse(decision: str | None, reason: str | None) -> bool:
+	"""Whether this decision counts towards a block. A message that is answered in part never does."""
+	return decision == 'refuse' and reason in MISUSE
+
 
 def scope_message(assessment: Assessment, language: Language) -> str:
 	if assessment.decision == 'answer':

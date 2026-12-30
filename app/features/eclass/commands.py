@@ -16,7 +16,7 @@ async def advance(call: Call, command: EclassCommand) -> JSONResponse:
 	async def step(flow: Eclass) -> dict:
 		model, spending = call.state.private_interpreter, call.state.spending
 		if command.action == 'ask':
-			spending.begin(call.owner)
+			spending.ask(call.owner)
 		elif spending.reached(call.owner):
 			# The dates need no Gemini. Only the summaries of the notices and the dates of the course plans are missing then.
 			model = None

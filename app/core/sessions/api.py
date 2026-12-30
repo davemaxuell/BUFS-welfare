@@ -16,7 +16,7 @@ from starlette.datastructures import State
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from app.core.spending import DailyLimitReached
+from app.core.spending import NothingNew
 from app.core.web_policy import browser, owner
 
 from .connections import MAX_SECONDS, Busy, Conflict, Connection, Expired, Flow, Lookup, PortalFailure, Sessions, Unavailable
@@ -197,8 +197,8 @@ async def private_chat(request: Request) -> JSONResponse:
 		return response({'error': exc.code}, 503 if exc.code == 'browser_error' else 401)
 	except Expired:
 		return response({'error': 'expired'}, 401)
-	except DailyLimitReached as error:
-		return response({'error': 'limit', 'limit': error.whose}, 429)
+	except NothingNew as error:
+		return response({'error': 'limit', **error.why}, 429)
 	except Busy:
 		return response({'error': 'busy'}, 429)
 	except Unavailable:

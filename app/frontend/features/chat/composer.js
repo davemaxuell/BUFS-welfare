@@ -141,7 +141,9 @@ function paintAttached(t) {
 function paintComposer(t, view) {
   const records = window.Portal.composer();
   publicChoice.hidden = view !== 'home' || !!records || window.Portal.active();
-  publicOptIn.disabled = state.sending;
+  // A card that is open can be finished. It asks the server itself before anything new.
+  const closed = !records && isBlocked();
+  publicOptIn.disabled = state.sending || closed;
   if (publicChoice.hidden || !state.draft || (publicExample && publicExample !== state.draft)) {
     publicExample = '';
     publicOptIn.checked = false;
@@ -168,12 +170,15 @@ function paintComposer(t, view) {
   if (!records) paintAttached(t);
   const draft = (records ?? state).draft;
   if (input.value !== draft) input.value = draft;
-  input.readOnly = state.sending;
-  submit.disabled = state.sending || !draft.trim() || (window.Portal.active() && !records?.ready);
+  input.readOnly = state.sending || closed;
+  submit.disabled = state.sending || closed || !draft.trim() || (window.Portal.active() && !records?.ready);
   form.setAttribute('aria-busy', String(state.sending));
-  const note = state.issue || (state.opening ? 'opening' : state.sending && state.sendingSlow ? 'sending' : '');
+  // A chat that is not there yet says so first. It can be opened during a block.
+  const note = closed && !state.opening ? 'limitMisuse'
+    : state.issue || (state.opening ? 'opening' : state.sending && state.sendingSlow ? 'sending' : '');
   $('#message-status').hidden = !note;
-  const words = note === 'noticeGone' && state.goneNotices.length > 1 ? t.noticesGone : t[note];
+  const words = note === 'limitMisuse' ? limitNote({ until: state.blockedUntil })
+    : note === 'noticeGone' && state.goneNotices.length > 1 ? t.noticesGone : t[note];
   setText($('#message-status span'), note ? words.replace('{n}', MAX_ATTACHED).replace('{count}', state.goneNotices.length) : '');
   $('#retry').hidden = note !== 'disconnected';
   $('#hint-toggle').setAttribute('aria-expanded', String(state.hintOpen));

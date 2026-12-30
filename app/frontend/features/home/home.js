@@ -165,6 +165,7 @@ function paintExamples() {
     buttons[i].dataset.example = id;
     buttons[i].querySelector('use').setAttribute('href', `#${example.icon}`);
     setText(buttons[i].querySelector('span'), example[state.lang].label);
+    buttons[i].disabled = isBlocked();
   });
 }
 

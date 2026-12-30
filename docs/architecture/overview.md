@@ -45,6 +45,7 @@ flowchart TB
 | `app/core/database.py` | The one connection to the SQLite file. Each feature creates its own tables. |
 | `app/core/queue.py` | Which job works now and which one waits |
 | `app/core/spending.py` | What each student and everybody together has cost today, and when new questions end |
+| `app/core/misuse.py` | How often a student was refused, and who can ask nothing new for a day |
 | `app/core/clock.py`, `app/core/figures.py`, `app/core/personal_data.py` | The time in Korea, the comparison of numbers and dates, the search for personal data in a text |
 | `app/core/ai/` | [Model selection and pricing](../decisions/deepseek-first.md) and private requests to Gemini |
 | `app/core/sessions/` | Who is signed in to a university site, and the one address for all private commands |
@@ -100,7 +101,7 @@ The other cards differ after the sign-in. For e-Class, Gemini also answers quest
 | What a cookie, an origin and a content policy allow | [`app/core/web_policy.py`](../../app/core/web_policy.py) |
 | What is deleted when a student deletes everything | `forget` in [`app/main.py`](../../app/main.py) |
 | Who may work now and who waits | [`app/core/queue.py`](../../app/core/queue.py) |
-| Whether the amount of the day allows another question | [`app/core/spending.py`](../../app/core/spending.py) |
+| Whether a student may ask another question today | `may_ask` in [`app/core/spending.py`](../../app/core/spending.py) |
 | When a run starts, stops, or is replaced | [`app/features/chat/runs.py`](../../app/features/chat/runs.py) |
 | What later questions may know from earlier ones | [`app/features/chat/conversations.py`](../../app/features/chat/conversations.py) |
 | What the model is told about a goal, and what it may decide | [`app/research/agents/goals.py`](../../app/research/agents/goals.py) |

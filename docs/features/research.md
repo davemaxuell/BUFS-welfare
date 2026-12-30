@@ -34,7 +34,9 @@ Both modes try once more after a timeout, a network failure or a temporary servi
 | --- | --- |
 | `answer` | Research the goal with the question and the earlier approved turns. |
 | `answer_part` | Research only the approved goal and tell the student what was left out. |
-| `greeting`, `refuse` | Return a fixed reply in Korean or English. No research. |
+| `greeting`, `refuse` | Return a fixed reply in Korean or English. No research. Three refusals can [block new questions](chat.md#after-three-refusals) for 24 hours. |
+
+**A student who is not well is never an unrelated topic.** The instructions say so, because one of the two models refused messages like "I just want to disappear". The goal of such a question is to find who can help now. [Run an evaluation](../how-to/run-an-evaluation.md#check-one-part) says how to measure whom the check refuses.
 
 A checked result carries `decision`, `reason` and up to three `dropped` reasons. An unchecked one carries `scope_checked: false`. It never enters the approved history when checks are switched on again.
 

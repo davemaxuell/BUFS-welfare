@@ -114,6 +114,19 @@ def visible(tab, text):
 	)
 
 
+def language(tab, name):
+	click(tab, f'[data-lang={name}]')
+	wait_for(tab, f'document.documentElement.lang === "{name}"')
+
+
+def in_the_chat(tab, text):
+	wait_for(tab, f'[...document.querySelectorAll(".answer .run-note")].some((note) => note.innerText === "{text}")')
+
+
+def draft(tab):
+	return tab.js('document.querySelector("#ask-text").value')
+
+
 MENU_OPEN = "document.querySelector('#recent-menu').matches(':popover-open')"
 
 
@@ -123,8 +136,13 @@ def seed(tab, task, parent=None):
 		method: 'POST', headers: {{'content-type': 'application/json'}},
 		body: JSON.stringify({{message_id: crypto.randomUUID(), parent_id: {json.dumps(parent)}, task: {json.dumps(task)}, max_steps: 30}}),
 	}}).then((response) => response.json())""")
+	all_ended(tab)
+	return receipt
+
+
+def all_ended(tab):
+	"""Waits until the server works on no question of this student any more."""
 	wait_for(
 		tab,
 		"fetch('/api/conversations').then((r) => r.json()).then((items) => items.every((item) => !['queued', 'running'].includes(item.status)))",
 	)
-	return receipt

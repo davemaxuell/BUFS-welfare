@@ -36,6 +36,7 @@ function paintFrame(view) {
   root.lang = state.lang;
   root.dataset.theme = state.theme;
   root.dataset.mode = state.mode;
+  root.toggleAttribute('data-blocked', isBlocked());
   $('meta[name="theme-color"]').content = state.theme === 'dark' ? '#20211e' : '#ffffff';
   $('#theme-switch').setAttribute('aria-checked', String(state.theme === 'dark'));
   $('#developer-switch').setAttribute('aria-checked', String(state.mode === 'developer'));

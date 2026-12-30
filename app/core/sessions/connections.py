@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 from uuid import UUID, uuid4
 
-from app.core.spending import DailyLimitReached
+from app.core.spending import NothingNew
 
 from .failures import FAILURES
 
@@ -219,7 +219,7 @@ class Sessions:
 			async def run():
 				try:
 					body, context = await operation(Lookup(current))
-				except (Expired, Conflict, Unavailable, DailyLimitReached):
+				except (Expired, Conflict, Unavailable, NothingNew):
 					raise
 				except Exception:
 					# Discard provider details before the exception can reach the app logger.

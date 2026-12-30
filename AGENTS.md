@@ -8,7 +8,7 @@ BUFS Student Assistant is one Python web application. It answers students' quest
 
 These cost money, reach a real person's account, or cannot be taken back.
 
-- **Anything that asks Gemini or DeepSeek.** The running app does it. So do `python -m app.features.notices`, `python -m app.features.academic_calendar.academic`, an evaluation with `--live`, and `evaluation.records`, `evaluation.portal_research`, `evaluation.portal_menus` and `evaluation.timetable` without that word. `python -m scripts.prepare_portal_menus` also makes paid requests. The automated tests never do.
+- **Anything that asks Gemini or DeepSeek.** The running app does it. So do `python -m app.features.notices`, `python -m app.features.academic_calendar.academic`, an evaluation with `--live`, and `evaluation.records`, `evaluation.portal_research`, `evaluation.portal_menus`, `evaluation.timetable` and `evaluation.scope` without that word. `python -m scripts.prepare_portal_menus` also makes paid requests. The automated tests never do.
 - **A real sign-in** at a university site, or any request that changes something there.
 - **Pushing or publishing.** This Git repository stays on the owner's computer. It has no remote on purpose.
 - **Deleting, moving or opening `data/`.** It holds the saved chats of real people.
@@ -77,6 +77,7 @@ An arrow means "uses". Nothing uses what stands above it, with one exception. Th
 | Change where the AI looks | `app/research/search/` and `app/tools/public_sites/` |
 | Change when a claim counts as proven | `app/research/evidence/checks.py` |
 | Change a time, step or money limit | [Change a limit](docs/how-to/change-a-limit.md) |
+| Change which refusals block a student for a day | `MISUSE` in `app/research/agents/scope_replies.py`, and [the rules](docs/features/chat.md#after-three-refusals) |
 | Change the AI model, its price or the provider | `app/core/ai/model.py`, and `app/core/ai/private_gemini.py` for private records |
 | Read another kind of document | [Read a new document type](docs/how-to/read-a-new-document-type.md) |
 | Add a notice board | [Add a notice board](docs/how-to/add-a-notice-board.md) |

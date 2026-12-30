@@ -2,7 +2,10 @@
 
 const turnsEl = $('#turns');
 
-/** Formats a turn's timestamp as a quiet centered header (e.g. "Today at 10:36 AM" / "오늘 오전 10:36"). */
+/**
+ * Formats a turn's timestamp as a quiet centered header (e.g. "Today at 10:36 AM" / "오늘 오전 10:36"). Without `t` it always names
+ * the date, for words that stay in a chat and are read on a later day.
+ */
 function formatTurnTime(ms, lang, t) {
   if (!Number.isFinite(ms)) return '';
   const date = new Date(ms);
@@ -13,8 +16,8 @@ function formatTurnTime(ms, lang, t) {
   const mm = String(date.getMinutes()).padStart(2, '0');
   const am = date.getHours() < 12;
   let day;
-  if (diffDays === 0) day = t.recentToday;
-  else if (diffDays === 1) day = t.recentYesterday;
+  if (t && diffDays === 0) day = t.recentToday;
+  else if (t && diffDays === 1) day = t.recentYesterday;
   else if (lang === 'ko') day = date.getFullYear() === now.getFullYear()
     ? `${date.getMonth() + 1}월 ${date.getDate()}일`
     : `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
@@ -77,15 +80,16 @@ function buildCard(t, turn, quiet) {
       labels: t.answerView, icon, runId: turn.runId, images: result.raw.images,
     }));
     if (ok === false && !completion) card.append(h('p', { className: 'run-note' }, t.notDone[result.status] ?? t.notDone.completed));
+    const refused = limitNote(result.raw) ?? t.refused[result.raw.refusals];
+    if (refused) card.append(h('p', { className: 'run-note' }, refused));
     if (result.raw.portal_only) {
       card.classList.add('portal-only');
       card.replaceChildren();
       return card;
     }
   } else {
-    const limit = LIMIT_WORDS[result.raw.limit];
-    const note = limit ? t[limit] : result.kind === 'error' ? t.failed(result.message)
-      : result.kind === 'interrupted' ? t.interrupted : t.stopped(turn.steps.length);
+    const note = limitNote(result.raw) ?? (result.kind === 'error' ? t.failed(result.message)
+      : result.kind === 'interrupted' ? t.interrupted : t.stopped(turn.steps.length));
     card.append(h('p', { className: 'run-note' }, note));
   }
   const { steps, seconds, tokens, cost_usd: cost, usage_incomplete: incomplete } = result.raw;
@@ -291,7 +295,7 @@ function paintActions({ row, copy, again, status, copied }, turn, t) {
   copy.querySelector('use').setAttribute('href', copied === 'copied' ? '#i-check' : '#i-copy');
   setText(status, note);
   again.hidden = turn !== lastTurn();
-  again.disabled = state.sending || state.opening;
+  again.disabled = state.sending || state.opening || isBlocked();
   setText(again.lastElementChild, words.again);
   row.hidden = copy.hidden && again.hidden;
 }

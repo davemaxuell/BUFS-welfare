@@ -8,7 +8,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response, StreamingResponse
 
 from app.core.queue import QueueFull
-from app.core.spending import DailyLimitReached
+from app.core.spending import NothingNew
 from app.core.web_policy import NO_STORE, owner, parse_id, require_json
 from app.features.notices import Unreachable as NoticeUnreachable
 from app.research.limits import DEFAULT_STEPS, STEPS_LIMIT
@@ -105,6 +105,8 @@ class NoticeTrouble(Exception):
 async def submit(request: Request) -> Response:
 	require_json(request)
 	owner(request)  # whoever may not ask hears it at once, and no page of a notice is opened for them
+	# Before the page of a notice is opened. A warning that comes meanwhile is one that the student had not got yet.
+	sent_at = request.app.state.misuse.clock()
 	try:
 		body = await request.json()
 		retry_of = parse_retry(body)
@@ -124,6 +126,9 @@ async def submit(request: Request) -> Response:
 		public_only = body.get('public_only', False)
 		if not isinstance(public_only, bool) or (public_only and (parent_id or retry_of)):
 			raise ValueError('"public_only" must be a boolean and can only be enabled for a new chat.')
+		from_card = body.get('from_card', False)
+		if not isinstance(from_card, bool):
+			raise ValueError('"from_card" must be a boolean.')
 		receipt = request.app.state.runs.submit(
 			owner(request),
 			message_id,
@@ -134,6 +139,9 @@ async def submit(request: Request) -> Response:
 			notices=notices,
 			retry=bool(retry_of),
 			public_only=public_only,
+			# Only what the student has just written can be misuse. A private card words its own questions, and the same
+			# question again is not a second one.
+			sent_at=None if retry_of or from_card else sent_at,
 		)
 	except NoticeTrouble as error:
 		gone = error.reason == 'gone'
@@ -147,8 +155,8 @@ async def submit(request: Request) -> Response:
 		raise HTTPException(400, str(error)) from error
 	except Conflict as error:
 		raise HTTPException(409, str(error)) from error
-	except DailyLimitReached as error:
-		return JSONResponse({'message': error.message, 'limit': error.whose}, status_code=429, headers=NO_STORE)
+	except NothingNew as error:
+		return JSONResponse({'message': error.message, **error.why}, status_code=429, headers=NO_STORE)
 	except QueueFull as error:
 		raise HTTPException(
 			429, 'The search queue is full. Please try again shortly.', headers={**NO_STORE, 'Retry-After': '5'}
@@ -162,12 +170,14 @@ async def submit(request: Request) -> Response:
 
 
 async def snapshot(request: Request) -> Response:
-	runs = request.app.state.runs
-	data = runs.store.snapshot(owner(request), str(request.path_params['message_id']))
+	runs, misuse, who = request.app.state.runs, request.app.state.misuse, owner(request)
+	data = runs.store.snapshot(who, str(request.path_params['message_id']))
 	for turn in data['turns']:
 		if turn['status'] == 'queued':
 			turn['queue_position'] = runs.queue.position(turn['run_id'])
-	return JSONResponse(data, headers=NO_STORE)
+		if turn['result']:
+			misuse.warned(who, turn['result'])
+	return JSONResponse(data | {'blocked_until': misuse.until(who)}, headers=NO_STORE)
 
 
 async def recent(request: Request) -> Response:

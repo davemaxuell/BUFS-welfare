@@ -74,6 +74,7 @@ async function follow(turn) {
           // A second tab may have replaced this search while this page was open.
           if (line.type === 'superseded' && !state.sending) return openQuestion();
           turn.result = resultOf(line);
+          state.blockedUntil = line.until ?? state.blockedUntil;
           if ($('#recent-disclosure').open) loadRecent();
         }
         render();
@@ -94,6 +95,7 @@ function showThread(thread, sent, again = false) {
   // A thread opened from a link or a reload is history, so its turns paint quietly instead of arriving.
   if (!sent && !turnNodes.length) paintedWords = null;
   state.conversationId = thread.conversation_id;
+  state.blockedUntil = thread.blocked_until ?? 0;
   clearSendingTimer();
   state.opening = state.sending = false;
   state.turns = thread.turns.map((item, i) => {
@@ -242,7 +244,7 @@ async function restore() {
  */
 async function send(again = false) {
   const task = again ? '' : state.draft.trim();
-  if ((!task && !again) || state.sending || state.opening || window.Portal.active()) return;
+  if ((!task && !again) || state.sending || state.opening || window.Portal.active() || isBlocked()) return;
   if (again && !lastTurn()?.result) return;
   const parent_id = lastTurn()?.messageId ?? null;
   const noticeKeys = state.attached.map((notice) => notice.key);
@@ -276,8 +278,10 @@ async function send(again = false) {
       rememberPending(null);
       askToSignIn(again ? 'signInWhy' : 'signInToAsk', !again);
     } else if (response.status === 429) {
-      const { limit } = await response.json().catch(() => ({}));
-      state.issue = LIMIT_WORDS[limit] ?? 'queueFull';
+      const { limit, until = state.blockedUntil } = await response.json().catch(() => ({}));
+      state.blockedUntil = until;
+      // A closed box says by itself why it is closed. A device whose clock is ahead leaves it open, so there the words stand here.
+      state.issue = isBlocked() ? '' : LIMIT_WORDS[limit] ?? 'queueFull';
     } else if (response.status === 400 || response.status === 503) {
       const { reason, notice_keys } = await response.json().catch(() => ({}));
       if (reason === 'gone') state.goneNotices = notice_keys;

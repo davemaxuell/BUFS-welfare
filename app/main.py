@@ -25,6 +25,7 @@ from app import config
 from app.core.ai.model import deepseek_enabled
 from app.core.browser.viewer import private_display, viewer_page
 from app.core.database import connect, write_back
+from app.core.misuse import Misuse
 from app.core.queue import validate_capacity
 from app.core.sessions import api as private_api
 from app.core.spending import HOSTED_LIMITS, DailyLimits, Spending
@@ -166,6 +167,7 @@ def build_app(
 	app.state.database = database
 	app.state.private_interpreter = GeminiInterpreter() if private_interpreter is None else private_interpreter
 	app.state.driver = driver if driver is not None else partial(drive, scope_check=scope_check, limits=limits)
+	app.state.scope_check = scope_check
 	app.state.daily_limits = daily_limits
 	app.state.contact = contact
 	# None is a server without accounts, where every browser is a student of its own.
@@ -186,7 +188,8 @@ async def lifespan(app: Starlette):
 	with contextlib.closing(connect(app.state.database)) as db:
 		app.state.profiles = Profiles(db)
 		app.state.accounts = Accounts(db, endless=app.state.google is None)
-		app.state.spending = Spending(db, app.state.daily_limits)
+		app.state.misuse = Misuse(db, blocks=app.state.scope_check)
+		app.state.spending = Spending(db, app.state.daily_limits, app.state.misuse)
 		app.state.runs = Runs(
 			Conversations(db),
 			app.state.driver,
@@ -202,11 +205,13 @@ async def lifespan(app: Starlette):
 				app.state.private_sessions.clear(before)
 				app.state.runs.store.hand_over(before, account)
 				app.state.profiles.hand_over(before, account)
+				app.state.misuse.hand_over(before, account)
 				app.state.accounts.sign_out(before)
 			app.state.accounts.sign_in(browser, account)
 
 		async def forget(browser: str, owner: str):
-			"""What each feature has saved about a student. The amount of the day stays, because it also counts for everybody."""
+			"""What each feature has saved about a student. The amount of the day stays, because it also counts for everybody. The
+			refusals stay for their day, or an account could lift its block by deleting everything."""
 			browsers = {browser, *app.state.accounts.browsers(owner)}
 			# The browsers are unknown from the first moment. Otherwise a question from another tab, or one that still waits for the
 			# page of a notice, could be saved after all, and nobody could reach it any more.

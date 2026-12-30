@@ -31,6 +31,12 @@
   const site = () => otherCard()?.name() ?? t('Student portal', '학생포털');
   const composerChanged = () => window.dispatchEvent(new Event('portal-composer'));
 
+  /** Puts the limit that the server named on the error, for `limitNote`. A block also closes the chat box, which waits behind the card. */
+  function limited(error, { limit, until }) {
+    if (until) state.blockedUntil = until;
+    return Object.assign(error, { limit, until });
+  }
+
   async function request(op, proof, data = {}, signal) {
     const res = await fetch('/api/portal', {
       method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'error',
@@ -40,10 +46,9 @@
     });
     if (!res.ok) {
       const error = new Error(String(res.status));
-      const { error: code, limit } = await res.json().catch(() => null) ?? {};
-      if (['unconfirmed', 'signed_out', 'browser_error', 'restricted'].includes(code)) error.reason = code;
-      error.limit = LIMIT_WORDS[limit];
-      throw error;
+      const answer = await res.json().catch(() => null) ?? {};
+      if (['unconfirmed', 'signed_out', 'browser_error', 'restricted'].includes(answer.error)) error.reason = answer.error;
+      throw limited(error, answer);
     }
     return res.json();
   }
@@ -235,11 +240,8 @@
    * Resolves to null once the card has gone on to something else.
    */
   async function searchPublic(session, question, id, begun) {
-    const response = await post('/api/messages', { message_id: id, task: question });
-    if (!response.ok) {
-      const { limit } = await response.json().catch(() => null) ?? {};
-      throw Object.assign(new Error(), { limit: LIMIT_WORDS[limit] });
-    }
+    const response = await post('/api/messages', { message_id: id, task: question, from_card: true });
+    if (!response.ok) throw limited(new Error(), await response.json().catch(() => null) ?? {});
     const receipt = await response.json();
     if (session !== current) return null;
     begun?.(receipt);
@@ -268,7 +270,7 @@
         box.replaceChildren(answer, line('my-meta', link('/t/' + receipt.message_id, t('See it in your chats, with sources', '일반 대화에서 출처와 함께 보기'))));
       } catch (error) {
         if (session !== current) return;
-        if (error.limit) return void box.replaceChildren(line('my-note', words()[error.limit]));
+        if (error.limit) return void box.replaceChildren(line('my-note', limitNote(error)));
         box.replaceChildren(line('my-note', t('The public search didn’t work this time.', '이번에는 공개 자료를 찾아보지 못했어요.')),
           button('', t('Try again', '다시 찾아보기'), look));
       }
@@ -301,7 +303,7 @@
           t('Use this public guidance', '이 안내를 참고하기'), () => attach(receipt.message_id)));
       } catch (error) {
         if (session !== current) return;
-        result.textContent = words()[error.limit] ?? t('Public search unavailable.', '공개 검색을 사용할 수 없어요.');
+        result.textContent = limitNote(error) ?? t('Public search unavailable.', '공개 검색을 사용할 수 없어요.');
         search.disabled = false;
       }
     });

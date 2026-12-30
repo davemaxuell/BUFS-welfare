@@ -16,7 +16,7 @@ uv run python -m evaluation compare evaluation/recordings/output/recovery-evalua
 
 Filter by `--case`, `--language`, `--category` and `--difficulty`. Repeated values within one filter match any value. Different filters must all match. `--limit` counts whole conversations, sorted by ID.
 
-**Paid runs** require adding `--live` to `run` or `resume`. Four other programs in this folder are paid without that word. They are `records`, `portal_research`, `portal_menus` and `timetable`. See [Check one part](../docs/how-to/run-an-evaluation.md#check-one-part). A new batch uses a fresh name and defaults to eight steps and 210 seconds per message, including goal preparation. Change these with `--steps` and `--timeout`. Mixed cases use Korean interface text unless you set `--mixed-language en`. The local scope check and model judge stay off.
+**Paid runs** require adding `--live` to `run` or `resume`. Five other programs in this folder are paid without that word. They are `records`, `portal_research`, `portal_menus`, `timetable` and `scope`. See [Check one part](../docs/how-to/run-an-evaluation.md#check-one-part). A new batch uses a fresh name and defaults to eight steps and 210 seconds per message, including goal preparation. Change these with `--steps` and `--timeout`. Mixed cases use Korean interface text unless you set `--mixed-language en`. The local scope check and model judge stay off.
 
 | Action | Arguments after `python -m evaluation` |
 | --- | --- |

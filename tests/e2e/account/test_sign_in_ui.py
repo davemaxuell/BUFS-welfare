@@ -328,7 +328,7 @@ def test_whoever_wants_to_delete_everything_signs_in_first(tab, site):
 	)
 	click(tab, '#en .forget button')
 	click(tab, '#en .forget button')
-	says(tab, '#en .forget', 'Nothing is saved any more')
+	says(tab, '#en .forget', 'All of that is deleted now')
 	tab.goto(site, SIGNED_OUT)
 	click(tab, '#menu-profile')
 	at_google(tab)
