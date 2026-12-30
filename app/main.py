@@ -205,12 +205,13 @@ async def lifespan(app: Starlette):
 				app.state.private_sessions.clear(before)
 				app.state.runs.store.hand_over(before, account)
 				app.state.profiles.hand_over(before, account)
+				app.state.misuse.hand_over(before, account)
 				app.state.accounts.sign_out(before)
 			app.state.accounts.sign_in(browser, account)
 
 		async def forget(browser: str, owner: str):
 			"""What each feature has saved about a student. The amount of the day stays, because it also counts for everybody. The
-			number of refusals stays for its day, or deleting would lift a block."""
+			refusals stay for their day, or an account could lift its block by deleting everything."""
 			browsers = {browser, *app.state.accounts.browsers(owner)}
 			# The browsers are unknown from the first moment. Otherwise a question from another tab, or one that still waits for the
 			# page of a notice, could be saved after all, and nobody could reach it any more.

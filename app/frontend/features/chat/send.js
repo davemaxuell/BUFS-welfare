@@ -74,6 +74,7 @@ async function follow(turn) {
           // A second tab may have replaced this search while this page was open.
           if (line.type === 'superseded' && !state.sending) return openQuestion();
           turn.result = resultOf(line);
+          state.blockedUntil = line.until ?? state.blockedUntil;
           if ($('#recent-disclosure').open) loadRecent();
         }
         render();
@@ -118,6 +119,7 @@ function showThread(thread, sent, again = false) {
     });
   });
   if (sent && !again) state.draft = '';
+  if (sent) state.blockedUntil = lastTurn().result?.raw.until ?? state.blockedUntil;
   render();
   if (!sent) {
     const index = state.turns.findIndex(turn => turn.messageId === thread.message_id);

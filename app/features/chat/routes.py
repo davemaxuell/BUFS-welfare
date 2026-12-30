@@ -168,11 +168,13 @@ async def submit(request: Request) -> Response:
 
 
 async def snapshot(request: Request) -> Response:
-	runs = request.app.state.runs
-	data = runs.store.snapshot(owner(request), str(request.path_params['message_id']))
+	runs, who = request.app.state.runs, owner(request)
+	data = runs.store.snapshot(who, str(request.path_params['message_id']))
 	for turn in data['turns']:
 		if turn['status'] == 'queued':
 			turn['queue_position'] = runs.queue.position(turn['run_id'])
+		if turn['result']:
+			runs.delivered(who, turn['result'])
 	return JSONResponse(data, headers=NO_STORE)
 
 

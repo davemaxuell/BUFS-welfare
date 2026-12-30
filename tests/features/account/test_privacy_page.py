@@ -7,6 +7,7 @@ from starlette.testclient import TestClient
 from app.features.account.privacy import PAGE, PART
 from app.main import build_app
 from tests.support.chat_page import idle_driver
+from tests.support.google import MadeUpGoogle
 
 KOREAN = re.compile(r'<article id="ko" lang="ko">(.*?)</article>', re.S)
 ENGLISH = re.compile(r'<article id="en" lang="en">(.*?)</article>', re.S)
@@ -46,6 +47,13 @@ def test_the_contact_is_shown_as_text_and_a_missing_one_is_admitted(tmp_path):
 	text = page(tmp_path, contact='Ms. <b>Kim</b> & co, help@example.edu').text
 	assert text.count('Ms. &lt;b&gt;Kim&lt;/b&gt; &amp; co, help@example.edu') == 2
 	assert '아직 등록된 연락처가 없어요' not in text and '{contact}' not in text
+
+
+def test_it_says_that_deleting_lifts_no_block_only_where_that_is_true(tmp_path):
+	"""Without accounts the browser is a new student after deleting everything."""
+	for google in (None, MadeUpGoogle().client()):
+		text = page(tmp_path, google=google).text
+		assert ('제한이 풀리지 않게' in text) == ('deleting does not end the 24 hours' in text) == bool(google)
 
 
 def test_no_mark_of_an_optional_part_reaches_the_student(tmp_path):

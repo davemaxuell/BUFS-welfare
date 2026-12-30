@@ -173,9 +173,11 @@ function paintComposer(t, view) {
   input.readOnly = state.sending || closed;
   submit.disabled = state.sending || closed || !draft.trim() || (window.Portal.active() && !records?.ready);
   form.setAttribute('aria-busy', String(state.sending));
-  const note = closed ? 'limitMisuse' : state.issue || (state.opening ? 'opening' : state.sending && state.sendingSlow ? 'sending' : '');
+  // A chat that is not there yet says so first. It can be opened during a block.
+  const note = closed && !state.opening ? 'limitMisuse'
+    : state.issue || (state.opening ? 'opening' : state.sending && state.sendingSlow ? 'sending' : '');
   $('#message-status').hidden = !note;
-  const words = note === 'limitMisuse' ? limitNote({ until: blockedUntil() })
+  const words = note === 'limitMisuse' ? limitNote({ until: state.blockedUntil })
     : note === 'noticeGone' && state.goneNotices.length > 1 ? t.noticesGone : t[note];
   setText($('#message-status span'), note ? words.replace('{n}', MAX_ATTACHED).replace('{count}', state.goneNotices.length) : '');
   $('#retry').hidden = note !== 'disconnected';

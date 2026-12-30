@@ -59,12 +59,12 @@ The [scope check](research.md#understand-the-goal) refuses what the assistant is
 | Refusal | What stands below the usual reply |
 | --- | --- |
 | The first | After three requests like this, nothing new can be asked for 24 hours. |
-| The second | One more is left. A student who needs this for their life at BUFS can say how. |
+| The second | After one more, nothing new can be asked for 24 hours. |
 | The third | The day and the time from which new questions are possible. The closed chat box says the same. |
 
 - **What counts.** Code, coursework, personal writing, topics that have nothing to do with BUFS, other browsing, and attempts to change the rules of the assistant. The model chooses the reason by meaning, and `MISUSE` in `app/research/agents/scope_replies.py` says which reasons count.
 - **What does not count.** A request to sign in or to apply for the student, a question about another person or about the assistant, and a message that is answered in part. The same question again with **다시 찾아보기** does not count, and neither does anything that a private card asks.
-- **Messages sent together count as one.** A message counts only if it was sent after the refusal before it. So a student has always seen both warnings.
+- **Both warnings come first.** A refusal counts only if the warning before it had gone to a page of the student when they sent the message. Otherwise the answer has the same warning once more. So messages sent together count as one, and nobody is blocked who always goes on in a new chat before the answer is there.
 
 | | What happens during a block |
 | --- | --- |
@@ -73,9 +73,9 @@ The [scope check](research.md#understand-the-goal) refuses what the assistant is
 | A question that has started, and what was begun in an open card | It is finished. |
 | Notices and their labels, the calendar, saved chats, the library, the profile | Nothing changes. |
 
-The block belongs to the student. With [accounts](account.md#signing-in-with-google) this is the Google account, so another browser, signing out and deleting everything do not lift it. When the time is over, the page opens the box by itself and the count begins again at zero.
+The block belongs to the student. With [accounts](account.md#signing-in-with-google) this is the Google account, so another browser, signing out and deleting everything do not lift it. Without them it is the browser, and deleting everything makes a new student of it. When the time is over, the page opens the box by itself and the count begins again at zero.
 
-`Runs._execute` counts, `app/core/misuse.py` keeps the number, and `Spending.may_ask` in `app/core/spending.py` refuses. On your own computer `start.bat` runs without the scope check. It refuses nothing there, and a block from another start of the server does not hold.
+In `app/features/chat/runs.py` `Runs._execute` counts, and `Runs.delivered` notes that a warning goes to a page. `app/core/misuse.py` keeps the number, and `Spending.may_ask` in `app/core/spending.py` refuses. On your own computer `start.bat` runs without the scope check. It refuses nothing there, and a block from another start of the server does not hold.
 
 ## What later questions may know
 

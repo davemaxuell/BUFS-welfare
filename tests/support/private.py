@@ -47,8 +47,9 @@ def use_up(client):
 def block(client):
 	"""From now on this student can ask nothing new, because of three refusals."""
 	misuse, student = client.app.state.misuse, sha256(client.cookies[COOKIE].encode()).hexdigest()
-	for _ in range(3):
+	for number in (1, 2, 3):
 		client.portal.call(misuse.refused, student, misuse.clock(), 'code')
+		client.portal.call(misuse.warned, student, number)
 
 
 def refused(response, whose='student'):

@@ -99,8 +99,8 @@ def test_nothing_of_the_student_is_left_in_any_table_or_in_the_file(client, tmp_
 	assert answer.status_code == 204 and answer.headers['cache-control'] == 'no-store'
 	assert COOKIE not in client.cookies
 
-	# What this student has cost today still counts for everybody, so that deleting does not give the money back. The number of
-	# refusals stays too, so that deleting does not lift a block.
+	# What this student has cost today still counts for everybody, so that deleting does not give the money back. The refusals
+	# stay too, so that an account cannot lift its block. The block itself is tested in tests/core/test_misuse.py.
 	assert rows(client) == dict.fromkeys(before, 0) | {'spending': 1, 'misuse': 1}
 	assert_absent_from_disk(tmp_path, *(mark.encode() for mark in MARKS))
 

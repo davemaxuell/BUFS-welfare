@@ -25,8 +25,8 @@ class Misuse:
 			CREATE TABLE IF NOT EXISTS misuse (
 				owner TEXT PRIMARY KEY,
 				refusals INTEGER NOT NULL,
-				first_at REAL NOT NULL,
-				last_at REAL NOT NULL
+				ends_at REAL NOT NULL,
+				warned_at REAL
 			)
 		""")
 		with self.db:
@@ -37,34 +37,45 @@ class Misuse:
 		if not self.blocks:
 			return None
 		row = self.db.execute(
-			'SELECT last_at FROM misuse WHERE owner = ? AND refusals >= ? AND last_at > ?',
-			(owner, REFUSALS, self.clock() - DAY),
+			'SELECT ends_at FROM misuse WHERE owner = ? AND refusals >= ? AND ends_at > ?', (owner, REFUSALS, self.clock())
 		).fetchone()
-		return row['last_at'] + DAY if row else None
+		return row['ends_at'] if row else None
 
 	def refused(self, owner: str, sent_at: float, reason: str) -> dict:
-		"""Count one refusal. Returns what the student is told below it, which is which refusal it was, and after the last one until
-		when they can ask nothing new.
+		"""Count one refusal. Returns what the student is told below it, which is how many count now, and after the last one until when
+		they can ask nothing new.
 
-		A message that was sent before the refusal before it does not count, and the answer is empty. Otherwise several messages
-		sent together could block a student who has not read a single warning."""
+		It counts only if the student had got the warning before it when they sent this message. Otherwise the answer has the same
+		warning once more. So nobody is blocked who has not got both."""
 		now = self.clock()
 		with self.db:
 			self._remove_ended()
-			row = self.db.execute('SELECT refusals, first_at, last_at FROM misuse WHERE owner = ?', (owner,)).fetchone()
-			if row and (row['refusals'] >= REFUSALS or sent_at < row['last_at']):
-				return {}
-			refusals = row['refusals'] + 1 if row else 1
+			row = self.db.execute('SELECT refusals, ends_at, warned_at FROM misuse WHERE owner = ?', (owner,)).fetchone()
+			# There is no warning before the first one.
+			refusals, ends_at, warned_at = row or (0, now + DAY, sent_at)
+			if refusals < REFUSALS and warned_at is not None and warned_at <= sent_at:
+				refusals += 1
+				if refusals == REFUSALS:
+					ends_at = now + DAY
+					logging.getLogger('misuse').warning('A student can ask nothing new for a day. The last refusal: %s', reason)
+				self.db.execute('INSERT OR REPLACE INTO misuse VALUES (?, ?, ?, NULL)', (owner, refusals, ends_at))
+		return {'refusals': refusals, 'until': ends_at} if refusals == REFUSALS else {'refusals': refusals}
+
+	def warned(self, owner: str, refusals: int):
+		"""An answer with this number has gone to a page of the student. If the number is lower than the last one, an old chat was
+		opened again, and the last warning is still to come."""
+		with self.db:
 			self.db.execute(
-				'INSERT OR REPLACE INTO misuse VALUES (?, ?, ?, ?)', (owner, refusals, row['first_at'] if row else now, now)
+				'UPDATE misuse SET warned_at = ? WHERE owner = ? AND refusals = ? AND warned_at IS NULL',
+				(self.clock(), owner, refusals),
 			)
-		if refusals < REFUSALS:
-			return {'refusals': refusals}
-		logging.getLogger('misuse').warning('A student can ask nothing new for a day. The last refusal: %s', reason)
-		return {'refusals': refusals, 'until': now + DAY}
+
+	def hand_over(self, owner: str, to: str):
+		"""These refusals belong to another owner from now on. If that one has some already, those stay and these go."""
+		with self.db:
+			self.db.execute('UPDATE OR IGNORE misuse SET owner = ? WHERE owner = ?', (to, owner))
+			self.db.execute('DELETE FROM misuse WHERE owner = ?', (owner,))
 
 	def _remove_ended(self):
 		"""A count ends a day after its first refusal, and a block a day after the last one."""
-		self.db.execute(
-			'DELETE FROM misuse WHERE CASE WHEN refusals < ? THEN first_at ELSE last_at END <= ?', (REFUSALS, self.clock() - DAY)
-		)
+		self.db.execute('DELETE FROM misuse WHERE ends_at <= ?', (self.clock(),))

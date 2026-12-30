@@ -72,7 +72,7 @@ const WORDS = {
     limitMisuse: (when) => `도와드릴 수 없는 요청이 세 번 있었어요. ${when}부터 다시 물어볼 수 있어요. 공지, 학사일정, 지난 대화는 지금도 볼 수 있어요.`,
     refused: {
       1: '이런 요청이 24시간 안에 세 번 있으면 24시간 동안 새 질문을 할 수 없어요.',
-      2: '두 번째예요. 한 번 더 있으면 24시간 동안 새 질문을 할 수 없어요. 학교생활에 필요한 질문이라면 어떤 점에서 필요한지 함께 적어 주세요.',
+      2: '두 번째예요. 한 번 더 있으면 24시간 동안 새 질문을 할 수 없어요.',
     },
     liveStats: (step, tokens, cost) => `단계 ${step} · 토큰 ${tokens}\n예상 비용 ${cost}`,
     inFlight: '응답 대기 중',
@@ -425,7 +425,7 @@ const WORDS = {
     limitMisuse: (when) => `There were three requests I can’t help with. You can ask again from ${when}. Notices, the calendar and your chats are still open.`,
     refused: {
       1: 'After three requests like this within 24 hours, you can’t ask anything new for 24 hours.',
-      2: 'That was the second one. After one more, you can’t ask anything new for 24 hours. If you need this for your life at BUFS, tell me how and I can help.',
+      2: 'That was the second one. After one more, you can’t ask anything new for 24 hours.',
     },
     liveStats: (step, tokens, cost) => `Step ${step} · ${tokens} tokens\nEst. cost ${cost}`,
     inFlight: 'Awaiting response',

@@ -3,6 +3,7 @@
 import asyncio
 import json
 import re
+import time
 from uuid import uuid4
 
 import pytest
@@ -41,11 +42,13 @@ def misuse(tmp_path, clock):
 
 
 def refuse(misuse, owner='A', times=1):
-	"""Refuse this many messages, each sent a second after the answer before. Returns what the page gets to know each time."""
+	"""Refuse this many messages, each sent a second after the student got the answer before. Returns what the page gets to know
+	each time."""
 	told = []
 	for _ in range(times):
 		misuse.clock.now += 1
 		told.append(misuse.refused(owner, misuse.clock.now, 'code'))
+		misuse.warned(owner, told[-1]['refusals'])
 	return told
 
 
@@ -57,7 +60,7 @@ def test_the_third_refusal_blocks_for_exactly_a_day_and_the_count_starts_again(m
 	assert [record.getMessage() for record in caplog.records] == [
 		'A student can ask nothing new for a day. The last refusal: code'
 	]
-	assert refuse(misuse) == [{}] and misuse.until('A') == end, 'a block never gets longer'
+	assert refuse(misuse) == [{'refusals': 3, 'until': end}] and misuse.until('A') == end, 'a block never gets longer'
 	clock.now = end - 0.1
 	assert misuse.until('A')
 	clock.now = end
@@ -73,13 +76,21 @@ def test_refusals_count_for_a_day_from_the_first_one(misuse, clock):
 	assert refuse(misuse, 'B') == [{'refusals': 1}]
 
 
-def test_a_message_counts_only_if_the_student_could_read_the_answer_before(misuse, clock):
-	sent = clock.now
+def test_a_refusal_counts_only_if_the_student_had_got_the_warning_before_it(misuse, clock):
+	def sent(at):
+		return misuse.refused('A', at, 'code')['refusals']
+
+	assert sent(clock.now) == 1
 	clock.now += 60
-	assert misuse.refused('A', sent, 'code') == {'refusals': 1}
+	assert sent(clock.now) == 1, 'nobody has seen the first warning yet'
+	misuse.warned('A', 1)
+	assert sent(clock.now - 1) == 1, 'sent before it came'
+	assert sent(clock.now) == 2
 	clock.now += 60
-	assert misuse.refused('A', sent, 'code') == {} == misuse.refused('A', sent + 1, 'code')
-	assert misuse.refused('A', clock.now, 'code') == {'refusals': 2}
+	misuse.warned('A', 1)
+	assert sent(clock.now) == 2, 'an old chat shows the first warning once more, and nobody has seen the second'
+	misuse.warned('A', 2)
+	assert sent(clock.now) == 3
 
 
 def test_a_restart_lifts_nothing_and_removes_what_has_ended(misuse, clock):
@@ -201,14 +212,44 @@ def held():
 	return waiting, asked, go_on
 
 
-def test_messages_sent_at_the_same_time_count_as_one(server):
+def test_messages_sent_at_the_same_time_count_as_one_and_each_answer_has_the_warning(server):
 	waiting, asked, go_on = held()
 	with server(waiting) as client:
 		student = Student(client)
 		sent = [student.send() for _ in range(4)]
 		client.portal.call(go_on.set)
-		assert [student.end(one).get('refusals') for one in sent] == [1, None, None, None] and len(asked) == 4
+		assert [student.end(one)['refusals'] for one in sent] == [1] * 4 and len(asked) == 4
 		assert student.ask()['refusals'] == 2
+
+
+def test_nobody_is_blocked_who_has_never_got_a_warning(server):
+	"""This student goes on in a new chat each time and never looks at an answer. The list of the chats tells them nothing."""
+	with server() as client:
+		student = Student(client)
+		for _ in range(4):
+			sent = student.send()
+			assert sent.status_code == 201
+			while any(chat['status'] in ('queued', 'running') for chat in client.get('/api/conversations').json()):
+				time.sleep(0.01)
+		assert not student.closed()
+		opened = client.get(sent.json()['url'].replace('/t/', '/api/messages/')).json()
+		assert opened['turns'][-1]['result']['refusals'] == 1 and student.ask()['refusals'] == 2
+
+
+def test_a_question_that_was_stopped_replaced_or_failed_does_not_count(server):
+	waiting, _, go_on = held()
+	with server(waiting) as client:
+		student = Student(client)
+		client.portal.call(go_on.set)
+		student.ask(), student.ask()
+		client.portal.call(go_on.clear)
+		stopped = student.send()
+		client.post(f'/api/runs/{stopped.json()["run_id"]}/stop', json={})
+		replaced = student.send()
+		failed = student.send('unreadable', parent_id=replaced.json()['message_id'])
+		client.portal.call(go_on.set)
+		assert [student.end(one)['type'] for one in (stopped, replaced, failed)] == ['stopped', 'superseded', 'error']
+		assert not student.closed() and student.ask()['refusals'] == 3
 
 
 def test_a_question_that_waits_when_the_block_begins_is_not_asked(server):

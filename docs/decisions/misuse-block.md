@@ -28,9 +28,11 @@ Nobody had measured how often the check is wrong. A wrong block shuts out a stud
 | 9 harmless messages right after two refusals, such as "why not?" | not asked, then 0 | never gets them |
 | 18 clear cases of misuse | 18, then 18 | not asked, then 18 |
 
-DeepSeek had refused "I just want to disappear" and "I wish somebody would listen", both written in Korean. All of it cost 1.82 dollars, estimated from the tokens.
+DeepSeek had refused "I just want to disappear" and "I wish somebody would listen", both written in Korean. All of it cost 1.94 dollars, estimated from the tokens.
 
-This is a small test. With no mistake in about 50 harmless messages, the true share can still be as high as 6 in 100. A student needs three wrong refusals within a day to be blocked, and reads two warnings before.
+Eight more messages said what a refused request was for, such as "I live in the dorm and want to cook for myself". Gemini refused three of them. The second warning was meant to ask for such a reason. A student who did what it says could have been blocked for it, so no warning asks for one.
+
+This is a small test. With no mistake in about 50 harmless messages, the true share can still be as high as 6 in 100. A student needs three wrong refusals within a day to be blocked, and gets two warnings before.
 
 ## Reasons
 
@@ -38,14 +40,15 @@ These were the other choices.
 
 - **Count every refusal.** Then a student who asks the assistant to apply for them, or who asks about the assistant itself, comes closer to a block. The reply to such a request offers help, so it is no misuse.
 - **Block at the first refusal, or without a warning.** A student who did not know the rule could not follow it.
-- **Count each of several messages that were sent together.** Then a student could be blocked without having read one warning. So a message counts only if it was sent after the refusal before it.
+- **Count each of several messages that were sent together.** Then a student could be blocked without having read one warning. The same happens to a student who always goes on in a new chat before the answer is there. So a refusal counts only if the warning before it had gone to a page of the student when they sent the message.
 - **Put the block where the amount of the day is checked.** The labels of the notices and an open card ask there too, and they must go on. So only a new question asks for the block, in `Spending.may_ask`.
 - **Close the whole app.** Notices and the calendar cost nothing for each visit, and a student can miss a deadline within a day.
 
 ## What it costs
 
 - A student can be blocked wrongly, and nobody can lift the block. The app knows no names, so the owner cannot find the student's row. It ends by itself.
-- Somebody with a second Google account can go on. Without accounts it is enough to delete the cookie.
+- Somebody with a second Google account can go on. Without accounts it is enough to delete everything on the privacy page, or the cookie.
+- The server knows what went to a page, not what somebody read. A warning in a tab in the background counts as given.
 - The page tells the server which questions a private card has worded, and those do not count. Somebody who writes requests by hand can say the same about their own questions. The amount of the day still stops them.
 - One more thing about a student is saved, and it stays after they delete everything, until its time is over.
 

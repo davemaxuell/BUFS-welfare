@@ -189,9 +189,17 @@ class Runs:
 				after = step['seq']
 				yield json.dumps({'type': 'step', **step}, ensure_ascii=False) + '\n'
 			if run['result'] is not None:
-				yield json.dumps(self.store.chat_result(run_id, run['result']), ensure_ascii=False) + '\n'
+				result = self.store.chat_result(run_id, run['result'])
+				self.delivered(owner, result)
+				yield json.dumps(result, ensure_ascii=False) + '\n'
 				return
 			await changed.wait()
+
+	def delivered(self, owner: str, result: dict):
+		"""This answer goes to a page of the student now. If it has a warning, only what they send from now on can be the next
+		refusal."""
+		if 'refusals' in result:
+			self.spending.misuse.warned(owner, result['refusals'])
 
 	async def close(self):
 		self.queue.closing = True

@@ -58,7 +58,7 @@ def test_two_presses_delete_everything_here_on_the_server_and_in_the_open_chat(a
 			shows(privacy, '정말 모두 지울까요?', '#ko .forget button')
 			assert chats(privacy) == 1
 			click(privacy, '#ko .forget button')
-			shows(privacy, '이제 저장된 것이 없어요', '#ko .forget')
+			shows(privacy, '위에 적은 것을 모두 지웠어요', '#ko .forget')
 			assert privacy.js("localStorage.getItem('playground.saved')") is None
 			assert privacy.js("localStorage.getItem('of-another-program')") == 'stays'
 			assert privacy.js('document.querySelector("#ko .forget button").disabled')

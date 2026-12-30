@@ -13,6 +13,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from app import main
+from app.core.misuse import DAY
 from app.core.spending import DailyLimits
 from app.core.web_policy import COOKIE
 from app.features.account.accounts import SIGNED_IN_SECONDS, account_of
@@ -374,9 +375,12 @@ def test_what_a_browser_had_before_there_were_accounts_moves_into_the_account(se
 	assert (moved['title'], moved['pinned']) == ('Named', True)
 	assert client.get(f'/api/messages/{chat["message_id"]}').json()['turns'][0]['task'] == 'from before'
 	assert client.get('/api/profile').json()['note'] == 'from before'
-	ends_by_itself = {'spending', 'misuse'}  # within a day
+	ends_by_itself = {'spending'}  # within a day
 	assert tables(client, browser) == ends_by_itself, 'something stayed behind. Hand it over in `sign_in` in app/main.py'
-	assert client.post('/api/messages', json=question('and more') | {'parent_id': chat['message_id']}).status_code == 201
+	more = question('and more') | {'parent_id': chat['message_id']}
+	assert client.post('/api/messages', json=more).status_code == 429, 'the block has moved too'
+	client.app.state.misuse.clock = lambda: time.time() + DAY
+	assert client.post('/api/messages', json=more).status_code == 201
 
 
 def test_the_profile_of_the_account_wins_over_that_of_the_browser(serve, google):

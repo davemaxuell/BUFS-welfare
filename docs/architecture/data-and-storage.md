@@ -110,8 +110,8 @@ erDiagram
     misuse {
         TEXT owner PK
         INTEGER refusals "1 to 3"
-        REAL first_at
-        REAL last_at
+        REAL ends_at
+        REAL warned_at "null until the last warning has gone to a page"
     }
     turns ||--o{ steps : "run_id"
     turns ||--o{ research_notes : "run_id"
@@ -132,7 +132,7 @@ erDiagram
 - `sign_ins` has one row for each browser that is signed in. `browser` is the hash of its cookie. `until` is 90 days after the sign-in. A row whose time is over counts for nothing. The next sign-in of anybody removes it, and so does the next start of the server.
 - `parent_id` can be used once for each owner, so a chat never branches.
 - `spending` holds the estimated cost of the current day in Korea. The rows of an earlier day go when the next cost is written.
-- `misuse` counts [refused requests](../features/chat.md#after-three-refusals). One or two count until 24 hours after `first_at`, and three block until 24 hours after `last_at`. A row whose time is over counts for nothing. The next counted refusal of anybody removes it, and so does the next start of the server.
+- `misuse` counts [refused requests](../features/chat.md#after-three-refusals). `ends_at` is 24 hours after the first one. With the third it moves to 24 hours after that one, and the student is blocked until then. A row whose time is over counts for nothing. The next refusal for misuse of anybody removes it, and so does the next start of the server.
 
 Chats stay until the student deletes them. Deleting a chat removes its rows from every table. A profile stays until the student clears it. Pictures share 128 MiB, and the oldest galleries go first.
 

@@ -201,7 +201,7 @@ A question that was accepted cannot fail with a status any more. Its failure is 
 | --- | --- |
 | `done` with `completion` `complete`, `partial` or `clarify` | An answer, a part of it, or a question to the student |
 | `done` with `limit_reason` | A limit ended the run. The answer holds what was found until then. |
-| `done` with `refusals` | A refusal that counts toward [a block](../features/chat.md#after-three-refusals) |
+| `done` with `refusals` | A refusal for misuse. The number says how many count toward [a block](../features/chat.md#after-three-refusals) now. |
 | `error` | The run failed. `message` holds a fixed sentence. |
 | `error` with `limit` | The question waited, and nothing new could be asked when its turn came. |
 | `stopped`, `superseded` | The student stopped or replaced it. |

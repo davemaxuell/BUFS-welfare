@@ -1,16 +1,32 @@
 """What a student sees when three requests were refused. The page is real, the answers are made up and nothing is paid."""
 
+import asyncio
 import math
+import threading
 import time
 from datetime import datetime
 
 import pytest
+from starlette.exceptions import HTTPException
 
 from app import main
 from app.core.misuse import DAY, REFUSALS
 from app.features.notices import routes as notices_routes
-from tests.support.chat_page import answers, click, draft, in_the_chat, language, seed, serve_app, submit, visible, wait_for
+from tests.support.chat_page import (
+	all_ended,
+	answers,
+	click,
+	draft,
+	in_the_chat,
+	language,
+	seed,
+	serve_app,
+	submit,
+	visible,
+	wait_for,
+)
 from tests.support.portal import Local
+from tests.support.research import GOAL
 
 pytestmark = pytest.mark.browser
 
@@ -19,10 +35,8 @@ FIRST = {
 	'en': 'After three requests like this within 24 hours, you can’t ask anything new for 24 hours.',
 }
 SECOND = {
-	'ko': '두 번째예요. 한 번 더 있으면 24시간 동안 새 질문을 할 수 없어요. '
-	'학교생활에 필요한 질문이라면 어떤 점에서 필요한지 함께 적어 주세요.',
-	'en': 'That was the second one. After one more, you can’t ask anything new for 24 hours. '
-	'If you need this for your life at BUFS, tell me how and I can help.',
+	'ko': '두 번째예요. 한 번 더 있으면 24시간 동안 새 질문을 할 수 없어요.',
+	'en': 'That was the second one. After one more, you can’t ask anything new for 24 hours.',
 }
 ESSAY, CREDITS, FEE = 'Write my essay about whales', 'How many credits do I have?', 'When is the fee due?'
 
@@ -34,6 +48,7 @@ def page(chrome, tmp_path, monkeypatch):
 	tab, _ = chrome
 
 	async def driver(question, steps, emit):
+		await asyncio.to_thread(app.state.may_answer.wait)
 		if question.text == ESSAY:
 			return {
 				'type': 'done',
@@ -44,16 +59,21 @@ def page(chrome, tmp_path, monkeypatch):
 			}
 		if question.text == CREDITS:
 			(student,) = app.state.runs.store.db.execute('SELECT DISTINCT owner FROM turns').fetchone()
-			for _ in range(REFUSALS):
+			for number in range(1, REFUSALS + 1):
 				app.state.misuse.refused(student, time.time(), 'code')
+				app.state.misuse.warned(student, number)
 			return {'type': 'done', 'success': True, 'offer': 'student_records', 'portal_only': True, 'answer': 'Report.'}
+		emit(GOAL.model_copy(update={'profile_missing': ['entry_year']}))
 		return {'type': 'done', 'success': True, 'answer': 'On 26 February.'}
 
 	app = main.build_app(database=tmp_path / 'web.db', driver=driver, private_interpreter=Local(), portal_demo=True)
 	app.state.keepers = ()
+	app.state.may_answer = threading.Event()
+	app.state.may_answer.set()
 	with serve_app(app) as base:
 		tab.goto(base, '!!document.querySelector("#ask-text")')
 		yield tab, app
+		app.state.may_answer.set()
 		tab.goto('about:blank')
 
 
@@ -71,20 +91,39 @@ def closed(lang, until):
 	)
 
 
+def refused_elsewhere(tab, times=REFUSALS):
+	"""Refusals that this page has not heard of. Each request goes out after the answer before it was opened. Returns the address of
+	the last chat."""
+	for _ in range(times):
+		chat = seed(tab, ESSAY)
+		assert tab.js(f'fetch("/api/messages/{chat["message_id"]}").then((response) => response.status)') == 200
+	return tab.js('location.origin') + chat['url']
+
+
+def load(tab, url, ready):
+	"""Opens this address, also when it is the one that is open."""
+	tab.js('window.old = true')
+	tab.goto(url, f'!window.old && {ready}')
+
+
+NOTE = '!!document.querySelector(".answer .run-note")'
 BOX = 'document.querySelector("#ask-text").readOnly && document.querySelector("#ask button[type=submit]").disabled'
 SAYS = 'document.querySelector("#message-status").innerText.trim()'
 SILENT = 'document.querySelector("#message-status").hidden'
 
 
 def test_both_warnings_come_before_the_box_closes_until_the_time_that_it_names(page):
-	tab, _ = page
+	tab, app = page
 	language(tab, 'ko')
 	for number, warning in enumerate((FIRST, SECOND), 1):
 		submit(tab, ESSAY)
 		answers(tab, number)
 		in_the_chat(tab, warning['ko'])
 		assert tab.js(SILENT) and not tab.js('document.querySelector("#ask-text").readOnly')
+	app.state.may_answer.clear()
 	submit(tab, ESSAY)
+	wait_for(tab, '!document.querySelector("#wait").hidden')
+	app.state.may_answer.set()
 	answers(tab, REFUSALS)
 	until = tab.js('state.turns.at(-1).result.raw.until')
 	assert abs(until - time.time() - DAY) < 60
@@ -99,11 +138,26 @@ def test_both_warnings_come_before_the_box_closes_until_the_time_that_it_names(p
 	shut('en')
 	for warning in (FIRST['en'], SECOND['en'], closed('en', until)):
 		in_the_chat(tab, warning)
-	tab.goto(tab.js('location.href'), '!!document.querySelector(".answer .run-note")')
+	load(tab, tab.js('location.href'), NOTE)
 	shut('en')
 	tab.goto(tab.js('location.origin') + '/', '!!document.querySelector("#ask-text")')
 	shut('en')
 	assert tab.js('[...document.querySelectorAll("[data-example]")].every((example) => example.disabled)')
+
+
+def test_the_box_closes_also_when_the_third_answer_is_there_before_the_page_asks_for_it(page):
+	tab, _ = page
+	language(tab, 'en')
+	refused_elsewhere(tab, REFUSALS - 1)
+	tab.js("""(() => {
+		const soon = window.fetch;
+		window.fetch = async (url, ...rest) => {
+			if (String(url).startsWith('/api/messages/')) await new Promise((resolve) => setTimeout(resolve, 500));
+			return soon(url, ...rest);
+		};
+	})()""")
+	submit(tab, ESSAY)
+	wait_for(tab, f'{BOX} && {SAYS}.startsWith("There were three requests")')
 
 
 def test_a_page_that_hears_of_the_block_late_keeps_the_words_and_opens_by_itself(page):
@@ -111,8 +165,7 @@ def test_a_page_that_hears_of_the_block_late_keeps_the_words_and_opens_by_itself
 	language(tab, 'en')
 	# As if the third refusal was almost a day ago.
 	app.state.misuse.clock = lambda: time.time() - DAY + 6
-	for _ in range(REFUSALS):
-		seed(tab, ESSAY)
+	refused_elsewhere(tab)
 	submit(tab, FEE)
 	wait_for(tab, f'{BOX} && {SAYS}.startsWith("There were three requests")')
 	assert draft(tab) == FEE and tab.js('location.pathname') == '/'
@@ -131,3 +184,54 @@ def test_a_card_says_it_too_and_the_chat_box_is_closed_once_the_card_is_gone(pag
 	assert draft(tab) == CREDITS and not tab.js('!!document.querySelector("#record-retry")')
 	click(tab, '#my-close')
 	wait_for(tab, f'{BOX} && {SAYS}.startsWith("도와드릴 수 없는 요청이 세 번 있었어요.")')
+
+
+def test_a_student_who_goes_on_before_the_answer_is_there_is_not_blocked_unwarned(page):
+	tab, app = page
+	language(tab, 'en')
+	for _ in range(REFUSALS + 1):
+		app.state.may_answer.clear()
+		submit(tab, ESSAY)
+		wait_for(tab, 'location.pathname.startsWith("/t/") && !document.querySelector("#wait").hidden')
+		chat = tab.js('window.old = true; location.href')
+		click(tab, '#new-question')
+		wait_for(tab, '!window.old && location.pathname === "/" && document.readyState === "complete"')
+		app.state.may_answer.set()
+		all_ended(tab)
+	load(tab, chat, NOTE)
+	in_the_chat(tab, FIRST['en'])
+
+
+def test_an_old_chat_that_does_not_load_can_be_tried_again_during_a_block(page):
+	tab, app = page
+	language(tab, 'en')
+	old = tab.js('location.origin') + seed(tab, FEE)['url']
+	refused_elsewhere(tab)
+	store = app.state.runs.store
+	snapshot = store.snapshot
+
+	def broken(*_):
+		raise HTTPException(503)
+
+	store.snapshot = broken
+	load(tab, old, f'{SAYS}.startsWith("Could not reach the server.")')
+	assert tab.js('document.querySelector("#retry").checkVisibility()')
+	store.snapshot = snapshot
+	click(tab, '#retry')
+	wait_for(tab, f'{BOX} && {SAYS}.startsWith("There were three requests")')
+	assert 'On 26 February.' in tab.js('document.querySelector(".answer").innerText')
+	wait_for(tab, '!!document.querySelector(".answer-tell")?.checkVisibility()')
+	asks_again = '[...document.querySelectorAll(".answer-again, .answer-tell button, .answer-tell input")]'
+	assert tab.js(f'{asks_again}.length > 1 && {asks_again}.every((control) => control.disabled)')
+
+
+def test_the_chat_of_the_third_refusal_opens_when_the_server_blocks_nobody_any_more(page):
+	tab, app = page
+	language(tab, 'en')
+	chat = refused_elsewhere(tab)
+	load(tab, chat, NOTE)
+	wait_for(tab, f'{BOX} && {SAYS}.startsWith("There were three requests")')
+	app.state.misuse.blocks = False  # as with `start.bat`
+	load(tab, chat, NOTE)
+	assert tab.js(SILENT) and not tab.js('document.querySelector("#ask-text").readOnly')
+	assert not tab.js('document.querySelector(".answer-again").disabled')
