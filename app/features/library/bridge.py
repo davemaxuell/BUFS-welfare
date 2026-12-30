@@ -1,5 +1,9 @@
-"""The server's side of the private library container. Only checked facts come out, never a login, a page or an address."""
+"""How the server reaches the library as the student, in a container of its own or through their own Chrome.
 
+Only checked facts come out of a container, never a login, a page or an address.
+"""
+
+import contextlib
 import json
 from datetime import date, datetime, timezone
 from typing import Protocol
@@ -7,6 +11,8 @@ from typing import Protocol
 from pydantic import ValidationError
 
 from app.core.browser.bridge import Container
+from app.core.browser.container.reads import SignedOut
+from app.core.browser.own_chrome import OwnChrome
 from app.features.library.container.shapes import Rooms, Shelf
 from app.features.library.container.site import Site
 
@@ -66,6 +72,32 @@ class LiveLibrary(Container):
 
 	async def rooms(self, day: date) -> Rooms | None:
 		return _timed((await self._command('rooms', day=day.isoformat())).get('rooms'))
+
+
+class OwnChromeLibrary(OwnChrome):
+	"""The library as the student sees it in their own Chrome."""
+
+	def __init__(self):
+		super().__init__()
+		self.site = Site(self._get)
+
+	async def signed_in(self) -> bool:
+		return await self.site.signed_in()
+
+	async def _get(self, path: str) -> tuple[int, object]:
+		status, body, _ = await self.read(path)
+		# The library never sends this. The extension does when this Chrome has no sign-in to send along.
+		if status == 401:
+			raise SignedOut
+		with contextlib.suppress(ValueError):
+			return status, json.loads(body)
+		return status, None
+
+	async def shelf(self) -> Shelf | None:
+		return await self.found(self.site.shelf())
+
+	async def rooms(self, day: date) -> Rooms | None:
+		return await self.found(self.site.rooms(day))
 
 
 class DemoLibrary:

@@ -79,7 +79,23 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
     event.source.postMessage({ type: 'attach', step, proof: session.proof, language: document.documentElement.lang }, location.origin);
   }, { signal: controller.signal });
 
-  const checking = t('Checking sign-in…', '로그인 상태를 확인하고 있어요…');
+  // With the student's own Chrome, the button does not only check. It also shows the window of the site again.
+  const checking = OwnChrome.offered ? t('Opening the window…', '로그인 창을 열고 있어요…') : t('Checking sign-in…', '로그인 상태를 확인하고 있어요…');
+  const notConfirmed = OwnChrome.offered
+    ? t('The sign-in isn’t confirmed yet. Please finish it in the window.', '아직 로그인이 확인되지 않았어요. 열린 창에서 마저 로그인해 주세요.')
+    : card.notConfirmed;
+
+  /** The title of the wait for a window of the site itself. It shows once there is one, because this Chrome may be signed in already. */
+  function ownWindowTitle() {
+    const title = h('h3', { tabIndex: -1, hidden: true }, t('Sign in using the new window', '새로 열린 창에서 로그인해 주세요'));
+    OwnChrome.carry(card.name, session, ({ op }) => { if (op === 'open') title.hidden = false; });
+    return title;
+  }
+
+  /** What a card says about the sign-in before it begins. */
+  const signInTerm = usual => !OwnChrome.offered ? usual
+    : t('You sign in on the real page, in a window of your own Chrome. Your password never reaches us. You stay signed in there, so sign out yourself on a shared computer.',
+      '내 Chrome에 새로 열리는 실제 로그인 화면에서 로그인해요. 비밀번호는 저희에게 오지 않아요. Chrome에는 로그인된 채로 남으니, 함께 쓰는 컴퓨터라면 직접 로그아웃해 주세요.');
 
   async function checkLogin(event) {
     const control = event.currentTarget, busy = panel.querySelector('.record-busy');
@@ -110,7 +126,7 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
         if (control && ['checking_login', 'login_pending'].includes(progress)) {
           const pending = progress === 'login_pending';
           control.disabled = !pending;
-          busy.textContent = pending ? card.notConfirmed : checking;
+          busy.textContent = pending ? notConfirmed : checking;
         }
         if (progress === 'reading') {
           if (!card.keeps.includes(action) && !signedIn) {
@@ -146,6 +162,11 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
     for (const control of panel.querySelectorAll('.private-switch')) control.setAttribute('aria-disabled', 'true');
     const stop = watchProgress(busy, action);
     try {
+      if (action === 'connect' && OwnChrome.offered && !await OwnChrome.ready()) {
+        if (isCurrent()) status.append(t('This needs our Chrome extension. Add it in Chrome on a computer, then reload this page.',
+          'Chrome 확장 프로그램이 필요해요. 컴퓨터의 Chrome에 추가한 뒤 이 페이지를 새로고침해 주세요.'));
+        return;
+      }
       if (!session.proof) {
         const start = await ui.request('start_' + card.name, '', { language: t('en', 'ko'), ...card.start });
         if (!isCurrent()) return ui.disconnect(start.proof);
@@ -205,7 +226,10 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
     if (stage === 'consent') card.consent(issue);
     else if (stage === 'waiting') {
       frame.replaceChildren(...[
-        h('div', { className: 'record-signin' }, button('record-continue', t('Check sign-in', '로그인 확인'), checkLogin)), live ? signInView() : null,
+        OwnChrome.offered ? ownWindowTitle() : null,
+        h('div', { className: 'record-signin' },
+          button('record-continue', OwnChrome.offered ? t('Show the window again', '로그인 창 다시 보기') : t('Check sign-in', '로그인 확인'), checkLogin)),
+        live && !OwnChrome.offered ? signInView() : null,
       ].filter(Boolean));
       queueMicrotask(() => send('resume'));
     } else shown = card.ready(view);
@@ -225,5 +249,5 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
       line('my-note', text), h('div', { className: 'record-actions' }, againButton(), open(home, homeLabel)));
   }
 
-  return { send, icon, open, day, againButton, head, unread };
+  return { send, icon, open, day, againButton, head, unread, signInTerm };
 };

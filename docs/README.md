@@ -27,7 +27,7 @@ Each feature has [a page of its own](features/README.md). The [decisions](decisi
 | Change something | [A limit](how-to/change-a-limit.md), [what is hidden](how-to/hide-personal-data.md), [a container](how-to/change-a-container.md) |
 | Test something | [A change](how-to/check-a-change.md), [the quality of the answers](how-to/run-an-evaluation.md) |
 | Run it | [On this computer](how-to/run-locally.md), [on a server](how-to/host.md), [on Railway with fictional records](how-to/railway.md) |
-| Open it to students | [Let students sign in with Google](how-to/sign-in-with-google.md) |
+| Open it to students | [Let students sign in with Google](how-to/sign-in-with-google.md), and [with their own Chrome](how-to/sign-in-with-own-chrome.md) at e-Class and the library |
 | Use it as a student | [Check a student record in web chat](how-to/student-records.md) |
 
 ## Look back

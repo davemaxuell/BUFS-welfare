@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_name__",
+  "description": "__MSG_description__",
+  "default_locale": "ko",
+  "version": "0.1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtDsK6mLp5aq5EJEAInQHBkd2UCgfNvIJa6ep/03MHoNVfe2nOsCguvnMwztPqepDKpm6yfHteX6J9yWS1iRKAvqsF4ZnFyXPQWWclM62ucYtmIRNzT/BDYAfK+QaMB/qT9MvgaaLG18foWwoy1CSvgceNpxy51Z8Zqe08EpbmoC/gpJgzQ7yE06a4IUN0m3ptWnABCGgK0FHLJx5WI2RMeXqTj499WDnNMCN6yUE2Gh9H7M/IY6iAf+RaGWXH5fpepttPiVUh12reyUO4qZqNUF94j1nbDIHU0XprhFJ31Err8vAAcDRiGasOHwchWHUjMF68SPRr++9uH0JoOeaZQIDAQAB",
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "permissions": [
+    "cookies",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://canvas.bufs.ac.kr/*",
+    "https://library.bufs.ac.kr/*"
+  ],
+  "externally_connectable": {
+    "matches": [
+      "https://bufs-welfare-staging.up.railway.app/*",
+      "http://127.0.0.1:7861/*"
+    ]
+  }
+}

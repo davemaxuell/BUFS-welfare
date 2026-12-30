@@ -23,6 +23,7 @@ from starlette.routing import Mount, Route, WebSocketRoute
 
 from app import config
 from app.core.ai.model import deepseek_enabled
+from app.core.browser.own_chrome import own_chrome_line
 from app.core.browser.viewer import private_display, viewer_page
 from app.core.database import connect, write_back
 from app.core.misuse import Misuse
@@ -50,9 +51,9 @@ from app.features.chat.routes import (
 )
 from app.features.chat.runs import DEFAULT_QUEUE_SIZE, DEFAULT_WORKERS, Driver, Runs
 from app.features.eclass import commands as eclass_commands
-from app.features.eclass.bridge import DemoEclass, LiveEclass
+from app.features.eclass.bridge import DemoEclass, LiveEclass, OwnChromeEclass
 from app.features.library import commands as library_commands
-from app.features.library.bridge import DemoLibrary, LiveLibrary
+from app.features.library.bridge import DemoLibrary, LiveLibrary, OwnChromeLibrary
 from app.features.notices import Matcher
 from app.features.notices import background as notice_background
 from app.features.notices import keep as keep_notices
@@ -84,6 +85,7 @@ def build_app(
 	staging_password: str | None = None,
 	portal_demo: bool = False,
 	sample_records: bool = False,
+	own_chrome: bool = False,
 	database: Path = config.DATA / 'conversations.sqlite3',
 	driver: Driver | None = None,
 	private_interpreter: Interpreter | None = None,
@@ -134,6 +136,7 @@ def build_app(
 			Route('/portal/sign-in', viewer_page),
 			WebSocketRoute('/api/portal/display', private_display),
 			WebSocketRoute('/api/portal/files', private_files),
+			WebSocketRoute('/api/portal/own-chrome', own_chrome_line),
 			Route('/api/messages/{message_id:uuid}', snapshot),
 			Route('/api/conversations', recent),
 			Route('/api/conversations', delete_conversations, methods=['DELETE']),
@@ -159,8 +162,10 @@ def build_app(
 	# The client cannot switch transports. Only a server-side test option enables fixtures.
 	app.state.sample_records = sample_records
 	app.state.portal_factory = None if sample_records else PortalBridge if portal_demo else LivePortalBridge
-	app.state.eclass_factory = DemoEclass if portal_demo or sample_records else LiveEclass
-	app.state.library_factory = DemoLibrary if portal_demo or sample_records else LiveLibrary
+	app.state.own_chrome = own_chrome
+	demo = portal_demo or sample_records
+	app.state.eclass_factory = OwnChromeEclass if own_chrome else DemoEclass if demo else LiveEclass
+	app.state.library_factory = OwnChromeLibrary if own_chrome else DemoLibrary if demo else LiveLibrary
 	app.state.private_commands = PRIVATE_COMMANDS
 	app.state.public_origin = public_origin
 	app.state.deepseek = deepseek_enabled()
@@ -275,6 +280,11 @@ def main():
 		action='store_true',
 		help='Use fictional records on all private cards without a sign-in browser. Gemini requests still use paid tokens.',
 	)
+	parser.add_argument(
+		'--own-chrome',
+		action='store_true',
+		help='Students sign in to e-Class and the library in their own Chrome, with the extension in app/extension. Needs no Docker.',
+	)
 	parser.add_argument('--open', action='store_true', help='Open the development site in your default browser.')
 	parser.add_argument('--no-scope-check', action='store_true', help='Local development: request only the research goal.')
 	parser.add_argument(
@@ -308,6 +318,7 @@ def main():
 			staging_password=os.environ.pop('BUFS_STAGING_PASSWORD', None),
 			portal_demo=args.portal_demo,
 			sample_records=args.sample_records,
+			own_chrome=args.own_chrome,
 			scope_check=not args.no_scope_check,
 			limits=limits,
 			daily_limits=daily_limits,

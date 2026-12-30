@@ -1,6 +1,6 @@
 # Change a container
 
-Private sign-ins run in Docker containers. The server starts one container for each student and destroys it afterwards. An image has a tag, such as the 3 in `bufs-eclass:3`. **When a file inside an image changes, raise its tag.** The server never builds an image, so without a new tag it can go on with the old one and nobody notices. [The private browser](../architecture/private-browser.md#the-images) describes the images.
+Private sign-ins run in Docker containers. The server starts one container for each student and destroys it afterwards. An image has a tag, such as the 4 in `bufs-eclass:4`. **When a file inside an image changes, raise its tag.** The server never builds an image, so without a new tag it can go on with the old one and nobody notices. [The private browser](../architecture/private-browser.md#the-images) describes the images.
 
 ## Which files are in which image
 
@@ -40,7 +40,7 @@ Run these commands in the project folder, in this order. `bufs-browser` comes be
 ```sh
 docker build --tag bufs-portal:12 --file infrastructure/docker/student_portal/Dockerfile app
 docker build --tag bufs-browser:1 --file infrastructure/docker/browser/Dockerfile app
-docker build --tag bufs-eclass:3 --file infrastructure/docker/eclass/Dockerfile app
+docker build --tag bufs-eclass:4 --file infrastructure/docker/eclass/Dockerfile app
 docker build --tag bufs-library:3 --file infrastructure/docker/library/Dockerfile app
 ```
 

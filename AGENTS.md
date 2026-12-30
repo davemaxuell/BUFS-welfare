@@ -44,7 +44,7 @@ flowchart TD
 An arrow means "uses". Nothing uses what stands above it, with one exception. The research uses `notices`, `profile` and the list of pages of the student portal. `app/main.py` is the only place where all features meet.
 
 - **A public question** goes from `app/frontend/features/chat/send.js` to `app/features/chat/`, waits in the queue, and is answered by `app/research/`. The page reads the progress as a stream of events.
-- **A private card** (student portal, e-Class, library) opens a browser in a throwaway container. The student signs in there. The server keeps the session in memory only and destroys the container afterwards.
+- **A private card** (student portal, e-Class, library) opens a browser in a throwaway container. The student signs in there. The server keeps the session in memory only and destroys the container afterwards. With `--own-chrome`, e-Class and the library are read through our Chrome extension instead.
 
 [Architecture](docs/architecture/overview.md) explains it on one page and links the details.
 
@@ -58,6 +58,7 @@ An arrow means "uses". Nothing uses what stands above it, with one exception. Th
 | `app/tools/` | Readers that turn a document, a picture or a page into text | Rules of a feature |
 | `app/frontend/components/` | Parts of the page that several features use | Something only one feature draws |
 | `app/frontend/features/<name>/` | Scripts and styles of one feature. `home/` is the start screen | Names that another script already has |
+| `app/extension/` | Our Chrome extension. It carries requests and replies | A rule of a card, or an address by hand |
 | `tests/` | Automated tests. They are free | Anything that asks a model provider or the network |
 | `evaluation/` | Measures the quality of answers | Regression tests |
 | `scripts/` | Programs for developers | Code that the app needs |
@@ -81,6 +82,7 @@ An arrow means "uses". Nothing uses what stands above it, with one exception. Th
 | Change the AI model, its price or the provider | `app/core/ai/model.py`, and `app/core/ai/private_gemini.py` for private records |
 | Read another kind of document | [Read a new document type](docs/how-to/read-a-new-document-type.md) |
 | Add a notice board | [Add a notice board](docs/how-to/add-a-notice-board.md) |
+| Change what our Chrome extension may read, or publish it | [Let students sign in with their own Chrome](docs/how-to/sign-in-with-own-chrome.md) |
 | Add a university site with a sign-in | [Add a sign-in card](docs/how-to/add-a-sign-in-card.md) |
 | Change who counts as a student, or how they sign in | `owner` in `app/core/web_policy.py`, and `app/features/account/` |
 | Change what the AI may do in the student portal | `app/features/student_portal/container/catalog.py`, and the decisions in [its access list](docs/features/student-portal-access.md) |

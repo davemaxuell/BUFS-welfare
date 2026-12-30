@@ -56,6 +56,12 @@ def test_it_says_that_deleting_lifts_no_block_only_where_that_is_true(tmp_path):
 		assert ('제한이 풀리지 않게' in text) == ('deleting does not end the 24 hours' in text) == bool(google)
 
 
+def test_it_names_the_extension_only_where_students_sign_in_with_it(tmp_path):
+	for own_chrome in (False, True):
+		text = page(tmp_path, own_chrome=own_chrome).text
+		assert ('Chrome 확장 프로그램이 내 로그인으로' in text) == ('Our Chrome extension reads it' in text) == own_chrome
+
+
 def test_no_mark_of_an_optional_part_reaches_the_student(tmp_path):
 	text = page(tmp_path).text
 	assert '<!--if' not in text and '<!--end' not in text

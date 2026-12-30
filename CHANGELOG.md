@@ -8,6 +8,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
+- **Students can sign in to e-Class and the library in their own Chrome.** The server then needs no Docker for these two cards. A small window with the real sign-in page opens and closes by itself, and no password reaches the server. It needs our Chrome extension and a computer, and it is off without the new option `--own-chrome`. See [Let students sign in with their own Chrome](docs/how-to/sign-in-with-own-chrome.md).
 - **Students can sign in with Google.** They then have the same chats and the same profile on every device. Only a question, the chats, the profile and the private cards need the sign-in. The notices and the calendar stay open to everybody. The app keeps no name, no email address and no password. Two settings switch it on, and without them nothing changes. See [Let students sign in with Google](docs/how-to/sign-in-with-google.md).
 - **Optional DeepSeek Flash for public work.** Students can ask a new question without their profile. Public notices and academic dates can use Flash too. Personal work stays on Gemini Helium. See [How we choose the model](docs/decisions/deepseek-first.md).
 

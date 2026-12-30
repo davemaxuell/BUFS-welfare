@@ -49,7 +49,7 @@ flowchart TB
 | `app/core/clock.py`, `app/core/figures.py`, `app/core/personal_data.py` | The time in Korea, the comparison of numbers and dates, the search for personal data in a text |
 | `app/core/ai/` | [Model selection and pricing](../decisions/deepseek-first.md) and private requests to Gemini |
 | `app/core/sessions/` | Who is signed in to a university site, and the one address for all private commands |
-| `app/core/browser/` | The container of a sign-in, and its picture on the page |
+| `app/core/browser/` | The container of a sign-in and its picture on the page, and the line to a student's own Chrome |
 | `app/features/chat/` | Questions, runs, saved conversations |
 | `app/features/notices/` | The notice boards, and the panel that the public model ranks |
 | `app/features/academic_calendar/` | The university's dates and the public holidays |
@@ -68,6 +68,7 @@ flowchart TB
 | `app/tools/public_sites/` | Opens a public address and returns everything on it |
 | `app/tools/web_tools/`, `app/tools/document_reader/`, `app/tools/vision_reader/` | Read web pages, attachments and pictures |
 | `app/tools/reader_events.py`, `app/tools/document_lines.py` | The reading log of the browser agent, and a document as plain lines |
+| `app/extension/` | Our Chrome extension. It reads e-Class and the library where the server has no container. See [The private browser](private-browser.md#with-the-students-own-chrome). |
 | `app/frontend/` | Everything that the student's browser loads. See [The page](frontend.md). |
 
 A feature has the same name in `app/features/` and `tests/features/`. Its page in `docs/features/` has the name with hyphens, such as `docs/features/academic-calendar.md`. Its scripts and styles are in the folder with that name in `app/frontend/features/`.

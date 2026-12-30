@@ -2,17 +2,16 @@
 
 import asyncio
 import contextlib
-import json
 import re
 import time
-from urllib.parse import parse_qs, urljoin, urlsplit, urlunsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from playwright.async_api import Error
 
 from app.core.browser.container.window import HANDOVER_SECONDS, READ_MS, SignInWindow, host
 
 from .inside import Inside
-from .site import Answer
+from .site import Answer, following, unguarded
 
 # The host alone tells whether the student is still signing in.
 SIGN_IN = 'eclass.bufs.ac.kr'
@@ -30,9 +29,6 @@ REDIRECTS = 3
 CANVAS_FILE = re.compile(r'/(?:(?:courses|groups|users)/[0-9]+/)?files/[0-9]+(?:/download)?')
 HOSTED_FILE = re.compile(r'/(?:(?:courses|groups|users)/[0-9~]+/)?files/[0-9~]+(?:/.*)?')
 
-# The part of a Link header that leads to the next page of a list.
-NEXT = re.compile(r'<([^<>]*)>\s*;\s*rel="?next\b')
-
 
 def onward(url: str, location: str) -> str:
 	"""Where a redirect of a file leads. Empty when it must not be followed."""
@@ -47,12 +43,6 @@ def onward(url: str, location: str) -> str:
 	if HOSTED_FILE.fullmatch(parts.path) and 'preview=1' not in parts.query.split('&'):
 		parts = parts._replace(query='&'.join(filter(None, [parts.query, 'preview=1'])))
 	return urlunsplit(parts)
-
-
-def following(link: str) -> str:
-	"""How e-Class calls the next page of a list. Only that name is taken from the header, never the address it stands in."""
-	found = NEXT.search(link)
-	return parse_qs(urlsplit(found[1]).query).get('page', [''])[0] if found else ''
 
 
 class SignIn(SignInWindow):
@@ -150,12 +140,7 @@ class SignIn(SignInWindow):
 		except Error:
 			# The driver's message holds the address, so it does not travel further.
 			raise OSError('e-Class did not answer.') from None
-		try:
-			# Canvas starts its JSON with a guard against script inclusion.
-			held = json.loads(body.removeprefix(b'while(1);'))
-		except ValueError:
-			return Answer(response.status, None)
-		return Answer(response.status, held, following(response.headers.get('link', '')))
+		return Answer(response.status, unguarded(body), following(response.headers.get('link', '')))
 
 	async def fetch(self, path: str) -> tuple[int, bytes]:
 		"""The bytes of one file as the student. Each redirect is looked at before it is followed.

@@ -51,6 +51,7 @@ async def privacy(request: Request) -> Response:
 		'deepseek': request.app.state.deepseek,
 		'helium-only': not request.app.state.deepseek,
 		'usage-data': CONFIG.ANONYMIZED_TELEMETRY,
+		'own-chrome': request.app.state.own_chrome,
 		'accounts': accounts,
 		'no-accounts': not accounts,
 		'must-sign-in': must_sign_in,

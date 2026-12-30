@@ -7,12 +7,13 @@ submit or play anything.
 
 import asyncio
 import contextlib
+import json
 import re
 from collections.abc import Awaitable, Callable, Iterable, Iterator
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import NamedTuple, get_args
-from urllib.parse import quote
+from urllib.parse import parse_qs, quote, urlsplit
 
 from app.core.browser.container.reads import SignedOut, Unreadable, visible
 
@@ -83,6 +84,8 @@ KINDS = {
 	'offline_attendance': 'session',
 }
 MARKS = {'attendance': 'attended', 'late': 'late', 'absent': 'absent', 'excused': 'excused'}
+# The part of a Link header that leads to the next page of a list.
+NEXT = re.compile(r'<([^<>]*)>\s*;\s*rel="?next\b')
 
 
 class Answer(NamedTuple):
@@ -91,6 +94,20 @@ class Answer(NamedTuple):
 	body: object
 	# How e-Class calls the next page of a list. Empty on the last one. Some lists have names for their pages and no numbers.
 	after: str = ''
+
+
+def unguarded(body: bytes) -> object:
+	"""The JSON of an answer. None when it is something else. Canvas starts it with a guard against script inclusion."""
+	try:
+		return json.loads(body.removeprefix(b'while(1);'))
+	except ValueError:
+		return None
+
+
+def following(link: str) -> str:
+	"""How e-Class calls the next page of a list. Only that name is taken from the header, never the address it stands in."""
+	found = NEXT.search(link)
+	return parse_qs(urlsplit(found[1]).query).get('page', [''])[0] if found else ''
 
 
 # One GET. It returns an Answer, or its first two fields, or raises OSError when e-Class cannot be reached.
@@ -184,8 +201,9 @@ class Site:
 		self._weighted: dict[int, bool] = {}
 
 	async def signed_in(self) -> bool:
+		"""Whether e-Class answers, and still for the same student. The words to hide are theirs, so anybody else counts as a no."""
 		status, me, _ = Answer(*await self._get(ADDRESSES['me']))
-		if status != 200 or not isinstance(me, dict) or not me.get('id'):
+		if status != 200 or not isinstance(me, dict) or not me.get('id') or self._me not in (None, me['id']):
 			return False
 		self._own, self._me = identity(me), me['id']
 		return True

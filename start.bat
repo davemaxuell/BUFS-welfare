@@ -20,7 +20,7 @@ docker build --quiet --tag bufs-portal:12 --file infrastructure\docker\student_p
 if errorlevel 1 goto unavailable
 docker build --quiet --tag bufs-browser:1 --file infrastructure\docker\browser\Dockerfile app
 if errorlevel 1 goto unavailable
-docker build --quiet --tag bufs-eclass:3 --file infrastructure\docker\eclass\Dockerfile app
+docker build --quiet --tag bufs-eclass:4 --file infrastructure\docker\eclass\Dockerfile app
 if errorlevel 1 goto unavailable
 docker build --quiet --tag bufs-library:3 --file infrastructure\docker\library\Dockerfile app
 if errorlevel 1 goto unavailable

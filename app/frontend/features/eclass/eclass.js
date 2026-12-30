@@ -443,8 +443,8 @@ window.openEclass = function (ui, initial) {
         h('li', {}, t('I only read. I never hand in work or play a video.', '읽기만 해요. 과제를 제출하거나 영상을 재생하지 않아요.')),
         h('li', {}, t('Google Gemini reads your recent notices and course plans right after you sign in, to pick out what matters and when, and later whatever your question needs, including files, pictures and messages. Your name, student number and contact details are hidden first, but not inside a picture or where your name is written differently, for example without the family name.',
           '로그인하면 Google Gemini가 최근 공지와 수업계획서를 읽고 중요한 내용과 날짜를 골라요. 질문하면 파일, 사진, 메시지까지 답에 필요한 것을 읽어요. 내 이름과 학번, 연락처는 먼저 가리지만, 사진 속 글자나 이름을 다르게 쓴 곳(예: 성을 뺀 이름)은 가릴 수 없어요.')),
-        h('li', {}, t('You sign in on the real e-Class page. Nothing is saved, and it closes after 15 minutes without use.',
-          '로그인은 실제 e-Class 화면에서 해요. 아무것도 저장하지 않고, 15분 동안 쓰지 않으면 닫혀요.'))),
+        h('li', {}, cards.signInTerm(t('You sign in on the real e-Class page.', '로그인은 실제 e-Class 화면에서 해요.')), ' ',
+          t('Nothing is saved, and this closes after 15 minutes without use.', '아무것도 저장하지 않고, 15분 동안 쓰지 않으면 닫혀요.'))),
       h('div', { className: 'record-actions' }, signIn),
     ].filter(Boolean));
   }

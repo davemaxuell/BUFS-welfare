@@ -6,13 +6,33 @@ import json
 import shutil
 import subprocess
 from abc import ABC, abstractmethod
+from collections.abc import Awaitable
 from uuid import uuid4
 
 from app import config
+from app.core.browser.container.reads import SignedOut, Unreadable
 from app.core.sessions.failures import FAILURES
 
 # One page of Korean text and its controls on a single line.
 REPLY_BYTES = 2**21
+
+
+class Direct:
+	"""The reader of a card runs in the server itself, and no container stands behind it."""
+
+	failure = ''
+	# There is no picture of a sign-in page to send.
+	view_finished = True
+
+	async def found[T](self, read: Awaitable[T]) -> T | None:
+		"""None when the site did not answer this time. A student who is not signed in any more ends the visit."""
+		try:
+			return await read
+		except Unreadable:
+			return None
+		except SignedOut:
+			self.failure = 'signed_out'
+			return None
 
 
 class RemoteBrowser(ABC):

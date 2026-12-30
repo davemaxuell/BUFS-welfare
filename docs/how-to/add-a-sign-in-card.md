@@ -75,6 +75,8 @@ Every command has its own `op`. Two commands with the same `op` stop the server 
 
 The card needs no address of its own. All commands arrive at `POST /api/portal`.
 
+A card that reads a fixed list of addresses can also work without a container. See [Add a card](sign-in-with-own-chrome.md#add-a-card) to the Chrome extension.
+
 ## 6. Let Gemini choose the card
 
 Prompts are behavior. Change only what the new card needs.

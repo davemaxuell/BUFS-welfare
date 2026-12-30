@@ -189,9 +189,11 @@ window.openLibrary = function (ui, first = 'loans') {
   function paintLoans() {
     const { loans, holds, blocks } = shelf;
     const taken = new Date(shelf.taken).toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    // In their own Chrome the student is signed in at the library already.
+    const again = OwnChrome.offered ? '' : t(' You’ll sign in again there.', ' 거기서는 다시 로그인해야 해요.');
     const extendNote = loans?.rows.some(loan => loan.extend) ? line('my-note lib-how', t(
-      'On the library’s page a book can be extended once. The new period counts from the day you press the button, so pressing early wastes days. You’ll sign in again there. Then press “Check again” here to see the new date.',
-      '도서관 페이지에서 책마다 한 번만 연장할 수 있어요. 새 기간은 버튼을 누른 날부터 세기 때문에 일찍 누르면 그만큼 손해예요. 거기서는 다시 로그인해야 해요. 연장한 뒤 여기서 ‘다시 확인’을 누르면 새 반납일이 보여요.')) : null;
+      `On the library’s page a book can be extended once. The new period counts from the day you press the button, so pressing early wastes days.${again} Afterwards, press “Check again” here to see the new date.`,
+      `도서관 페이지에서 책마다 한 번만 연장할 수 있어요. 새 기간은 버튼을 누른 날부터 세기 때문에 일찍 누르면 그만큼 손해예요.${again} 연장한 뒤 여기서 ‘다시 확인’을 누르면 새 반납일이 보여요.`)) : null;
     const nothing = list => list && list.whole && !list.rows.length;
     const quiet = nothing(holds) && nothing(blocks) ? t('No reservations or borrowing restrictions.', '예약한 책과 대출 제한은 없어요.')
       : nothing(holds) ? t('No reservations.', '예약한 책은 없어요.')
@@ -374,8 +376,8 @@ window.openLibrary = function (ui, first = 'loans') {
     const tally = missed ? t(` Bookings you didn’t turn up for so far: ${missed.count}${missed.limit === null ? '' : `, limit ${missed.limit}`}.`,
       ` 지금까지 예약하고 안 간 횟수는 ${missed.count}회예요${missed.limit === null ? '' : ` (한도 ${missed.limit}회)`}.`) : '';
     return line('my-note lib-how', t(
-      'On the library’s page you sign in again first. The form then asks for the start and end time, the purpose, and each companion’s exact name and student number. You need at least one companion. The room is booked as soon as you press 신청 there.',
-      '도서관 페이지에서 먼저 다시 로그인해요. 그다음 시작·끝 시간과 용도, 함께 쓰는 사람의 정확한 이름과 학번을 적어요. 함께 쓰는 사람이 1명 이상 있어야 해요. 거기서 ‘신청’을 누르면 바로 예약돼요.') + tally);
+      `${OwnChrome.offered ? 'The form on the library’s page' : 'On the library’s page you sign in again first. The form then'} asks for the start and end time, the purpose, and each companion’s exact name and student number. You need at least one companion. The room is booked as soon as you press 신청 there.`,
+      `도서관 페이지에서 ${OwnChrome.offered ? '' : '먼저 다시 로그인해요. 그다음 '}시작·끝 시간과 용도, 함께 쓰는 사람의 정확한 이름과 학번을 적어요. 함께 쓰는 사람이 1명 이상 있어야 해요. 거기서 ‘신청’을 누르면 바로 예약돼요.`) + tally);
   }
 
   /** The nearest thing that would fit, computed from what is known. */
@@ -535,8 +537,8 @@ window.openLibrary = function (ui, first = 'loans') {
         : t('After you sign in, you’ll see your borrowed books, due dates, reservations, borrowing restrictions and free study rooms.',
           '로그인하면 빌린 책과 반납일, 예약한 책, 대출 제한, 빈 스터디룸을 한눈에 보여 드려요.')),
       h('ul', { className: 'private-terms' },
-        h('li', {}, t('You sign in on the real library page, in a private browser on our server. Your password is never saved or sent to the AI.',
-          '서버의 비공개 브라우저에 열린 실제 도서관 화면에서 로그인해요. 비밀번호는 저장하지 않고 AI에게도 보내지 않아요.')),
+        h('li', {}, cards.signInTerm(t('You sign in on the real library page, in a private browser on our server. Your password is never saved or sent to the AI.',
+          '서버의 비공개 브라우저에 열린 실제 도서관 화면에서 로그인해요. 비밀번호는 저장하지 않고 AI에게도 보내지 않아요.'))),
         h('li', {}, t('I only read your loans, reservations and restrictions, and the study rooms with your bookings and no-show count. I don’t extend or reserve anything.',
           '대출, 책 예약, 대출 제한과 스터디룸 빈 시간, 내 스터디룸 예약, 예약하고 안 간 횟수만 읽어요. 연장이나 예약은 대신 하지 않아요.')),
         h('li', {}, t('Nothing read here is sent to the AI.', '여기서 읽은 내용은 AI에게 보내지 않아요.')),

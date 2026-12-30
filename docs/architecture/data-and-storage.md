@@ -173,7 +173,7 @@ The notices can be changed from outside, for example by a scheduled job. `data/n
 
 | What | Where it is instead |
 | --- | --- |
-| Passwords for BUFS | The student types them into the browser in the container. The server passes the keys on and does not read them. |
+| Passwords for BUFS | The student types them into the browser in the container. The server passes the keys on and does not read them. With `--own-chrome` they type them into their own Chrome, and nothing of it reaches the server. |
 | The password of a Google account, and its name and email address | The student signs in on a page of Google. The app does not ask Google for the name or the address. |
 | The number of a Google account, and the code and the token of a sign-in | They pass through the server once. Only a hash of the number stays. |
 | Records from the student portal, e-Class, and the library | In memory, until the session ends |
@@ -206,7 +206,7 @@ A research run uses a temporary folder whose name starts with `bufs-`. It is rem
 
 Every name in localStorage and sessionStorage starts with `playground.`. A changed prefix would make every student lose saved notices and choices.
 
-The private cards keep nothing in the browser.
+The private cards keep nothing in the browser. With `--own-chrome` the extension remembers the number of its sign-in window until Chrome closes.
 
 Whoever has the cookie has the chats. With accounts this ends with the sign-out or after 90 days, and a student who loses the cookie signs in again and finds everything. Without accounts a student who deletes the cookie cannot reach the old chats again, and they stay in the database.
 

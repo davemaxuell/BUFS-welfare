@@ -31,7 +31,7 @@ The server listens only after the lifespan is ready. If the database is locked o
 ## `start.bat`
 
 1. It goes to the project folder. It takes no argument except `--help` and `/?`.
-2. It builds four images, in this order: `bufs-portal:12`, `bufs-browser:1`, `bufs-eclass:3`, `bufs-library:3`. The last two start from `bufs-browser`. If Docker is missing or a build fails, it says so and goes on without private sign-ins.
+2. It builds four images, in this order: `bufs-portal:12`, `bufs-browser:1`, `bufs-eclass:4`, `bufs-library:3`. The last two start from `bufs-browser`. If Docker is missing or a build fails, it says so and goes on without private sign-ins.
 3. It starts the server with `--open --no-scope-check`. The page opens in the default browser at `http://127.0.0.1:7861/`. If `BUFS_PUBLIC_ORIGIN` is set, it starts the server without these two options.
 
 `start.bat` reads two names, and it reads them from the environment only. It does not look into `.env`.
@@ -59,6 +59,7 @@ The [trial image](../how-to/railway.md) uses its own startup script. It checks t
 | `--public-origin` | `BUFS_PUBLIC_ORIGIN`, or none |
 | `--portal-demo` | On if `BUFS_PORTAL_DEMO` is `1` |
 | `--sample-records` | Off. The Railway image turns it on. |
+| `--own-chrome` | Off |
 | `--open` | Off. It has no effect together with a public origin. |
 | `--no-scope-check` | Off |
 | `--max-seconds` | 210 |

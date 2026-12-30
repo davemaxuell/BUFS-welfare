@@ -37,6 +37,7 @@ The scripts at the top of the list wrap themselves and give out one name, such a
 | `app/frontend/components/picker.js`, `app/frontend/components/picker.css` | A field with a list that can be searched |
 | `app/frontend/components/sign_in/portal.js`, `app/frontend/components/sign_in/portal.css` | The window around every private card, with its session and its end, and the styles that several cards use |
 | `app/frontend/components/sign_in/private-card.js`, `app/frontend/components/sign_in/private-card.css` | What the cards of e-Class and the library share: consent, sign-in, and steps |
+| `app/frontend/components/sign_in/own-chrome.js` | The line between the server and our Chrome extension, for a sign-in in the student's own Chrome |
 | `app/frontend/components/sign_in/portal-display.js` | The built viewer of the sign-in picture. Never edit it. |
 
 ### Features

@@ -1,4 +1,7 @@
-"""The server's side of the private e-Class container. Only checked facts come out, never a login, a page or an address."""
+"""How the server reaches e-Class as the student, in a container of its own or through their own Chrome.
+
+Only checked facts come out of a container, never a login, a page or an address.
+"""
 
 import contextlib
 from collections.abc import Awaitable, Iterator, Sequence
@@ -7,10 +10,12 @@ from typing import Protocol
 
 from pydantic import BaseModel, ValidationError
 
-from app.core.browser.bridge import Container
-from app.core.browser.container.reads import Unreadable
+from app.core.browser.bridge import Container, Direct
+from app.core.browser.container.reads import SignedOut, Unreadable
+from app.core.browser.own_chrome import REPLY_CHARS, OwnChrome
 from app.features.eclass.container.inside import Inside
 from app.features.eclass.container.shapes import Details, Download, Lines, Posts, Snapshot
+from app.features.eclass.container.site import Answer, following, unguarded
 from app.tools.public_sites import sources
 
 # An open sign-in ends for these reasons only. The card explains each of them.
@@ -78,7 +83,7 @@ def _batches(lines: Sequence[str]) -> Iterator[list[str]]:
 class LiveEclass(Container):
 	"""A disposable container as for the other cards, with the e-Class reader inside."""
 
-	image = 'bufs-eclass:3'
+	image = 'bufs-eclass:4'
 	# One line holds the largest file as text, or every class with a few hundred lessons and the full text of the notices.
 	reply_bytes = 2**25
 	# A command that runs out of time closes the container. So each is longer than the slowest reading that still ends by
@@ -137,11 +142,78 @@ class LiveEclass(Container):
 		return await sources.public_bytes(url)
 
 
-class DemoEclass:
+class Reads(Direct):
+	"""Every read of the card, made by the server itself. A subclass says where the answers come from."""
+
+	site: Inside
+
+	async def overview(self) -> Snapshot | None:
+		return await self.found(self.site.overview())
+
+	async def details(self, course: int) -> Details | None:
+		return await self.found(self.site.details(course))
+
+	async def inbox(self, page: int) -> Posts | None:
+		return await self.found(self.site.inbox(page))
+
+	async def thread(self, number: int) -> Posts | None:
+		return await self.found(self.site.thread(number))
+
+	async def replies(self, course: int, topic: int) -> Posts | None:
+		return await self.found(self.site.replies(course, topic))
+
+	async def page(self, course: int, number: int) -> Posts | None:
+		return await self.found(self.site.page(course, number))
+
+	async def file(self, number: int) -> bytes | None:
+		found = await self.found(self.site.file(number))
+		return None if found is None else found.data
+
+	async def hide(self, lines: Sequence[str]) -> list[str] | None:
+		return self.site.hidden(lines)
+
+
+class OwnChromeEclass(OwnChrome, Reads):
+	"""e-Class as the student sees it in their own Chrome."""
+
+	def __init__(self):
+		super().__init__()
+		self.site = Inside(self._get, self._fetch)
+
+	async def signed_in(self) -> bool:
+		return await self.site.signed_in()
+
+	async def found[T](self, read: Awaitable[T]) -> T | None:
+		"""The sign-in belongs to this Chrome and not to the visit, so another student can sign in there while the card is open.
+		Only the name of the first one is hidden. What was read of anybody else is dropped here, and the visit ends."""
+
+		async def theirs() -> T:
+			result = await read
+			try:
+				same = await self.site.signed_in()
+			except OSError:
+				raise Unreadable from None
+			if not same:
+				raise SignedOut
+			return result
+
+		return await super().found(theirs())
+
+	async def _get(self, path: str) -> Answer:
+		status, body, link = await self.read(path)
+		return Answer(status, unguarded(body), following(link))
+
+	async def _fetch(self, path: str) -> tuple[int, bytes]:
+		return (await self.read(path, REPLY_CHARS))[:2]
+
+	async def public(self, url: str) -> bytes:
+		return await sources.public_bytes(url)
+
+
+class DemoEclass(Reads):
 	"""A fictional student for trying the card without a container, an account or the network."""
 
 	live = False
-	failure = ''
 
 	def __init__(self):
 		from . import demo
@@ -154,36 +226,6 @@ class DemoEclass:
 
 	async def verify(self, *, refresh: bool = False) -> bool:
 		return await self.site.signed_in()
-
-	async def _found(self, read: Awaitable):
-		with contextlib.suppress(Unreadable):
-			return await read
-		return None
-
-	async def overview(self) -> Snapshot | None:
-		return await self._found(self.site.overview())
-
-	async def details(self, course: int) -> Details | None:
-		return await self._found(self.site.details(course))
-
-	async def inbox(self, page: int) -> Posts | None:
-		return await self._found(self.site.inbox(page))
-
-	async def thread(self, number: int) -> Posts | None:
-		return await self._found(self.site.thread(number))
-
-	async def replies(self, course: int, topic: int) -> Posts | None:
-		return await self._found(self.site.replies(course, topic))
-
-	async def page(self, course: int, number: int) -> Posts | None:
-		return await self._found(self.site.page(course, number))
-
-	async def file(self, number: int) -> bytes | None:
-		found = await self._found(self.site.file(number))
-		return None if found is None else found.data
-
-	async def hide(self, lines: Sequence[str]) -> list[str] | None:
-		return self.site.hidden(lines)
 
 	async def public(self, url: str) -> bytes:
 		return await self._public(url)

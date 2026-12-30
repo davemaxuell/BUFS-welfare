@@ -1,0 +1,8 @@
+{
+  "name": {
+    "message": "BUFS Student Assistant"
+  },
+  "description": {
+    "message": "Shows your own e-Class and library records in the BUFS Student Assistant after you sign in. It only reads and never sees passwords."
+  }
+}

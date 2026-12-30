@@ -63,7 +63,9 @@ class _Plain(HTMLParser):
 
 	def __init__(self):
 		super().__init__(convert_charrefs=True)
-		self.words, self.embedded, self.quiet, self.links = [], 0, 0, []
+		self.words, self.embedded, self.quiet = [], 0, 0
+		# What the link says that is being read, and where its words begin.
+		self.open_link: tuple[dict, int] | None = None
 		self.files: dict[int, dict] = {}
 
 	def handle_starttag(self, tag, attrs):
@@ -75,7 +77,9 @@ class _Plain(HTMLParser):
 		elif tag in self.WORDLESS:
 			self.embedded += 1
 		elif tag == 'a':
-			self.links.append((values, len(self.words)))
+			# A link holds no other link. As in a browser, a second one ends the first.
+			self.end_link()
+			self.open_link = values, len(self.words)
 		elif tag in ('td', 'th'):
 			self.words.append(' ')
 		if tag in self.BREAKS:
@@ -84,8 +88,8 @@ class _Plain(HTMLParser):
 	def handle_endtag(self, tag):
 		if tag in self.SILENT:
 			self.quiet = max(0, self.quiet - 1)
-		elif tag == 'a' and self.links:
-			self.link(*self.links.pop())
+		elif tag == 'a':
+			self.end_link()
 		if tag in self.BREAKS:
 			self.words.append('\n')
 
@@ -93,7 +97,10 @@ class _Plain(HTMLParser):
 		if not self.quiet:
 			self.words.append(re.sub(r'\s+', ' ', data))
 
-	def link(self, values: dict, start: int):
+	def end_link(self):
+		if not self.open_link:
+			return
+		(values, start), self.open_link = self.open_link, None
 		href = values.get('href') or ''
 		words = ''.join(self.words[start:])
 		if file := _file(href):
@@ -115,8 +122,7 @@ def plain(html: str | None) -> Page:
 	parser = _Plain()
 	parser.feed(html or '')
 	parser.close()
-	while parser.links:
-		parser.link(*parser.links.pop())
+	parser.end_link()
 	lines = (' '.join(line.split()) for line in ''.join(parser.words).split('\n'))
 	files = tuple(
 		Linked(number, held['name'] or str(place), held['verifier'], held['picture'])

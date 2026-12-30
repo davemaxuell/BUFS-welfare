@@ -43,6 +43,7 @@ A feature has its tests in `tests/features/<feature>` and the tests of its part 
 | You changed | Run |
 | --- | --- |
 | `app/core/sessions/`, `app/core/browser/` | `tests/core`, and `tests/features/` and `tests/e2e/` of `student_portal`, `eclass`, `library` and `timetable` |
+| `app/extension/`, `app/core/browser/own_chrome.py`, `app/frontend/components/sign_in/own-chrome.js` | `tests/architecture/test_extension.py tests/core/test_own_chrome.py tests/integration/test_own_chrome.py`. The last one loads the extension into Chrome. |
 | `app/core/web_policy.py` | `tests/architecture tests/core tests/features/account tests/features/chat tests/features/profile tests/features/student_portal tests/research tests/scripts` |
 | `app/config.py` | `tests/architecture tests/core tests/features/library tests/features/student_portal tests/research tests/e2e/profile tests/scripts` |
 | `app/core/database.py` | `tests/core tests/features/account tests/features/chat tests/features/profile tests/features/student_portal tests/features/library tests/research tests/evaluation tests/scripts` |

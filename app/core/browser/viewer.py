@@ -109,25 +109,42 @@ async def display(socket: WebSocket, browser: str):
 	await connect(socket, browser, shown, 'viewing', lambda bridge: bridge.display(), _relay)
 
 
-async def connect(socket: WebSocket, browser: str, allowed, kind: str, reach, relay):
-	"""One line at a time of each kind, for the tab that owns this step of this session, as long as it may be open."""
+async def accepted(socket: WebSocket) -> bool:
+	"""Whether the line comes from our own page. Any other one is closed."""
 	origin = socket.app.state.public_origin or f'http://{socket.url.netloc}'
 	if socket.headers.get('origin') != origin or socket.headers.get('sec-fetch-site', 'same-origin') != 'same-origin':
 		await socket.close(code=1008)
-		return
-
+		return False
 	await socket.accept()
+	return True
+
+
+async def first_message(socket: WebSocket, needed: set[str], *optional: str) -> dict:
+	"""The secret of the tab comes in the first message only, never in a URL or subprotocol header. Raises ValueError without one."""
+	async with asyncio.timeout(6):
+		auth = await socket.receive_json()
+	if not isinstance(auth, dict) or auth.keys() - {*optional} != needed:
+		raise ValueError('Not a first message.')
+	proof = auth['proof']
+	if not isinstance(proof, str) or not proof.isascii() or len(proof) > 64:
+		raise ValueError('Not a first message.')
+	return auth
+
+
+async def hang_up(socket: WebSocket, code: int = 1000):
+	with contextlib.suppress(RuntimeError, OSError, WebSocketDisconnect):
+		await socket.close(code)
+
+
+async def connect(socket: WebSocket, browser: str, allowed, kind: str, reach, relay):
+	"""One line at a time of each kind, for the tab that owns this step of this session, as long as it may be open."""
+	if not await accepted(socket):
+		return
 	bridge = process = None
 	line = Line()
 	try:
-		# First message only, never in a URL or subprotocol header.
-		async with asyncio.timeout(6):
-			auth = await socket.receive_json()
-		if not isinstance(auth, dict) or auth.keys() - {'room'} != {'proof', 'step'}:
-			return
+		auth = await first_message(socket, {'proof', 'step'}, 'room')
 		proof = auth['proof']
-		if not isinstance(proof, str) or not proof.isascii() or len(proof) > 64:
-			return
 		sessions = socket.app.state.private_sessions
 		flow = sessions.check(browser, proof).records
 		if not flow or not flow.live or not flow.bridge:
@@ -181,5 +198,4 @@ async def connect(socket: WebSocket, browser: str, allowed, kind: str, reach, re
 		if bridge and getattr(bridge, kind) is line:
 			setattr(bridge, kind, None)
 		line.ended.set()
-		with contextlib.suppress(RuntimeError, OSError, WebSocketDisconnect):
-			await socket.close()
+		await hang_up(socket)

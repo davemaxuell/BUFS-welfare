@@ -2,7 +2,7 @@
 
 A student signs in to BUFS inside our page, and we never get the password. The real sign-in page runs in a browser in a Docker container on the server. The student sees a picture of it and types into it.
 
-Three cards work this way: the student portal, e-Class, and the library. The timetable card has a session but no sign-in and no container.
+Three cards work this way: the student portal, e-Class, and the library. e-Class and the library can also work [with the student's own Chrome](#with-the-students-own-chrome). The timetable card has a session but no sign-in and no container.
 
 ```mermaid
 flowchart LR
@@ -158,6 +158,36 @@ There is no published port and no folder of the server inside. The processes run
 
 Students still have to trust the people who run the server. The keys pass through it, although the code does not look at them. [Student portal privacy](../features/student-portal-privacy.md) lists what must be tested before a trial with real records.
 
-## Without a container
+## With the student's own Chrome
+
+With `--own-chrome`, e-Class and the library use no container. The student signs in in a window of their own Chrome, and our extension reads for the server.
+
+```mermaid
+flowchart LR
+    api["POST /api/portal"] --> session[Session in memory] --> reader["Bridge of the card,<br>with its reader"]
+    reader <-->|one address, one reply| line["WebSocket /api/portal/own-chrome"] <--> page[The page] <--> extension[Our extension]
+    extension -->|GET with the sign-in of this Chrome| uni[University site]
+```
+
+1. The server asks through the extension whether the student is signed in. That takes the session and the token of the site. If one is missing, the extension opens the real sign-in page in a small window. It closes the window when the answer is yes.
+2. The reader of the card runs in the server and asks for one address after the other. `app/core/browser/own_chrome.py` sends each one to the page, and the page hands it to the extension.
+3. The extension looks for the address in its list, sends the request, and brings the reply. The page passes it on in pieces and keeps nothing.
+
+The session, its time limits and its `proof` are the same as with a container. If the line of the page breaks, the page opens it again, and the server repeats what has no reply yet.
+
+| What is protected | Rule | File |
+| --- | --- | --- |
+| The sign-in | The student types the password into the page of the university. The cookie and the token stay in the extension. | `app/extension/worker.js` |
+| Records at the university | Only GET, and only for the addresses of the two cards. The extension follows no redirect. | `app/extension/addresses.js` |
+| The extension | Only our own page can ask. Other sites and other extensions cannot. | `app/extension/manifest.json` |
+| The line | Cookie, origin, and `proof` | `app/core/browser/own_chrome.py` |
+| The server against a large or strange reply | The reader runs in a thread of its own. All open replies of a visit have one limit, and a page of text has a smaller one. | `app/core/browser/own_chrome.py` |
+| A student against the next one at the same computer | After each reading e-Class says who is signed in. If it is somebody else, the visit ends. | `app/features/eclass/bridge.py` |
+
+Here the whole replies reach the memory of the server, because the reader runs there. Before a text goes to Gemini, the same code hides the same data.
+
+[Let students sign in with their own Chrome](../how-to/sign-in-with-own-chrome.md) says how to try it.
+
+## With made-up data
 
 With `--portal-demo` no card uses Docker. e-Class and the library answer from made-up data in the server. The student portal runs its real worker with a local browser on pages that are part of the project. [Run it on this computer](../how-to/run-locally.md) says how to start it.
