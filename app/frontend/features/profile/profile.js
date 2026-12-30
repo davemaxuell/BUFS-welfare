@@ -484,7 +484,7 @@ function slidePick(group) {
 }
 
 function openProfile() {
-  if (signedOut()) return askToSignIn('signInWhy');
+  if (signedOut()) return askToSignIn();
   $('#profile').showModal();
   loadProfile();
 }

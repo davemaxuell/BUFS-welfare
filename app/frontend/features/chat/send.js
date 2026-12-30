@@ -276,7 +276,7 @@ async function send(again = false) {
     if (await wantsSignIn(response)) {
       // Nothing has started, so nothing is on its way any more. The sign-in keeps the words.
       rememberPending(null);
-      askToSignIn(again ? 'signInWhy' : 'signInToAsk', !again);
+      askToSignIn(again ? '' : 'signInToAsk', !again);
     } else if (response.status === 429) {
       const { limit, until = state.blockedUntil } = await response.json().catch(() => ({}));
       state.blockedUntil = until;

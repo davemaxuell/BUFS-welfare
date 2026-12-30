@@ -88,6 +88,8 @@ def test_a_question_waits_for_the_sign_in_and_then_goes_out_by_itself_once(tab, 
 	submit(tab, 'When does the term start?')
 	wait_for(tab, WINDOW)
 	says(tab, '#sign-in', 'Your question is sent as soon as you are back')
+	assert tab.js('document.querySelector("#sign-in-why").checkVisibility()')
+	assert tab.js('document.querySelector("#sign-in").getAttribute("aria-describedby")') == 'sign-in-why'
 	assert draft(tab) == 'When does the term start?'
 	at_google(tab)
 	says(tab, '#app', 'Done.')
@@ -128,6 +130,8 @@ def test_what_was_only_written_comes_back_and_is_not_sent(tab):
 	says(tab, '#menu-profile', 'Sign in')
 	click(tab, '#menu-profile')
 	wait_for(tab, WINDOW)
+	assert not tab.js('document.querySelector("#sign-in-why").checkVisibility()')
+	assert not tab.js('document.querySelector("#sign-in").hasAttribute("aria-describedby")')
 	at_google(tab)
 	wait_for(tab, f'{SIGNED_IN} && document.querySelector("#ask-text").value === "half a"')
 	says(tab, '#menu-profile', 'Profile')

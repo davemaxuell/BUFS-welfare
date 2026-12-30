@@ -29,10 +29,15 @@ function keepWriting(send = false) {
   } catch {}
 }
 
-/** Opens the sign-in window. `why` names the words that say what the sign-in is for. `send` is true if the student had pressed Send. */
-function askToSignIn(why, send = false) {
+/** Opens the sign-in window. `why`, if given, names the words shown above the button. `send` is true if the student had pressed Send. */
+function askToSignIn(why = '', send = false) {
   sendAfterSignIn = send;
-  setText($('#sign-in-why'), words()[why]);
+  const note = $('#sign-in-why');
+  const text = why ? words()[why] : '';
+  setText(note, text);
+  note.hidden = !text;
+  if (text) $('#sign-in').setAttribute('aria-describedby', 'sign-in-why');
+  else $('#sign-in').removeAttribute('aria-describedby');
   $('#to-google').href = `/account/google?back=${encodeURIComponent(location.pathname)}`;
   if (!$('#sign-in').open) $('#sign-in').showModal();
 }
