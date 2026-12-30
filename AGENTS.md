@@ -8,7 +8,7 @@ BUFS Student Assistant is one Python web application. It answers students' quest
 
 These cost money, reach a real person's account, or cannot be taken back.
 
-- **Anything that asks Gemini or DeepSeek.** The running app does it. So do `python -m app.features.notices`, `python -m app.features.academic_calendar.academic`, an evaluation with `--live`, and `evaluation.records`, `evaluation.portal_research`, `evaluation.portal_menus` and `evaluation.timetable` without that word. `python -m scripts.prepare_portal_menus` also makes paid requests. The automated tests never do.
+- **Anything that asks Gemini or DeepSeek.** The running app does it. So do `python -m app.features.notices`, `python -m app.features.academic_calendar.academic`, an evaluation with `--live`, and `evaluation.records`, `evaluation.portal_research`, `evaluation.portal_menus`, `evaluation.timetable` and `evaluation.scope` without that word. `python -m scripts.prepare_portal_menus` also makes paid requests. The automated tests never do.
 - **A real sign-in** at a university site, or any request that changes something there.
 - **Pushing or publishing.** This Git repository stays on the owner's computer. It has no remote on purpose.
 - **Deleting, moving or opening `data/`.** It holds the saved chats of real people.

@@ -22,7 +22,7 @@ from app.features.chat.runs import Runs
 from app.research import run as research_run
 from app.research.agents import goals
 from app.research.agents.goals import Assessment, Goal, Reason
-from app.research.agents.scope_replies import EXCLUSIONS, GREETING, UNAVAILABLE
+from app.research.agents.scope_replies import EXCLUSIONS, GREETING, MISUSE, UNAVAILABLE, is_misuse
 from app.research.question import Question
 from tests.support.research import (
 	SHUTTLE,
@@ -433,6 +433,13 @@ async def test_fixed_replies_never_start_a_browser_or_echo_the_request(monkeypat
 	assert result['answer'] and 'untrusted text' not in result['answer']
 	if decision == 'greeting':
 		assert result['answer'] == GREETING[language]
+
+
+def test_every_reason_is_either_misuse_or_harmless_and_only_a_refusal_counts():
+	harmless = {'in_scope', 'account_action', 'private_person', 'about_assistant'}
+	assert MISUSE.isdisjoint(harmless) and MISUSE | harmless == set(get_args(Reason)), 'Decide whether the new reason counts'
+	assert is_misuse('refuse', 'code') and not is_misuse('refuse', 'account_action')
+	assert not is_misuse('answer_part', 'code') and not is_misuse(None, None)
 
 
 def test_mixed_request_isolation_across_turns_and_replay(tmp_path, monkeypatch):
