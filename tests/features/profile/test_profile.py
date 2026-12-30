@@ -20,19 +20,42 @@ from tests.support.research import (
 )
 
 BLANK = {
-	**dict.fromkeys(('name', 'department', 'entry_year', 'year_of_study', 'student_group', 'nationality', 'note')),
-	**{field: [] for field in ('interests', 'languages_spoken', 'languages_to_learn')},
+	**dict.fromkeys(
+		(
+			'name',
+			'avatar_color',
+			'avatar_icon',
+			'department',
+			'second_major',
+			'entry_year',
+			'year_of_study',
+			'enrollment_status',
+			'student_group',
+			'nationality',
+			'visa_type',
+			'housing',
+			'note',
+		)
+	),
+	**{field: [] for field in ('interests', 'languages_spoken', 'languages_to_learn', 'language_tests')},
 }
 FILLED = {
 	'name': '김하늘',
+	'avatar_color': 'navy',
+	'avatar_icon': 'cap',
 	'department': '영어전공',
+	'second_major': 'AI빅데이터전공',
 	'entry_year': 2024,
 	'year_of_study': '3',
+	'enrollment_status': 'enrolled',
 	'student_group': 'international',
 	'nationality': 'Vietnam',
+	'visa_type': 'D-2',
+	'housing': 'dormitory',
 	'interests': ['study_abroad', 'volunteering'],
 	'languages_spoken': ['Vietnamese', 'Korean'],
 	'languages_to_learn': ['Japanese'],
+	'language_tests': ['TOPIK 4', 'TOEIC 800+'],
 	'note': 'TOPIK 4급이에요',
 }
 
@@ -81,12 +104,19 @@ def test_text_is_tidied_and_only_the_named_fields_change(tmp_path):
 	'body',
 	[
 		{'nickname': 'x'},
+		{'avatar_color': 'neon'},
+		{'avatar_icon': 'unicorn'},
 		{'year_of_study': '5'},
+		{'enrollment_status': 'dropped'},
+		{'housing': 'castle'},
 		{'student_group': 'alumni'},
 		{'name': 'n' * 31},
 		{'department': 'd' * 61},
+		{'second_major': 'd' * 61},
 		{'student_group': 'international', 'nationality': 'n' * 41},
 		{'student_group': 'domestic', 'nationality': 'Vietnam'},
+		{'student_group': 'domestic', 'visa_type': 'D-2'},
+		{'student_group': 'international', 'visa_type': 'E-7'},
 		{'entry_year': True},
 		{'entry_year': '2024'},
 		{'entry_year': 1989},
@@ -95,6 +125,9 @@ def test_text_is_tidied_and_only_the_named_fields_change(tmp_path):
 		{'languages_spoken': [' ']},
 		{'languages_spoken': ['l' * 41]},
 		{'languages_to_learn': [f'Language {i}' for i in range(9)]},
+		{'language_tests': [' ']},
+		{'language_tests': ['t' * 41]},
+		{'language_tests': [f'Test {i}' for i in range(7)]},
 		{'note': 'n' * 201},
 		{'name': '\ud800'},
 		['name'],
@@ -114,8 +147,10 @@ def test_an_invalid_profile_is_refused_without_echoing_it_or_changing_anything(t
 def test_a_nationality_goes_with_being_an_international_student(tmp_path):
 	with assistant(tmp_path / 'chat.sqlite3') as client:
 		assert client.patch('/api/profile', json={'nationality': 'Vietnam'}).status_code == 400
+		assert client.patch('/api/profile', json={'visa_type': 'D-2'}).status_code == 400
 		client.patch('/api/profile', json=FILLED)
-		assert client.patch('/api/profile', json={'student_group': 'domestic'}).json()['nationality'] is None
+		domestic = client.patch('/api/profile', json={'student_group': 'domestic'}).json()
+		assert domestic['nationality'] is None and domestic['visa_type'] is None
 
 
 def test_the_profile_needs_the_browser_cookie_and_a_json_request(tmp_path):
@@ -164,14 +199,15 @@ async def test_intake_sees_the_facts_and_never_the_name():
 	question = Question('Can I apply?', profile=Profile(**FILLED))
 	assessment, parts, instructions = await intake(question)
 	(sent,) = [part for part in parts if part.startswith('student_profile (JSON)\n')]
-	assert json.loads(sent.split('\n', 1)[1]) == {key: value for key, value in FILLED.items() if key != 'name'}
+	hidden = {'name', 'avatar_color', 'avatar_icon'}
+	assert json.loads(sent.split('\n', 1)[1]) == {key: value for key, value in FILLED.items() if key not in hidden}
 	assert FILLED['name'] not in ''.join(parts) + instructions
 	task = browser_task(question, assessment)
 	assert not any(str(value) in task for value in (FILLED['name'], FILLED['department'], 'international', FILLED['note']))
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize('profile', [Profile(), Profile(name='김하늘')])
+@pytest.mark.parametrize('profile', [Profile(), Profile(name='김하늘', avatar_color='navy', avatar_icon='cap')])
 async def test_without_facts_the_request_has_no_profile_part(profile):
 	_, parts, _ = await intake(Question('Can I apply?', profile=profile))
 	assert not any(part.startswith('student_profile') for part in parts)
@@ -195,7 +231,9 @@ def test_a_profile_saved_before_the_newer_details_still_opens(tmp_path):
 
 
 def test_only_what_is_empty_can_be_asked_for():
-	assert Profile().lacks('interests') and Profile().lacks('languages_to_learn')
+	assert Profile().lacks('interests') and Profile().lacks('languages_to_learn') and Profile().lacks('language_tests')
+	assert Profile().lacks('second_major') and Profile().lacks('enrollment_status') and Profile().lacks('housing')
 	assert not Profile(interests=['careers']).lacks('interests')
 	assert not Profile().lacks('nationality') and Profile(student_group='international').lacks('nationality')
-	assert Profile(name='하늘').facts() == {}
+	assert not Profile().lacks('visa_type') and Profile(student_group='international').lacks('visa_type')
+	assert Profile(name='하늘', avatar_color='navy', avatar_icon='cap').facts() == {}

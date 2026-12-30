@@ -1,9 +1,9 @@
 /**
  * A field that is searched, not typed: a text box with a list that opens under it. It holds one value, or several as tokens.
  *
- * @typedef {{value: string | number, ko: string, en: string, also?: string, flag?: number, group?: string[], detail?: string[]}} Option
+ * @typedef {{value: string | number, ko: string, en: string, also?: string, flag?: number | null, group?: string[], detail?: string[]}} Option
  *   Names in both languages, so a search finds either. `also` is what else it is searched by, `flag` its place in
- *   flags.webp. `group` is the heading it is listed under and `detail` the small text beside it, both [Korean, English].
+ *   flags.webp (or null for a neutral globe mark when a language has no single country flag). `group` is the heading it is listed under and `detail` the small text beside it, both [Korean, English].
  */
 window.Picker = (() => {
   'use strict';
@@ -68,8 +68,13 @@ window.Picker = (() => {
 
   function flag(option) {
     const node = document.createElement('span');
-    node.className = 'pick-flag';
     node.setAttribute('aria-hidden', 'true');
+    if (option.flag === null) {
+      node.className = 'pick-flag pick-flag-globe';
+      node.append(icon('site-oia'));
+      return node;
+    }
+    node.className = 'pick-flag';
     node.style.setProperty('--column', option.flag % FLAGS_ACROSS);
     node.style.setProperty('--row', Math.floor(option.flag / FLAGS_ACROSS));
     return node;
@@ -86,7 +91,7 @@ window.Picker = (() => {
    */
   function create({ options, many = 0, own = false, numeric = false, sorted = false, inline = false, change }) {
     const id = `pick-${++made}`;
-    const input = h('input', { type: 'text', id: `${id}-input`, autocomplete: 'off', spellcheck: false, enterKeyHint: 'done', maxLength: 60 });
+    const input = h('input', { type: 'text', id: `${id}-input`, autocomplete: 'off', spellcheck: false, enterKeyHint: 'done', maxLength: many && own ? 40 : 60 });
     if (numeric) input.inputMode = 'numeric';
     for (const [name, value] of Object.entries({ role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': `${id}-list`, 'aria-haspopup': 'listbox' })) input.setAttribute(name, value);
     const lead = h('span', { className: 'pick-lead' });
@@ -158,7 +163,9 @@ window.Picker = (() => {
       const before = new Set(list.children);
       for (const node of nodes) node.toggleAttribute('data-new', open && typed !== null && !before.has(node));
       list.replaceChildren(...nodes);
-      setText(none, found.length || own ? '' : view.t.pickNothing);
+      const canWrite = own && (!many || (Boolean(typed?.trim()) && view.value.length < many));
+      write.hidden = !canWrite;
+      setText(none, found.length || canWrite ? '' : view.t.pickNothing);
       setText(write.lastElementChild, typed?.trim() ? view.t.pickOwnText(typed.trim()) : view.t.pickOwn);
       scroller.style.height = `${Math.min(list.offsetHeight, 264, innerHeight * 0.36)}px`;
       return found;
@@ -253,6 +260,20 @@ window.Picker = (() => {
     function writeOwn() {
       flush();
       const text = typed?.trim();
+      if (many) {
+        if (!text || view.value.length >= many) return;
+        const value = find(text)?.value ?? text;
+        if (view.value.includes(value)) return;
+        typed = null;
+        input.value = '';
+        added = value;
+        give([...view.value, value]);
+        draw();
+        added = null;
+        fill();
+        point(null);
+        return;
+      }
       if (text) {
         give(find(text)?.value ?? text);
         hide();
@@ -276,7 +297,8 @@ window.Picker = (() => {
       for (const value of view.value) {
         let node = tokens.get(value);
         if (!node) {
-          node = h('button', { type: 'button', className: 'pick-token' }, h('span', {}), icon('close'));
+          const option = find(value);
+          node = h('button', { type: 'button', className: 'pick-token' }, ...(option?.flag === undefined ? [] : [flag(option)]), h('span', { className: 'pick-token-name' }), icon('close'));
           node.addEventListener('click', () => {
             give(view.value.filter((other) => other !== value));
             draw();
@@ -287,7 +309,7 @@ window.Picker = (() => {
           tokens.set(value, node);
         }
         node.disabled = view.disabled;
-        setText(node.firstElementChild, nameOf(value));
+        setText(node.querySelector('.pick-token-name'), nameOf(value));
         node.setAttribute('aria-label', view.t.pickRemove(nameOf(value)));
       }
       // One that is moved plays its entrance again and loses the focus, so those in place are left alone.
@@ -322,7 +344,7 @@ window.Picker = (() => {
       typed = input.value;
       const [first] = fill();
       scroller.scrollTop = 0;
-      point(typed.trim() ? first ?? (own ? write : null) : null);
+      point(typed.trim() ? first ?? (own && !write.hidden ? write : null) : null);
     });
     input.addEventListener('change', (event) => event.stopPropagation());
     input.addEventListener('compositionstart', () => { composing = true; });
@@ -347,7 +369,7 @@ window.Picker = (() => {
       } else if ((key === 'ArrowDown' || key === 'ArrowUp') && !writing) {
         event.preventDefault();
         if (!open) return show();
-        const listed = [...search(ordered(), typed ?? '', view.lang), ...(own ? [write] : [])];
+        const listed = [...search(ordered(), typed ?? '', view.lang), ...(own && !write.hidden ? [write] : [])];
         if (!listed.length) return undefined;
         const at = listed.indexOf(active);
         point(listed[key === 'ArrowDown' ? (at + 1) % listed.length : (Math.max(at, 0) - 1 + listed.length) % listed.length]);
@@ -372,6 +394,7 @@ window.Picker = (() => {
         const option = meant(options, typed, view.lang);
         if (many) {
           if (option && !holds(option) && view.value.length < many) give([...view.value, option.value], how);
+          else if (own && !search(options, typed, view.lang).length && view.value.length < many && !view.value.includes(typed.trim())) give([...view.value, typed.trim()], how);
         } else if (option) give(option.value, how);
         else if (own && !search(options, typed, view.lang).length) give(typed.trim(), how);
       } else if (!many && typed !== null && view.value !== null) give(null, how);

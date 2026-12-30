@@ -124,13 +124,27 @@ def test_escape_closes_the_list_and_then_the_window(window):
 
 def test_languages_are_collected_and_taken_out_again(window):
 	tab = window
-	for word in ('일본', '베트남'):
+	for word in ('한국', '일본', '베트남'):
 		choose(tab, box('languages_to_learn'), word)
-	kept(tab, 'languages_to_learn', ['Japanese', 'Vietnamese'])
+	kept(tab, 'languages_to_learn', ['Korean', 'Japanese', 'Vietnamese'])
 	tokens = "[...document.querySelectorAll('#profile .pick-token')].map((n) => n.textContent)"
-	assert tab.js(tokens) == ['일본어', '베트남어'] and tab.js(is_open('languages_to_learn'))
+	assert tab.js(tokens) == ['한국어', '일본어', '베트남어'] and tab.js(is_open('languages_to_learn'))
+	# Both the dropdown rows and the selected language pills carry their country flags (including KR after the 198 countries).
+	assert tab.js("document.querySelectorAll('#profile [data-pick=languages_to_learn] .pick-token .pick-flag').length") == 3
+	kr_place = tab.js('PROFILE_CHOICES.countries.length')
+	assert (
+		tab.js(
+			"getComputedStyle(document.querySelector('#profile [data-pick=languages_to_learn] .pick-token .pick-flag')).backgroundPosition"
+		)
+		== f'{kr_place % 14 * -18}px {kr_place // 14 * -12}px'
+	)
+	assert tab.js(
+		"document.querySelectorAll('#profile [data-pick=languages_to_learn] .pick-option .pick-flag').length"
+	) == tab.js("document.querySelectorAll('#profile [data-pick=languages_to_learn] .pick-option').length")
 	tab.js("document.querySelector('#profile .pick-token').click()")
-	kept(tab, 'languages_to_learn', ['Vietnamese'])
+	kept(tab, 'languages_to_learn', ['Japanese', 'Vietnamese'])
+	press(tab, 'Backspace', 8)
+	kept(tab, 'languages_to_learn', ['Japanese'])
 	press(tab, 'Backspace', 8)
 	kept(tab, 'languages_to_learn', [])
 	assert tab.js(tokens) == []
@@ -175,19 +189,36 @@ def test_the_pick_glides_between_the_years_and_sits_still_when_the_window_opens(
 	assert tab.js("document.querySelector('.profile-years .chip-pick').getAnimations().length") == 0
 
 
+def test_language_tests_accept_presets_with_flags_and_custom_scores(window):
+	tab = window
+	tab.js(f'{find(box("language_tests"))}.scrollIntoView({{ block: "center" }})')
+	settle(tab)
+	choose(tab, box('language_tests'), 'TOPIK 4')
+	choose(tab, box('language_tests'), 'TOEIC 865')
+	kept(tab, 'language_tests', ['TOPIK 4', 'TOEIC 865'])
+	tokens = "[...document.querySelectorAll('#profile [data-pick=language_tests] .pick-token')].map((n) => n.textContent)"
+	assert tab.js(tokens) == ['TOPIK 4급', 'TOEIC 865']
+	assert tab.js("document.querySelectorAll('#profile [data-pick=language_tests] .pick-token .pick-flag').length") == 1
+
+
 def test_every_choice_is_offered_once_and_can_be_stored():
 	source = (config.FRONTEND / 'features/profile/profile-choices.js').read_text('utf-8')
 	choices = json.loads(re.search(r'PROFILE_CHOICES = (\{.*\});', source, re.S)[1])
 	majors = [major for college in choices['majors'] for major in college['majors']]
 	languages = choices['languages']['taught'] + choices['languages']['other']
+	tests = [item for group in choices['tests'] for item in group['items']]
 	for names in (
 		[major['ko'] for major in majors],
 		[row[0] for row in choices['countries']],
 		[row[2] for row in choices['countries']],
 		[row[0] for row in languages],
 		[row[1] for row in languages],
+		[row[0] for row in tests],
 	):
 		assert len(names) == len(set(names)) and max(map(len, names)) <= 40
+	valid_flags = {row[0] for row in choices['countries']} | {'KR'}
+	assert all(not row[2] or row[2] in valid_flags for row in languages)
+	assert all(not row[3] or row[3] in valid_flags for row in tests)
 
 
 def keys(tab, text):

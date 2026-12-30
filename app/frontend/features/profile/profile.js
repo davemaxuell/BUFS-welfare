@@ -4,13 +4,14 @@
 
 /** The profile window's own chips for a field, so its choices and their words are listed once. */
 const profileChips = (field) => [...document.querySelectorAll(`#profile [data-chip="${field}"]`)];
+const chipKey = (chip) => chip.dataset.t ?? chip.querySelector('[data-t]')?.dataset.t;
 
 function detailWord(field, value, t) {
   if (Array.isArray(value)) return value.map((one) => detailWord(field, one, t)).join(', ');
   if (field === 'entry_year') return t.enteredIn(value);
   if (field === 'note') return t.profileNoteUsed;
   const chip = profileChips(field).find((choice) => choice.value === value);
-  if (chip) return t[chip.dataset.t];
+  if (chip) return t[chipKey(chip)];
   return PICKS[field]?.options.find((option) => [option.value, option.ko, option.en].includes(value))?.[state.lang] ?? String(value);
 }
 
@@ -27,7 +28,7 @@ function buildBasis(turn, t) {
 }
 
 const given = (value) => value !== null && value.length !== 0;
-const lacks = (profile, field) => !given(profile[field]) && (field !== 'nationality' || profile.student_group === 'international');
+const lacks = (profile, field) => !given(profile[field]) && (!['nationality', 'visa_type'].includes(field) || profile.student_group === 'international');
 
 /**
  * Under the newest answer: the missing profile details that would make it more exact, each with its choices. A choice is
@@ -53,7 +54,10 @@ function buildChoices(tell, turn, field, t) {
     return button;
   };
   if (field === 'interests') {
-    const chips = profileChips(field).map((chip) => h('button', { type: 'button', value: chip.value, textContent: t[chip.dataset.t] }));
+    const chips = profileChips(field).map((chip) => {
+      const symbol = chip.querySelector('.interest-mark use')?.getAttribute('href')?.slice(3);
+      return h('button', { type: 'button', value: chip.value }, symbol ? icon(symbol) : null, h('span', { textContent: t[chipKey(chip)] }));
+    });
     const pressed = () => chips.filter((chip) => chip.getAttribute('aria-pressed') === 'true').map((chip) => chip.value);
     for (const chip of chips) {
       chip.setAttribute('aria-pressed', String(Boolean(chosen.get(field)?.includes(chip.value))));
@@ -64,7 +68,7 @@ function buildChoices(tell, turn, field, t) {
     }
     return h('div', { className: 'tell-row' }, h('div', { className: 'tell-many' }, ...chips), save(pressed));
   }
-  if (profileChips(field).length) return h('div', { className: 'tell-chips' }, ...profileChips(field).map((chip) => choice(chip.value, t[chip.dataset.t])));
+  if (profileChips(field).length) return h('div', { className: 'tell-chips' }, ...profileChips(field).map((chip) => choice(chip.value, t[chipKey(chip)])));
   if (field === 'entry_year') {
     const chips = PICKS.entry_year.options.slice(0, 14).map(({ value }) => value).map((year) => choice(year, String(year)));
     const older = chips.slice(7);
@@ -162,25 +166,50 @@ async function tellDetail(tell, turn, field, value, button) {
 
 // ───────────────────────────────────────────── the profile
 
+/** Maps each selectable avatar icon name to its SVG symbol in index.html. */
+const AVATAR_SYMBOLS = {
+  cap: 'site-enter', globe: 'site-oia', book: 'site-library', plane: 'plane',
+  rocket: 'rocket', chip: 'chip', heart: 'heart',
+};
+let avatarOpen = false;
+
 /** What each searchable field offers. The words come from profile-choices.js. */
 const PICKS = (() => {
-  const { majors, countries, languages } = window.PROFILE_CHOICES;
-  const spoken = (list, group) => list.map(([ko, en, also]) => ({ value: en, ko, en, also, group }));
+  const { majors, countries, languages, tests } = window.PROFILE_CHOICES;
+  // South Korea sits in flags.webp right after the 198 international-student countries.
+  const flagOf = new Map([...countries.map(([code], index) => [code, index]), ['KR', countries.length]]);
+  const spoken = (list, group) => list.map(([ko, en, code, also]) => ({
+    value: en, ko, en, also, group, flag: code ? flagOf.get(code) : null,
+  }));
   const taught = spoken(languages.taught, ['부산외대 개설 언어', 'Taught at BUFS']);
   const other = spoken(languages.other, ['그 밖의 언어', 'Other languages']);
   const years = [];
   for (let year = new Date().getFullYear() + 1; year >= 1990; year--) years.push({ value: year, ko: String(year), en: String(year) });
+  const majorOptions = majors.flatMap(({ college, majors: list }) => list.map(({ ko, en, division, was, also }) => ({
+    value: ko, ko, en, group: college, detail: division,
+    // Many students still call a 전공 by the 학과 it was.
+    also: [ko.replace(/학?전공$/, '학과'), was, also].filter(Boolean).join(' '),
+  })));
+  const visaOptions = [
+    { value: 'D-2', ko: 'D-2', en: 'D-2', detail: ['유학 · 교환', 'Study / Exchange'], also: '유학 교환학생 학위' },
+    { value: 'D-4', ko: 'D-4', en: 'D-4', detail: ['어학연수', 'Language training'], also: '어학당 한국어연수' },
+    { value: 'D-10', ko: 'D-10', en: 'D-10', detail: ['구직', 'Job seeking'], also: '취업준비 구직' },
+    { value: 'F', ko: 'F계열', en: 'F-series', detail: ['F-2 · F-4 · F-5 · F-6', 'F-2 · F-4 · F-5 · F-6'], also: 'F-2 F-4 F-5 F-6 거주 재외동포 영주 결혼' },
+    { value: 'other', ko: '기타', en: 'Other', detail: ['그 밖의 체류 자격', 'Other visa'], also: '기타 비자' },
+  ];
+  const testOptions = tests.flatMap(({ group, items }) => items.map(([value, ko, en, code, also]) => ({
+    value, ko, en, also, group, flag: code ? flagOf.get(code) : null,
+  })));
   return {
     // A major is saved by its Korean name, the one BUFS uses on its pages.
-    department: { own: true, options: majors.flatMap(({ college, majors: list }) => list.map(({ ko, en, division, was, also }) => ({
-      value: ko, ko, en, group: college, detail: division,
-      // Many students still call a 전공 by the 학과 it was.
-      also: [ko.replace(/학?전공$/, '학과'), was, also].filter(Boolean).join(' '),
-    }))) },
+    department: { own: true, options: majorOptions },
+    second_major: { own: true, options: majorOptions },
     entry_year: { numeric: true, options: years },
     nationality: { sorted: true, options: countries.map(([, ko, en, also], flag) => ({ value: en, ko, en, also, flag })) },
+    visa_type: { options: visaOptions },
     languages_spoken: { many: 8, options: [...taught, ...other].map((option) => ({ ...option, group: undefined })) },
     languages_to_learn: { many: 8, options: [...taught, ...other] },
+    language_tests: { many: 6, own: true, options: testOptions },
   };
 })();
 /** @type {Map<string, ReturnType<typeof Picker.create>>} the profile window's own pickers, by field */
@@ -188,15 +217,21 @@ const pickers = new Map();
 
 /**
  * As the server will store it: text trimmed with single spaces, blank as null, keys in one order so two can be compared.
- * Only an international student has a nationality. One typed before switching to domestic stays in the field, unsent.
+ * Only an international student has a nationality or visa type. Values chosen before switching to domestic stay in the fields, unsent.
  */
 function normalProfile(profile) {
   const tidy = (text) => text?.replace(/\s+/g, ' ').trim() || null;
-  const nationality = profile.student_group === 'international' ? tidy(profile.nationality) : null;
-  return { ...BLANK_PROFILE, ...profile, name: tidy(profile.name), department: tidy(profile.department), nationality, note: tidy(profile.note) };
+  const international = profile.student_group === 'international';
+  const nationality = international ? tidy(profile.nationality) : null;
+  const visa_type = international ? profile.visa_type || null : null;
+  return {
+    ...BLANK_PROFILE, ...profile,
+    name: tidy(profile.name), department: tidy(profile.department), second_major: tidy(profile.second_major),
+    nationality, visa_type, note: tidy(profile.note),
+  };
 }
 const profileKey = (profile) => JSON.stringify(normalProfile(profile));
-const factsKey = (profile) => profileKey({ ...profile, name: null });
+const factsKey = (profile) => profileKey({ ...profile, name: null, avatar_color: null, avatar_icon: null });
 
 function unsavedProfile() {
   const { saved, draft, queued, status } = state.profile;
@@ -229,7 +264,7 @@ function profileChanges() {
   const { saved, draft, resend } = state.profile;
   const [next, kept] = [normalProfile(draft), normalProfile(saved)];
   const changes = Object.fromEntries(Object.entries(next).filter(([field, value]) => resend.has(field) || JSON.stringify(value) !== JSON.stringify(kept[field])));
-  if (changes.nationality) changes.student_group = next.student_group; // one is refused without the other
+  if (changes.nationality || changes.visa_type) changes.student_group = next.student_group; // refused without student_group
   return changes;
 }
 
@@ -286,17 +321,63 @@ function clearProfile() {
   render();
 }
 
+function paintAvatarBadge(badge, profile) {
+  const name = profile?.name;
+  const color = profile?.avatar_color;
+  const symbol = AVATAR_SYMBOLS[profile?.avatar_icon];
+  const shown = Boolean(name || color || symbol);
+  badge.hidden = !shown;
+  badge.previousElementSibling.toggleAttribute('hidden', shown);
+  if (color) badge.dataset.color = color;
+  else delete badge.dataset.color;
+  if (!shown) {
+    badge.replaceChildren();
+    delete badge.dataset.kind;
+    return;
+  }
+  const kind = symbol ? `icon:${symbol}` : name ? 'text' : 'icon:person';
+  if (kind === 'text') {
+    if (badge.dataset.kind !== 'text') badge.replaceChildren();
+    badge.dataset.kind = 'text';
+    setText(badge, Array.from(name)[0].toUpperCase());
+  } else if (badge.dataset.kind !== kind) {
+    badge.dataset.kind = kind;
+    badge.replaceChildren(icon(kind.slice(5)));
+  }
+}
+
 function paintProfile(t) {
   const { saved, draft, status } = state.profile;
   const name = saved?.name;
   setText($('.hero .intro'), (name ? t.greeting(name) : '') + t.intro);
-  for (const badge of document.querySelectorAll('.profile-badge')) {
-    setText(badge, name ? Array.from(name)[0].toUpperCase() : '');
-    badge.hidden = !name;
-    badge.previousElementSibling.toggleAttribute('hidden', Boolean(name));
-  }
+  for (const badge of document.querySelectorAll('.bar-face .profile-badge, .menu-face .profile-badge')) paintAvatarBadge(badge, saved);
+  paintAvatarBadge($('.profile-face .profile-badge'), draft);
+  const flagIndex = (profile) => (profile?.student_group === 'international'
+    ? PICKS.nationality.options.find((option) => [option.value, option.ko, option.en].includes(profile.nationality))?.flag
+    : undefined);
+  const paintFlag = (node, index) => {
+    node.hidden = index === undefined;
+    if (index === undefined) return;
+    node.style.setProperty('--column', index % 14);
+    node.style.setProperty('--row', Math.floor(index / 14));
+  };
+  paintFlag($('.profile-face .profile-flag'), flagIndex(draft));
+  const savedFlag = flagIndex(saved);
+  for (const node of document.querySelectorAll('.menu-face .profile-flag, .bar-face .profile-flag')) paintFlag(node, savedFlag);
   setText($('#menu-name'), name || t.profile);
   $('#menu-profile').setAttribute('aria-label', name ? `${t.profile}, ${name}` : t.profile);
+
+  const avatarColor = draft.avatar_color ?? 'gold';
+  const avatarIcon = draft.avatar_icon ?? '';
+  $('#profile-avatar-panel').inert = !avatarOpen;
+  for (const toggle of [$('#avatar-face-toggle'), $('#avatar-toggle')]) toggle.setAttribute('aria-expanded', String(avatarOpen));
+  setText($('#avatar-toggle span'), avatarOpen ? t.avatarDone : t.avatarCustomize);
+  for (const swatch of document.querySelectorAll('[data-avatar-color]')) {
+    swatch.setAttribute('aria-pressed', String(swatch.dataset.avatarColor === avatarColor));
+  }
+  for (const button of document.querySelectorAll('[data-avatar-icon]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.avatarIcon === avatarIcon));
+  }
 
   $('#profile-fields').disabled = !saved;
   for (const field of document.querySelectorAll('[data-profile]')) {
@@ -313,6 +394,10 @@ function paintProfile(t) {
     const held = draft[chip.dataset.chip];
     chip.setAttribute('aria-pressed', String(Array.isArray(held) ? held.includes(chip.value) : held === chip.value));
   }
+  const pickedInterests = draft.interests.length;
+  const count = $('#profile-interests-count');
+  count.hidden = !pickedInterests;
+  setText(count, pickedInterests ? t.interestsChosen(pickedInterests) : '');
   document.querySelectorAll('.profile-chips').forEach(slidePick);
   const notes = { saved: t.profileSaved, saveFailed: t.profileSaveFailed, loadFailed: t.profileLoadFailed };
   setText($('#profile-status'), notes[status] ?? '');
@@ -371,6 +456,27 @@ function wireProfile() {
   });
   panel.addEventListener('change', saveProfile);
   panel.addEventListener('click', (event) => {
+    if (event.target.closest('#avatar-face-toggle, #avatar-toggle')) {
+      avatarOpen = !avatarOpen;
+      render();
+      return;
+    }
+    const swatch = event.target.closest('[data-avatar-color]');
+    if (swatch) {
+      const picked = swatch.dataset.avatarColor;
+      state.profile.draft.avatar_color = picked === 'gold' ? null : picked;
+      saveProfile();
+      render();
+      return;
+    }
+    const iconButton = event.target.closest('[data-avatar-icon]');
+    if (iconButton) {
+      const picked = iconButton.dataset.avatarIcon || null;
+      state.profile.draft.avatar_icon = state.profile.draft.avatar_icon === picked ? null : picked;
+      saveProfile();
+      render();
+      return;
+    }
     const chip = event.target.closest('[data-chip]');
     if (!chip) return;
     const { draft } = state.profile;
@@ -390,6 +496,7 @@ function wireProfile() {
   panel.addEventListener('pointerdown', (event) => { pressedOutside = event.target === panel; });
   panel.addEventListener('click', (event) => event.target === panel && pressedOutside && panel.close());
   panel.addEventListener('close', () => {
+    avatarOpen = false;
     disarmDelete();
     saveProfile();
     profileWrites.then(loadLabels);

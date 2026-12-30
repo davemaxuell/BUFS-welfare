@@ -18,11 +18,17 @@
  */
 
 /**
- * @typedef {{name: string | null, department: string | null, entry_year: number | null, year_of_study: string | null, student_group: string | null,
- *   nationality: string | null, interests: string[], languages_spoken: string[], languages_to_learn: string[], note: string | null}} Profile
+ * @typedef {{name: string | null, avatar_color: string | null, avatar_icon: string | null, department: string | null, second_major: string | null,
+ *   entry_year: number | null, year_of_study: string | null, enrollment_status: string | null, student_group: string | null,
+ *   nationality: string | null, visa_type: string | null, housing: string | null, interests: string[],
+ *   languages_spoken: string[], languages_to_learn: string[], language_tests: string[], note: string | null}} Profile
  */
 /** @type {Profile} */
-const BLANK_PROFILE = { name: null, department: null, entry_year: null, year_of_study: null, student_group: null, nationality: null, interests: [], languages_spoken: [], languages_to_learn: [], note: null };
+const BLANK_PROFILE = {
+  name: null, avatar_color: null, avatar_icon: null, department: null, second_major: null, entry_year: null,
+  year_of_study: null, enrollment_status: null, student_group: null, nationality: null, visa_type: null, housing: null,
+  interests: [], languages_spoken: [], languages_to_learn: [], language_tests: [], note: null,
+};
 
 /** The page's whole state. Everything on screen is drawn from it by `render`. */
 const state = {

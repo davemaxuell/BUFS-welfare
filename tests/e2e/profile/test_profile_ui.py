@@ -50,14 +50,21 @@ def test_a_profile_saves_itself_greets_by_name_and_rides_with_the_next_question(
 		wait_for(tab, f"{find('#profile-status')}.textContent === 'Saved'")
 		expected = {
 			'name': 'haneul <b>',
+			'avatar_color': None,
+			'avatar_icon': None,
 			'department': '영어전공',
+			'second_major': None,
 			'entry_year': 2024,
 			'year_of_study': '3',
+			'enrollment_status': None,
 			'student_group': 'international',
 			'nationality': None,
+			'visa_type': None,
+			'housing': None,
 			'interests': [],
 			'languages_spoken': [],
 			'languages_to_learn': [],
+			'language_tests': [],
 			'note': None,
 		}
 		wait_for(tab, "fetch('/api/profile').then((r) => r.json()).then((p) => p.student_group === 'international')")
@@ -100,24 +107,104 @@ def test_nationality_is_asked_only_of_an_international_student(chrome, tmp_path,
 	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	tab, _ = chrome
 	shown = f'{find(box("nationality"))}.checkVisibility({{visibilityProperty: true}})'
-	saved = "fetch('/api/profile', {cache: 'no-store'}).then((r) => r.json()).then((p) => p.student_group === %s && p.nationality === %s)"
+	visa_shown = f'{find(box("visa_type"))}.checkVisibility({{visibilityProperty: true}})'
+	face_flag = find('.profile-face .profile-flag')
+	menu_flag = find('.menu-face .profile-flag')
+	saved = "fetch('/api/profile', {cache: 'no-store'}).then((r) => r.json()).then((p) => p.student_group === %s && p.nationality === %s && p.visa_type === %s)"
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
 		load(tab, base)
 		open_profile(tab)
-		assert not tab.js(shown)
+		assert not tab.js(shown) and not tab.js(visa_shown)
+		assert tab.js(f'{face_flag}.hidden && {menu_flag}.hidden')
 		tap(tab, chip('student_group', 'international'))
-		wait_for(tab, shown)
+		wait_for(tab, f'{shown} && {visa_shown}')
+		settle(tab)
+		# Nationality and visa open directly above year of study, not below it.
+		assert tab.js(
+			'document.querySelector("#profile-nationality").getBoundingClientRect().bottom'
+			' <= document.querySelector("#profile-year-label").getBoundingClientRect().top'
+		)
 		choose(tab, box('nationality'), 'viet')
-		wait_for(tab, saved % ("'international'", "'Vietnam'"))
+		choose(tab, box('visa_type'), 'D-2')
+		wait_for(tab, saved % ("'international'", "'Vietnam'", "'D-2'"))
+		place = tab.js("PROFILE_CHOICES.countries.findIndex(([code]) => code === 'VN')")
+		assert tab.js(f'!{face_flag}.hidden && !{menu_flag}.hidden')
+		assert tab.js(f'getComputedStyle({face_flag}).backgroundPosition') == f'{place % 14 * -24}px {place // 14 * -16}px'
 
 		tap(tab, chip('student_group', 'domestic'))
-		wait_for(tab, f'!{shown}')
-		wait_for(tab, saved % ("'domestic'", 'null'))
+		wait_for(tab, f'!{shown} && !{visa_shown}')
+		wait_for(tab, saved % ("'domestic'", 'null', 'null'))
+		assert tab.js(f'{face_flag}.hidden && {menu_flag}.hidden')
 		tap(tab, chip('student_group', 'international'))
-		wait_for(tab, saved % ("'international'", "'Vietnam'"))
+		wait_for(tab, saved % ("'international'", "'Vietnam'", "'D-2'"))
+		assert tab.js(f'!{face_flag}.hidden && !{menu_flag}.hidden')
 
 		tab.js("document.querySelector('[data-lang=ko]').click()")
 		wait_for(tab, f"{find(box('nationality'))}.value === '베트남'")
+
+
+def test_avatar_customization_and_academic_fields_save_cleanly(chrome, tmp_path, monkeypatch):
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
+		load(tab, base)
+		open_profile(tab)
+		tap(tab, '#avatar-toggle')
+		settle(tab)
+		tap(tab, '[data-avatar-color="navy"]')
+		tap(tab, '[data-avatar-icon="cap"]')
+		wait_for(
+			tab, "fetch('/api/profile').then((r) => r.json()).then((p) => p.avatar_color === 'navy' && p.avatar_icon === 'cap')"
+		)
+		badge_box = tab.js(
+			'(() => { const r = document.querySelector(".profile-face .profile-badge").getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })()'
+		)
+		assert badge_box == [64, 64]
+		assert tab.js('document.querySelector(".menu-face .profile-badge").dataset.color') == 'navy'
+		tap(tab, '#avatar-toggle')
+		settle(tab)
+		choose(tab, box('second_major'), 'ai big')
+		tap(tab, chip('enrollment_status', 'graduating'))
+		tab.js('document.querySelector("#profile-housing-label").scrollIntoView({block: "center"})')
+		settle(tab)
+		tap(tab, chip('housing', 'dormitory'))
+		wait_for(
+			tab,
+			"fetch('/api/profile').then((r) => r.json()).then((p) => p.second_major === 'AI빅데이터전공' && p.enrollment_status === 'graduating' && p.housing === 'dormitory')",
+		)
+		load(tab, base)
+		wait_for(tab, 'document.querySelector(".menu-face .profile-badge").dataset.color === "navy"')
+		open_profile(tab)
+		assert tab.js(find(box('second_major')) + '.value') == 'AI Big Data'
+		assert tab.js(find(chip('enrollment_status', 'graduating')) + '.getAttribute("aria-pressed")') == 'true'
+		assert tab.js(find(chip('housing', 'dormitory')) + '.getAttribute("aria-pressed")') == 'true'
+
+
+def test_interests_form_an_even_grid_and_count_selected_items(chrome, tmp_path, monkeypatch):
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
+		load(tab, base)
+		open_profile(tab)
+		assert tab.js('document.querySelector(".profile-hint") === null')
+		assert (
+			tab.js('document.querySelector("#profile-note").previousElementSibling.textContent')
+			== 'Anything else the AI should know'
+		)
+		assert tab.js(find('#profile-interests-count') + '.hidden')
+		widths = tab.js(
+			"[...document.querySelectorAll('#profile .profile-many button')].map((b) => Math.round(b.getBoundingClientRect().width))"
+		)
+		assert len(widths) == 12 and max(widths) - min(widths) <= 1
+		tab.js('document.querySelector("#profile-interests-label").scrollIntoView({block: "start"})')
+		settle(tab)
+		tap(tab, chip('interests', 'scholarships'))
+		tap(tab, chip('interests', 'ai_and_digital'))
+		wait_for(tab, f"{find('#profile-interests-count')}.textContent === '2 selected'")
+		assert not tab.js(find('#profile-interests-count') + '.hidden')
+		tab.js("document.querySelector('[data-lang=ko]').click()")
+		wait_for(tab, f"{find('#profile-interests-count')}.textContent === '2개 선택'")
+		assert tab.js('document.querySelector("#profile-note").previousElementSibling.textContent') == 'AI가 알아 두면 좋은 점'
 
 
 def test_clearing_takes_two_taps(chrome, tmp_path, monkeypatch):

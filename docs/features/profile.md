@@ -17,12 +17,12 @@ A student can save a few details without an account, so that answers fit them.
 
 ## What is saved
 
-The name, major, entry year, year of study, domestic or international, an international student's nationality, interests, the languages they speak and want to learn, and a short note.
+The name, optional avatar colour and icon, major, double major or minor, entry year, year of study, enrollment status, domestic or international, an international student's nationality and visa type, housing, interests, the languages they speak and want to learn, language test levels, and a short note.
 
 - The browser's cookie guards the profile. Deleting chats keeps it. Clearing it removes the stored row.
 - The page sends only the fields that changed, so an older tab cannot put old details back over newer ones.
 - A chat keeps a copy of the details that its answers used until that chat is deleted.
-- **No model ever sees the name.** `Profile.facts()` leaves it out.
+- **No model ever sees the name or avatar.** `Profile.facts()` leaves them out.
 
 ## How an answer uses it
 
@@ -34,10 +34,10 @@ The request that [understands the goal](research.md#understand-the-goal) receive
 
 Interests, languages and the note never decide what a rule or a date is. They count only when a student asks for a recommendation.
 
-The panel uses the same details to [mark notices](notices.md#marking-the-notices-for-one-student). The student portal gets five of the fields, which `PROFILE` in `app/features/student_portal/commands.py` lists. Interests, languages and the note are not among them.
+The panel uses the same details to [mark notices](notices.md#marking-the-notices-for-one-student). The student portal gets eight of the fields, which `PROFILE` in `app/features/student_portal/commands.py` lists. Housing, interests, languages, language tests and the note are not among them.
 
 ## The choices
 
-`app/frontend/features/profile/profile-choices.js` holds 64 majors in seven groups, 198 countries and 83 languages, in Korean and English. The picker offers them in the profile window and under an answer. The flags are one picture, in the order of the countries.
+`app/frontend/features/profile/profile-choices.js` holds 64 majors in seven groups, 198 countries, 83 languages and common language test levels, in Korean and English. The picker offers them in the profile window and under an answer. The flags are one picture, in the order of the countries, with South Korea's flag after them for Korean, Korean Sign Language and TOPIK.
 
 BUFS changes its majors from year to year. To compare the list with the college pages, run `uv run python -m scripts.check_majors`. It reads the public pages, costs nothing and changes nothing.

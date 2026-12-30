@@ -9,7 +9,16 @@ from .reasoning import Talk
 from .workflow import Command, Records, StartRecords
 
 # What a record or a form can depend on. Interests and the student's own note stay with the chat.
-PROFILE = ('department', 'entry_year', 'year_of_study', 'student_group', 'nationality')
+PROFILE = (
+	'department',
+	'second_major',
+	'entry_year',
+	'year_of_study',
+	'enrollment_status',
+	'student_group',
+	'nationality',
+	'visa_type',
+)
 
 
 async def start(call: Call, command: StartRecords) -> JSONResponse:

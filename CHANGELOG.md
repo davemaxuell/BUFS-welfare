@@ -4,6 +4,16 @@ What changed for students, for the owner and for developers, newest first. The p
 
 Write one line for each change under the day, in one of the groups Added, Changed, Fixed and Removed. Say what is different now, and link the page that explains it. A change that nobody notices belongs into the commit message only.
 
+## 2026-12-30
+
+### Added
+
+- **More details and avatar styling in the student profile.** Students can save a double major or minor, enrollment status, housing, language test levels (with presets and custom scores), an international student's visa type alongside nationality, and a UI-only avatar colour and icon. Chosen nationalities tag the avatar with their flag, and both language pickers show flags. See [Student profile](docs/features/profile.md).
+
+### Changed
+
+- **The profile window is cleaner and better organized.** Interests sit in an even icon grid with a live selection count, nationality and visa open directly above year of study, and the intro hint and note disclaimer were removed.
+
 ## 2026-12-29
 
 ### Changed
