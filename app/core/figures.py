@@ -16,6 +16,10 @@ _SHORT_DAY = re.compile(
 # Amounts are often said in ten thousands, such as 312만 5천 원.
 _SPOKEN = re.compile(r'(\d[\d,]*(?:\.\d+)?)\s?만(?:\s?(\d)\s?천)?(?:\s?(\d[\d,]*))?\s?원')
 _TIME = re.compile(r'(?<![\d:])([01]?\d|2[0-4]):([0-5]\d)')
+# A morning hour beside 오후 or pm means the afternoon, so it is not the hour that it looks like.
+_HOUR = re.compile(
+	r'(?<!\d)(?:(?<!오후)(?<!오후\s)(?:0\d|1[01]):[0-5]\d(?!\s?p\.?m)|(?:1[2-9]|2[0-3]):[0-5]\d|24:00)(?!\d)', re.IGNORECASE
+)
 
 
 def numbers(value: str) -> list[Decimal]:
@@ -58,6 +62,12 @@ def days_in(text: str, today: date) -> list[date]:
 	for pattern in (_NAMED_DAY, _SHORT_DAY):
 		found += [(match.start(), near(*filter(None, match.groups()))) for match in pattern.finditer(rest)]
 	return [day for _, day in sorted(found, key=lambda one: one[0]) if day]
+
+
+def days_at(hour: str, text: str, today: date) -> set[date]:
+	"""The days for which a text gives this hour. An hour belongs to the day written right before it."""
+	before = (days_in(text[: match.start()], today) for match in _HOUR.finditer(text) if match[0] == hour)
+	return {days[-1] for days in before if days}
 
 
 def _day(year, month, day) -> date | None:

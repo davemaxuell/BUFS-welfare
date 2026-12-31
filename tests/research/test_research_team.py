@@ -228,14 +228,54 @@ def test_an_unsupported_number_link_or_contact_drops_only_the_checklist(monkeypa
 	assert result['success'] and result['sources'] and 'application' not in result
 
 
-def test_passages_with_personal_details_cannot_become_evidence_cards_or_plans(monkeypatch, searching):
-	quote = 'Email student@example.org until 19 June'
+def test_a_contact_in_a_passage_is_hidden_and_costs_neither_its_card_nor_the_plan(monkeypatch, searching):
+	"""Notices often name the office beside the deadline."""
+	quote = 'Email student@example.org or call 051-509-5000 until 19 June'
 	world = World(monkeypatch, {'a': page('a', quote)}, start=searching, hits=['a'])
 	world.reader = lambda text: finding(quote)
-	plan = {'title': 'Exchange', 'steps': [{'action': 'Email the office', 'finding_id': 1}]}
-	world.lead = lambda text, may_ask: {**answer(read_ids=[1]), 'application': plan}
+	world.lead = lambda text, may_ask: with_plan(answer(read_ids=[1]), 'Email the office')
 	result = world.drive()
-	assert result['success'] and 'sources' not in result and 'application' not in result
+	assert [source['excerpt'] for source in result['sources']] == ['Email [이메일] or call [전화번호] until 19 June']
+	assert result['application']['steps'] == [{'action': 'Email the office', 'source': 0}]
+
+
+BOTH_DAYS = '서류 2027. 1. 5. 10:00부터 2027. 1. 12. 17:00까지'
+
+
+@pytest.mark.parametrize(
+	('quote', 'day', 'hour', 'shown'),
+	[
+		(BOTH_DAYS, '2027-01-12', '17:00', True),
+		(BOTH_DAYS, '2027-01-12', '10:00', False),
+		('서류 2027. 1. 5.까지, 면접 2027. 1. 12. 14:00', '2027-01-05', '14:00', False),
+		('접수 2026. 12. 22. ~ 2027. 1. 5. 17:00', '2027-01-05', '17:00', True),
+		('접수 2027. 1. 5. 오후 05:00까지', '2027-01-05', '05:00', False),
+		('접수 2027. 1. 5. 05:00 p.m.', '2027-01-05', '05:00', False),
+		('접수 2027. 1. 5. 오후 17:00까지', '2027-01-05', '17:00', True),
+	],
+)
+def test_a_step_shows_an_hour_only_beside_the_day_it_was_written_for(monkeypatch, searching, quote, day, hour, shown):
+	world = World(monkeypatch, {'a': page('a', quote)}, start=searching, hits=['a'])
+	world.reader = lambda text: finding(quote)
+	step = {'action': 'Send the papers', 'finding_id': 1, 'due': day, 'time': hour}
+	world.lead = lambda text, may_ask: answer(read_ids=[1]) | {'application': {'title': 'Exchange', 'steps': [step]}}
+	(step,) = world.drive()['application']['steps']
+	assert step['due'] == day and step.get('time') == (hour if shown else None)
+
+
+def test_a_checklist_keeps_its_passages_when_an_answer_has_more_than_the_page_shows(monkeypatch, searching):
+	facts = [f'Rule {"I" * i} applies.' for i in range(1, 31)]
+	world = World(monkeypatch, {'a': page('a', ' '.join(facts))}, start=searching, hits=['a'])
+	world.reader = lambda text: NOTHING | {
+		'findings': [{'check_id': 1, 'part': 1, 'quote': fact, 'fact': fact} for fact in facts],
+		'settles': [1],
+	}
+	plan = {'title': 'Exchange', 'steps': [{'action': 'Follow the last rule', 'finding_id': 30}]}
+	world.lead = lambda text, may_ask: answer(read_ids=[1]) | {'application': plan}
+	result = world.drive()
+	assert len(result['sources']) == 24
+	(step,) = result['application']['steps']
+	assert result['sources'][step['source']]['excerpt'] == facts[29]
 
 
 @pytest.mark.parametrize('verdict', ['conflict', 'open', 'needs_input'])
