@@ -2,8 +2,10 @@
 
 import pytest
 
+from app.features.notices import routes as notices_routes
 from tests.support.chat_page import answers, idle_driver, local_chat, submit, tap, wait_for
 from tests.support.chrome import another_tab
+from tests.support.notices import notice
 
 pytestmark = pytest.mark.browser
 
@@ -194,9 +196,17 @@ def test_messages_cannot_show_through_the_bars_in_system_colours(page):
 		assert canvas.startswith('rgb(')
 
 
-def test_switching_phone_sections_never_paints_two_panels_or_dips_between_their_heights(page):
+@pytest.mark.parametrize('auto_height', [True, False])
+def test_switching_phone_sections_never_paints_two_panels_or_dips_between_their_heights(page, auto_height, monkeypatch):
 	tab = page
+	listed = [notice(i, f'Scholarship {i}') for i in range(3)]
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': listed, 'checking': False})
+	tab.js('loadNotices(); true')
+	wait_for(tab, "document.querySelectorAll('#notice-list > li').length === 3")
 	tab.send('Emulation.setDeviceMetricsOverride', width=390, height=844, deviceScaleFactor=1, mobile=False)
+	if not auto_height:
+		# Exercise browsers in which only two explicit heights can animate.
+		tab.js("document.querySelector('#notice-panel').style.setProperty('interpolate-size', 'numeric-only')")
 	wait_for(tab, SETTLED)
 	tap(tab, '#notice-disclosure > summary')
 	wait_for(tab, SETTLED)
@@ -207,9 +217,12 @@ def test_switching_phone_sections_never_paints_two_panels_or_dips_between_their_
 			[...panel.querySelectorAll('.notice-body')].filter(el => el.checkVisibility()).length,
 		];
 		const switches = [];
-		for (const name of ['tasks', 'recent', 'tasks']) {
+		for (const target of [
+			'[data-notice-tab=saved]', '[data-notice-tab=top]', '#tasks-disclosure > summary',
+			'#recent-disclosure > summary', '#tasks-disclosure > summary',
+		]) {
 			const frames = [sample()];
-			panel.querySelector('#' + name + '-disclosure > summary').click();
+			panel.querySelector(target).click();
 			await new Promise(requestAnimationFrame);
 			// Seek to the same points even when Chrome is busy running the rest of the tests.
 			const slide = panel.getAnimations().find(a => a.effect.getKeyframes().some(f => f.height));

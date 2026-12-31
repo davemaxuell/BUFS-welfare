@@ -178,20 +178,25 @@ let menuFlipAnim = null;
 // body immediately and animate the shared panel once, from its visible height.
 function wirePhonePanel(panel) {
   let frame, resize;
+  // Capture the visible height before the notice tabs replace their list.
   panel.addEventListener('click', (event) => {
-    if (wide.matches || !uiMotion.allowed || !event.target.closest('#notice-panel > details > summary')) return;
-    if (!CSS.supports('selector(details::details-content) and (interpolate-size: allow-keywords) and (width: 1cqi)')) return;
+    if (wide.matches || !uiMotion.allowed || !event.target.closest('#notice-panel > details > summary, [data-notice-tab]')) return;
+    if (!CSS.supports('selector(details::details-content) and (width: 1cqi)')) return;
     const height = panel.offsetHeight;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       resize?.cancel();
-      if (wide.matches || !uiMotion.allowed || panel.offsetHeight === height) return;
+      if (wide.matches || !uiMotion.allowed) return;
+      const target = panel.offsetHeight;
+      if (target === height) return;
+      // Let the height follow incoming content where possible. Other browsers need two pixel values.
+      const auto = getComputedStyle(panel).getPropertyValue('interpolate-size') === 'allow-keywords';
       resize = panel.animate(
-        [{ height: `${height}px`, overflow: 'clip' }, { height: 'auto', overflow: 'clip' }],
+        [{ height: `${height}px`, overflow: 'clip' }, { height: auto ? 'auto' : `${target}px`, overflow: 'clip' }],
         { duration: uiMotion.regular, easing: uiMotion.glide },
       );
     });
-  });
+  }, { capture: true });
   wide.addEventListener('change', () => resize?.cancel());
 }
 
