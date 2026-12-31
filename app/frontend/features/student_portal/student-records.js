@@ -876,7 +876,8 @@ window.openStudentRecords = function (ui, initial) {
     }[data.issue];
     if (warning) {
       const note = line('record-warning', warning);
-      const title = frame.querySelector('h3');
+      // The permission card has a heading of its own, and what React drew stays as it is.
+      const title = frame.querySelector(':scope > h3');
       if (title) title.after(note);
       else frame.prepend(note);
     }

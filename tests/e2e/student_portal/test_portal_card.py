@@ -573,6 +573,16 @@ def test_a_lookup_that_was_allowed_no_longer_offers_to_deny_it(card):
 	page.locator('#portal-session').wait_for(state='hidden')
 
 
+def test_a_failed_sign_in_warns_above_the_permission_card(card):
+	asked = {'stage': 'consent', 'report': GRADES, 'connected': False}
+	page = card(Portal(plan=asked, research={**asked, 'issue': 'login'}))
+	page.locator('#record-connect').click()
+	warning = page.locator('.record-warning', has_text='No report was read')
+	warning.wait_for()
+	assert warning.bounding_box()['y'] < page.locator('bufs-permission').bounding_box()['y']
+	assert warning.evaluate('el => getComputedStyle(el).borderInlineStartWidth') != '0px', 'it looks like a warning'
+
+
 def test_starting_over_keeps_the_sign_in(card):
 	page, portal = handed(card, stop={'stage': 'ended', 'handed': True}, fresh={'stage': 'question', 'question': ''})
 	page.locator('#record-reset').click()
