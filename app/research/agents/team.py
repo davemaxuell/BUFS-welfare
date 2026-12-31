@@ -118,11 +118,18 @@ class ApplicationStep(BaseModel):
 	time: str | None = Field(default=None, description='HH:MM in Korean time only when given for that deadline.')
 
 
+def _uncounted(schema: dict) -> None:
+	"""Google copies an item for every place of a counted list and refuses a schema that grows too large. This one goes out with
+	every public question, so the server alone enforces the count."""
+	for count in ('minItems', 'maxItems'):
+		del schema['properties']['steps'][count]
+
+
 class Application(BaseModel):
-	model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+	model_config = ConfigDict(extra='forbid', str_strip_whitespace=True, json_schema_extra=_uncounted)
 
 	title: str = Field(min_length=1, max_length=100, description='Short public application name in the student’s language.')
-	steps: list[ApplicationStep] = Field(min_length=1, max_length=12)
+	steps: list[ApplicationStep] = Field(min_length=1, max_length=12, description='In order, 12 at most.')
 
 
 class Reply(ResearchAnswer):
@@ -285,7 +292,7 @@ class AgentFailed(Exception):
 class SentBack:
 	"""A finished reply that lacked something. It goes out after all if no other comes, or one that only asks the student something."""
 
-	reply: ResearchAnswer
+	reply: Reply
 	missing: list[str]
 
 
@@ -447,7 +454,7 @@ class Team:
 			last = last or bool(self.meter and self.meter.final_reason)
 			try:
 				step = await self.lead(last)
-				if isinstance(step, ResearchAnswer) and not last and (missing := await self.second_look(step)):
+				if isinstance(step, Reply) and not last and (missing := await self.second_look(step)):
 					self.sent_back.append(SentBack(step, missing))
 					last = self.short()  # the reply and the look took time as well
 					step = await self.lead(last)
@@ -773,14 +780,20 @@ class Team:
 			content.append('\nNot included\n' + '\n'.join(source.unseen))
 		return content
 
-	def board(self, attached: Collection[int] = ()) -> str:
-		"""Everything the team knows, derived from memory."""
+	def board(self, attached: Collection[int] = (), *, numbered: bool = False) -> str:
+		"""Everything the team knows, derived from memory. The findings have numbers only for whoever can write a checklist."""
 		memory = self.memory
 		checks = [
 			{'check_id': i, 'check': text, 'settled_by_a_reader': i in self.settled} for i, text in enumerate(memory.checks, 1)
 		]
 		findings = [
-			{'finding_id': i, 'read_id': note.read_id, 'check_id': note.check_id, 'fact': note.content, 'quote': note.quote}
+			{
+				**({'finding_id': i} if numbered else {}),
+				'read_id': note.read_id,
+				'check_id': note.check_id,
+				'fact': note.content,
+				'quote': note.quote,
+			}
 			for i, note in enumerate(memory.notes, 1)
 			if note.kind == 'finding'
 		]
@@ -814,7 +827,7 @@ class Team:
 		reply, missing = self.sent_back[-1].reply.answer, self.sent_back[-1].missing
 		return f'Earlier reply (JSON)\n{_json(reply)}\nMissing (JSON)\n{_json(missing)}'
 
-	async def lead(self, last: bool) -> ResearchAnswer | NextMoves:
+	async def lead(self, last: bool) -> Reply | NextMoves:
 		self.shown = self.done()
 		pictures: list[UserContent] = []
 		attached: set[int] = set()
@@ -825,7 +838,7 @@ class Team:
 				room -= len(tiles)
 				attached.add(read_id)
 				pictures.extend([f'\nPicture of read_id {read_id}', *(_picture(tile) for tile in tiles)])
-		text = f'{self.brief}\n\n{self.board(attached)}'
+		text = f'{self.brief}\n\n{self.board(attached, numbered=True)}'
 		last_finding = len(self.memory.notes)
 		if not last:
 			text += f'\n\nDirectory of public pages, by section, as link number and name\n{self.book.directory}'
@@ -835,6 +848,8 @@ class Team:
 		if self.sent_back:
 			told = SENT_BACK if last else f'{SENT_BACK} {LOOK_FOR_IT}'
 			text += f'\n\n{told}\n{self.returned()}'
+			if plan := self.sent_back[-1].reply.application:
+				text += f'\nIts checklist, to give again where it still holds (JSON)\n{plan.model_dump_json(exclude_none=True)}'
 			# Its addresses were listed then. One that only the look names was not.
 			listed += f'\n{self.sent_back[-1].reply.answer}'
 		output = Reply if last else Reply | NextMoves
@@ -861,10 +876,10 @@ class Team:
 			return ' '.join(told) or None
 
 		step = await self.ask(output, instructions, [text, *pictures], thinking='low', seconds=60, problem=problem)
-		if isinstance(step, ResearchAnswer):
+		if isinstance(step, Reply):
 			answer = _without(step.answer, _unlisted(step.answer, listed))
 			# An outstanding reader can add notes while the lead is writing. It never saw those findings.
-			plan = step.application if isinstance(step, Reply) else None
+			plan = step.application
 			if plan and (
 				ADDRESS.search(plan.title)
 				or any(item.finding_id > last_finding or ADDRESS.search(item.action) for item in plan.steps)

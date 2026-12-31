@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import pytest
 from browser_use import ChatGoogle
 from PIL import Image
+from pydantic import TypeAdapter
 from pydantic_ai import ModelProfile
 from pydantic_ai.messages import BinaryContent, ModelResponse, TextPart
 from pydantic_ai.models import override_allow_model_requests
@@ -244,6 +245,21 @@ def test_uncertain_answers_cannot_publish_uncited_passages_or_plans(monkeypatch,
 	world.lead = lambda text, may_ask: {**answer(read_ids=[1], verdict=verdict), 'application': plan}
 	result = world.drive()
 	assert not result['success'] and 'sources' not in result and 'application' not in result
+
+
+def test_no_list_in_a_reply_is_counted_because_gemini_refuses_a_schema_that_grows_too_large():
+	"""Google copies an item for every place of a counted list. The lead sends this schema with every public question, so a
+	refusal would end all answers and not only the checklists."""
+	schema = json.dumps(TypeAdapter(team.Reply | team.NextMoves).json_schema())
+	assert '"finding_id"' in schema and 'maxItems' not in schema
+
+
+@pytest.mark.parametrize(('steps', 'kept'), [(12, True), (13, False), (0, False)])
+def test_a_checklist_of_a_wrong_length_costs_only_itself(monkeypatch, searching, steps, kept):
+	world = World(monkeypatch, {'a': page('a', 'Apply until 19 June')}, start=searching, hits=['a'])
+	world.lead = lambda text, may_ask: with_plan(answer(read_ids=[1]), *(f'Do part {"I" * i}.' for i in range(1, steps + 1)))
+	result = world.drive()
+	assert result['success'] and ('application' in result) is kept and len(world.agents('Step')) == 1
 
 
 def test_split_team_keeps_student_context_on_helium_and_reads_public_sources_on_flash(monkeypatch, searching):
@@ -697,6 +713,52 @@ def test_a_rewritten_reply_keeps_the_links_of_the_first_one_and_gets_none_from_t
 	world.lead = lead
 	told = world.drive()['answer']
 	assert form in told and f'{SITE}made-up' not in told
+
+
+def test_the_lead_gets_the_checklist_of_a_reply_that_was_sent_back(monkeypatch, searching):
+	"""It writes the whole reply again. Without the checklist it would not know that the student was about to get one."""
+	world = World(monkeypatch, LATE, start=searching, hits=['fast'])
+	world.look = lambda text: lacking('Off campus.')
+
+	def lead(text, may_ask):
+		if 'Off campus.' not in text:
+			return with_plan(answer(read_ids=[1]), 'Send the form')
+		given = text.split('Its checklist, to give again where it still holds (JSON)\n')[1].splitlines()[0]
+		return answer('19 June. Off campus is not confirmed.', read_ids=[1]) | {'application': json.loads(given)}
+
+	world.lead = lead
+	result = world.drive()
+	assert result['answer'] == '19 June. Off campus is not confirmed.'
+	assert result['application'] == {'title': 'Exchange', 'steps': [{'action': 'Send the form', 'source': 0}]}
+
+
+def test_a_reply_without_a_checklist_is_sent_back_in_the_same_words_as_before(monkeypatch, searching):
+	world = World(monkeypatch, LATE, start=searching, hits=['fast'])
+	world.look = lambda text: lacking('Off campus.')
+	assert world.drive()['success'] and 'Off campus.' in told(world) and 'checklist' not in told(world)
+
+
+@pytest.mark.parametrize('trouble', ['the next reply fails', 'the next reply only asks'])
+def test_a_finished_reply_keeps_its_checklist_when_no_better_one_comes(monkeypatch, searching, trouble):
+	world = World(monkeypatch, LATE, start=searching, hits=['fast'])
+	world.look = lambda text: lacking('Off campus.')
+	second = 'not json' if trouble == 'the next reply fails' else answer('Which one?', verdict='needs_input')
+	world.lead = lambda text, may_ask: second if 'Off campus.' in text else with_plan(answer(read_ids=[1]), 'Send the form')
+	result = world.drive()
+	assert result['answer'] == 'It closes on 19 June.' and result['completion'] == 'complete'
+	assert [step['action'] for step in result['application']['steps']] == ['Send the form']
+
+
+def test_only_the_lead_gets_numbers_of_findings_so_the_look_and_the_browser_cannot_cite_them(monkeypatch, searching):
+	world = World(monkeypatch, LATE, start=searching, hits=['fast'])
+	world.look = lambda text: lacking('Off campus.')
+	errand = more(browser={'link': 1, 'need': 'Press the tab.'})
+	world.lead = lambda text, may_ask: errand if 'Off campus.' in text else answer(read_ids=[1])
+	notes = []
+	monkeypatch.setattr(research_run, '_browse', browser_that_writes('19 June.', notes))
+	assert world.drive()['answer'] == '19 June.'
+	assert all('"finding_id":1' in seen.text for seen in world.agents('Step'))
+	assert 'finding_id' not in told(world, 'SecondLook') and 'finding_id' not in notes[0]
 
 
 def browser_that_writes(answer, notes, verdict='supported'):
