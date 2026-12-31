@@ -6,7 +6,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from app.core.database import connect
-from app.core.spending import DailyLimits, Spending, payer
+from app.core.spending import UNKNOWN_USD, DailyLimits, Spending, payer
 from app.features.notices import watches
 from app.features.notices._match import Chosen
 from app.features.notices.watches import Topic, Watches
@@ -81,7 +81,9 @@ async def test_expiry_and_the_daily_limit_prevent_new_requests(topics, monkeypat
 
 
 @pytest.mark.asyncio
-async def test_a_failed_check_can_retry_and_stopping_during_the_comparison_cannot_bring_the_watch_back(topics, caplog):
+async def test_a_failed_check_can_retry_and_stopping_during_the_comparison_cannot_bring_the_watch_back(
+	topics, caplog, monkeypatch
+):
 	store, calls = topics
 	keep(store.home, pick(1, 'All'))
 	store.add('a', TOPIC)
@@ -102,9 +104,112 @@ async def test_a_failed_check_can_retry_and_stopping_during_the_comparison_canno
 		return Chosen(keys=[], suits=['fake.a:1'])
 
 	store.ask = stopped
+	monkeypatch.setattr(watches, 'seoul_now', lambda: NOW + timedelta(minutes=10))
 	await store.tick()
 	assert calls == [True]
 	assert store.list_for('a') == store.list_for('b') == []
+
+
+@pytest.mark.asyncio
+async def test_a_topic_that_fails_all_day_waits_longer_each_time_and_holds_up_no_other(topics, monkeypatch):
+	"""Every try may cost something, so a long outage must not use up what the student needs for questions."""
+	store, _ = topics
+	limits = DailyLimits(student=1, everyone=5)
+	store.spending = Spending(store.db, limits)
+	keep(store.home, pick(1, 'All'))
+	store.add('a', TOPIC)
+	store.add('b', TOPIC)
+	tries = []
+
+	async def ask(facts, picks, today):
+		tries.append(payer().owner)
+		if payer().owner == 'a':
+			raise TimeoutError
+		return Chosen(keys=[], suits=[])
+
+	store.ask = ask
+	morning = NOW.replace(hour=0, minute=0)
+	for ten_minutes in range(24 * 6):
+		monkeypatch.setattr(watches, 'seoul_now', lambda now=morning + timedelta(minutes=10 * ten_minutes): now)
+		await store.tick()
+	assert tries.count('b') == 1 and 5 <= tries.count('a') <= 10
+	assert [store.list_for(who)[0]['status'] for who in 'ab'] == ['delayed', 'ready']
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(('spender', 'spent', 'status'), [('a', 0.49, 'ready'), ('a', 0.5, 'limit'), ('b', 2.5, 'limit')])
+async def test_checks_leave_half_of_each_daily_amount_to_questions(topics, spender, spent, status):
+	store, calls = topics
+	store.spending = Spending(store.db, DailyLimits(student=1, everyone=5))
+	keep(store.home, pick(1, 'All'))
+	store.add('a', TOPIC)
+	store.spending.add(spender, spent)
+	await store.tick()
+	assert store.list_for('a')[0]['status'] == status and len(calls) == (status == 'ready')
+	store.spending.may_ask('a')
+
+
+@pytest.mark.asyncio
+async def test_a_check_costs_what_gemini_reports_and_a_failed_one_a_guess(topics, monkeypatch):
+	store, _ = topics
+	keep(store.home, pick(1, 'All'))
+	store.add('a', TOPIC)
+
+	async def ask(facts, picks, today):
+		payer().pay(0.002)
+		return Chosen(keys=[], suits=[])
+
+	store.ask = ask
+	await store.tick()
+	assert store.spending.today('a')[0] == pytest.approx(0.002)
+
+	async def failed(facts, picks, today):
+		raise TimeoutError
+
+	store.ask = failed
+	keep(store.home, pick(2, 'All'))
+	await store.tick()
+	assert store.spending.today('a')[0] == pytest.approx(0.002 + UNKNOWN_USD)
+
+
+@pytest.mark.asyncio
+async def test_a_match_stays_listed_while_its_correction_waits_for_a_check(topics, monkeypatch):
+	store, calls = topics
+	keep(store.home, pick(1, 'All', title='Exchange'))
+	store.add('a', TOPIC)
+	await store.tick()
+	keep(store.home, pick(1, 'All', title='Exchange (corrected)'))
+	compare = store.ask
+
+	async def failed(facts, picks, today):
+		raise TimeoutError
+
+	store.ask = failed
+	await store.tick()
+	(watch,) = store.list_for('a')
+	assert watch['status'] == 'delayed' and [match['key'] for match in watch['matches']] == ['fake.a:1']
+	before = watch['matches'][0]['version']
+	store.ask = compare
+	monkeypatch.setattr(watches, 'seoul_now', lambda: NOW + timedelta(minutes=10))
+	await store.tick()
+	assert len(calls) == 2 and store.list_for('a')[0]['matches'][0]['version'] != before
+
+
+@pytest.mark.asyncio
+async def test_topics_from_before_the_wait_after_a_failure_are_still_checked(tmp_path, topics):
+	_, calls = topics
+	db = connect(tmp_path / 'earlier.sqlite3')
+	db.execute(
+		'CREATE TABLE notice_watches (id TEXT PRIMARY KEY, owner TEXT NOT NULL, topic TEXT NOT NULL, until TEXT NOT NULL,'
+		" reviewed TEXT NOT NULL DEFAULT '{}', status TEXT NOT NULL DEFAULT 'pending')"
+	)
+	with db:
+		db.execute("INSERT INTO notice_watches (id, owner, topic, until) VALUES ('1', 'a', 'Study abroad', '2026-12-28')")
+	store = Watches(db, Spending(db), tmp_path / 'notices', topics[0].ask)
+	keep(store.home, pick(1, 'All'))
+	await store.tick()
+	assert len(calls) == 1 and store.list_for('a')[0]['status'] == 'ready'
+	db.close()
 
 
 def test_watches_are_private_bounded_and_require_an_explicit_topic(tmp_path):

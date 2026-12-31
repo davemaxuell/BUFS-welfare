@@ -13,14 +13,18 @@ from uuid import uuid4
 from pydantic import BaseModel, Field
 
 from app.core.clock import seoul_now
-from app.core.spending import DailyLimitReached, Spending
+from app.core.spending import UNKNOWN_USD, Spending
 
 from ._match import Ask, ask_gemini
 from ._sources import BY_ID
-from ._state import HOME, Pick, load
+from ._state import HOME, Pick, backoff, load
 
 MAX_WATCHES = 5
 INTERVAL = 600
+# After a failed check a topic rests this long, doubling, up to the cap. Every try can cost something.
+REST = (timedelta(minutes=10), timedelta(hours=6))
+# Checks stop at this part of each daily amount. Nobody waits for one, and questions need the rest.
+SHARE = 0.5
 logger = logging.getLogger('notices')
 
 
@@ -45,6 +49,11 @@ class Watches:
 			);
 			CREATE INDEX IF NOT EXISTS watches_by_owner ON notice_watches(owner);
 		""")
+		# The rest is saved, because a server that sleeps between visits starts again many times a day.
+		columns = {column['name'] for column in db.execute('PRAGMA table_info(notice_watches)')}
+		for name, kind in (('failures', 'INTEGER'), ('rest_until', 'REAL')):
+			if name not in columns:
+				db.execute(f'ALTER TABLE notice_watches ADD COLUMN {name} {kind} NOT NULL DEFAULT 0')
 
 	def list_for(self, owner: str) -> list[dict]:
 		rows = self.db.execute(
@@ -108,23 +117,30 @@ class Watches:
 			(owner, watch_id, str(seoul_now().date())),
 		).fetchone()
 
+	async def _matches(self, who: str, topic: str, picks: list[Pick], today: date) -> set[str]:
+		"""The keys of the notices that suit a topic. The student pays for it, and a guess when Gemini reported no cost."""
+		with self.spending.by(who):
+			try:
+				return set((await self.ask({'note': topic}, picks, today)).suits)
+			except BaseException:
+				self.spending.add(who, UNKNOWN_USD)
+				raise
+
 	async def _compare(self, row: sqlite3.Row, lineup: dict[str, Pick], today: date):
 		who, watch_id = row['owner'], row['id']
 		previous = json.loads(row['reviewed'])
 		new = {v: p for v, p in lineup.items() if previous.get(p.post.key, {}).get('version') != v}
 		matches = set()
-		status = 'ready'
-		if new:
+		status, failures, rest_until = 'ready', 0, 0.0
+		if new and self.spending.reached(who, times=SHARE):
+			status, failures = 'limit', row['failures']
+		elif new:
 			try:
-				with self.spending.by(who):
-					self.spending.begin(who)
-					chosen = await self.ask({'note': row['topic']}, list(new.values()), today)
-				matches = set(chosen.suits)
-			except DailyLimitReached:
-				status = 'limit'
+				matches = await self._matches(who, row['topic'], list(new.values()), today)
 			except Exception as error:
 				logger.warning('notice watch delayed (%s)', type(error).__name__)
-				status = 'delayed'
+				status, failures = 'delayed', row['failures'] + 1
+				rest_until = (seoul_now() + backoff(REST, failures - 1)).timestamp()
 		# While Gemini worked, the student could have read a match, stopped, switched accounts or deleted everything.
 		current = self._current(who, watch_id)
 		if current is None or seoul_now().date() != today:
@@ -133,23 +149,25 @@ class Watches:
 		result = {}
 		for version, pick in lineup.items():
 			key = pick.post.key
-			if version not in new:
-				result[key] = reviewed[key]
-			elif status == 'ready':
+			if version in new and status == 'ready':
 				result[key] = {'version': version, 'match': key in matches, 'unread': key in matches}
-		if result != reviewed or status != current['status']:
+			elif key in reviewed:
+				# Also a corrected notice that still waits for its check. What was found before stays listed until then.
+				result[key] = reviewed[key]
+		if new or result != reviewed or status != current['status']:
 			with self.db:
 				self.db.execute(
-					'UPDATE notice_watches SET reviewed = ?, status = ? WHERE id = ? AND owner = ?',
-					(json.dumps(result), status, watch_id, who),
+					'UPDATE notice_watches SET reviewed = ?, status = ?, failures = ?, rest_until = ? WHERE id = ? AND owner = ?',
+					(json.dumps(result), status, failures, rest_until, watch_id, who),
 				)
 
 	async def tick(self, *, pending_only: bool = False):
-		today = seoul_now().date()
+		now = seoul_now()
+		today = now.date()
 		with self.db:
 			self.db.execute('DELETE FROM notice_watches WHERE until < ?', (str(today),))
-		condition = " WHERE status = 'pending'" if pending_only else ''
-		ids = self.db.execute('SELECT owner, id FROM notice_watches' + condition).fetchall()
+		due = "status = 'pending'" if pending_only else 'rest_until <= :now'
+		ids = self.db.execute(f'SELECT owner, id FROM notice_watches WHERE {due}', {'now': now.timestamp()}).fetchall()
 		if ids:
 			picks = load(self.home).open_lineup(today)
 			lineup = {_version(p): p for p in picks if p.post.board in BY_ID}

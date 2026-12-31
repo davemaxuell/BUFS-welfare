@@ -90,7 +90,7 @@ class Spending:
 		).fetchone()
 		return row['student'], row['everyone']
 
-	def reached(self, owner: str, *, times: int = 1) -> Whose | None:
+	def reached(self, owner: str, *, times: float = 1) -> Whose | None:
 		student, everyone = self.today(owner)
 		if self.limits.student is not None and student >= times * self.limits.student:
 			return 'student'
