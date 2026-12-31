@@ -4,6 +4,17 @@ What changed for students, for the owner and for developers, newest first. The p
 
 Write one line for each change under the day, in one of the groups Added, Changed, Fixed and Removed. Say what is different now, and link the page that explains it. A change that nobody notices belongs into the commit message only.
 
+## 2027-01-01
+
+### Changed
+
+- The [question box](docs/features/chat.md#home-screen) uses a single warm outline when typing. Tabs, forms, permission prompts and dialogs share the same [colours and motion](docs/architecture/frontend.md#styles).
+- Changing the theme updates other open chat and [privacy tabs](docs/features/account.md#the-privacy-page) on the same browser.
+
+### Fixed
+
+- On phones, switching between [Chats, Tasks, Notices and Calendar](docs/features/chat.md#home-screen) keeps the previous panel from covering the next one. Keyboard users can see focus on the top bar and example questions again.
+
 ## 2026-12-31
 
 ### Added

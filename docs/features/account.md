@@ -48,6 +48,8 @@ Only what belongs to one student needs the sign-in. These are the questions, the
 
 `app/frontend/features/account/privacy.html` holds the text in Korean and in English. The address chooses the language, `/privacy` or `/privacy#en`, and that works without JavaScript too.
 
+The language switch marks the article on screen, including after a link straight to its deletion instructions. The page reads the saved theme before it draws the text. Changing dark mode in Settings also updates open chat and privacy tabs in the same browser.
+
 Some sentences are true only with certain settings. They stand between `<!--if name-->` and `<!--end name-->`, and the server takes out what is not true.
 
 | Part | Shown if |

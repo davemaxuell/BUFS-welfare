@@ -31,18 +31,23 @@ const store = {
   },
 };
 
-/** Runs `update` as a view transition of the given type (student-page.css styles each type), or at once when motion is reduced. */
-function smoothly(update, type) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(forced-colors: active)').matches || !document.startViewTransition) return update();
-  document.startViewTransition({ update, types: [type] });
-}
-
-const SEND_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const SEND_GLIDE = 'cubic-bezier(0.16, 1, 0.3, 1)';
-const canAnimateSend = () =>
-  typeof Element.prototype.animate === 'function'
-  && !matchMedia('(prefers-reduced-motion: reduce)').matches
-  && !matchMedia('(forced-colors: active)').matches;
+// Read the same millisecond values that drive the CSS. The preference can change while a page is open.
+const uiMotion = (() => {
+  const media = matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)');
+  const style = getComputedStyle(document.documentElement);
+  const time = (name) => parseFloat(style.getPropertyValue(name));
+  return {
+    media,
+    get allowed() { return media.matches && typeof Element.prototype.animate === 'function'; },
+    get scroll() { return media.matches ? 'smooth' : 'instant'; },
+    quick: time('--quick'),
+    state: time('--state'),
+    regular: time('--regular'),
+    enter: time('--enter'),
+    ease: style.getPropertyValue('--ease').trim(),
+    glide: style.getPropertyValue('--ease-enter').trim(),
+  };
+})();
 
 /** Arrow keys, Home and End move through a menu's items. */
 function walkMenu(menu) {
@@ -60,7 +65,13 @@ function walkMenu(menu) {
 
 const $ = (selector) => document.querySelector(selector);
 const root = document.documentElement;
-const app = $('#app');
+// The head loads this script after the styles, before the body can flash in the wrong theme.
+function applyTheme(theme) {
+  root.dataset.theme = theme;
+  $('meta[name="theme-color"]').content = theme === 'dark' ? '#20211e' : '#ffffff';
+}
+applyTheme(store.read('theme', ['light', 'dark']) ?? 'light');
+
 const SVG = 'http://www.w3.org/2000/svg';
 const icon = (name) => {
   const svg = document.createElementNS(SVG, 'svg');

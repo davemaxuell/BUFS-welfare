@@ -202,9 +202,8 @@ window.Picker = (() => {
     /** Scrolls until the whole list shows. The keyboard of a phone takes the lower half of the screen, so there the field goes to the top. */
     function reveal() {
       if (!open) return;
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const touch = matchMedia('(pointer: coarse)').matches;
-      (touch ? root : panel).scrollIntoView({ block: touch ? 'start' : 'nearest', behavior: still ? 'auto' : 'smooth' });
+      (touch ? root : panel).scrollIntoView({ block: touch ? 'start' : 'nearest', behavior: uiMotion.scroll });
     }
 
     function hide() {

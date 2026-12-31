@@ -1,8 +1,9 @@
 /* The privacy page. It uses the styles of the chat page, and these. */
 
 .second { color: var(--ink-2); font-size: var(--t-small); }
-.paper-languages { display: flex; gap: var(--s-4); }
-.paper-languages a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--t-small); }
+.paper-languages { width: min(11rem, 65vw); }
+.paper-languages a { display: grid; place-items: center; text-decoration: none; }
+.paper-languages a:focus-visible { outline-offset: -2px; }
 /* The address chooses the language. A link to a place inside a text keeps that text open. */
 #ko, #en { scroll-margin-top: 100vh; }
 #en { display: none; }

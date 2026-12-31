@@ -28,7 +28,7 @@ window.openTimetable = function (ui, entries) {
   text.placeholder = t('Where is my next class?', '다음 수업은 어디서 하나요?');
   const form = h('form', { autocomplete: 'off' },
     h('h3', {}, t('My class schedule', '내 수업 일정')),
-    h('div', { className: 'my-tabs' }, sample, mine), content,
+    h('div', { className: 'my-tabs segments' }, sample, mine), content,
     line('my-note', t('Gemini receives typed questions. Timetable entries stay in your temporary server session.',
       '직접 쓴 질문은 Gemini로 보내요. 입력한 시간표는 서버의 임시 세션에서만 처리해요.')),
     field(t('Question · optional', '시간표 질문 (선택)'), text), submit);

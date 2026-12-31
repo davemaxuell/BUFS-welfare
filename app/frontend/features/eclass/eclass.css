@@ -8,7 +8,7 @@
 .eclass-list { display: grid; gap: 2px; margin: var(--s-1) calc(-1 * var(--s-2)) 0; padding: 0; list-style: none; }
 .eclass-row, .eclass-notice > summary {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--s-2); box-sizing: border-box; width: 100%;
-  min-height: 44px; padding: var(--s-2); border-radius: 8px; color: var(--ink); font-size: var(--t-regular); line-height: 1.4; text-decoration: none;
+  min-height: 44px; padding: var(--s-2); border-radius: var(--r-m); color: var(--ink); font-size: var(--t-regular); line-height: 1.4; text-decoration: none;
 }
 .eclass-left {
   min-width: 3.9em; padding: 1px 7px; border-radius: 999px; background: var(--panel); color: var(--ink-2);
@@ -35,7 +35,7 @@
 #portal-session .eclass-notice > summary { width: 100%; color: var(--ink); font-size: var(--t-regular); font-weight: 400; list-style: none; }
 .eclass-notice > summary { grid-template-columns: auto minmax(0, 1fr); }
 .eclass-notice > summary::-webkit-details-marker { display: none; }
-.eclass-notice[open] { border-radius: 8px; background: var(--panel); }
+.eclass-notice[open] { border-radius: var(--r-m); background: var(--panel); }
 .eclass-body { display: grid; justify-items: start; gap: var(--s-2); padding: var(--s-1) var(--s-2) var(--s-3); }
 #portal-session .eclass-text { font-size: var(--t-small); line-height: 1.65; white-space: pre-line; }
 #portal-session .eclass .record-fact { display: grid; gap: 2px; margin: 0; font-size: var(--t-small); line-height: 1.55; }

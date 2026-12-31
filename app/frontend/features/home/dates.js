@@ -18,7 +18,7 @@ function turnMoment() {
 }
 function dismissClosingSoon() {
   const strip = $('#closing-soon');
-  const animate = canAnimateSend() && strip.checkVisibility();
+  const animate = uiMotion.allowed && strip.checkVisibility();
   const campus = animate ? $('.campus:not([hidden])') : null;
   const campusWasHidden = campus ? !campus.getBoundingClientRect().height : false;
   const movers = animate ? [...document.querySelectorAll('.campus:not([hidden]), .hero-title, .hero .intro, #dock, .examples, .home-sites')] : [];
@@ -34,7 +34,7 @@ function dismissClosingSoon() {
           { opacity: 0, transform: 'translate3d(0, -6px, 0)' },
           { opacity: 1, transform: 'translate3d(0, 0, 0)' },
         ],
-        { duration: 240, easing: SEND_EASE },
+        { duration: uiMotion.regular, easing: uiMotion.glide },
       );
     }
     movers.forEach((node, i) => {
@@ -42,7 +42,7 @@ function dismissClosingSoon() {
       if (Math.abs(dy) > 1) {
         node.animate(
           [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
-          { duration: 240, easing: SEND_EASE },
+          { duration: uiMotion.regular, easing: uiMotion.glide },
         );
       }
     });
@@ -87,7 +87,7 @@ function wireDates() {
     section.classList.remove('keep');
     $(`[data-calendar-day="${day}"]`).focus({ preventScroll: true });
     // The menu scrolls on a wide screen, the page on a narrow one.
-    if (wide.matches) $('#notice-panel').scrollTo({ top: section.offsetTop, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (wide.matches) $('#notice-panel').scrollTo({ top: section.offsetTop, behavior: uiMotion.scroll });
     else section.querySelector('summary').scrollIntoView({ block: 'nearest' });
   });
 

@@ -2,10 +2,17 @@
 
 const SURE_FOR = 4000; // as long as the other delete buttons of the app wait for the second press
 
-// The chat page lets a student choose the dark theme.
-try {
-  if (localStorage.getItem('playground.theme') === 'dark') document.documentElement.dataset.theme = 'dark';
-} catch {}
+// Use the saved theme before first paint, including changes from a chat in another tab.
+function readTheme() {
+  let dark = false;
+  try { dark = localStorage.getItem('playground.theme') === 'dark'; } catch {}
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#20211e' : '#ffffff';
+}
+readTheme();
+window.addEventListener('storage', (event) => {
+  if (event.key === 'playground.theme' || event.key === null) readTheme();
+});
 
 /** Only the app's own names, because on a developer's computer another program can have had the same address. */
 function forgetHere() {
@@ -33,7 +40,23 @@ async function forgetEverything() {
 const { account } = document.documentElement.dataset;
 if (account && account !== 'out') new BroadcastChannel('forget').postMessage({ account });
 
-for (const box of document.querySelectorAll('.forget')) {
+// A link to a section, such as the delete instructions, chooses the same language as its article.
+function markLanguage() {
+  // On a direct visit the browser may apply :target after DOMContentLoaded.
+  const lang = document.getElementById(location.hash.slice(1))?.closest('article')?.lang ?? 'ko';
+  document.documentElement.lang = lang;
+  for (const link of document.querySelectorAll('.paper-languages a')) {
+    if (link.lang === lang) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('hashchange', markLanguage);
+document.addEventListener('DOMContentLoaded', () => {
+  markLanguage();
+  document.querySelectorAll('.forget').forEach(wireForget);
+});
+
+function wireForget(box) {
   const button = box.querySelector('button');
   let now = 'rest';
   let timer = 0;

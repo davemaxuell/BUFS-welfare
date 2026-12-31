@@ -126,15 +126,13 @@ function paintRecent() {
   if (openRow && !openRow.isConnected) openRow = null;
   message.textContent = recentChats.length ? '' : searching ? t.noResults : t.noHistory;
 
-  const glide = getComputedStyle(root).getPropertyValue('--spring-glide').trim();
-  if (!glide || !before.size) return;
+  if (!uiMotion.allowed || !before.size) return;
   for (const [node, top] of before) {
     if (!node.isConnected) continue;
     const dy = top - node.getBoundingClientRect().top;
-    if (Math.abs(dy) > 1) node.animate({ translate: [`0 ${dy}px`, '0 0'] }, { duration: 420, easing: glide, id: 'flip' });
+    if (Math.abs(dy) > 1) node.animate({ translate: [`0 ${dy}px`, '0 0'] }, { duration: uiMotion.regular, easing: uiMotion.glide, id: 'flip' });
   }
-  const bounce = getComputedStyle(root).getPropertyValue('--spring-bounce').trim();
-  for (const li of placed) if (!before.has(li)) li.animate({ opacity: [0, 1], scale: [0.92, 1] }, { duration: 340, easing: bounce });
+  for (const li of placed) if (!before.has(li)) li.animate({ opacity: [0, 1], scale: [0.98, 1] }, { duration: uiMotion.regular, easing: uiMotion.glide });
 }
 
 /** Replaces `recentChats` with the server's list, keeping a row that is folding away, where it was, until its request settles. */
@@ -455,8 +453,8 @@ function settleRow(li, target) {
   if (actions) actions.inert = !target;
   if (target) openRow = li;
   else if (openRow === li) openRow = null;
-  if (from !== target && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-    row.animate({ translate: [`${from}px 0`, `${target}px 0`] }, { duration: 150, easing: target ? 'cubic-bezier(0.2, 0.9, 0.3, 1.12)' : 'cubic-bezier(0.2, 0.9, 0.3, 1)' });
+  if (from !== target && uiMotion.allowed) {
+    row.animate({ translate: [`${from}px 0`, `${target}px 0`] }, { duration: uiMotion.state, easing: uiMotion.glide });
   }
 }
 

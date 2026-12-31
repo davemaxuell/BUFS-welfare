@@ -40,11 +40,14 @@
 }
 
 #portal-session bufs-permission [data-slot="permission-grant"] {
+  border-radius: var(--r-l);
   font-family: inherit;
   line-height: 1.5;
+  transition: opacity var(--state) var(--ease), translate var(--regular) var(--ease-enter);
 }
 
 #portal-session bufs-permission [data-slot="content"] h3 { font-weight: var(--w-semibold); }
+#portal-session bufs-permission [data-slot="permissions"] { border-radius: var(--r-m); background: var(--panel); }
 #portal-session bufs-permission [data-slot="permissions"] p { font-weight: var(--w-semibold); }
 #portal-session bufs-permission [data-slot="permissions"] li + li { margin-top: var(--s-2); }
 #portal-session bufs-permission [data-slot="actions"] { align-items: center; flex-wrap: wrap; }
@@ -53,9 +56,25 @@
   min-height: 44px;
   max-width: 100%;
   height: auto;
-  padding: 8px 16px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-m);
+  font-size: var(--t-regular);
+  font-weight: var(--w-medium);
+  box-shadow: none;
+  transition: background-color var(--state) var(--ease), color var(--state) var(--ease), transform var(--state) var(--ease);
   white-space: normal;
   line-height: 1.35;
+}
+#portal-session bufs-permission [data-slot="actions"] [data-action="grant"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: var(--w-semibold);
+}
+@media (hover: hover) {
+  #portal-session bufs-permission [data-slot="actions"] [data-action="grant"]:hover {
+    background: var(--accent-hi);
+    filter: none;
+  }
 }
 #portal-session bufs-permission [data-slot="options"] { margin-top: var(--s-3); }
 #portal-session bufs-permission [data-slot="options"] summary { min-height: 44px; align-content: center; }
@@ -76,8 +95,9 @@
   #portal-session bufs-permission [data-slot="actions"] button { padding-inline: var(--s-3); }
   #portal-session bufs-permission [data-action="grant"] { flex: 1 1 8rem; }
 }
-@media (prefers-reduced-motion: reduce) {
-  #portal-session bufs-permission [data-slot] { transition: none; translate: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  #portal-session bufs-permission [data-slot="permission-grant"] { transition: none; translate: none; opacity: 1; }
+  #portal-session bufs-permission [data-slot="actions"] button { transition: none; translate: none; }
 }
 @media (forced-colors: active) {
   #portal-session bufs-permission [data-slot="permission-grant"],

@@ -16,7 +16,7 @@
 .application-plan button { flex-shrink: 0; border: none; background: none; color: var(--link); padding: var(--s-2); border-radius: var(--r-m); font-size: var(--t-small); font-weight: var(--w-medium); cursor: pointer; }
 .application-plan .plan-track { background: var(--panel); color: var(--ink); padding-inline: var(--s-3); }
 .application-plan button:hover { background: var(--accent-soft); }
-.answer-sources { padding-inline: var(--s-3); border-radius: 10px; background: var(--panel); }
+.answer-sources { padding-inline: var(--s-3); border-radius: var(--r-m); background: var(--panel); }
 .answer-sources[open] { padding-bottom: var(--s-1); }
 .answer-sources summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--link); font-weight: var(--w-medium); padding-block: var(--s-2); }
 .answer-sources ol { margin: var(--s-2) 0; padding-inline-start: var(--s-5); }

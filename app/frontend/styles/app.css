@@ -1,21 +1,13 @@
 /*
- * The design system. The shapes follow Linear:
- * flat surfaces told apart by hairlines, not shadows; tight type at weights 510
- * and 590; small corners; quick, quiet motion. The colours are BUFS's, made
- * pastel for a page students read at length: a cream canvas warmed by the gold,
- * white cards, warm charcoal text from the logo's grey, the student's words on
- * pale gold, and BUFS gold itself for the one action.
- * The pilot opens in light mode on every device. Students may explicitly
- * choose a dark reading surface. Both use the original BUFS mark.
- *
- * Every rule below takes its colour, space, type size, corner and timing from
- * these tokens.
+ * The shared student interface. Warm paper sits on a clean canvas, with
+ * charcoal text, quiet dividers and BUFS gold for the main action. The dark
+ * palette keeps the same surface hierarchy. Both use the original BUFS mark.
  */
 :root {
   /* colour */
-  --canvas-top: #fffcf4;
-  --canvas-bottom: #fffcf4;
-  --surface: #ffffff;
+  --canvas-top: #ffffff;
+  --canvas-bottom: #ffffff;
+  --surface: #fffcf4;
   --panel: #f5f1e5;
   /* The student's side of the conversation: BUFS gold, pale. */
   --bubble: #ffeeb0;
@@ -23,10 +15,16 @@
   --ink-2: #646359;
   --line: #ebe7d9;
   --line-strong: #dcd7c6;
-  --field-line: #989385;
+  --field-line: #8f8a7d;
+  --field-active: #806526;
+  --composer-bg: #faf6eb;
+  --choice-track: #eae6db;
+  --choice-face: var(--surface);
+  --choice-shadow: 0 1px 3px #47391224, 0 0 0 1px #47391212;
   --accent: #ffcb05;
   --accent-ink: #2b2926;
   --accent-soft: #ffcb0547;
+  --selected-edge: color-mix(in srgb, var(--accent) 68%, var(--ink));
   /* Links and focus in the navy of BUFS's admissions site, softened. */
   --link: #2b5797;
   --focus: #3e6fc0;
@@ -39,8 +37,7 @@
    * of warm shadow below it, never a grey one, so the cream stays clean.
    */
   --accent-hi: #ffd84a;
-  --focus-soft: #3e6fc02e;
-  --bar: #fffefaf2;
+  --bar: #fffffff2;
   --tint: #ffffff00;
   --edge: #ffffff00;
   --sky: #ffffff00;
@@ -71,22 +68,25 @@
 
   /* shape and size */
   --r-s: 4px;
-  --r-m: 6px;
-  --r-l: 8px;
-  /* A chat bubble is the one round thing; its corner nearest the page edge stays tight. */
-  --r-bubble: 18px;
+  --r-m: 8px;
+  --r-l: 12px;
+  --r-dialog: 16px;
+  --r-bubble: var(--r-l);
   --col: 760px;
   /* A control is 44 px high for a finger. `--inset` is how far a small control's painted box sits inside it. */
   --control: 44px;
   --inset: 7px;
 
   /* motion: a change of state is quick, an arrival is slower and settles */
-  --quick: 0.1s;
-  --state: 0.16s;
-  --regular: 0.25s;
-  --enter: 0.45s;
-  --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --ease-enter: cubic-bezier(0.19, 1, 0.22, 1);
+  --quick: 120ms;
+  --state: 160ms;
+  --regular: 220ms;
+  --enter: 300ms;
+  --pulse-time: 1.6s;
+  --shimmer-time: 1.8s;
+  --spin-time: 1s;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
 
   color-scheme: light;
 }
@@ -103,10 +103,15 @@
     --line: #41433b;
     --line-strong: #55584c;
     --field-line: #909484;
+    --field-active: #ddc477;
+    --composer-bg: #2e302a;
+    --choice-track: #252621;
+    --choice-face: #45473f;
+    --choice-shadow: 0 1px 3px #00000042, 0 0 0 1px #ffffff14;
     --accent-soft: #ffcb0526;
+    --selected-edge: color-mix(in srgb, var(--accent) 48%, var(--ink-2));
     --link: #a3c9ff;
     --focus: #a8ceff;
-    --focus-soft: #a8ceff33;
     --good: #8bd5a8;
     --warn: #ffbf8e;
     --warn-bg: #443329;
@@ -137,7 +142,7 @@ body {
   background: radial-gradient(1100px 380px at 50% -120px, var(--sky), transparent) no-repeat, var(--canvas-top);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
-  font: var(--t-body) / 1.6 "Inter Variable", Inter, "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", "Malgun Gothic", Roboto, system-ui, sans-serif;
+  font: var(--t-body) / 1.6 NanumSquareRound, "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", "Malgun Gothic", Roboto, system-ui, sans-serif;
   font-feature-settings: "cv01", "ss03";
   letter-spacing: -0.011em;
   overflow-wrap: anywhere;
@@ -261,14 +266,55 @@ button[type="submit"], a.primary { padding-inline: var(--s-4); border-color: tra
 @media (min-width: 600px) and (max-width: 679px) {
   #recent-toggle:not([hidden]) ~ .bar-actions .wide-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-/* Two languages, one chosen: a track with a raised tile on the choice. */
-.lang { position: relative; display: inline-flex; isolation: isolate; padding: 0 2px; }
-.lang::before { content: ""; position: absolute; inset: var(--inset) 0; z-index: -2; border-radius: var(--r-m); background: var(--panel); }
-.lang button { position: relative; min-width: 44px; min-height: var(--control); padding: 0 var(--s-2); border: 0; background: none; box-shadow: none; color: var(--ink-2); font-size: var(--t-small); }
-@media (hover: hover) { .lang button:hover:not(:disabled) { background: none; color: var(--ink); } }
-.lang button::before { content: ""; position: absolute; inset: calc(var(--inset) + 2px) 0; z-index: -1; border-radius: var(--r-s); }
-.lang button[aria-pressed="true"] { color: var(--ink); font-weight: var(--w-semibold); }
-.lang button[aria-pressed="true"]::before { background: linear-gradient(var(--tint), var(--tint)), var(--surface); box-shadow: 0 0 0 1px var(--line-strong), var(--raise); }
+/* A shared track for mutually exclusive choices. The two-way switch follows
+   aria-pressed. Wider profile grids position the same tile at the chosen cell. */
+.segments, .profile-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  position: relative;
+  isolation: isolate;
+  padding: 2px;
+  border-radius: calc(var(--r-m) + 2px);
+  background: var(--choice-track);
+}
+.segments::before, .chip-pick::before {
+  content: "";
+  border-radius: var(--r-m);
+  background: var(--choice-face);
+  box-shadow: var(--choice-shadow);
+}
+.segments::before {
+  position: absolute;
+  z-index: -1;
+  inset: 2px auto 2px 2px;
+  width: calc(50% - 2px);
+}
+.segments:has(> :last-child:is([aria-pressed="true"], [aria-current="true"]))::before { translate: 100% 0; }
+:is(.segments, .profile-chips) > :is(button, a) {
+  min-width: 0;
+  min-height: var(--control);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--r-m);
+  background: none;
+  box-shadow: none;
+  color: var(--ink-2);
+  font-size: var(--t-small);
+  font-weight: var(--w-semibold);
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+:is(.segments, .profile-chips) > :is([aria-pressed="true"], [aria-current="true"]) { color: var(--ink); }
+@media (hover: hover) and (forced-colors: none) {
+  :is(.segments, .profile-chips) > :is(button, a):hover:not(:disabled) { background: none; color: var(--ink); }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .segments::before, .profile-chips[data-live] .chip-pick[data-on] { transition: translate var(--regular) var(--ease-enter); }
+}
+@media (forced-colors: active) {
+  .segments::before, .chip-pick::before { border: 1px solid ButtonText; }
+  .segments > :is(button, a):is([aria-pressed="true"], [aria-current="true"]) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
 
 /* ── notes: something to be careful about, or something that went wrong */
 .error, .progress[data-line="trouble"] { border-radius: var(--r-m); background: var(--warn-bg); color: var(--warn); font-size: var(--t-regular); }
@@ -314,7 +360,7 @@ main[data-task=""] .dock { order: 2; position: static; padding: 0; background: n
 main[data-task=""] .dock nav { display: none; }
 main[data-task=""] .composer { padding: var(--s-4); }
 main[data-task=""] .composer textarea { padding-inline: var(--s-1); min-height: 3lh; font-size: var(--t-large); }
-main[data-task=""] .composer button[type="submit"] { width: auto; min-width: 44px; min-height: 44px; gap: var(--s-2); padding-inline: var(--s-4); border-radius: var(--r-l); }
+main[data-task=""] .composer button[type="submit"] { width: auto; min-width: 44px; min-height: 44px; gap: var(--s-2); padding-inline: var(--s-4); border-radius: var(--r-m); }
 #ask-hint { display: flex; align-items: flex-start; gap: var(--s-2); flex: 1; color: var(--ink-2); font-size: var(--t-small); line-height: 1.45; text-wrap: pretty; }
 #ask-hint .icon { width: 16px; height: 16px; margin-top: 0.1em; }
 main:not([data-task=""]) .send-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -328,24 +374,47 @@ main:not([data-task=""]) .send-label { position: absolute; width: 1px; height: 1
 @media (hover: hover) {
   .home-sites .sites a:hover { background: var(--panel); color: var(--ink); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .home-sites .sites .icon { transition: transform 0.16s var(--ease); }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .home-sites .sites .icon { transition: transform var(--state) var(--ease); }
   .home-sites .sites a:is(:hover, :focus-visible) .icon { transform: translateY(-2px); }
 }
 .intro { margin: 0; color: var(--ink-2); letter-spacing: 0; text-wrap: balance; }
 
-/* The question box: the one raised thing on the screen, round as a bubble, the same at home and docked under a conversation. */
-.composer { margin: 0; padding: var(--s-3); border: 1px solid var(--field-line); border-radius: var(--r-bubble); background: var(--surface); box-shadow: var(--shadow-float); }
-/* A soft ring around the box when the keyboard brings focus to it; a click or a tap leaves it as it was, with the caret in it. The clear outline shows only where colours are forced. */
-:where(:root:not([data-pointer])) .composer:focus-within { border-color: var(--focus); box-shadow: 0 0 0 4px var(--focus-soft), var(--shadow-float); outline: 2px solid transparent; outline-offset: 1px; }
+/* Native fields use the same edge as fields with a surrounding icon or button. */
+:is(input, textarea, select):focus { --field-line: var(--field-active); --focus: var(--field-active); }
+
+/* The input owns the highlight. Focusing an action inside the form should only mark that action. */
+.composer {
+  position: relative;
+  margin: 0;
+  padding: var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-l);
+  background: var(--composer-bg);
+}
+@media (hover: hover) {
+  .composer:hover { border-color: var(--field-line); }
+}
+:is(.composer, .recent-search, .pick-box):has(:is(textarea, input):focus) { border-color: var(--field-active); }
+:root:not([data-pointer]) :is(.composer, .recent-search, .pick-box):has(:is(textarea, input):focus-visible) {
+  outline: 2px solid var(--field-active);
+  outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  :is(.composer, .recent-search, .pick-box) { border-color: CanvasText; }
+  :root :is(.composer, .recent-search, .pick-box):has(:is(textarea, input):focus) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
 /* The greeting asks and the placeholder shows how, so the label is kept for a screen reader. */
 .composer label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .composer textarea, .reply textarea { display: block; width: 100%; min-height: 3lh; field-sizing: content; resize: none; background: transparent; color: var(--ink); font: inherit; font-size: max(var(--t-body), 16px); letter-spacing: inherit; }
 .composer textarea { max-height: 45svh; padding: var(--s-1) var(--s-1) var(--s-2); border: 0; outline: 0; }
 textarea::placeholder { color: var(--ink-2); opacity: 1; }
 .composer-row { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-3); }
-/* Send: the gold square with an arrow that a chat's box ends in. Its corner follows the box's. */
-.composer button[type="submit"] { flex: none; width: var(--control); padding: 0; border-radius: calc(var(--r-bubble) - var(--s-3)); }
+/* The send button keeps its shape when its label gives way to an arrow. */
+.composer button[type="submit"] { flex: none; width: var(--control); padding: 0; border-radius: var(--r-m); }
 .composer button[type="submit"] .icon { width: 1.25em; height: 1.25em; stroke-width: 2; }
 
 /* Each topic puts an editable example question in the composer. */
@@ -388,13 +457,13 @@ textarea::placeholder { color: var(--ink-2); opacity: 1; }
   main[data-task=""] .composer { padding: var(--s-3); }
   main[data-task=""] .composer textarea { min-height: 2.4lh; padding-inline: 0; font-size: var(--t-body); }
   main[data-task=""] .composer-row { align-items: flex-end; }
-  main[data-task=""] .composer button[type="submit"] { padding: 0; border-radius: 50%; }
+  main[data-task=""] .composer button[type="submit"] { padding: 0; }
   #ask-hint { gap: var(--s-1); font-size: var(--t-mini); }
   main[data-task=""] .send-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* Make room for an error without shrinking the question or the controls. */
   main:has(#ask-error:not([hidden])) .campus { width: min(65%, 13rem, 25svh); margin-bottom: var(--s-2); }
-  .chat-layout:has(#notice-disclosure[open]) .campus { display: none; }
-  .chat-layout:has(#notice-disclosure[open]) .hero { margin-block: var(--s-3); padding-bottom: 0; }
+  .chat-layout:has(.notice-panel > details[open]) .campus { display: none; }
+  .chat-layout:has(.notice-panel > details[open]) .hero { margin-block: var(--s-3); padding-bottom: 0; }
 }
 @media (max-width: 599px) and (max-height: 750px) {
   .campus { width: min(80%, 30svh); margin-bottom: var(--s-2); }
@@ -726,7 +795,6 @@ main:not([data-task=""]) .dock { margin-top: auto; }
 main:not([data-task=""]) .composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 var(--s-2); padding: var(--s-1) var(--s-1) var(--s-1) var(--s-4); }
 main:not([data-task=""]) .composer textarea { min-height: max(var(--control), calc(1lh + var(--s-4))); max-height: 30svh; padding: var(--s-2) 0; }
 main:not([data-task=""]) .composer-row { margin: 0; }
-main:not([data-task=""]) .composer button[type="submit"] { border-radius: calc(var(--r-bubble) - var(--s-1)); }
 main:not([data-task=""]) .composer .error { grid-column: 1 / -1; margin-bottom: var(--s-2); }
 /* While BUFS searches, the box says which question the text will be added to: one line over the box, cut where it runs out. */
 main:not([data-task=""]) .ask-target { grid-column: 1 / -1; margin: 0; padding: var(--s-1) var(--s-3) 0 0; overflow: hidden; color: var(--ink-2); font-size: var(--t-mini); line-height: 1.4; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
@@ -808,52 +876,72 @@ main:not([data-task=""]) .dock:not([hidden]):has(.wait:not([hidden])) ~ .status 
   .claim, .conflict, .next, .sheet, .posts { break-inside: avoid; }
 }
 
-/*
- * Motion, in Linear's manner: short, eased out, and only where it tells the
- * student something. Nothing here runs for a student who asked for less motion.
- *   - a control answers the pointer (0.16 s) and gives under a press (scale 0.97)
- *   - what arrives rises into place out of a slight blur, in reading order
- *   - the live step shimmers and its dot pulses: the search is running
- *   - a log opens and closes by sliding, so it is clear where the steps went
- *   - the words a student sends travel from the composer into their bubble
- *   - a search that has answered settles into how long it worked
- *   - the composer rises back into its dock when it is the student's turn again
- */
+/* Native dialogs share one entrance and exit. Bottom sheets keep their slide on short screens. */
+dialog::backdrop { background: #00000052; }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  dialog {
+    --dialog-from: 0 6px;
+    --dialog-opacity: 0;
+    --dialog-time: var(--regular);
+    opacity: var(--dialog-opacity);
+    translate: var(--dialog-from);
+    transition: opacity var(--state) var(--ease), translate var(--dialog-time) var(--ease-enter),
+      overlay var(--dialog-time) allow-discrete, display var(--dialog-time) allow-discrete;
+  }
+  dialog::backdrop {
+    opacity: 0;
+    transition: opacity var(--state) var(--ease), overlay var(--regular) allow-discrete, display var(--regular) allow-discrete;
+  }
+  dialog:not([open]) { pointer-events: none; }
+  dialog[open] { opacity: 1; translate: 0 0; }
+  dialog[open]::backdrop { opacity: 1; }
+  @starting-style {
+    dialog[open] { opacity: var(--dialog-opacity); translate: var(--dialog-from); }
+    dialog[open]::backdrop { opacity: 0; }
+  }
+}
+
+/* Motion is optional. Interactions respond together, then new content settles into place. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   :root { interpolate-size: allow-keywords; }
-  button, a, .composer, .mini::before, .lang button::before, summary::after {
+  body, .notice-tabs, .closing-soon, .settings-lang, .segments {
+    transition: background-color var(--state) var(--ease), color var(--state) var(--ease);
+  }
+  button, a, .recent-row, .mini::before, summary::after, .record-chip span {
     transition: background-color var(--state) var(--ease), border-color var(--state) var(--ease), color var(--state) var(--ease), filter var(--state) var(--ease), box-shadow var(--state) var(--ease), transform var(--state) var(--ease), opacity var(--state) var(--ease);
   }
-  button:active:not(:disabled), a.primary:active, .download a:active { transform: scale(0.97); }
+  button:active:not(:disabled), a.primary:active, .download a:active { transform: scale(0.98); }
+  .composer, .recent-search, .pick-box, input, select, textarea {
+    transition: border-color var(--state) var(--ease), background-color var(--state) var(--ease);
+  }
 
   /* Arrivals. What a reopened link replays is marked quiet: it is already there, so it does not arrive. */
   /* `backwards`, not `both`: once arrived, an element is let go, so no filter or layer stays on it. */
   .feed > :not([data-quiet]), main[data-task=""] > :is(.hero, .dock, .examples), .gone > * { animation: arrive var(--enter) var(--ease-enter) backwards; }
-  main[data-task=""] > .examples, .gone > :nth-child(2) { animation-delay: 60ms; }
-  .gone > :nth-child(3) { animation-delay: 120ms; }
+  main[data-task=""] > .examples, .gone > :nth-child(2) { animation-delay: 40ms; }
+  .gone > :nth-child(3) { animation-delay: 80ms; }
   /* The search card rises into the dock's place; its gold sweep runs along its top edge while the search works. */
   .wait:not([hidden]) { animation: rise var(--enter) var(--ease-enter) backwards; }
-  .wait-card::before { content: ""; position: absolute; inset: 0 auto auto 0; width: 32%; height: 2px; background: var(--accent); animation: sweep 1.8s var(--ease) infinite; }
-  main[data-task=""] > .dock { animation-delay: 120ms; }
+  .wait-card::before { content: ""; position: absolute; inset: 0 auto auto 0; width: 32%; height: 2px; background: var(--accent); animation: sweep var(--shimmer-time) var(--ease) infinite; }
   .status { animation: surface var(--regular) var(--ease-enter) backwards; }
   /* The notices panel slides in from its side. */
-  .notice-panel { animation: drop var(--enter) var(--ease-enter) 60ms backwards; }
+  .notice-panel { animation: drop var(--enter) var(--ease-enter) backwards; }
   @media (min-width: 960px) { .notice-panel { animation-name: from-side; } }
   #recent-drawer[open] { animation: drawer-in var(--regular) var(--ease-enter); }
   #recent-drawer[open]::backdrop { animation: settle var(--state) var(--ease); }
   @keyframes drawer-in { from { transform: translateX(-100%); } }
   /* Its notices rise in one after another each time the list is filled, and a note fades in. */
   .notice-list > li { animation: arrive var(--enter) var(--ease-enter) backwards; }
-  .notice-list > li:nth-child(2) { animation-delay: 60ms; }
-  .notice-list > li:nth-child(n + 3) { animation-delay: 120ms; }
+  .notice-list > li:nth-child(2) { animation-delay: 30ms; }
+  .notice-list > li:nth-child(n + 3) { animation-delay: 60ms; }
   .error, .notice-status, #notice-retry { animation: settle var(--regular) var(--ease) backwards; }
-  /* What shows and hides in place leaves as it came, fading, rather than blinking away. */
+  /* Status messages fade in and out in place. */
   :is(.status, .error, .notice-status, #notice-retry) { transition: opacity var(--regular) var(--ease), display var(--regular) allow-discrete; }
   :is(.status, .error, .notice-status, #notice-retry)[hidden] { opacity: 0; }
   /* The live line gives way to how long the search worked, as the answer rises under it. */
   .steps[data-worked]:not([data-quiet]) .steps-label { animation: settle var(--regular) var(--ease) backwards; }
-  /* The composer comes back once the answer has risen in, not before. */
-  main:not([data-task=""]) .dock:not([data-quiet]) { animation: rise var(--enter) var(--ease-enter) 280ms backwards; }
+  /* The dock rises into place with the first turn. */
+  main:not([data-task=""]) .dock:not([data-quiet]) { animation: rise var(--enter) var(--ease-enter) backwards; }
 
   /* The search at work. */
   .feed:not([data-done], [data-disconnected]) > .steps:last-child .steps-now {
@@ -861,39 +949,29 @@ main:not([data-task=""]) .dock:not([hidden]):has(.wait:not([hidden])) ~ .status 
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    animation: shimmer 1.8s linear infinite;
+    animation: shimmer var(--shimmer-time) linear infinite;
   }
-  .feed:not([data-done], [data-disconnected]) > .steps:last-child summary::before { animation: pulse 1.6s var(--ease) infinite; }
+  .feed:not([data-done], [data-disconnected]) > .steps:last-child summary::before { animation: pulse var(--pulse-time) var(--ease) infinite; }
 
   /* A log slides open and shut. Where the browser cannot, it simply opens. */
-  details::details-content { block-size: 0; overflow: clip; transition: block-size var(--regular) var(--ease), content-visibility var(--regular) allow-discrete; }
+  details::details-content { block-size: 0; overflow: clip; transition: block-size var(--regular) var(--ease-enter), content-visibility var(--regular) allow-discrete; }
   details[open]::details-content { block-size: auto; }
   /* A student can be sharing a running question as its answer arrives. Keep
      the height above the conversation stable while the answer scrolls in. */
   .keep::details-content { transition: none; }
 
-  /* Between pages the bar holds still. */
+  /* Use the same timing when navigating between pages. */
   @view-transition { navigation: auto; }
   .bar { view-transition-name: bar; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--regular); }
-  /* Sent words move at their own size from the composer to the bubble: the box travels, the words are not stretched. */
-  ::view-transition-group(words) { animation-duration: var(--enter); animation-timing-function: var(--ease-enter); }
-  ::view-transition-old(words), ::view-transition-new(words) { width: auto; height: auto; animation-duration: var(--regular); }
-  /* A follow-up changes little else, so the rest changes at once: two near copies faded together would show every line twice. */
-  html:active-view-transition-type(follow-up)::view-transition-old(root) { display: none; }
-  html:active-view-transition-type(follow-up)::view-transition-new(root) { animation: none; }
-  /* The first question changes the whole page: the home screen clears, then the conversation comes in, never both at once. */
-  html:active-view-transition-type(first)::view-transition-old(root) { animation: vanish var(--state) var(--ease) both; }
-  html:active-view-transition-type(first)::view-transition-new(root) { animation: appear var(--regular) var(--ease) var(--quick) both; }
+  ::view-transition-group(*) { animation-duration: var(--state); animation-timing-function: var(--ease); }
+  ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--state); }
 
-  @keyframes arrive { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } }
-  @keyframes surface { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+  @keyframes arrive { from { opacity: 0; transform: translateY(5px); } }
+  @keyframes surface { from { opacity: 0; transform: translateY(5px); } }
   @keyframes settle { from { opacity: 0; } }
-  @keyframes vanish { to { opacity: 0; } }
-  @keyframes appear { from { opacity: 0; } }
-  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
-  @keyframes drop { from { opacity: 0; translate: 0 -8px; } }
-  @keyframes from-side { from { opacity: 0; translate: 24px 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes drop { from { opacity: 0; translate: 0 -5px; } }
+  @keyframes from-side { from { opacity: 0; translate: -8px 0; } }
   @keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
   @keyframes sweep { from { translate: -100% 0; } to { translate: 320% 0; } }
   @keyframes pulse { from { box-shadow: 0 0 0 0 var(--accent-soft); } to { box-shadow: 0 0 0 8px #ffcb0500; } }

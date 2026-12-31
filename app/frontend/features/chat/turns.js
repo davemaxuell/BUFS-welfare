@@ -249,7 +249,7 @@ function paintTurns(t) {
     }
     if (paintTurn(turnNodes[i], turn, t, reset) && !reset) arrival = turnNodes[i].card;
   });
-  if (arrival && !suppressArrivalScroll) arrival.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (arrival && !suppressArrivalScroll) arrival.scrollIntoView({ block: 'nearest', behavior: uiMotion.scroll });
 }
 
 // ───────────────────────────────────────────── answer actions

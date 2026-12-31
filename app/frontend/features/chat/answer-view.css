@@ -38,7 +38,6 @@
 .answer-body a.cite:is(:hover, :focus-visible) { text-decoration: underline; }
 /* A citation like [1] is a marker; its new-tab cue stays in the spoken label only. */
 .answer-body a.cite .icon { display: none; }
-/* student-page.css clears every focus outline; the answer's links and table scrollers get the keyboard ring back. */
 :root:not([data-pointer]) .answer-body :is(a, .answer-table):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
 
 /* Keep the absolutely positioned screen-reader labels of offscreen links inside the table scroller. */
@@ -113,10 +112,11 @@
 }
 html:has(.visual-viewer[open]) { overflow: hidden; }
 .visual-viewer {
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   position: fixed; width: min(64rem, 96vw); height: 92dvh; max-width: none; max-height: none; padding: 0;
   border: 0; border-radius: var(--r-l); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float);
 }
-.visual-viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+.visual-viewer[open] { display: grid; }
 .visual-viewer::backdrop { background: rgb(16 18 13 / 68%); }
 .visual-toolbar { display: flex; align-items: center; gap: var(--s-1); padding: var(--s-2) var(--s-3); }
 .visual-toolbar button {
@@ -140,11 +140,6 @@ html:has(.visual-viewer[open]) { overflow: hidden; }
   .visual-toolbar { padding-top: max(var(--s-2), env(safe-area-inset-top)); }
   .visual-info { padding-bottom: max(var(--s-3), env(safe-area-inset-bottom)); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .visual-viewer[open] { animation: visual-enter 140ms ease-out; }
-  @keyframes visual-enter { from { opacity: .5; transform: translateY(4px); } }
-}
-
 .clarify-choices:not([hidden]) { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-block: var(--s-3); }
 .clarify-choices button {
   color: var(--link); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-l);

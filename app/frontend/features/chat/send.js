@@ -137,7 +137,7 @@ async function openQuestion(sent = false, issue = '', again = false) {
       const thread = await response.json();
       state.issue = issue;
       const display = () => showThread(thread, sent, again);
-      if (sent && canAnimateSend()) {
+      if (sent && uiMotion.allowed) {
         await finishHomeExit();
         flySent(display, again);
       } else {
@@ -295,7 +295,7 @@ async function send(again = false) {
       const receipt = await response.json();
       rememberPending(null);
       if (!again) attach([]);
-      if (app.dataset.task === '' && canAnimateSend()) startHomeExit();
+      if (app.dataset.task === '' && uiMotion.allowed) startHomeExit();
       history.pushState(null, '', receipt.url);
       if ($('#recent-disclosure').open) loadRecent();
       return openQuestion(true, '', again);
@@ -330,9 +330,9 @@ function startHomeExit() {
     node.animate(
       [
         { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-        { opacity: 0, transform: 'translate3d(0, -10px, 0)' },
+        { opacity: 0, transform: 'translate3d(0, -4px, 0)' },
       ],
-      { duration: 140, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
+      { duration: uiMotion.quick, easing: uiMotion.ease, fill: 'forwards' },
     ),
   );
 }
@@ -384,7 +384,7 @@ function flySent(display, again = false) {
 
   if (turnRoot) turnRoot.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   const deltaScroll = window.scrollY - beforeScrollY;
-  const duration = again ? 320 : 380;
+  const duration = again ? uiMotion.regular : uiMotion.enter;
 
   // Measure final layout coordinates BEFORE applying any transforms so bubble + turns stay strictly monotonic.
   const toBubble = bubble?.getBoundingClientRect();
@@ -393,7 +393,7 @@ function flySent(display, again = false) {
   if (deltaScroll !== 0) {
     turnsEl.animate(
       [{ transform: `translate3d(0, ${deltaScroll}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
-      { duration, easing: SEND_GLIDE },
+      { duration, easing: uiMotion.glide },
     );
   }
 
@@ -409,26 +409,16 @@ function flySent(display, again = false) {
     bubble.style.transformOrigin = '100% 100%';
     const move = bubble.animate(
       [
-        { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${again ? 0.96 : 0.94})` },
+        { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${again ? 0.99 : 0.98})` },
         { transform: 'translate3d(0, 0, 0) scale(1)' },
       ],
-      { duration, easing: SEND_GLIDE },
+      { duration, easing: uiMotion.glide },
     );
-    bubble.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: SEND_EASE });
+    bubble.animate([{ opacity: 0 }, { opacity: 1 }], { duration: uiMotion.state, easing: uiMotion.glide });
     move.finished.catch(() => {}).finally(() => {
       bubble.style.transformOrigin = '';
       bubble.dataset.quiet = '';
     });
-
-    if (!again) {
-      bubble.dataset.glint = '';
-      const clearGlint = (event) => {
-        if (event.animationName !== 'glint') return;
-        bubble.removeAttribute('data-glint');
-        bubble.removeEventListener('animationend', clearGlint);
-      };
-      bubble.addEventListener('animationend', clearGlint);
-    }
   }
 
   for (const meta of [timeEl, retryEl, noticesEl]) {
@@ -439,7 +429,7 @@ function flySent(display, again = false) {
         { opacity: 0, transform: 'translate3d(0, 8px, 0)' },
         { opacity: 1, transform: 'translate3d(0, 0, 0)' },
       ],
-      { duration: 240, delay: 70, easing: SEND_EASE, fill: 'backwards' },
+      { duration: uiMotion.regular, delay: 70, easing: uiMotion.glide, fill: 'backwards' },
     );
   }
 
@@ -449,13 +439,13 @@ function flySent(display, again = false) {
     if (Math.abs(formDy) > 4) {
       form.animate(
         [{ transform: `translate3d(0, ${formDy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
-        { duration: 380, easing: SEND_GLIDE },
+        { duration, easing: uiMotion.glide },
       );
-      form.animate([{ opacity: 0.72 }, { opacity: 1 }], { duration: 180, easing: SEND_EASE });
+      form.animate([{ opacity: 0.72 }, { opacity: 1 }], { duration: uiMotion.state, easing: uiMotion.glide });
     }
     for (const action of [$('#new-question'), $('#new-chat')]) {
       if (!action || action.hidden) continue;
-      action.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 80, easing: SEND_EASE, fill: 'backwards' });
+      action.animate([{ opacity: 0 }, { opacity: 1 }], { duration: uiMotion.regular, delay: 80, easing: uiMotion.glide, fill: 'backwards' });
     }
   }
 
@@ -466,7 +456,7 @@ function flySent(display, again = false) {
         { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
         { opacity: 1, transform: 'translate3d(0, 0, 0)' },
       ],
-      { duration: 240, delay: wasHome ? 130 : 60, easing: SEND_EASE, fill: 'backwards' },
+      { duration: uiMotion.regular, delay: wasHome ? 130 : 60, easing: uiMotion.glide, fill: 'backwards' },
     );
   }
 }

@@ -9,7 +9,7 @@ function magnifySites() {
   const REACH = 2.6; // slots away from the mouse at which an icon stops growing
   const NEAR = 32; // px above or below the row at which growing begins
   const STIFFNESS = 990, DAMPING = 54; // a 0.2 s spring just short of critical: it settles without a bounce
-  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const motion = uiMotion.media;
   const mouse = matchMedia('(hover: hover) and (pointer: fine)');
   const rows = [...document.querySelectorAll('.dock .sites')].map((list) => {
     const links = [...list.querySelectorAll('a')];
@@ -111,7 +111,7 @@ function bounceAtEnds() {
   const C = 0.55; // iOS's rubber band constant, the share of a short pull past an end that the content follows
   const KICK = 1.8 * W; // 1/s, how hard a wheel step flings the content, so one 100px notch carries it about 33px out
   const FRESH = 800; // ms after a wheel step within which arriving at an end is the student's doing, not the app's
-  const motion = matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)');
+  const motion = uiMotion.media;
   const mouse = matchMedia('(hover: hover) and (pointer: fine)');
   const live = () => motion.matches && mouse.matches;
   // At its end the list hands the wheel on to the menu around it. It bounces only when the menu has nowhere to go either.

@@ -621,6 +621,16 @@ test('stream: a frame that comes late shows the whole answer, as a background ta
   assert.deepEqual(shape(root), shape(card(LONG_ANSWER)), 'one late frame completes the card');
 });
 
+test('stream: system colours show the complete answer immediately', () => {
+  const win = fakePage();
+  win.matchMedia = (query) => ({ matches: query === '(forced-colors: active)' });
+  const root = cardAt(win, () => ({ top: 100, bottom: 300 }));
+  const clock = fakeClock();
+  AnswerView.stream(root, { now: clock.now, frame: clock.frame, win });
+  assert.equal(clock.waiting, false);
+  assert.deepEqual(shape(root), shape(card(LONG_ANSWER)));
+});
+
 test('stream: prefers-reduced-motion and an empty card leave the DOM as render built it', () => {
   const root = card(LONG_ANSWER);
   const clock = fakeClock();

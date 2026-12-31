@@ -4,69 +4,72 @@
  */
 
 /* The records turn uses the chat dock. The standalone timetable has its own input. */
-.my-entry { margin-inline-end: auto; color: var(--ink-2); font-size: .8125rem; line-height: 1.4; text-wrap: pretty; }
+.my-entry { margin-inline-end: auto; color: var(--ink-2); font-size: var(--t-small); line-height: 1.4; text-wrap: pretty; }
 .portal-only, #portal-session[hidden], body:has(#portal-session #my-text) #dock,
 body:has(#portal-session:not([hidden])) .portal-reopen { display: none; }
 #ask[data-private] #ask-notices, #ask[data-private] ~ nav { display: none; }
 #ask[data-private] .my-entry { color: var(--good); }
 #ask[data-private] textarea { max-height: 20dvh; }
-.portal-reopen { color: var(--good); font-weight: 700; }
+.portal-reopen { color: var(--good); font-weight: var(--w-semibold); }
 .portal-slot { min-width: 0; max-width: 100%; }
 #portal-session {
-  width: 100%; min-width: 0; padding: clamp(14px, 3vw, 24px); margin-block: 4px 22px;
-  color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 21px;
-  box-shadow: var(--raise); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; scroll-margin-block: 76px 24px;
+  width: 100%; min-width: 0; padding: var(--s-4); margin-block: var(--s-3);
+  color: var(--ink); background: var(--surface); border: 0; border-radius: var(--r-l);
+  box-shadow: none; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; scroll-margin-block: 76px 24px;
 }
 #portal-session .my-records :is(#record-connect, .record-connect-card #record-show, #record-continue, #record-approve, #record-scan, #record-more, #record-fill) {
-  color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 700;
+  color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: var(--w-semibold);
 }
 #portal-session .my-message:empty { display: none; }
 .portal-history:not(:empty) { display: grid; gap: 12px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
 .portal-history > div { display: grid; gap: 10px; }
 #portal-session button { white-space: normal; }
 #portal-session :is(h2, h3, p) { margin: 0; }
-#portal-session h2 { font-size: 1.125rem; font-weight: 700; }
-#portal-session h3 { font-size: clamp(1.24rem, 4.25vw, 1.6rem); font-weight: 700; line-height: 1.28; letter-spacing: -.025em; }
-#portal-session .my-head, .my-context, .my-tabs, .my-controls, .my-term { display: flex; gap: 10px; align-items: center; }
-.my-head { padding-bottom: 12px; border-bottom: 1px solid var(--line-strong); margin-bottom: 18px; }
-.my-head > span { color: var(--good); font-size: .8125rem; font-weight: 700; }
+#portal-session .my-head :is(h2, span), #portal-session #my-close {
+  font-size: var(--t-small); font-weight: var(--w-medium);
+}
+#portal-session .my-head h2 { color: var(--ink-2); }
+#portal-session h3 { color: var(--ink); font-size: var(--t-large); font-weight: var(--w-semibold); line-height: 1.4; letter-spacing: 0; }
+#portal-session .my-head, .my-context, .my-controls, .my-term { display: flex; gap: 10px; align-items: center; }
+.my-head { min-height: 32px; margin: 0 0 var(--s-2); }
+.my-head > span { color: var(--good); }
 .my-head > span::before { content: '· '; }
-#my-close, #my-switch, #my-add, #portal-session .my-remove { padding: 6px 2px; min-height: 36px; font-size: .875rem; color: var(--link); background: none; border: none; box-shadow: none; }
+#my-close, #my-switch, #my-add, #portal-session .my-remove { padding: 6px 2px; min-height: 36px; font-size: var(--t-regular); color: var(--link); background: none; border: none; box-shadow: none; }
 #my-close, #my-switch { margin-inline-start: auto; }
-#portal-session #my-privacy { padding-top: 14px; font-size: .8125rem; color: var(--ink-2); text-wrap: pretty; }
-#portal-session .my-note { font-size: .9375rem; color: var(--ink-2); margin-block: 10px; }
-#portal-session label { display: grid; gap: 4px; font-size: .8125rem; font-weight: 600; min-width: 0; }
+#portal-session #my-privacy { padding-top: var(--s-3); font-size: var(--t-small); color: var(--ink-2); text-wrap: pretty; }
+#portal-session .my-note { font-size: var(--t-body); color: var(--ink-2); margin-block: 10px; }
+#portal-session label { display: grid; gap: 4px; font-size: var(--t-small); font-weight: var(--w-semibold); min-width: 0; }
 #portal-session form > label { margin-top: 14px; }
 #portal-session textarea { field-sizing: content; resize: none; max-height: 6em; line-height: 1.45; }
 .my-source :is(input:not([type="checkbox"]), select), #portal-session textarea {
   width: 100%; min-width: 0; max-width: 100%; min-height: 44px; padding: 8px 10px; color: var(--ink);
-  background: var(--surface); border: 1px solid var(--field-line); border-radius: 10px; font: inherit; font-weight: 400; font-size: 1rem;
+  background: var(--surface); border: 1px solid var(--field-line); border-radius: var(--r-m); font: inherit; font-weight: 400; font-size: var(--t-large);
 }
-#portal-session .my-message:not(:empty) { color: var(--ink-2); font-size: .875rem; padding-top: 8px; }
-#portal-session .my-question { justify-self: end; padding: 8px 15px; background: var(--bubble); border-radius: 18px 18px 4px 18px; }
+#portal-session .my-message:not(:empty) { color: var(--ink-2); font-size: var(--t-regular); padding-top: 8px; }
+#portal-session .my-question { justify-self: end; padding: var(--s-2) var(--s-3); background: var(--bubble); border-radius: var(--r-bubble) var(--r-s) var(--r-bubble) var(--r-bubble); }
 .my-calendar { margin-top: 12px; overflow-wrap: anywhere; }
 .my-calendar summary { color: var(--link); cursor: pointer; }
 .my-calendar blockquote { margin: 12px 0; padding-inline-start: 12px; border-inline-start: 3px solid var(--line-strong); }
 .my-calendar .my-note { white-space: pre-line; }
-#portal-session .my-meta { border-top: 1px solid var(--line); color: var(--ink-2); font-size: .8125rem; padding-top: 11px; margin-top: 15px; }
+#portal-session .my-meta { border-top: 1px solid var(--line); color: var(--ink-2); font-size: var(--t-small); padding-top: 11px; margin-top: 15px; }
 @media (max-width: 500px) {
   .my-head { gap: 6px; }
 }
 
 /* Private answer, consent and fallback controls. */
-.my-records { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.my-records { display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr); }
 #portal-session .my-records :is(.my-note, .my-calendar, .my-meta, form > label) { margin: 0; }
 .my-records h3:focus { outline: none; }
 #portal-session :is(.my-records, .record-thread) .my-question { max-width: 92%; margin-bottom: 4px; }
-.record-path, .record-busy { background: var(--panel); padding: 14px 16px; border-radius: 14px; }
-.record-path strong, .record-fact strong { display: block; margin-top: 3px; font-size: 1.08rem; }
-.record-path p, .record-fact p { color: var(--ink-2); font-size: .84rem; }
-.record-sample, .record-busy { color: var(--good); font-weight: 650; font-size: .9rem; }
-.record-warning { padding-inline-start: 12px; border-inline-start: 4px solid var(--accent); font-size: .94rem; }
+.record-path, .record-busy { background: var(--panel); padding: 14px 16px; border-radius: var(--r-l); }
+.record-path strong, .record-fact strong { display: block; margin-top: 3px; font-size: var(--t-large); }
+.record-path p, .record-fact p { color: var(--ink-2); font-size: var(--t-small); }
+.record-sample, .record-busy { color: var(--good); font-weight: var(--w-semibold); font-size: var(--t-regular); }
+.record-warning { padding-inline-start: 12px; border-inline-start: 4px solid var(--accent); font-size: var(--t-body); }
 .record-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.my-records button { min-height: 44px; font-size: .96rem; line-height: 1.35; }
+:where(.my-records) button { min-height: 44px; font-size: var(--t-regular); line-height: 1.35; }
 .record-actions button:first-child { flex: 1 1 auto; }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @keyframes record-spin { to { transform: rotate(360deg); } }
 }
 /* The first stage is a quiet activity line, before any university UI. */
@@ -77,28 +80,23 @@ body:has(#portal-session:not([hidden])) .portal-reopen { display: none; }
 #portal-session.portal-finding .my-head { order: 1; margin: 0 0 0 auto; border: 0; padding: 0; }
 .portal-finding .my-head :is(h2, span), .portal-history:empty { display: none; }
 #portal-session.portal-finding .record-busy, #portal-session:has(.record-pane) .record-busy {
-  background: none; padding: 0; color: var(--ink-2); font-size: .875rem; font-weight: 500;
+  background: none; padding: 0; color: var(--ink-2); font-size: var(--t-regular); font-weight: var(--w-medium);
 }
 .portal-finding .record-busy { display: flex; align-items: center; gap: 10px; }
 .portal-finding .record-busy::before {
   content: ''; width: 14px; height: 14px; flex: none; border: 2px solid var(--line-strong);
   border-top-color: var(--good); border-radius: 50%;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .portal-finding .record-busy::before { animation: record-spin 1s linear infinite; }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .portal-finding .record-busy::before { animation: record-spin var(--spin-time) linear infinite; }
 }
 
 .feed > .portal-slot:has(.record-pane) { animation: none; }
-#portal-session:has(.record-pane) {
-  padding: 12px clamp(12px, 2vw, 18px) 16px; scroll-margin-block: 6px 14px;
-}
-#portal-session:has(.record-pane) .my-head { margin-bottom: 8px; padding: 0; border: 0; }
-#portal-session:has(.record-pane) .my-head h2 { font-size: .9rem; color: var(--good); }
-#portal-session .record-pane { gap: 10px; }
-#portal-session .record-pane h3 { font-size: 1.3rem; }
+#portal-session:has(.record-pane) { scroll-margin-block: 6px 14px; }
+#portal-session .record-pane { gap: var(--s-3); }
 .record-signin { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
 .record-signin .record-busy { flex: 1 1 200px; overflow-wrap: anywhere; }
-#portal-session .record-signin #record-continue { min-height: 38px; font-size: .875rem; padding: 8px 14px; }
+#portal-session .record-signin #record-continue { min-height: var(--control); font-size: var(--t-regular); padding: 8px 14px; }
 @media (max-height: 670px), (max-width: 510px) {
   #portal-session .record-pane { gap: 6px; }
   #portal-session:has(.record-pane) { padding-block: 8px 12px; }
@@ -110,33 +108,18 @@ body:has(#portal-session:not([hidden])) .portal-reopen { display: none; }
 #record-answer { white-space: pre-line; }
 .record-fact { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 /* A message about something else while a form is open, and closing the card with an unfinished form. */
-.record-leaving { display: grid; gap: 10px; padding: 14px; background: var(--panel); border-radius: 14px; }
+.record-leaving { display: grid; gap: 10px; padding: 14px; background: var(--panel); border-radius: var(--r-l); }
 #portal-session .record-leaving .my-note { margin: 0; color: var(--ink); }
 #my-leave { margin-bottom: 14px; }
 #record-attach { display: block; margin-top: 10px; }
 @media (max-width: 440px) {
   .record-actions button { flex: 1 0 100%; }
-  .my-head { flex-wrap: wrap; }
-  #portal-session h2 { font-size: 1rem; }
 }
 
-.record-display { border-radius: 14px; overflow: hidden; border: 1px solid var(--line-strong); background: #fff; }
-.record-host { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 9px 14px; font-size: .86rem; background: var(--panel); color: var(--good); }
+.record-display { border-radius: var(--r-l); overflow: hidden; border: 1px solid var(--line-strong); background: #fff; }
+.record-host { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 9px 14px; font-size: var(--t-small); background: var(--panel); color: var(--good); }
 #record-display { border: 0; width: 100%; aspect-ratio: 758/608; display: block; }
 
-/* Keep the private reply in the same reading column as the other answers. */
-#portal-session:has(.my-records):not(.portal-finding) {
-  padding: var(--s-4); margin-block: var(--s-3);
-  border: 0; border-radius: 10px; box-shadow: none;
-}
-#portal-session:has(.my-records) .my-head {
-  padding: 0; border: 0; min-height: 32px; margin: 0 0 var(--s-2);
-}
-#portal-session:has(.my-records) .my-head :is(h2, span), #portal-session:has(.my-records) #my-close {
-  font-size: var(--t-small); font-weight: var(--w-medium);
-}
-#portal-session:has(.my-records) .my-head h2 { color: var(--ink-2); }
-#portal-session .my-records { gap: var(--s-3); }
 #portal-session .record-live .record-actions { justify-self: start; }
 #portal-session .my-records summary, #portal-session .record-permission, #portal-session .record-related {
   font-size: var(--t-small); line-height: 1.5; color: var(--ink-2); font-weight: var(--w-medium);
@@ -147,11 +130,10 @@ body:has(#portal-session:not([hidden])) .portal-reopen { display: none; }
 #portal-session .record-fact strong { font-size: var(--t-body); font-weight: var(--w-medium); }
 #portal-session .record-live .record-signin #record-continue {
   border: 0; box-shadow: none; color: var(--link); background: none;
-  padding: 0; min-height: 32px; font-size: var(--t-small); font-weight: var(--w-medium);
+  padding: 0; min-height: var(--control); font-size: var(--t-small); font-weight: var(--w-medium);
 }
 #portal-session .record-live .record-signin { gap: var(--s-1); }
 #portal-session .record-live .record-busy { padding: 0; background: none; color: var(--ink-2); }
-#portal-session .record-display { border-radius: 10px; }
 @media (max-width: 540px) {
   #portal-session .record-live .record-actions { justify-self: stretch; }
   #portal-session:has(.record-pane):not(.portal-finding) { padding: var(--s-2); }

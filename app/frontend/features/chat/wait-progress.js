@@ -275,13 +275,13 @@ const WaitProgress = (() => {
 
   /** A soft micro-settle for a new status line, skipped when motion is reduced or colours are forced. */
   function fade(node) {
-    if (!node?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(forced-colors: active)').matches) return;
+    if (!node?.animate || !uiMotion.allowed) return;
     node.animate(
       [
         { opacity: 0, transform: 'translate3d(0, 3px, 0)' },
         { opacity: 1, transform: 'translate3d(0, 0, 0)' },
       ],
-      { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      { duration: uiMotion.regular, easing: uiMotion.glide },
     );
   }
 

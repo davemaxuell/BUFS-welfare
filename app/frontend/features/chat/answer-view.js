@@ -644,7 +644,11 @@ const AnswerView = (() => {
     modal.addEventListener('click', (event) => {
       if (event.target === modal || event.target === stage) modal.close();
     });
-    modal.addEventListener('close', () => modal.remove(), { once: true });
+    // This viewer is built on demand. Keep it mounted just long enough for the native dialog exit.
+    modal.addEventListener('close', async () => {
+      await Promise.allSettled(modal.getAnimations().map((animation) => animation.finished));
+      modal.remove();
+    }, { once: true });
     document.body.append(modal);
     move(0);
     modal.showModal();
@@ -915,7 +919,7 @@ const AnswerView = (() => {
 
   /**
    * Plays the already-rendered `root` onto the screen over a fraction of a second, and returns a function that finishes it
-   * at once. The final DOM is exactly what `render` built. Nothing is streamed under `prefers-reduced-motion: reduce`.
+   * at once. The final DOM is exactly what `render` built. Reduced motion and forced colours both show the complete text immediately.
    * While it runs `root` has aria-busy="true"; a click or key press inside it, or a text selection in it, finishes it.
    * While the student has not scrolled, the page follows the growing card, never moving the card's top above the page's
    * scroll-padding (its sticky top bar). A wheel, touch, press or scroll key stops the following.
@@ -925,7 +929,9 @@ const AnswerView = (() => {
    */
   function stream(root, options = {}) {
     const win = options.win ?? globalThis.window;
-    if (win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return () => {};
+    if (win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches || win?.matchMedia?.('(forced-colors: active)').matches) {
+      return () => {};
+    }
     const now = options.now ?? (() => performance.now());
     const frame = options.frame ?? ((run) => { const id = requestAnimationFrame(run); return () => cancelAnimationFrame(id); });
     const { steps, total } = revealPlan(root);

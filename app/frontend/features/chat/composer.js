@@ -1,6 +1,6 @@
 'use strict';
 
-/** Fades out a retiring wait bar smoothly on the compositor while `#wait` hides immediately for layout and tests. */
+/** Fade a temporary copy so the answer can take the wait bar’s place immediately. */
 function fadeOutWait(waitEl) {
   const rect = waitEl.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
@@ -17,9 +17,9 @@ function fadeOutWait(waitEl) {
   const anim = ghost.animate(
     [
       { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-      { opacity: 0, transform: 'translate3d(0, 8px, 0)' },
+      { opacity: 0, transform: 'translate3d(0, 4px, 0)' },
     ],
-    { duration: 200, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
+    { duration: uiMotion.state, easing: uiMotion.ease, fill: 'forwards' },
   );
   anim.finished.catch(() => {}).finally(() => ghost.remove());
 }
@@ -135,11 +135,11 @@ function paintAttached(t) {
   }
   row.toggleAttribute('data-empty', state.attached.length === 0);
   // The new card is still narrow when it is appended, so the row scrolls to it once it has its full width.
-  if (newest) settled(newest).then(() => row.scrollWidth > row.clientWidth && row.scrollTo({ left: row.scrollWidth, behavior: 'smooth' }));
+  if (newest) settled(newest).then(() => row.scrollWidth > row.clientWidth && row.scrollTo({ left: row.scrollWidth, behavior: uiMotion.scroll }));
   // The row scrolls sideways, so the first card the student must take off is brought into sight, by its start: the row
   // snaps to card starts and would pull any other position away.
   const box = row.getBoundingClientRect(), card = firstGone?.getBoundingClientRect();
-  if (card && (card.left < box.left || card.right > box.right)) firstGone.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+  if (card && (card.left < box.left || card.right > box.right)) firstGone.scrollIntoView({ behavior: uiMotion.scroll, block: 'nearest', inline: 'start' });
 }
 
 function paintComposer(t, view) {

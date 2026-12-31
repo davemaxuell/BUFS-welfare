@@ -1,31 +1,33 @@
 /* A single scrollable list keeps the selected dates and the download button together on a phone. */
 #open-dashboard {
   display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: var(--control); margin-bottom: var(--s-4);
-  padding: var(--s-2) var(--s-3); border-radius: var(--r-l); border: 1px solid var(--line-strong);
+  padding: var(--s-2) var(--s-3); border-radius: var(--r-m); border: 1px solid var(--line-strong); box-shadow: none;
   font-size: var(--t-regular); font-weight: var(--w-medium); color: var(--ink); background: var(--surface); cursor: pointer;
 }
 #open-dashboard span { flex: 1; text-align: start; }
-#open-dashboard:hover { background: var(--accent-soft); }
+@media (hover: hover) { #open-dashboard:hover { background: var(--bubble); } }
 #task-dashboard {
+  flex-direction: column;
   width: min(40rem, calc(100vw - var(--s-5))); max-width: none; max-height: min(88dvh, 52rem);
-  padding: 0; border: 1px solid var(--line-strong); border-radius: var(--r-l); overflow: hidden;
-  color: var(--ink); background: var(--surface); box-shadow: var(--shadow-float);
+  padding: 0; border: 0; border-radius: var(--r-dialog); overflow: hidden;
+  color: var(--ink); background: var(--surface); box-shadow: var(--menu-shadow);
   font-size: var(--t-regular); line-height: 1.5; overflow-wrap: anywhere; overscroll-behavior: contain;
 }
-#task-dashboard[open] { display: flex; flex-direction: column; }
+#task-dashboard[open] { display: flex; }
 html:has(#task-dashboard[open]) { overflow: hidden; }
-#task-dashboard::backdrop { background: #00000052; }
 #task-dashboard header, #task-dashboard footer {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
-  padding: var(--s-4) var(--s-5); background: var(--canvas-top); flex: none;
+  padding: var(--s-4) var(--s-5); background: var(--panel); flex: none;
 }
 #task-dashboard header { border-bottom: 1px solid var(--line); }
-#task-dashboard h2 { margin: 0; font-size: var(--t-title); color: var(--ink); font-weight: var(--w-semibold); letter-spacing: -0.02em; }
+#task-dashboard h2 { margin: 0; font-size: var(--t-large); color: var(--ink); font-weight: var(--w-semibold); letter-spacing: -0.02em; }
 #task-dashboard p, #task-dashboard small { margin: 0; color: var(--ink-2); font-size: var(--t-small); }
 #close-dashboard {
   display: grid; place-items: center; width: var(--control); height: var(--control); background: none;
   border: 0; color: var(--ink); cursor: pointer; border-radius: var(--r-m); box-shadow: none;
 }
+@media (hover: hover) { #close-dashboard:hover { background: var(--surface); color: var(--ink); } }
+@media (forced-colors: active) { #task-dashboard { border: 1px solid CanvasText; } }
 #dashboard-body { padding: var(--s-4) var(--s-5); overflow-y: auto; overscroll-behavior: contain; }
 #dashboard-body > * + * { margin-top: var(--s-5); }
 #dashboard-body h3 {
@@ -64,5 +66,6 @@ html:has(#task-dashboard[open]) { overflow: hidden; }
   #task-dashboard header, #task-dashboard footer, #dashboard-body { padding: var(--s-3) var(--s-4); }
 }
 @media (max-height: 24rem) {
-  #task-dashboard[open] { display: block; overflow-y: auto; }
+  #task-dashboard { overflow-y: auto; }
+  #task-dashboard[open] { display: block; }
 }

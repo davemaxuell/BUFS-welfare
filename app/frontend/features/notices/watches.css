@@ -1,16 +1,20 @@
 /* The student's task list and the notices that match a topic. */
-#tasks-disclosure .notice-body { padding-block: var(--s-2) var(--s-4); font-size: var(--t-small); line-height: 1.5; overflow-wrap: anywhere; }
+#tasks-disclosure .notice-body { padding-block-end: var(--s-4); font-size: var(--t-small); line-height: 1.5; overflow-wrap: anywhere; }
 #tasks-disclosure h3 { margin: 0 0 var(--s-2); font-weight: var(--w-semibold); font-size: var(--t-regular); }
 #tasks-disclosure p { margin: var(--s-1) 0 var(--s-2); color: var(--ink-2); }
 #watch-count, .watch-new { color: var(--accent-ink); background: var(--accent); font-size: var(--t-mini); font-weight: var(--w-semibold); border-radius: var(--r-s); padding: 2px var(--s-1); }
 .watch-new { margin-right: var(--s-1); }
-#watch-form input, #watch-form select, #watch-panel button { border: 1px solid var(--line-strong); border-radius: var(--r-m); background: var(--surface); color: var(--ink); font: inherit; min-height: 36px; padding: var(--s-1) var(--s-2); }
-#watch-form input { display: block; width: 100%; min-width: 0; margin-top: var(--s-1); font-size: var(--t-body); }
+#watch-form input, #watch-form select, #watch-panel button { border: 1px solid var(--line-strong); border-radius: var(--r-m); background: var(--surface); color: var(--ink); font: inherit; min-height: var(--control); padding: var(--s-1) var(--s-2); }
+#watch-form :is(input, select) { border-color: var(--field-line); }
+#watch-form input { display: block; width: 100%; min-width: 0; margin-top: var(--s-1); font-size: max(16px, var(--t-body)); }
 #watch-form > div, .watch-row > div { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 #watch-panel button { cursor: pointer; font-weight: var(--w-medium); }
 #watch-panel #watch-start { background: var(--accent); color: var(--accent-ink); flex: 1; border-color: transparent; }
 #watch-panel .watch-stop { margin-inline-start: auto; border-color: transparent; background: transparent; color: var(--ink-2); }
-#watch-panel button:hover { text-decoration: underline; }
+@media (hover: hover) {
+  #watch-panel button:hover:not(:disabled) { background: var(--panel); color: var(--ink); }
+  #watch-panel #watch-start:hover:not(:disabled) { background: var(--accent-hi); color: var(--accent-ink); }
+}
 .watch-row { border-block-start: 1px solid var(--line-strong); padding-block-start: var(--s-3); margin-block-start: var(--s-3); }
 .watch-row strong { font-size: var(--t-regular); font-weight: var(--w-semibold); }
 .watch-row a { display: block; padding-block: var(--s-2); color: var(--link); text-underline-offset: 3px; }

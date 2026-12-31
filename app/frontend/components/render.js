@@ -11,10 +11,8 @@ function setMode(mode) {
   const barBottom = $('header.bar').getBoundingClientRect().bottom;
   const at = turnNodes.findIndex((nodes) => nodes.student.getBoundingClientRect().bottom > barBottom);
   const top = at < 0 ? 0 : turnNodes[at].student.getBoundingClientRect().top;
-  smoothly(() => {
-    render();
-    if (at >= 0 && turnNodes[at]) window.scrollBy({ top: turnNodes[at].student.getBoundingClientRect().top - top, behavior: 'instant' });
-  }, 'mode');
+  render();
+  if (at >= 0 && turnNodes[at]) window.scrollBy({ top: turnNodes[at].student.getBoundingClientRect().top - top, behavior: 'instant' });
   if ($('#recent-disclosure').open) loadRecent();
 }
 
@@ -34,11 +32,8 @@ function paintWords(t) {
 
 function paintFrame(view) {
   root.lang = state.lang;
-  root.dataset.theme = state.theme;
   root.dataset.mode = state.mode;
   root.toggleAttribute('data-blocked', isBlocked());
-  $('meta[name="theme-color"]').content = state.theme === 'dark' ? '#20211e' : '#ffffff';
-  $('#theme-switch').setAttribute('aria-checked', String(state.theme === 'dark'));
   $('#developer-switch').setAttribute('aria-checked', String(state.mode === 'developer'));
   for (const button of document.querySelectorAll('[data-lang]')) {
     button.setAttribute('aria-pressed', String(button.dataset.lang === state.lang));
@@ -49,7 +44,7 @@ function paintFrame(view) {
   for (const node of document.querySelectorAll('[data-home]')) node.hidden = view !== 'home';
   $('#thread').hidden = view === 'home';
   const waitEl = $('#wait');
-  if (!waitEl.hidden && view !== 'working' && view !== 'home' && canAnimateSend()) fadeOutWait(waitEl);
+  if (!waitEl.hidden && view !== 'working' && view !== 'home' && uiMotion.allowed) fadeOutWait(waitEl);
   waitEl.hidden = view !== 'working';
   form.hidden = view === 'opening';
   $('#dock nav').hidden = view === 'opening';
@@ -77,7 +72,20 @@ function render() {
   paintedView = view;
 }
 
+function showTheme() {
+  applyTheme(state.theme);
+  $('#theme-switch').setAttribute('aria-checked', String(state.theme === 'dark'));
+}
+
+// Keep settings live during each change. A full-page view transition would intercept a second tap.
 function wireControls() {
+  showTheme();
+  window.addEventListener('storage', (event) => {
+    if (event.key !== 'playground.theme' && event.key !== null) return;
+    state.theme = store.read('theme', ['light', 'dark']) ?? 'light';
+    showTheme();
+  });
+
   document.addEventListener('click', (event) => {
     const target = event.target.closest('button');
     if (!target) return;
@@ -102,12 +110,12 @@ function wireControls() {
       if (target.dataset.lang === state.lang) return;
       state.lang = target.dataset.lang;
       store.write('lang', state.lang);
-      smoothly(render, 'lang');
+      render();
       if ($('#recent-disclosure').open) loadRecent();
     } else if (target.id === 'theme-switch') {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       store.write('theme', state.theme);
-      render();
+      showTheme();
     } else if (target.id === 'developer-switch') {
       setMode(state.mode === 'developer' ? 'student' : 'developer');
     } else if (target.id === 'thorough-switch') {
@@ -166,7 +174,29 @@ const menuToggle = $('#menu-toggle');
 /** @type {Animation | null} */
 let menuFlipAnim = null;
 
+// On a phone all four disclosures occupy the same space. Close the previous
+// body immediately and animate the shared panel once, from its visible height.
+function wirePhonePanel(panel) {
+  let frame, resize;
+  panel.addEventListener('click', (event) => {
+    if (wide.matches || !uiMotion.allowed || !event.target.closest('#notice-panel > details > summary')) return;
+    if (!CSS.supports('selector(details::details-content) and (interpolate-size: allow-keywords) and (width: 1cqi)')) return;
+    const height = panel.offsetHeight;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      resize?.cancel();
+      if (wide.matches || !uiMotion.allowed || panel.offsetHeight === height) return;
+      resize = panel.animate(
+        [{ height: `${height}px`, overflow: 'clip' }, { height: 'auto', overflow: 'clip' }],
+        { duration: uiMotion.regular, easing: uiMotion.glide },
+      );
+    });
+  });
+  wide.addEventListener('change', () => resize?.cancel());
+}
+
 function wireSideMenu() {
+  wirePhonePanel($('#notice-panel'));
   for (const [key, { section }] of Object.entries(MENU)) {
     section.addEventListener('toggle', () => {
       if (wide.matches) store.write(`menu.${key}`, section.open ? 'open' : 'closed');
@@ -190,7 +220,7 @@ function wireSideMenu() {
   menuToggle.setAttribute('aria-expanded', String(store.read('menu.panel', ['open', 'closed']) !== 'closed'));
   menuToggle.addEventListener('click', () => {
     const open = menuToggle.getAttribute('aria-expanded') === 'false';
-    const animate = wide.matches && canAnimateSend();
+    const animate = wide.matches && uiMotion.allowed;
     const before = animate ? app.getBoundingClientRect() : null;
     menuFlipAnim?.cancel();
     menuFlipAnim = null;
@@ -200,11 +230,14 @@ function wireSideMenu() {
       const after = app.getBoundingClientRect();
       const dx = (before.left + before.width / 2) - (after.left + after.width / 2);
       if (Math.abs(dx) > 1) {
-        menuFlipAnim = app.animate(
+        const slide = app.animate(
           [{ transform: `translate3d(${dx}px, 0, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
-          { duration: 340, easing: SEND_GLIDE },
+          { duration: uiMotion.enter, easing: uiMotion.glide },
         );
-        menuFlipAnim.finished.catch(() => {}).finally(() => { menuFlipAnim = null; });
+        menuFlipAnim = slide;
+        slide.finished.catch(() => {}).finally(() => {
+          if (menuFlipAnim === slide) menuFlipAnim = null;
+        });
       }
     }
   });

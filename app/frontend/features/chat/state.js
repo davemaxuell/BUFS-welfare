@@ -24,6 +24,8 @@
  *   housing: string | null, commute_mode: string | null, current_focus: string[], interests: string[], target_countries: string[],
  *   languages_spoken: string[], languages_to_learn: string[], language_tests: string[], note: string | null}} Profile
  */
+const app = $('#app');
+
 /** @type {Profile} */
 const BLANK_PROFILE = {
   name: null, avatar_color: null, avatar_icon: null, department: null, second_major: null, entry_year: null,
@@ -35,7 +37,7 @@ const BLANK_PROFILE = {
 /** The page's whole state. Everything on screen is drawn from it by `render`. */
 const state = {
   lang: store.read('lang', ['ko', 'en']) ?? (navigator.language.startsWith('ko') ? 'ko' : 'en'),
-  theme: store.read('theme', ['light', 'dark']) ?? 'light',
+  theme: root.dataset.theme,
   /** @type {Mode} */
   mode: store.read('mode', ['student', 'developer']) ?? 'student',
   draft: '',

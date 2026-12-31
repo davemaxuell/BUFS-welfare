@@ -21,6 +21,8 @@ A student asks, gets an answer, and finds the conversation again later.
 
 The question box comes before the three examples on phones and computers. Choosing an example fills the box. The student can edit it before sending. The eight campus links below the examples show their names in the current language.
 
+Clicking in the question box changes the colour of its edge without shifting the text. Pressing Tab moves the focus mark to the next control, including the buttons inside the box.
+
 On a short phone with [upcoming dates](notices.md), the greeting takes less space. The dates stay above the question box and scroll with the page.
 
 On a phone, **Chats**, **Tasks**, **Notices** and **Calendar** share one row. Tap a shortcut to open it, then tap it again to close it. Opening another section closes the previous one. When an account is required, **Tasks** appears after sign-in. A number on **Tasks** tells the student how many new matches there are. A wider screen remembers each section separately.

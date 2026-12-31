@@ -46,7 +46,7 @@
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .wait-dots span {
-    animation: wait-dot 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    animation: wait-dot var(--pulse-time) var(--ease) infinite;
   }
   .wait-dots span:nth-child(1) { animation-delay: -0.36s; }
   .wait-dots span:nth-child(2) { animation-delay: -0.18s; }
@@ -65,7 +65,7 @@
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    animation: wait-shimmer 2.1s linear infinite;
+    animation: wait-shimmer var(--shimmer-time) linear infinite;
   }
   :root[data-theme="dark"] #work-label {
     --wait-base: color-mix(in srgb, var(--ink) 78%, var(--surface));

@@ -46,15 +46,15 @@
 
 /* The disc behind the chosen day is one element the size of a day, so moving it by whole days fits every width. */
 .calendar-pick { position: absolute; inset: var(--head) auto auto 0; width: calc(100% / 7); height: var(--row); translate: calc(var(--column, 0) * 100%) calc(var(--week, 0) * 100%); pointer-events: none; }
-.calendar-pick::before { content: ""; display: block; width: var(--disc); height: var(--disc); margin: 0 auto; border-radius: 999px; background: var(--ink); opacity: 0; scale: 0.4; }
+.calendar-pick::before { content: ""; display: block; width: var(--disc); height: var(--disc); margin: 0 auto; border-radius: 999px; background: var(--ink); opacity: 0; scale: 0.8; }
 .calendar-pick[data-on]::before { opacity: 1; scale: 1; }
 .calendar-panel { --ground: var(--canvas-top); }
 @media (min-width: 960px) { .calendar-panel { --ground: var(--panel); min-height: var(--tallest); } }
-@media (prefers-reduced-motion: no-preference) {
-  .calendar-pick::before { transition: opacity 0.16s var(--ease), scale 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
-  .calendar-pick[data-on] { transition: translate 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
-  .calendar-grid td button { transition: color 0.2s var(--ease), background-color 0.2s var(--ease); }
-  .calendar-grid td button[aria-pressed="true"] { transition-delay: 0.08s; } /* the disc is on its way */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .calendar-pick::before { transition: opacity var(--state) var(--ease), scale var(--regular) var(--ease-enter); }
+  .calendar-pick[data-on] { transition: translate var(--regular) var(--ease-enter); }
+  .calendar-grid td button { transition: color var(--state) var(--ease), background-color var(--state) var(--ease); }
+  .calendar-grid td button[aria-pressed="true"] { transition-delay: var(--quick); } /* the disc is on its way */
 }
 
 /* A bar fills its day from edge to edge, so the days of a range join up. Only the ends are inset and round. */
@@ -70,7 +70,7 @@
 
 .calendar-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--mark); }
 
-.calendar-events { margin: var(--s-2) 0 0; padding: var(--s-1) var(--s-3); list-style: none; border-radius: 10px; background: var(--surface); }
+.calendar-events { margin: var(--s-2) 0 0; padding: var(--s-1) var(--s-3); list-style: none; border-radius: var(--r-l); background: var(--surface); }
 .calendar-events li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 2px var(--s-2); padding-block: var(--s-2); font-size: var(--t-small); line-height: 1.4; }
 .calendar-events .calendar-dot { align-self: flex-start; margin-top: calc(0.7em - 4px); } /* the middle of the first line */
 .calendar-events .icon { flex: none; align-self: flex-start; width: 12px; height: 12px; margin: calc(0.7em - 6px) -2px 0; color: var(--mark); }

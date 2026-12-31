@@ -46,7 +46,7 @@ window.openLibrary = function (ui, first = 'loans') {
     tabButton.dataset.tab = name;
     return tabButton;
   });
-  const tabs = h('div', { className: 'lib-tabs' }, ...tabButtons);
+  const tabs = h('div', { className: 'lib-tabs segments' }, ...tabButtons);
   tabs.setAttribute('role', 'group');
   tabs.setAttribute('aria-label', t('What to see', '볼 내용'));
   const stage = h('div', { className: 'lib-stage' });
@@ -251,7 +251,6 @@ window.openLibrary = function (ui, first = 'loans') {
 
   function mount() {
     for (const each of tabButtons) each.setAttribute('aria-pressed', String(each.dataset.tab === tab));
-    tabs.dataset.on = tab;
     stage.replaceChildren(panes[tab]);
   }
 

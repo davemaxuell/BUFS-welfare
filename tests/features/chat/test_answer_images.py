@@ -371,8 +371,14 @@ def test_gallery_live_reopen_navigation_and_missing_preview(chrome, tmp_path, mo
 			assert tab.js("document.querySelector('.visual-stage img').alt") == 'Poster 1'
 			tab.js("document.querySelector('.visual-stage img').click()")
 			assert tab.js("!!document.querySelector('.visual-stage[data-zoom]')")
+			wait_for(tab, "document.querySelector('.visual-viewer').getAnimations().length === 0")
+			# The preview stays in place until its exit has played, just like the other dialogs.
+			tab.js("""document.querySelector('.visual-viewer').addEventListener('close', event => {
+				window.previewDuringExit = event.target.checkVisibility();
+			}, {once: true})""")
 			tab.send('Input.dispatchKeyEvent', type='keyDown', key='Escape', code='Escape', windowsVirtualKeyCode=27)
 			wait_for(tab, "!document.querySelector('.visual-viewer')")
+			assert tab.js('window.previewDuringExit')
 			for width in (320, 390, 800):
 				tab.send('Emulation.setDeviceMetricsOverride', width=width, height=760, deviceScaleFactor=1, mobile=False)
 				assert tab.js('document.documentElement.scrollWidth<=innerWidth')

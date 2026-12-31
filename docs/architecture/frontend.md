@@ -13,7 +13,7 @@ The scripts are classic scripts, not modules. They share one space of names. Two
 - **Every name at the top level of a script must be unique.** If two scripts declare the same `const`, the browser refuses the second script as a whole. Its functions are then missing, and only the console says why. A second function with the same name silently replaces the first.
 - **The order in `app/frontend/index.html` matters.** A function may use a name from a later script when it is called later. Code that runs while the script loads can only use names from earlier scripts.
 
-The scripts at the top of the list wrap themselves and give out one name, such as `Portal`, `AcademicCalendar` or `ClosingSoon`. The later ones share small helpers such as `$`, `h`, `store`, and `state` directly. `app/frontend/start.js` is last. It connects the buttons, draws the page and loads the data.
+`app/frontend/components/page.js` runs in the head after the styles. It sets the saved theme before the body appears. Only the scripts at the end of the body can read its elements. Some wrap themselves and give out one name, such as `Portal`, `AcademicCalendar` or `ClosingSoon`. Others share small helpers such as `$`, `h`, `store` and `state` directly. `app/frontend/start.js` is last. It connects the buttons, draws the page and loads the data.
 
 `tests/architecture/test_frontend.py` checks that every address in the pages is answered, that every script is loaded by exactly one page, and that no two scripts of a page declare the same name.
 
@@ -30,7 +30,7 @@ The scripts at the top of the list wrap themselves and give out one name, such a
 
 | File | What it does |
 | --- | --- |
-| `app/frontend/components/page.js` | `store` for localStorage, `$` to find an element, `h` to make one, `icon`, and how dates are written |
+| `app/frontend/components/page.js` | Saved preferences, `uiMotion` for animations, `$` to find an element, `h` to make one, `icon` and how dates are written |
 | `app/frontend/components/words.js` | The words of the page in Korean and English |
 | `app/frontend/components/render.js` | Draws the page from `state`, and connects the language, theme, mode, and menu |
 | `app/frontend/components/gestures.js` | The site icons that grow under the pointer in a conversation, and the bounce at the ends of the recent chats |
@@ -88,6 +88,10 @@ The order in `app/frontend/index.html` decides which rule wins. There are no lay
 2. `app/frontend/styles/app.css` defines the colours and sizes as variables, for light and dark, and the basic parts.
 3. `app/frontend/styles/student-page.css` changes and extends it for the page of the students.
 4. Each feature and each shared part has its own file. It uses the variables and never a colour of its own for something that has a variable. `portal.css` comes before the files of the private cards, because they build on it.
+
+The class `segments` draws a two-way choice. Its marker follows the button with `aria-pressed="true"` or the link with `aria-current="true"`. Profile choices with more than two options use the same colours and move the marker to the chosen cell.
+
+The times `--quick`, `--state`, `--regular` and `--enter` in `app.css` are in milliseconds. The scripts read them once through `uiMotion`. The repeating progress indicators share `--pulse-time`, `--shimmer-time` and `--spin-time`. Check `uiMotion.allowed` before starting an animation and use `uiMotion.scroll` for scrolling. Both follow changes to reduced motion and forced colours while the page is open.
 
 `scripts/research_inspector/app.py` shows its own page with some of these files. Look at the inspector too after a change to `app/frontend/styles/app.css` or to `app/frontend/features/chat/answer-view.css`.
 

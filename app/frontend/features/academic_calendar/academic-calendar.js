@@ -355,10 +355,9 @@ const AcademicCalendar = (() => {
     calendar.style.setProperty('--tallest', `${tallest}px`);
   }
 
-  const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
   function glide(selector, x, y) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    $(selector).animate({ opacity: [0, 1], translate: [`${x}px ${y}px`, '0 0'] }, { duration: 260, easing: EASE });
+    if (!uiMotion.allowed) return;
+    $(selector).animate({ opacity: [0, 1], translate: [`${x}px ${y}px`, '0 0'] }, { duration: uiMotion.regular, easing: uiMotion.glide });
   }
 
   function turn(to) {
