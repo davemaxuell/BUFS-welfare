@@ -172,6 +172,14 @@ def searching():
 	return {'open': [], 'searches': [look_for()]}
 
 
+def test_an_invalid_optional_checklist_does_not_retry_or_discard_a_good_reply(monkeypatch, searching):
+	world = World(monkeypatch, {'a': page('a', 'Apply until 19 June')}, start=searching, hits=['a'])
+	world.lead = lambda text, may_ask: {**answer(read_ids=[1]), 'application': {'steps': 'not a list'}}
+	result = world.drive()
+	assert result['success'] and 'application' not in result
+	assert len(world.agents('Step')) == 1 and '"finding_id":1' in world.agents('Step')[0].text.replace(' ', '')
+
+
 def test_split_team_keeps_student_context_on_helium_and_reads_public_sources_on_flash(monkeypatch, searching):
 	monkeypatch.setenv('DEEPSEEK_API_KEY', 'fake-key')
 	world = World(

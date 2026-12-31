@@ -29,6 +29,7 @@ from pydantic import (
 	TypeAdapter,
 	ValidationError,
 	WithJsonSchema,
+	field_validator,
 )
 from pydantic_ai.direct import model_request
 from pydantic_ai.exceptions import ModelAPIError, UnexpectedModelBehavior
@@ -106,6 +107,22 @@ def _assumed_before_answer(schema: dict) -> None:
 	schema['properties'] = {'evidence': fields.pop('evidence'), 'assumed': fields.pop('assumed'), **fields}
 
 
+class ApplicationStep(BaseModel):
+	model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+
+	finding_id: PositiveID = Field(description='The one text finding that states this action. Cite its read in the evidence.')
+	action: str = Field(min_length=1, max_length=150, description='A short action in the student’s language. Keep any condition.')
+	due: str | None = Field(default=None, description='YYYY-MM-DD only for a deadline stated in this quote. Otherwise omit.')
+	time: str | None = Field(default=None, description='HH:MM in Korean time only when given for that deadline.')
+
+
+class Application(BaseModel):
+	model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+
+	title: str = Field(min_length=1, max_length=100, description='Short public application name in the student’s language.')
+	steps: list[ApplicationStep] = Field(min_length=1, max_length=12)
+
+
 class Reply(ResearchAnswer):
 	"""The lead writes blocks, because a model sometimes leaves the line breaks out of one long JSON string."""
 
@@ -124,6 +141,21 @@ class Reply(ResearchAnswer):
 		description='The whole reply for the student, including relevant public links, as Markdown blocks in order. '
 		'One block is one short paragraph, one heading or one list item.',
 	)
+	application: Application | None = Field(
+		default=None,
+		description='Only when the student is preparing an application and the sources give concrete steps, offer an ordered '
+		'checklist in addition to the reply. Use only actions stated in cited public text. No guesses, personal details, '
+		'URLs or claims of completion. Put dates and hours only in due and time. Otherwise omit. Do not search just for this.',
+	)
+
+	@field_validator('application', mode='before')
+	@classmethod
+	def optional_application(cls, value: object) -> Application | None:
+		"""A malformed optional checklist must never trigger a paid retry of a good answer."""
+		try:
+			return Application.model_validate(value) if value is not None else None
+		except ValidationError:
+			return None
 
 
 class BrowserErrand(BaseModel):
@@ -639,8 +671,8 @@ class Team:
 			{'check_id': i, 'check': text, 'settled_by_a_reader': i in self.settled} for i, text in enumerate(memory.checks, 1)
 		]
 		findings = [
-			{'read_id': note.read_id, 'check_id': note.check_id, 'fact': note.content, 'quote': note.quote}
-			for note in memory.notes
+			{'finding_id': i, 'read_id': note.read_id, 'check_id': note.check_id, 'fact': note.content, 'quote': note.quote}
+			for i, note in enumerate(memory.notes, 1)
 			if note.kind == 'finding'
 		]
 		used = {note.read_id for note in memory.notes if note.kind == 'finding'}
