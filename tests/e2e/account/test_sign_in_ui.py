@@ -17,8 +17,9 @@ pytestmark = pytest.mark.browser
 
 PAGE = 'document.readyState === "complete" && !!document.querySelector("#ask-text")'
 WINDOW = 'document.querySelector("#sign-in")?.open === true'
-SIGNED_IN = f'!["out", undefined].includes(document.documentElement.dataset.account) && {PAGE}'
-SIGNED_OUT = f'document.documentElement.dataset.account === "out" && {PAGE}'
+# Chrome can have no document element yet while returning from the sign-in page.
+SIGNED_IN = f'{PAGE} && !["out", undefined].includes(document.documentElement.dataset.account)'
+SIGNED_OUT = f'{PAGE} && document.documentElement.dataset.account === "out"'
 
 
 @pytest.fixture
