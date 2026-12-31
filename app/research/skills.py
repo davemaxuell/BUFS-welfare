@@ -11,6 +11,8 @@ from typing import Literal
 
 from app.features.profile.profiles import Profile
 
+Card = Literal['eclass', 'library']
+
 
 @dataclass(frozen=True)
 class Skill:
@@ -18,7 +20,8 @@ class Skill:
 	goal: str = ''  # for the intake: what they want to know
 	reply: str = ''  # for the agents that write the reply or look at it: what helps them most
 	compares: bool = False  # whether the reply needs what the student saved about themselves
-	card: Literal['eclass', 'library'] | None = None  # the private card that opens at once, without a search
+	card: Card | None = None  # the private card that opens at once, without a search
+	card_answers: bool = False  # whether this card can be asked the words behind the name
 
 
 SKILLS = (
@@ -48,7 +51,7 @@ prepare and where to do each, and the dates and hours that go with them.""",
 		reply="""They want steps to tick off. Give them in order, with what to prepare and by when, and say what the sources leave open.
 If your output has the field application, it is for exactly this.""",
 	),
-	Skill(('과제', 'eclass'), card='eclass'),
+	Skill(('과제', 'eclass'), card='eclass', card_answers=True),
 	Skill(('도서관', 'library'), card='library'),
 )
 NAMES = {f'/{name}': skill for skill in SKILLS for name in skill.names}
@@ -59,20 +62,28 @@ def called(message: str) -> Skill | None:
 	return NAMES.get(message.split(maxsplit=1)[0].lower()) if message.strip() else None
 
 
+def card_of(message: str) -> Card | None:
+	"""The card that this message opens at once. With words that its card cannot be asked, it is an ordinary question."""
+	skill = called(message)
+	return skill.card if skill and (skill.card_answers or len(message.split()) == 1) else None
+
+
 def for_intake(skill: Skill | None) -> str:
 	"""Follows the usual instructions of the intake. Nothing for an ordinary question."""
-	if not skill:
+	if not skill or skill.card:
 		return ''
+	# A detail in profile_missing would skip the question in clarification, and the search would not know what it is about.
 	return (
 		f'\n\nThe student called the skill /{skill.names[0]} (/{skill.names[1]}), which settles what they want. {skill.goal}\n'
-		'The words after the name, an attached notice or the conversation say what it is about. If nothing does, name that in '
-		'unknowns and ask for it in clarification. A skill does not change what is in scope.'
+		'The words after the name, an attached notice or the conversation say what it is about. If nothing does, ask for that '
+		'first: name it in unknowns, ask for it in clarification and leave profile_missing empty. A skill does not change what '
+		'is in scope.'
 	)
 
 
 def for_reply(skill: Skill | None, profile: Profile) -> str:
 	"""Follows the usual task of the agents that write the reply or look at it, all of them on Gemini. A reader never gets it."""
-	if not skill:
+	if not skill or skill.card:
 		return ''
 	note = f'\n\nThe student called the skill /{skill.names[0]} (/{skill.names[1]}). {skill.reply}'
 	if not skill.compares:

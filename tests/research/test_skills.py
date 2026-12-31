@@ -9,9 +9,10 @@ from pydantic_ai.models.function import FunctionModel
 from app.features.profile.profiles import Profile
 from app.research import run as research_run
 from app.research.agents import goals
+from app.research.agents.team import Reply
 from app.research.limits import RunLimits
 from app.research.question import Question
-from app.research.skills import NAMES, SKILLS, called
+from app.research.skills import NAMES, SKILLS, called, card_of, for_intake
 from tests.support.research import (
 	SHUTTLE,
 	approved,
@@ -65,6 +66,23 @@ async def test_a_skill_only_adds_to_the_end_and_a_reader_never_hears_of_it(monke
 		assert skill.reply in added and skill.goal not in added
 		assert ('영어학부' in added) == skill.compares and not {'김하늘', '집안 사정이 어려워요'} & set(re.split('"', added))
 		assert goals.reader_task(question, SHUTTLE) == goals.reader_task(usual, SHUTTLE)
+
+
+@pytest.mark.asyncio
+async def test_words_that_a_card_cannot_be_asked_make_an_ordinary_question(monkeypatch):
+	monkeypatch.setattr(goals, '_now', lambda: 'Now')
+	assert card_of('/library') == 'library' and card_of('/과제 이번 주에 뭐 있어?') == 'eclass'
+	book = Question('/library is "Kafka on the Shore" there?')
+	assert card_of(book.text) is None and card_of('/summary') is None
+	assert (await intake(book, True)).endswith('Now')
+	assert '/library' not in goals.browser_task(book, SHUTTLE).replace(book.text.replace('"', '\\"'), '')
+
+
+def test_the_wording_speaks_of_fields_that_the_agents_have():
+	intake = ' '.join(for_intake(skill) for skill in ANSWERS)
+	for field in ('start', 'records', 'profile_used', 'unknowns', 'clarification', 'profile_missing'):
+		assert re.search(rf'\b{field}\b', intake) and field in goals.Goal.model_fields
+	assert 'the field application' in NAMES['/checklist'].reply and 'application' in Reply.model_fields
 
 
 def test_a_retry_still_ends_with_why_it_comes_again():
