@@ -40,6 +40,7 @@ def test_live_cost_is_developer_only_and_queue_rejection_keeps_the_draft(chrome,
 		calls.append(question.text)
 		meter = RunMeter(RunLimits(max_tokens=10000, max_usd=0.5), steps, emit)
 		meter.stages['goal'].update(input=100, cache_read=5, output=30, requests=1)
+		meter.charges.add('gemini-helium', meter.stages['goal'])
 		meter.pending = 1
 		meter.emit()
 		await asyncio.Event().wait()
