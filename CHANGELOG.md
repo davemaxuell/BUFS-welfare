@@ -14,7 +14,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Changed
 
-- **Answers leave less out.** The app waits up to 8 seconds, not 3, for pages that are already open. Then another agent looks at the finished reply once. If something is missing, the app searches for it or says that it could not confirm it. Each answer takes some seconds longer and needs one more request to Gemini. See [the decision](docs/decisions/second-look.md).
+- **The app checks each answer for gaps before it goes out.** It waits up to 8 seconds, not 3, for pages that are already open. Then another agent looks at the finished reply once. If something is missing, the app searches for it or says that it could not confirm it. Each answer takes some seconds longer and needs one more request to Gemini. See [the decision](docs/decisions/second-look.md).
 - **The card that a student sees while waiting says when the app is checking for anything missing.** It used to say that everything was found, even when pages were still being read. See [Chat](docs/features/chat.md#what-a-student-can-do).
 - **The trial on Railway shows real e-Class and library records.** Testers sign in with their own Chrome and our extension. Without the extension, these two cards ask for it and no longer show a made-up student. The student portal still offers sample rows there. See [Use it on Railway](docs/how-to/sign-in-with-own-chrome.md#use-it-on-railway).
 

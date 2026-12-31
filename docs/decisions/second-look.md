@@ -33,13 +33,31 @@ These were the other choices.
 ## What it costs
 
 - **Time.** In the saved runs the longer wait adds between 0.9 and 2.4 seconds on average, and never more than 5. The look comes on top. It may take 20 seconds, and then another round can follow.
-- **Money.** Each answer needs one more request to Gemini. It costs about 1 to 2 cents, estimated from the length of the saved findings. Another round and a thorough search cost more, so a student reaches the amount of the day sooner.
+- **Money.** Each answer needs one more request to Gemini. It cost between 0.7 and 2 cents with the real model. Another round and a thorough search cost more, so a student reaches the amount of the day sooner.
 - **A judgment that can be wrong.** The look can ask for something that does not matter, and that costs a round. It can also overlook a gap. An answer can still be incomplete.
 
-**None of this has run with the real model yet.** In the free test with twelve made-up pages, 8 facts now reach the answer instead of 6. All 12 do when the look names the gap, or with the switch on. The model there is scripted. So the test shows that the parts work together, and not how well Gemini judges. Compare old and new answers with [an evaluation](../how-to/run-an-evaluation.md) before you rely on it.
+## What the real models showed
+
+On 31 December 2026 six test messages went to the version before this decision and to the new one, with real Gemini and DeepSeek. They belong to the cases dc-02, nt-02, sc-03, tr-02 and tr-05.
+
+| | Before | New |
+| --- | --- | --- |
+| Average time for an answer | 92 seconds | 56 seconds |
+| Average cost of an answer | 10 cents | 12 cents |
+
+- **The time was saved by a repair and not by this decision.** Since 30 December no picture had reached Gemini. That broke the work of the lead agent or of the readers in five of the six messages.
+- **The answers were about equally complete.** Another AI model compared them without knowing which version wrote them. It found one answer clearly better in the new version, three slightly better in the old one, and two equal. One of those three names a wrong date.
+- **The longer wait** brought 13 facts in two of the messages. The answer used them in one.
+- **The look notices a gap.** In nine tries one point was cut from a finished reply on purpose. The look named it each time. In replies from which nothing was cut it found nothing missing.
+- **It overlooked one gap.** The village bus is free on weekdays of the winter term. Both answers gave this rule, but not that the term was running on that day. The look did not notice.
+- **One answer called the last day to drop a course unconfirmed, although a notice states it.** The lead agent had searched for it, but its list of links began with the oldest, so this notice was cut off. The look accepted the word "unconfirmed". Both were changed on the same day. After that the look named the gap and the notice, and the lead agent opened it. Only these single steps were tried again, and not the whole message.
+
+A thorough search has not run with the real models yet. Six messages are few, and each was asked once.
+
+Before that there was a free test with twelve made-up pages and a scripted model. 8 facts reached the answer instead of 6, and all 12 did when the look named the gap, or with the switch on.
 
 ## What would make us change it
 
-- **The look rarely finds something**, or the replies after it are no better. Then it is only a delay.
+- **The look rarely finds something**, or the replies after it are no better. Then it is only a delay. In the six messages above it did not send the team out once, before its wording was changed.
 - **Students wait too long** for a simple question.
 - **Many students leave the switch on.** Then the usual search is still not good enough.
