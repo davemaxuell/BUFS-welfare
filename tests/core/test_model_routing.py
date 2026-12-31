@@ -1,5 +1,6 @@
 """The public provider, its wire format and its tariff, without any network access."""
 
+import base64
 import json
 from datetime import datetime
 
@@ -12,6 +13,7 @@ from pydantic_ai.models import ModelRequestParameters, override_allow_model_requ
 from pydantic_ai.models.openai import OpenAIResponsesModelSettings
 from pydantic_ai.output import OutputObjectDefinition
 from pydantic_ai.providers.deepseek import DeepSeekProvider
+from pydantic_ai.providers.google import GoogleProvider
 from pydantic_ai.tools import ToolDefinition
 
 from app.core.ai import model
@@ -20,7 +22,7 @@ from app.core.ai.usage import ChargedModel
 from app.core.clock import KST
 from app.features.student_portal.reasoning import MenuChoice
 from app.research.agents.progress import ResearchModel
-from app.research.limits import RunLimits, RunMeter
+from app.research.limits import MeteredModel, RunLimits, RunMeter
 from app.research.memory.notes import ResearchMemory
 
 
@@ -125,6 +127,40 @@ async def test_real_responses_adapter_serializes_high_detail_and_explicit_effort
 	for body in bodies[:4]:
 		assert body['input'][0]['content'][1]['detail'] == 'high'
 	assert client.charges.usd > 0
+
+
+@pytest.mark.parametrize(
+	'settings, level',
+	[
+		({'detail': 'high', 'media_resolution': {'level': 'MEDIA_RESOLUTION_HIGH'}}, {'level': 'MEDIA_RESOLUTION_HIGH'}),
+		({'detail': 'high'}, None),
+		(None, None),
+	],
+)
+@pytest.mark.parametrize('paid', [ChargedModel, lambda gemini: MeteredModel(gemini, None, 'research')])
+@pytest.mark.asyncio
+async def test_a_picture_reaches_gemini_although_it_also_carries_the_setting_for_deepseek(monkeypatch, paid, settings, level):
+	bodies = []
+
+	async def local(request):
+		assert request.url.host == 'generativelanguage.googleapis.com'
+		bodies.append(json.loads(request.content))
+		said = {'content': {'role': 'model', 'parts': [{'text': 'A menu.'}]}, 'finishReason': 'STOP'}
+		tokens = {'promptTokenCount': 100, 'candidatesTokenCount': 3, 'totalTokenCount': 103}
+		return httpx.Response(200, json={'candidates': [said], 'usageMetadata': tokens, 'modelVersion': model.MODEL})
+
+	async with httpx.AsyncClient(transport=httpx.MockTransport(local), timeout=60) as http:
+		monkeypatch.setattr('pydantic_ai.providers.google.GoogleProvider', lambda **kw: GoogleProvider(http_client=http, **kw))
+		photo = BinaryContent(b'fake-picture', media_type='image/png', vendor_metadata=settings)
+		asked = [ModelRequest(instructions='Look.', parts=[UserPromptPart(['What is this?', photo, 'Be brief.'])])]
+		with override_allow_model_requests(True):
+			reply = await model_request(paid(model.chat_model()), asked)
+	assert reply.text == 'A menu.'
+	(sent,) = bodies[0]['contents']
+	question, picture, rest = sent['parts']
+	assert (question, rest) == ({'text': 'What is this?'}, {'text': 'Be brief.'})
+	assert base64.b64decode(picture['inlineData']['data']) == b'fake-picture' and picture.get('mediaResolution') == level
+	assert photo.vendor_metadata == settings, 'DeepSeek may get the same picture afterwards'
 
 
 @pytest.mark.asyncio

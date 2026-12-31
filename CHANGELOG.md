@@ -18,6 +18,10 @@ Write one line for each change under the day, in one of the groups Added, Change
 - **The card that a student sees while waiting says when the app is checking for anything missing.** It used to say that everything was found, even when pages were still being read. See [Chat](docs/features/chat.md#what-a-student-can-do).
 - **The trial on Railway shows real e-Class and library records.** Testers sign in with their own Chrome and our extension. Without the extension, these two cards ask for it and no longer show a made-up student. The student portal still offers sample rows there. See [Use it on Railway](docs/how-to/sign-in-with-own-chrome.md#use-it-on-railway).
 
+### Fixed
+
+- **Answers use what stands in pictures again.** Since 30 December, Gemini got no picture from the public search, because its client refused a setting that is meant for DeepSeek. The answer then came from the slower browser agent, which did not see the picture. See [How we choose the model](docs/decisions/deepseek-first.md).
+
 ## 2026-12-30
 
 ### Added
