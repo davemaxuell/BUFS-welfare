@@ -248,11 +248,15 @@ async function send(again = false) {
   if (again && !lastTurn()?.result) return;
   const parent_id = lastTurn()?.messageId ?? null;
   const noticeKeys = state.attached.map((notice) => notice.key);
-  const content = again ? { retry_of: parent_id } : { task, ...(noticeKeys.length > 0 && { notice_keys: noticeKeys }) };
+  const content = {
+    ...(again ? { retry_of: parent_id } : { task, ...(noticeKeys.length > 0 && { notice_keys: noticeKeys }) }),
+    ...(state.thorough && { thorough: true }),
+  };
+  // The same question keeps its number, because the server may have it although its answer was lost. The switch for a thorough
+  // search can have changed since. That makes no second question of it.
   const asked = ({ parent_id, task, retry_of, notice_keys }) => JSON.stringify([parent_id, task, retry_of, notice_keys]);
-  if (!pending || asked(pending) !== asked({ parent_id, ...content })) {
-    rememberPending({ message_id: crypto.randomUUID(), parent_id, max_steps: MAX_STEPS, ...content });
-  }
+  const same = pending && asked(pending) === asked({ parent_id, ...content });
+  rememberPending({ message_id: same ? pending.message_id : crypto.randomUUID(), parent_id, max_steps: MAX_STEPS, ...content });
   state.sending = true;
   state.sendingSlow = false;
   state.issue = '';

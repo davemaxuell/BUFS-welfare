@@ -9,9 +9,9 @@
  * words. `watch` keeps one payload fresh while a run is open and decides when a new message may replace the old one.
  *
  * Invariants:
- *  - Only these payload fields are read: goal.checks, progress[].state, searches[] (query, source, recorded_at) and
- *    reads[] (kind, outcome, title, source_url, recorded_at). The parser is this file's own, so a change to the developer
- *    trace cannot move it.
+ *  - Only these payload fields are read: goal.checks, progress[].state, notes[] (check_id, coverage, recorded_at),
+ *    searches[] (query, source, recorded_at) and reads[] (kind, outcome, title, source_url, recorded_at). The parser is
+ *    this file's own, so a change to the developer trace cannot move it.
  *  - Text from the record (a query, a title) is untrusted. It is collapsed, clipped, and only ever reaches the page as
  *    textContent. A title is shown only for a page on bufs.ac.kr. No URL, path or tool name is ever shown.
  *  - Every sentence says only what the record says. Nothing says the answer is close.
@@ -39,8 +39,9 @@ const WaitProgress = (() => {
       document: '첨부파일 내용을 확인하고 있어요',
       image: '이미지 속 글자를 읽고 있어요',
       found: (n, k) => `확인할 내용 ${n}개 중 ${k}개를 찾았어요`,
-      complete: '필요한 내용을 모두 찾았어요',
-      writing: '확인한 내용으로 답변을 정리하고 있어요',
+      more: '빠진 것이 없는지 확인하고 있어요',
+      complete: '찾던 내용을 모두 찾았어요',
+      writing: '답변을 정리하고 한 번 더 확인하고 있어요',
       slow: '꼼꼼히 확인하느라 조금 걸리고 있어요',
       quote: (text) => `‘${text}’`,
     },
@@ -53,8 +54,9 @@ const WaitProgress = (() => {
       document: 'Checking an attached file',
       image: 'Reading the text in an image',
       found: (n, k) => `Found ${k} of the ${n} things to check`,
-      complete: 'Found everything needed',
-      writing: 'Putting your answer together from what was found',
+      more: 'Checking for anything missing',
+      complete: 'Found what you asked about',
+      writing: 'Writing and checking your answer',
       slow: 'Taking a little longer to double-check',
       quote: (text) => `‘${text}’`,
     },
@@ -95,12 +97,17 @@ const WaitProgress = (() => {
 
   /**
    * The few facts of a payload that the card uses.
-   * @returns {{checks: number, supported: number, latest: Record | null}}
+   * @returns {{checks: number, supported: number, settledAt: number, latest: Record | null}} `settledAt` is when the last
+   *   check got its first answer.
    */
   function parse(wire) {
     const list = (value) => (Array.isArray(value) ? value.filter((item) => item && typeof item === 'object') : []);
     const checks = Array.isArray(wire?.goal?.checks) ? wire.goal.checks.length : 0;
     const supported = list(wire?.progress).filter((row) => row.state === 'supported').length;
+    const answeredAt = new Map();
+    for (const { coverage, check_id, recorded_at } of list(wire?.notes)) {
+      if (coverage === 'supported' && !answeredAt.has(check_id)) answeredAt.set(check_id, number(recorded_at));
+    }
     let order = 0;
     /** @type {Record[]} */
     const records = [];
@@ -116,7 +123,7 @@ const WaitProgress = (() => {
     // A read follows the search that found it, so on a tie the later kind wins.
     const rank = { search: 0, page: 1, document: 1, image: 1 };
     records.sort((a, b) => a.at - b.at || rank[a.kind] - rank[b.kind] || a.order - b.order);
-    return { checks, supported: Math.min(supported, checks), latest: records.at(-1) ?? null };
+    return { checks, supported: Math.min(supported, checks), settledAt: Math.max(0, ...answeredAt.values()), latest: records.at(-1) ?? null };
   }
 
   /**
@@ -126,14 +133,18 @@ const WaitProgress = (() => {
    */
   function describe(wire, { elapsedMs, lang }) {
     const text = TEXT[lang === 'ko' ? 'ko' : 'en'];
-    const { checks, supported, latest } = parse(wire);
+    const { checks, supported, settledAt, latest } = parse(wire);
     const slow = elapsedMs >= SLOW_MS ? text.slow : '';
     const view = (stage, line, ...details) => ({ stage, line, detail: details.filter(Boolean).join(' · ') });
 
     if (!wire?.goal) return view('understanding', text.reading, slow);
-    if (checks > 0 && supported === checks) return view('writing', text.complete, text.writing);
-
     const doing = latest && action(latest, text, lang);
+    if (checks > 0 && supported === checks) {
+      // What was opened after that is there to find what the answer would lack.
+      return doing && settledAt && latest.at > settledAt
+        ? view(doing.stage, text.more, doing.detail, slow)
+        : view('writing', text.complete, text.writing);
+    }
     if (!doing) return view('understanding', text.organized, text.whereTo, slow);
     if (checks > 1 && supported > 0) return view('found', text.found(checks, supported), doing.line, slow);
     return view(doing.stage, doing.line, doing.detail, slow);

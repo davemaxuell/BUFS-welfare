@@ -2,7 +2,7 @@
 
 A student signs in to BUFS inside our page, and we never get the password. The real sign-in page runs in a browser in a Docker container on the server. The student sees a picture of it and types into it.
 
-Three cards work this way: the student portal, e-Class, and the library. e-Class and the library can also work [with the student's own Chrome](#with-the-students-own-chrome). The timetable card has a session but no sign-in and no container.
+Three cards work this way: the student portal, e-Class, and the library. They can also work [with the student's own Chrome](#with-the-students-own-chrome). The timetable card has a session but no sign-in and no container.
 
 ```mermaid
 flowchart LR
@@ -160,7 +160,7 @@ Students still have to trust the people who run the server. The keys pass throug
 
 ## With the student's own Chrome
 
-With `--own-chrome`, e-Class and the library use no container. The student signs in in a window of their own Chrome, and our extension reads for the server.
+With `--own-chrome`, no card uses a container. The student signs in in a window of their own Chrome, and our extension stands between that Chrome and the server. For e-Class and the library it reads one address at a time. For the student portal it [lends the server the window](#a-window-for-the-student-portal).
 
 ```mermaid
 flowchart LR
@@ -185,6 +185,33 @@ The session, its time limits and its `proof` are the same as with a container. I
 | A student against the next one at the same computer | After each reading e-Class says who is signed in. If it is somebody else, the visit ends. | `app/features/eclass/bridge.py` |
 
 Here the whole replies reach the memory of the server, because the reader runs there. Before a text goes to Gemini, the same code hides the same data.
+
+### A window for the student portal
+
+Gemini needs the page of the portal itself. So the extension lends one window of the student's Chrome for one visit.
+
+```mermaid
+flowchart LR
+    card[Bridge of the card] <-->|the usual commands| reader["Reader, a program<br>beside the server"]
+    reader <-->|protocol of the developer tools| line["WebSocket /api/portal/own-chrome"] <--> page[The page] <--> extension[Our extension]
+    extension <--> window[The lent window] --> uni[m.bufs.ac.kr]
+```
+
+1. The extension opens the portal in a new window, and the student signs in there. The server only hears whether the page has a button to sign out.
+2. When it has one, the server starts the reader, `app/features/student_portal/own_chrome.py`. It is the reader of the container with another way to its browser.
+3. The reader works in the window, in a tab beside the first one. Our page passes on what the two say to each other. Each side counts its messages and keeps them until they have arrived, so a line that breaks loses nothing.
+4. When a form is ready, the window comes to the front, and the student has the page to themselves. Everything works there as in any other window. Then the student gives it back in the card.
+5. When the visit ends, the window closes. A page that the student has to themselves stays open.
+
+| What is protected | Rule | File |
+| --- | --- | --- |
+| The sign-in | The window is lent after the sign-in and only while it shows the portal. A tab that goes to the sign-in page is given back before that page is there. No command can ask for a cookie, and no message carries one. | `app/extension/lend.js` |
+| Everything else in this Chrome | Only the window that the extension opened is lent. The list `COMMANDS` says what the reader may ask of it. | `app/extension/lend.js` |
+| Records at the university | While the server has the window, it loads only the portal. A request that could change something is held back, and so is every file. Rules in Chrome itself block what leaves too fast for our code. | `app/extension/lend.js` |
+| The server against made-up messages | Only the kinds in `EVENTS` go on to the reader, and none of them can name a file on the server. | `app/core/browser/lent_window.py` |
+| The memory of the server | The reader has a limit, and only so many run at once. | `app/features/student_portal/bridge.py` |
+
+The bar at the top of Chrome, which says that the extension is debugging this browser, stays as long as the window is lent. **Cancel** in it ends the visit. [The decision](../decisions/lent-chrome-window.md) says what this way costs.
 
 [Let students sign in with their own Chrome](../how-to/sign-in-with-own-chrome.md) says how to try it.
 

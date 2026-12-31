@@ -2,7 +2,7 @@
 
 Use one web service in the existing project and a new volume mounted at `/app/data`. SQLite creates the database there on the first start. The same volume holds the notice and calendar files. Leave the owner's saved chats on the owner's computer.
 
-The student portal has no sign-in here. It offers fictional example rows for some reports, including graduation credits. e-Class and the library are real. Testers sign in to them [with their own Chrome and our extension](sign-in-with-own-chrome.md#use-it-on-railway). Public questions still use the web and Gemini.
+The student portal, e-Class and the library are real here. Testers sign in to them [with their own Chrome and our extension](sign-in-with-own-chrome.md#use-it-on-railway). Public questions still use the web and Gemini.
 
 **Starting the service can cost money even when nobody visits.** Two background jobs can ask Gemini. Get the owner's approval before uploading code or starting the service. Use only fictional information in the chat and the profile. The [hosting checklist](host.md#before-you-invite-students) covers isolation of the public browser agent and student privacy.
 
@@ -61,6 +61,6 @@ The server can sleep while nobody uses it. A sleeping server does not read the n
 - Railway's [health check](https://docs.railway.com/deployments/healthchecks) requests `GET /healthz`. Expect 200 and `ok` after the database opens. The response sets no browser cookie.
 - Before signing in, confirm that the home page and API return 401. Sign in and check that the page loads. If startup fails, check the volume path, HTTPS origin, trial password, key and build logs. Keep the image's entry point so it can give the service account access to the mounted disk.
 - Check the academic calendar and notices separately. The health check only confirms server startup. If the feeds stay empty, compare access to the public BUFS pages from the service and from campus. The deployment logs show failed board reads.
-- With approval for a paid question, ask how many credits are still needed for graduation. Choose **Review example rows**. The card should show fictional rows without a BUFS login.
+- With approval for a paid question and a real sign-in, ask how many credits are still needed for graduation in a Chrome with the extension. A window with the portal should open. After the sign-in there, the card should answer with the lines it has read. Close the card. The window should close too.
 - With approval for a paid question and a real sign-in, ask about your loans in a Chrome with the extension. The sign-in window should close by itself, and the card should show what you have borrowed.
 - After an approved restart, check the same browser's test chat. Saved chats stay on the volume. Private sessions and running questions end on restart. Plan for a pause during each update. [Back up the data](../architecture/data-and-storage.md#back-up-or-move-data) with the server stopped and the owner's permission.

@@ -15,6 +15,14 @@ How the [student portal](student-portal.md) card protects a student's sign-in an
 - **A printed document is read as words.** `app/features/student_portal/container/dom/printed.js` reads every sheet or reports that it could not. It sends no pictures.
 - **Everything ends by itself.** `app/core/sessions/connections.py` ends a session after 15 minutes without use or one hour in all. The student has five minutes to sign in. **Disconnect** ends the browser at once. It cannot take back what Gemini already got.
 
+With `--own-chrome` these points are different.
+
+- **The sign-in stays in the student's Chrome.** Neither the password nor a cookie reaches the server. The student stays signed in at the portal in this Chrome after the visit, and the card says so.
+- **The page is in their own window, and no picture is sent.** Our extension passes on what the reader asks of this window and what the page answers. So the text of a page is in the memory of the server before names and numbers are hidden. Gemini gets the same as with a container.
+- **What the student types into a page passes through the memory of the server too.** The reader remembers it until the visit ends, to hide it from Gemini. With a container it stays in there.
+- **Files never reach the server.** The student picks and saves them in their own Chrome. The reader only hears the name of a file that they pick, to hide it as well.
+- **Nothing locks the reader in.** It is a program beside the server. [The decision](../decisions/lent-chrome-window.md#what-it-costs) says what that means.
+
 ## Institutional integration
 
 The [BUFS student guide](https://oiaglobal.bufs.ac.kr/it) explains portal use. A university-supported connection and test environment have yet to be confirmed.

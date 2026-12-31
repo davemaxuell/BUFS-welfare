@@ -1,4 +1,4 @@
-# docker build --tag bufs-portal:12 --file infrastructure/docker/student_portal/Dockerfile app
+# docker build --tag bufs-portal:13 --file infrastructure/docker/student_portal/Dockerfile app
 FROM python:3.12-slim-trixie
 RUN apt-get update && apt-get install -y --no-install-recommends \
     chromium chromium-l10n xvfb x11vnc socat fonts-noto-cjk ca-certificates \

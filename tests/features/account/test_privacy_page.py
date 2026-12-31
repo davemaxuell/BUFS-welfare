@@ -60,6 +60,8 @@ def test_it_names_the_extension_only_where_students_sign_in_with_it(tmp_path):
 	for own_chrome in (False, True):
 		text = page(tmp_path, own_chrome=own_chrome).text
 		assert ('Chrome 확장 프로그램이 내 로그인으로' in text) == ('Our Chrome extension reads it' in text) == own_chrome
+		assert ('그 창 하나만 서버에 빌려줘요' in text) == ('lends the server this one window' in text) == own_chrome
+		assert ('전용 브라우저에서 열려요' in text) == ('It opens in a private browser' in text) == (not own_chrome)
 
 
 def test_no_mark_of_an_optional_part_reaches_the_student(tmp_path):

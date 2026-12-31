@@ -4,10 +4,13 @@ import asyncio
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
+from typing import ClassVar
 
 from app import config
 from app.core.browser.bridge import Channel, Container, RemoteBrowser
+from app.core.browser.lent_window import LentWindow
 from app.features.student_portal.container.boundary import NAVIGATION, checked_reply, valid_action, valid_room
 from app.features.student_portal.container.catalog import REPORTS
 from app.features.student_portal.container.hatch import SOCKET
@@ -17,6 +20,8 @@ HERE = Path(__file__).resolve().parent
 # Opening a page can include reading every sheet of a printed document.
 # A new size can arrive just as the form is given back. It waits for that, because a command that runs out of time ends the session.
 COMMAND_SECONDS = {'open': 75, 'follow': 100, 'look': 100, 'use': 100, 'reclaim': 100, 'show': 60, 'fit': 130}
+# Readers for the students' own Chrome that may run at once. Each one takes about 140 MB of the server.
+MOST_READERS = 12
 
 
 def environment():
@@ -151,7 +156,7 @@ class PortalBridge(PrivateBrowser, Channel):
 
 
 class LivePortalBridge(PrivateBrowser, Container):
-	image = 'bufs-portal:12'
+	image = 'bufs-portal:13'
 
 	def __init__(self):
 		super().__init__()
@@ -191,3 +196,63 @@ class LivePortalBridge(PrivateBrowser, Container):
 		if self.closed or not self.process or not self.docker:
 			raise RuntimeError('Session ended')
 		return await self._reach('UNIX-CONNECT:' + SOCKET)
+
+
+class OwnChromePortal(PrivateBrowser, Channel):
+	"""The portal in a window of the student's own Chrome. Its reader is a program beside the server, see `own_chrome.py`."""
+
+	live = True
+	# The student looks at the window itself. There is no picture to send and no file to pass on.
+	view_finished = True
+	# Of all visits.
+	readers: ClassVar[set[asyncio.subprocess.Process]] = set()
+
+	def __init__(self):
+		super().__init__()
+		self.window = LentWindow()
+		self.serve = self.window.serve
+		self.window_shown = False
+
+	async def open(self):
+		"""Nothing starts here before the student has signed in. `verify` opens their window."""
+
+	async def verify(self, *, refresh=False):
+		"""True once the student is signed in. A press on the button in the card shows the window again."""
+		if not self.process:
+			signed_in = await self.window.look(show=refresh or not self.window_shown) == 'in'
+			self.window_shown = True
+			if not signed_in:
+				return False
+			try:
+				await super().open()
+			except (OSError, RuntimeError):
+				# Not because of their sign-in.
+				self.failure = 'browser_error'
+				raise RuntimeError('No reader.') from None
+		return await super().verify()
+
+	async def _spawn(self):
+		self.readers.difference_update([reader for reader in self.readers if reader.returncode is not None])
+		if self.process or self.closed or len(self.readers) >= MOST_READERS:
+			raise RuntimeError('Cannot start the reader.')
+		reader = await asyncio.create_subprocess_exec(
+			*(sys.executable, '-u', '-X', 'utf8', '-m', 'app.features.student_portal.own_chrome', await self.window.address()),
+			cwd=str(config.ROOT),
+			# The driver of the reader keeps what a page tells it. Megabytes, so that no page can take the memory of the server.
+			env=environment() | {'NODE_OPTIONS': '--max-old-space-size=512'},
+			stdin=subprocess.PIPE,
+			stdout=subprocess.PIPE,
+			stderr=subprocess.DEVNULL,
+			limit=self.reply_bytes,
+			creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
+		)
+		self.readers.add(reader)
+		return reader
+
+	async def has_paper(self, key) -> bool:
+		"""The student has the document in front of them and can save it there."""
+		return False
+
+	async def close(self):
+		await self.window.close()
+		await super().close()

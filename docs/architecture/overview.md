@@ -68,7 +68,7 @@ flowchart TB
 | `app/tools/public_sites/` | Opens a public address and returns everything on it |
 | `app/tools/web_tools/`, `app/tools/document_reader/`, `app/tools/vision_reader/` | Read web pages, attachments and pictures |
 | `app/tools/reader_events.py`, `app/tools/document_lines.py` | The reading log of the browser agent, and a document as plain lines |
-| `app/extension/` | Our Chrome extension. It reads e-Class and the library where the server has no container. See [The private browser](private-browser.md#with-the-students-own-chrome). |
+| `app/extension/` | Our Chrome extension. It reads e-Class and the library, and lends a window for the student portal, where the server has no container. See [The private browser](private-browser.md#with-the-students-own-chrome). |
 | `app/frontend/` | Everything that the student's browser loads. See [The page](frontend.md). |
 
 A feature has the same name in `app/features/` and `tests/features/`. Its page in `docs/features/` has the name with hyphens, such as `docs/features/academic-calendar.md`. Its scripts and styles are in the folder with that name in `app/frontend/features/`.

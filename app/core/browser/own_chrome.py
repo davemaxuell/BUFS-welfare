@@ -13,17 +13,20 @@ import threading
 from collections.abc import Awaitable, Coroutine
 from dataclasses import dataclass, field
 from functools import cache
-from typing import Any, Literal, NamedTuple
+from typing import Any, Literal, NamedTuple, Protocol, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from app.core.sessions.connections import Expired
+from app.core.sessions.visit import THEIRS
 from app.core.web_policy import browser, known
 
 from .bridge import Direct
 from .viewer import accepted, first_message, hang_up
 
+# How often a session is kept open while the student has a page of their own Chrome to themselves.
+KEEP_SECONDS = 60
 # For one reply, however large. The extension gives up on the site a little earlier.
 REPLY_SECONDS = 40
 # Characters of all open replies of a visit. The largest file that a card reads fits in, written as base64.
@@ -158,7 +161,7 @@ class OwnChrome(Direct):
 		elif piece.status is not None:
 			asked.reply.set_result(Reply(piece.status, base64.b64decode(''.join(asked.pieces), validate=True), piece.link))
 
-	async def serve(self, line: WebSocket):
+	async def serve(self, line: WebSocket, _seen: int = 0):
 		"""Until this line ends, or a newer one takes over."""
 		before, self.line = self.line, line
 		if before:
@@ -185,22 +188,42 @@ class OwnChrome(Direct):
 			await hang_up(line)
 
 
+@runtime_checkable
+class Carried(Protocol):
+	"""A bridge whose words go through the student's page to our extension. `seen` is what the page has of an earlier line."""
+
+	async def serve(self, line: WebSocket, seen: int): ...
+
+
+async def _still_there(sessions, session):
+	"""Filling in a form by hand can take longer than a pause in the chat, and nobody here sees the student do it."""
+	while True:
+		await asyncio.sleep(KEEP_SECONDS)
+		if session.records and session.records.stage in THEIRS:
+			sessions.keep(session)
+
+
 async def own_chrome_line(socket: WebSocket):
-	"""The line of the page that passes our reads on, for the tab that owns the session. It lasts as long as the visit."""
+	"""The line of the page to our extension, for the tab that owns the session. It lasts as long as the visit."""
 	if not known(socket):
 		await socket.close(code=1008)
 		return
 	if not await accepted(socket):
 		return
 	# The page opens a lost line again, but not one that the server has refused.
-	code = 1008
+	code, keeping = 1008, None
 	try:
-		proof = (await first_message(socket, {'proof'}))['proof']
-		flow = socket.app.state.private_sessions.check(browser(socket), proof).records
-		if flow and isinstance(flow.bridge, OwnChrome):
-			await flow.bridge.serve(socket)
+		first = await first_message(socket, {'proof'}, 'seen')
+		seen = first.get('seen', 0)
+		sessions = socket.app.state.private_sessions
+		session = sessions.check(browser(socket), first['proof'])
+		if session.records and isinstance(session.records.bridge, Carried) and type(seen) is int:
+			keeping = asyncio.create_task(_still_there(sessions, session))
+			await session.records.bridge.serve(socket, seen)
 			code = 1000
 	except (Expired, OSError, ValueError, KeyError, RuntimeError, WebSocketDisconnect):
 		pass
 	finally:
+		if keeping:
+			keeping.cancel()
 		await hang_up(socket, code)

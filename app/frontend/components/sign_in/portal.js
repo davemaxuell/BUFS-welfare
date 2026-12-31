@@ -102,15 +102,19 @@
     composerChanged();
     const reason = error?.reason || ({ 409: 'conflict', 503: 'unavailable' })[error?.message];
     const messages = {
-      unconfirmed: [t('Couldn’t verify the connection', '연결 상태를 확인하지 못했어요'),
-        t('The lookup stopped because I couldn’t verify the original session. Reconnect to try again.',
-          '기존 로그인 상태를 확인할 수 없어 조회를 중단했어요. 다시 연결해 주세요.')],
+      unconfirmed: OwnChrome.offered ? [t('The connection to the portal window ended', '학생포털 창과 연결이 끊겼어요'),
+        t('The window may have been closed, or “Cancel” pressed in the bar at the top of Chrome. Please connect again.',
+          '창이 닫혔거나, Chrome 위쪽 줄에서 ‘취소’를 눌렀을 수 있어요. 다시 연결해 주세요.')]
+        : [t('Couldn’t verify the connection', '연결 상태를 확인하지 못했어요'),
+          t('The lookup stopped because I couldn’t verify the original session. Reconnect to try again.',
+            '기존 로그인 상태를 확인할 수 없어 조회를 중단했어요. 다시 연결해 주세요.')],
       signed_out: [t('Sign in again', site() + '에 다시 로그인해 주세요'),
         t('Your sign-in ended during the lookup.', '조회 중에 ' + site() + ' 로그인이 종료됐어요.')],
       restricted: [t('Portal navigation stopped', '학생포털 탐색을 중단했어요'),
         t('I couldn’t verify the next step for this read-only lookup.', '조회 전용으로 접근할 수 있는 경로인지 확인하지 못했어요.')],
       browser_error: [t('Browser connection interrupted', '브라우저 연결에 문제가 발생했어요'),
-        t('Reconnect to restart the private browser.', '다시 연결하면 비공개 브라우저를 다시 시작해요.')],
+        OwnChrome.offered ? t('Please connect again.', '다시 연결해 주세요.')
+          : t('Reconnect to restart the private browser.', '다시 연결하면 비공개 브라우저를 다시 시작해요.')],
       unavailable: [t('Lookup unavailable', '조회 중 문제가 발생했어요'),
         t('Please try again in a moment.', '잠시 후 다시 시도해 주세요.')],
       conflict: [t('This step is out of date', '이미 지난 단계예요'),

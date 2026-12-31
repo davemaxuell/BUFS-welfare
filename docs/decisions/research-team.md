@@ -1,6 +1,6 @@
 # Why a team of agents
 
-22 December 2026 KST · [How it works today](../features/research.md) · [Code](../../app/research/agents/team.py)
+22 December 2026 KST · [How it works today](../features/research.md) · [Code](../../app/research/agents/team.py) · [What changed about the early finish](second-look.md)
 
 **Several Gemini agents now share the research that one browser agent did alone.** On six saved messages the median wait fell from 95.8 to 28.3 seconds. The estimated cost of all six fell from $1.56 to $0.96. Every message was faster than its best earlier run.
 

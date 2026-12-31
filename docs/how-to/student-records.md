@@ -30,7 +30,7 @@ You can also ask about a class, even if you don't know its full name: **"What's 
 - **Files.** Press the file button of the page. Your own device asks which file to use, and the file goes only into the BUFS page.
 - **Changes.** Press **채팅으로 돌아가기** and say what should change. The page stays as it is.
 - **Afterwards.** Press **결과 확인하기**. The assistant reads what the page says now and tells you whether it was saved.
-- **Limits.** Address search, identity checks and payments that open a window of another company do not work here. Use the BUFS portal in your own browser for those.
+- **Limits.** Address search, identity checks and payments that open a window of another company do not work in the private browser. Use the BUFS portal in your own browser for those. If you have signed in in a window of your own Chrome, they work there.
 
 **"I want to change my address."** The assistant opens any page of the portal in the same window for you alone, also one that it never reads itself. Under an answer you can press **학생포털 화면으로 보기** to see the page the answer came from.
 

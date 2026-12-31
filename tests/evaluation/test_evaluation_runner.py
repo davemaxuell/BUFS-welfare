@@ -55,6 +55,26 @@ def test_all_student_turns_use_real_history_and_isolated_ids(tmp_path):
 	assert len(calls) == 46
 
 
+def test_a_reply_that_comes_with_an_offer_of_help_is_recorded(tmp_path):
+	case = load_cases()[0]
+	offered = {'offer': 'library', 'portal_only': True, 'wish': 'Renew a book'}
+
+	async def driver(name, *, question, steps, timeout, simulate_empty):
+		return dict(
+			case=name,
+			model='scripted',
+			question=question.text,
+			step_limit=steps,
+			timeout_seconds=timeout,
+			result=dict(type='done', status='completed', success=True, answer='The library card can do this.', **offered),
+		)
+
+	with closing(Conversations(connect(tmp_path / 'test.sqlite'))) as chat:
+		receipt = chat.submit(OWNER, 'message', None, case.student_message(1), CONFIG.steps)
+		result = asyncio.run(run_turn(chat, receipt, case, 1, CONFIG, driver)).result
+	assert result.type == 'done' and result.model_dump(exclude_none=True).items() >= offered.items()
+
+
 def test_failure_and_transport_retry_do_not_repeat_a_call(tmp_path):
 	case = load_cases()[0].model_copy(update={'id': 'empty', 'language': 'mixed'})
 	calls = []

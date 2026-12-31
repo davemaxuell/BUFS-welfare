@@ -16,7 +16,7 @@ exit /b %errorlevel%
 where docker.exe >nul 2>&1 || goto unavailable
 docker info --format "{{.OSType}}" 2>nul | findstr /i /x "linux" >nul || goto unavailable
 echo Preparing the private BUFS browser...
-docker build --quiet --tag bufs-portal:12 --file infrastructure\docker\student_portal\Dockerfile app
+docker build --quiet --tag bufs-portal:13 --file infrastructure\docker\student_portal\Dockerfile app
 if errorlevel 1 goto unavailable
 docker build --quiet --tag bufs-browser:1 --file infrastructure\docker\browser\Dockerfile app
 if errorlevel 1 goto unavailable

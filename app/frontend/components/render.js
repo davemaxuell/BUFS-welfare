@@ -110,6 +110,10 @@ function wireControls() {
       render();
     } else if (target.id === 'developer-switch') {
       setMode(state.mode === 'developer' ? 'student' : 'developer');
+    } else if (target.id === 'thorough-switch') {
+      state.thorough = !state.thorough;
+      store.write('thorough', state.thorough ? 'on' : 'off');
+      render();
     } else if (target.id === 'hint-toggle') {
       state.hintOpen = !state.hintOpen;
       if (state.hintOpen && !state.hintSeen) {

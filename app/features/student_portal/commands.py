@@ -26,7 +26,8 @@ PROFILE = (
 async def start(call: Call, command: StartRecords) -> JSONResponse:
 	factory = call.state.portal_factory
 	live = getattr(factory, 'live', False) is True
-	flow = Records(command.language, live=live, demo=factory is not None and not live, samples_only=call.state.sample_records)
+	samples_only = factory is None and call.state.sample_records
+	flow = Records(command.language, live=live, demo=factory is not None and not live, samples_only=samples_only)
 	return open_card(call, flow)
 
 

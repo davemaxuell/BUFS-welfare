@@ -9,7 +9,7 @@ import ipaddress
 import re
 import socket
 from collections.abc import Coroutine, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 from urllib.parse import urldefrag, urljoin, urlsplit
 from weakref import WeakKeyDictionary
@@ -23,7 +23,7 @@ from app.tools.vision_reader import tiles
 from document_reader import Archive, Aside, Document, DocumentError, Visual
 from web_tools.page import check_public
 
-from . import library, syllabus
+from . import dorm, library, syllabus
 
 SHARE_CHARS = 20_000  # text one reader sees
 SHARE_TILES = 12  # picture tiles one reader sees, 1,154 input tokens each
@@ -147,8 +147,8 @@ class Library:
 	async def open(self, url: str, label: str = '') -> tuple[Source, ...]:
 		"""At least one share, or SourceError. `label` names a file whose URL carries no name.
 
-		A library address that library.py reads and a course plan that syllabus.py reads come from the site's data,
-		any other from the address itself.
+		A library address that library.py reads, a course plan that syllabus.py reads and a dormitory page that dorm.py
+		reads come from the site's data, any other from the address itself.
 		"""
 		deadline = asyncio.get_running_loop().time() + OPEN_SECONDS
 		try:
@@ -162,6 +162,8 @@ class Library:
 						return _shares(await self._library(client, url, deadline))
 					if syllabus.reads(url):
 						return _shares(await self._syllabus(client, url))
+					if dorm.reads(url):
+						return _shares(await self._dorm(client, url, deadline))
 					main = await self._main(client, url, label)
 					direct = await asyncio.to_thread(_read_direct, main, label) if isinstance(main, _File) else None
 			except TimeoutError:
@@ -228,13 +230,7 @@ class Library:
 			found.text_part = ('page', page.title or page.url, read.detail)
 		else:
 			found = _Found(page.url, page.title)
-		for entry in page.entries:
-			cut = len(entry.text) > SHARE_CHARS
-			text = _clip(entry.text, SHARE_CHARS)
-			found.entries.append(Part('page', _clip(entry.label, 200), entry.url, 'library entry', text=text, partial=cut))
-			# So a reader of a list can follow one of its things, such as a notice.
-			if entry.url != page.url and not _for_the_student(entry.url):
-				found.links.append(SourceLink(_clip(entry.label, LINK_LABEL), entry.url))
+		_add_entries(found, page.entries, 'library entry')
 		return found
 
 	async def _syllabus(self, client: httpx.AsyncClient, url: str) -> _Found:
@@ -248,6 +244,33 @@ class Library:
 		# A piece per line, so no share ends in the middle of one.
 		found = _Found(plan.url, plan.title, pieces=list(plan.lines))
 		found.text_part = ('page', plan.title, f'course plan · {len(plan.lines)} lines')
+		return found
+
+	async def _dorm(self, client: httpx.AsyncClient, url: str, deadline: float) -> _Found:
+		async def post(address: str, form: dict[str, str]) -> bytes:
+			return (await _get(client, address, MAX_PAGE_BYTES, form=form))[1]
+
+		try:
+			page = await dorm.read(post, url)
+		except dorm.Unreadable as e:
+			raise SourceError('unreadable', str(e)) from None
+		if page.markup:
+			read = await asyncio.to_thread(_read_html, page.markup.encode(), page.url)
+			# The attachments are named by the data, so they are not left to what the markup links.
+			files = [SourceLink(_clip(name, 200), address, True) for name, address in page.files]
+			read = replace(read, images=[*read.images, *page.pictures], files=[*read.files, *files])
+			found = await self._page(client, read, deadline)
+		elif page.with_page:
+			main = await self._main(client, page.url, '')
+			if not isinstance(main, _Html):
+				raise SourceError('unreadable', 'a file came instead of the page')
+			found = await self._page(client, main, deadline)
+		else:
+			found = _Found(page.url, page.title)
+		found.title = page.title
+		found.unseen += page.unseen
+		# A day of the menu has nothing behind it, and the address of next week shows no menu to the page reader.
+		_add_entries(found, page.entries, 'dormitory entry', follow=not page.with_page)
 		return found
 
 	async def _page(self, client: httpx.AsyncClient, page: _Html, deadline: float) -> _Found:
@@ -432,8 +455,17 @@ def _client(transport: httpx.AsyncBaseTransport | None = None) -> httpx.AsyncCli
 	)
 
 
-async def _get(client: httpx.AsyncClient, url: str, cap: int, referer: str = '') -> tuple[str, bytes]:
-	"""The final address and body. Redirects are followed by hand, so each hop is a new request with its own check."""
+async def _get(
+	client: httpx.AsyncClient, url: str, cap: int, referer: str = '', form: dict[str, str] | None = None
+) -> tuple[str, bytes]:
+	"""The final address and body. Redirects are followed by hand, so each hop is a new request with its own check.
+
+	A `form` is posted, which only the addresses that dorm.py names may receive.
+	"""
+	# A POST can change something on a site, so it goes only where it is known to read.
+	if form is not None and url not in dorm.READ_BY_POST:
+		raise SourceError('blocked', 'nothing is posted to this address')
+	method = 'GET' if form is None else 'POST'
 	for _ in range(MAX_REDIRECTS + 1):
 		if _for_the_student(url):
 			raise SourceError('blocked', 'this address is for the student to open, not for the app')
@@ -441,8 +473,14 @@ async def _get(client: httpx.AsyncClient, url: str, cap: int, referer: str = '')
 		limit = _LIMITS.setdefault(asyncio.get_running_loop(), {}).setdefault(host, asyncio.Semaphore(HOST_REQUESTS))
 		headers = {'Referer': urldefrag(referer)[0]} if referer and urlsplit(referer).netloc.lower() == host else {}
 		try:
-			async with limit, asyncio.timeout(REQUEST_SECONDS), client.stream('GET', url, headers=headers) as response:
+			async with (
+				limit,
+				asyncio.timeout(REQUEST_SECONDS),
+				client.stream(method, url, data=form, headers=headers) as response,
+			):
 				if response.has_redirect_location:
+					if form is not None:
+						raise SourceError('blocked', 'a posted request is not sent on to another address')
 					url = safe_url_string(urljoin(url, response.headers['location']))
 					continue
 				if not response.is_success:
@@ -458,6 +496,16 @@ async def _get(client: httpx.AsyncClient, url: str, cap: int, referer: str = '')
 		except (httpx.HTTPError, httpx.InvalidURL, ValueError) as e:
 			raise SourceError('network', type(e).__name__) from None
 	raise SourceError('network', 'too many redirects')
+
+
+def _add_entries(found: _Found, entries: Sequence[library.Entry], detail: str, follow: bool = True) -> None:
+	for entry in entries:
+		cut = len(entry.text) > SHARE_CHARS
+		text = _clip(entry.text, SHARE_CHARS)
+		found.entries.append(Part('page', _clip(entry.label, 200), entry.url, detail, text=text, partial=cut))
+		# So a reader of a list can follow one of its things, such as a notice.
+		if follow and entry.url != found.url and not _for_the_student(entry.url):
+			found.links.append(SourceLink(_clip(entry.label, LINK_LABEL), entry.url))
 
 
 def _for_the_student(url: str) -> bool:

@@ -18,7 +18,10 @@ flowchart LR
   W -->|Full| F[Keep draft for retry]
   G --> R[Research] --> C{Enough evidence?}
   C -->|Useful lead and room to search| R
-  C -->|Ready or last turn| D[Checked reply]
+  C -->|Ready| S{Is something missing?}
+  S -->|Yes| R
+  S -->|No| D[Checked reply]
+  C -->|Last turn| D
   G & R --> M[Usage meter]
   M -->|Limit reached before delivery| P[Recheck saved facts]
   P --> A[Partial reply with sources or an explicit gap]
@@ -32,6 +35,8 @@ flowchart LR
 ## Time
 
 The 210 seconds start with the goal and end with the reply. The last 30 seconds are kept for the reply, or half of the time when the limit is under a minute. Once they begin, or the last step is reached, the agent may only finish.
+
+A reply that was finished and then [looked at](research.md#before-the-answer-goes-out) is kept. If no better one is ready in time, the student gets the kept one.
 
 ## Tokens and dollars
 

@@ -77,13 +77,17 @@ def page(chrome, tmp_path, monkeypatch):
 
 
 def closed(lang, until):
-	"""What the page says until this time. A minute that has begun counts as a whole one, so the time never comes too early."""
+	"""What the page says until this time. A minute that has begun counts as a whole one, so the time never comes too early. On the
+	last day of a year the block ends in the next one, and the page names that year."""
 	at = datetime.fromtimestamp(math.ceil(until / 60) * 60)
+	other_year = at.year != datetime.now().year
 	clock = f'{at.hour % 12 or 12}:{at:%M}'
 	if lang == 'ko':
-		when = f'{at.month}월 {at.day}일 {"오전" if at.hour < 12 else "오후"} {clock}'
+		year = f'{at.year}년 ' if other_year else ''
+		when = f'{year}{at.month}월 {at.day}일 {"오전" if at.hour < 12 else "오후"} {clock}'
 		return f'도와드릴 수 없는 요청이 세 번 있었어요. {when}부터 다시 물어볼 수 있어요. 공지, 학사일정, 지난 대화는 지금도 볼 수 있어요.'
-	when = f'{at:%b} {at.day} at {clock} {"AM" if at.hour < 12 else "PM"}'
+	year = f', {at.year}' if other_year else ''
+	when = f'{at:%b} {at.day}{year} at {clock} {"AM" if at.hour < 12 else "PM"}'
 	return (
 		f'There were three requests I can’t help with. You can ask again from {when}. '
 		'Notices, the calendar and your chats are still open.'
@@ -106,7 +110,10 @@ def load(tab, url, ready):
 
 
 NOTE = '!!document.querySelector(".answer .run-note")'
-BOX = 'document.querySelector("#ask-text").readOnly && document.querySelector("#ask button[type=submit]").disabled'
+BOX = (
+	'document.querySelector("#ask-text").readOnly && document.querySelector("#ask button[type=submit]").disabled'
+	' && document.querySelector("#thorough-switch").disabled'
+)
 SAYS = 'document.querySelector("#message-status").innerText.trim()'
 SILENT = 'document.querySelector("#message-status").hidden'
 

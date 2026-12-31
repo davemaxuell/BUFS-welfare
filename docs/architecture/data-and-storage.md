@@ -204,6 +204,7 @@ A research run uses a temporary folder whose name starts with `bufs-`. It is rem
 | Cookie | `bufs_browser` | A random secret for one year. A sign-in with Google puts a new one in its place. Scripts cannot read it. |
 | Cookie | `bufs_google` | Two random values and the page to return to, while the student is at Google. It lasts 10 minutes and goes when they are back. Scripts cannot read it. |
 | localStorage | `playground.lang`, `playground.theme`, `playground.mode` | Language, light or dark, student or developer view |
+| localStorage | `playground.thorough` | Whether [the thorough search](../features/research.md#a-thorough-search) is switched on |
 | localStorage | `playground.hintSeen` | Whether the hint was opened |
 | localStorage | `playground.examples`, `playground.hero`, `playground.scene` | What the home screen showed last, so the next visit shows something else |
 | localStorage | `playground.menu.<section>`, `playground.menu.panel` | Which parts of the menu are open |
@@ -217,7 +218,7 @@ A research run uses a temporary folder whose name starts with `bufs-`. It is rem
 
 Every name in localStorage and sessionStorage starts with `playground.`. A changed prefix would make every student lose saved notices and choices.
 
-The private cards keep nothing in the browser. With `--own-chrome` the extension remembers the number of its sign-in window until Chrome closes.
+The private cards keep nothing in the browser. With `--own-chrome` the extension remembers the number of its sign-in window for e-Class and the library until Chrome closes. While the student has a page of the portal to themselves, it leaves the note `bufsTheirs` in the sessionStorage of that tab, so that the page may print. It goes with the tab.
 
 Whoever has the cookie has the chats. With accounts this ends with the sign-out or after 90 days, and a student who loses the cookie signs in again and finds everything. Without accounts a student who deletes the cookie cannot reach the old chats again, and they stay in the database.
 
