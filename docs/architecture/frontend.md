@@ -1,6 +1,6 @@
 # The page
 
-The page is plain HTML, CSS and JavaScript in `app/frontend/`. There is no build step and no framework. A changed file is live after a reload. [A page without a build step](../decisions/page-without-a-build-step.md) gives the reasons.
+The page in `app/frontend/` runs without a build step. It uses plain HTML, CSS and JavaScript, with one React [permission card](../decisions/permission-card.md). [A page without a build step](../decisions/page-without-a-build-step.md) gives the reasons.
 
 `app/frontend/index.html` is the only page of the chat. It holds the icons, the empty parts of the page, and the list of all styles and scripts.
 
@@ -37,6 +37,7 @@ The scripts at the top of the list wrap themselves and give out one name, such a
 | `app/frontend/components/picker.js`, `app/frontend/components/picker.css` | A field with a list that can be searched |
 | `app/frontend/components/sign_in/portal.js`, `app/frontend/components/sign_in/portal.css` | The window around every private card, with its session and its end, and the styles that several cards use |
 | `app/frontend/components/sign_in/private-card.js`, `app/frontend/components/sign_in/private-card.css` | What the cards of e-Class and the library share: consent, sign-in, and steps |
+| `app/frontend/components/sign_in/permission-grant.js`, `app/frontend/components/sign_in/permission-grant.css` | The [permission card](../how-to/change-the-permission-card.md) for the portal, e-Class and library |
 | `app/frontend/components/sign_in/own-chrome.js` | The lines between the server and our Chrome extension, for a sign-in in the student's own Chrome |
 | `app/frontend/components/sign_in/portal-display.js` | The built viewer of the sign-in picture. Never edit it. |
 
@@ -116,7 +117,11 @@ Text from the server or from the AI is never put in as HTML. `h` makes text from
 
 The inner page for the sign-in picture has a policy of its own in `app/core/browser/viewer.py`.
 
-## The one built file
+## Built assets
+
+The [permission card](../how-to/change-the-permission-card.md) ships as `app/frontend/components/sign_in/permission-grant.js` and `app/frontend/components/sign_in/permission-grant.css`. A template keeps both files out of public chat. When the student opens a card that needs consent, `app/frontend/components/sign_in/portal.js` loads the files and the script registers a custom element. Each instance mounts the React component when it shows a request and releases it when it leaves the page. Only the existing sign-in scripts can start a request.
+
+### Browser display
 
 `app/frontend/components/sign_in/portal-display.js` is made from `app/core/browser/display/`. It holds the noVNC viewer and our code for keys and touch. The server delivers the built file, so nobody needs Node to run the app.
 

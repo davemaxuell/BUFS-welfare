@@ -6,6 +6,7 @@ A decision record says why the project is built the way it is. Read the record b
 
 | Record | Date | What was decided |
 | --- | --- | --- |
+| [The permission card](permission-card.md) | 31 Dec 2026 | Build the one React component locally and ship its assets with the page |
 | [A window of the student's own Chrome for the student portal](lent-chrome-window.md) | 31 Dec 2026 | Our extension lends the server one window, and the reader of the container works in it |
 | [A second look before the answer goes out](second-look.md) | 31 Dec 2026 | Open pages still count, another agent names what a finished reply leaves out, and a switch allows a thorough search |
 | [Following public answers and notices](following-public-answers.md) | 31 Dec 2026 | Keep checklists with answers, revisions with bookmarks and opt-in watches with the student |
@@ -19,7 +20,7 @@ A decision record says why the project is built the way it is. Read the record b
 | [The project owns its environment](own-project.md) | 29 Dec 2026 | Its own `pyproject.toml` and `uv.lock`, with browser-use fixed to one commit |
 | [One database file](one-database-file.md) | 29 Dec 2026 | SQLite, one connection and one server process |
 | [A private browser in a container](private-browser-in-a-container.md) | 29 Dec 2026 | The student signs in on the real page, in a browser that is thrown away |
-| [A page without a build step](page-without-a-build-step.md) | 29 Dec 2026 | Classic scripts, no framework, and one built file |
+| [A page without a build step](page-without-a-build-step.md) | 29 Dec 2026 | Classic scripts and a prebuilt browser viewer. The [permission card](permission-card.md) came later. |
 | [Bare names for three tools](bare-tool-names.md) | 29 Dec 2026 | The browser agent's Python finds the readers and never the app |
 | [Tests by kind](tests-by-kind.md) | 29 Dec 2026 | Folders say what a test is about, marks say what it needs |
 | [Why a team of agents](research-team.md) | 22 Dec 2026 | Several agents share the research that one browser agent did alone |

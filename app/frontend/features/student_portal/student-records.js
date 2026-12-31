@@ -515,45 +515,29 @@ window.openStudentRecords = function (ui, initial) {
     target.append(sources);
   }
 
-  function permissionCard(data, reviewFirst) {
+  function permissionDescription(data, pause, preview) {
     const filling = t('I’ll fill in this form with your answers. You check it and press the final button yourself. Google Gemini reads the form and your answers. Your name, student number and contact details are hidden first.',
       '답해 주신 내용으로 양식을 함께 채워요. 확인하고 마지막 버튼을 누르는 건 직접 하시면 돼요. Google Gemini가 양식과 답변을 읽고, 이름·학번·연락처는 먼저 가려요.');
     const looking = t('I only open the application pages and read them. I don’t type or send anything. Google Gemini reads the text of the pages. Your name, student number and contact details are hidden first. This can take a few minutes.',
       '신청 화면을 열어서 읽기만 해요. 아무것도 입력하거나 제출하지 않아요. Google Gemini가 화면의 내용을 읽고, 이름·학번·연락처는 먼저 가려요. 몇 분 걸릴 수 있어요.');
-    const message = line('record-permission');
-    message.setAttribute('aria-live', 'polite');
-    const card = h('div', { className: 'record-scope' }, message);
-    const only = data.connected ? null : h('input', {
-      type: 'checkbox', id: 'record-signin-only', autocomplete: 'off',
-    });
-    function update() {
-      if (reviewFirst) reviewFirst.disabled = !!only?.checked;
-      if (only?.checked) {
-        message.textContent = t('I’ll wait for your permission before reading any reports.', '로그인 후에도 허용하기 전에는 기록을 읽지 않아요.');
-      } else if (reviewFirst?.checked) {
-        message.textContent = t('Google Gemini sees only menu and button names. You choose which lines to send after previewing them.',
-          'Google Gemini에는 메뉴와 버튼 이름만 보여요. 기록은 미리 본 뒤 보낼 항목을 직접 선택하세요.');
-      } else if (data.filling || data.tour) {
-        message.textContent = data.tour ? looking : filling;
-      } else {
-        message.textContent = data.connected
-          ? t('Checking sends data from the listed reports to Google Gemini for this question.',
-            '확인하면 위 기록에서 조회한 내용을 Google Gemini로 보내 답을 찾아요.')
-          : OwnChrome.offered ? t('One read-only lookup in a window of your own Chrome. Google Gemini reads the text of the pages it opens. Your name, student number and contact details are hidden first.',
-            '내 Chrome의 창에서 한 번만 조회해요. Google Gemini가 열어 본 화면의 내용을 읽고, 이름·학번·연락처는 먼저 가려요.')
-          : live ? t('One read-only lookup in a temporary browser. Google Gemini reads the text of the pages it opens. Your name, student number and contact details are hidden first.',
-            '임시 브라우저에서 한 번만 조회해요. Google Gemini가 열어 본 화면의 내용을 읽고, 이름·학번·연락처는 먼저 가려요.')
-          : t('Signing in sends fictional data from the listed reports to Google Gemini for this question.',
-            '로그인하면 위 가상 기록에서 조회한 내용을 Google Gemini로 보내 답을 찾아요.');
-      }
+    if (pause) {
+      return t('I’ll wait for your permission before reading any reports.', '로그인 후에도 허용하기 전에는 기록을 읽지 않아요.');
+    } else if (preview) {
+      return t('Google Gemini sees only menu and button names. You choose which lines to send after previewing them.',
+        'Google Gemini에는 메뉴와 버튼 이름만 보여요. 기록은 미리 본 뒤 보낼 항목을 직접 선택하세요.');
+    } else if (data.filling || data.tour) {
+      return data.tour ? looking : filling;
+    } else {
+      return data.connected
+        ? t('Checking sends data from the listed reports to Google Gemini for this question.',
+          '확인하면 위 기록에서 조회한 내용을 Google Gemini로 보내 답을 찾아요.')
+        : OwnChrome.offered ? t('One read-only lookup in a window of your own Chrome. Google Gemini reads the text of the pages it opens. Your name, student number and contact details are hidden first.',
+          '내 Chrome의 창에서 한 번만 조회해요. Google Gemini가 열어 본 화면의 내용을 읽고, 이름·학번·연락처는 먼저 가려요.')
+        : live ? t('One read-only lookup in a temporary browser. Google Gemini reads the text of the pages it opens. Your name, student number and contact details are hidden first.',
+          '임시 브라우저에서 한 번만 조회해요. Google Gemini가 열어 본 화면의 내용을 읽고, 이름·학번·연락처는 먼저 가려요.')
+        : t('Signing in sends fictional data from the listed reports to Google Gemini for this question.',
+          '로그인하면 위 가상 기록에서 조회한 내용을 Google Gemini로 보내 답을 찾아요.');
     }
-    if (only) {
-      card.append(h('label', { className: 'record-opt' }, only, t('Sign in only', '로그인만 하기')));
-      only.onchange = update;
-    }
-    if (reviewFirst) reviewFirst.onchange = update;
-    update();
-    return card;
   }
 
   /** What the student may want to do next, once this question is done. */
@@ -589,34 +573,61 @@ window.openStudentRecords = function (ui, initial) {
   }
 
   function consentCard(data) {
-    const { report, tour, filling } = data;
-    const selectFirst = h('input', { type: 'checkbox', id: 'record-review-first' });
-    const card = h('div', { className: 'record-connect-card' });
-    if (data.demo && !data.connected) card.append(line('record-sample',
-      t('Demo · Fictional student · No credentials needed', '체험용 · 가상 학생 계정 · 로그인 정보 불필요')));
-    const scope = permissionCard(data, selectFirst);
-    const options = h('details', { className: 'record-settings', open: !live },
+    const { tour, filling, connected } = data;
+    const request = h('bufs-permission', {});
+    const only = connected ? null : h('input', { type: 'checkbox', id: 'record-signin-only', autocomplete: 'off' });
+    const review = filling || tour ? null : h('input', { type: 'checkbox', id: 'record-review-first', autocomplete: 'off' });
+    const settings = h('details', { className: 'record-settings', open: !live },
       h('summary', {}, t('Lookup options', '조회 옵션')),
-      scope.querySelector('label'),
-      filling || tour ? null : h('label', { className: 'record-opt' }, selectFirst, t('Review rows first', '항목 먼저 확인하기')));
-    card.append(scope, ...ownTerms(data), ...(options.querySelector('label') ? [options] : []));
-    const only = card.querySelector('#record-signin-only');
+      only && h('label', { className: 'record-opt' }, only, t('Sign in only', '로그인만 하기')),
+      review && h('label', { className: 'record-opt' }, review, t('Review rows first', '항목 먼저 확인하기')));
+    const extra = h('div', {}, ...ownTerms(data), only || review ? settings : null);
     const label = tour
-      ? (data.connected ? t('Look through them', '찾아보기') : t('Sign in and look', '로그인하고 찾아보기'))
+      ? (connected ? t('Look through them', '찾아보기') : t('Sign in and look', '로그인하고 찾아보기'))
       : filling
-      ? (data.connected ? t('Fill in the form together', '양식 함께 작성하기') : t('Sign in and fill it in together', '로그인하고 함께 작성하기'))
+      ? (connected ? t('Fill in the form together', '양식 함께 작성하기') : t('Sign in and fill it in together', '로그인하고 함께 작성하기'))
       : live
-      ? (data.connected ? t('Check my records', '내 기록 확인하기') : t('Sign in and check my records', '로그인하고 내 기록 확인하기'))
-      : (data.connected ? t('Check the demo report', '가상 기록 확인') : t('Continue as demo student', '가상 학생으로 계속하기'));
-    const connect = button('record-connect', label, () => {
-      if (only?.checked) return send('connect', { pause_after_signin: true });
-      return send(selectFirst.checked ? 'connect' : 'research');
-    });
-    if (live && only) only.addEventListener('change', () => {
-      connect.textContent = only.checked ? t('Sign in only', '로그인만 하기') : label;
-    });
-    card.append(actions(connect));
-    return card;
+      ? (connected ? t('Check my records', '내 기록 확인하기') : t('Sign in and check my records', '로그인하고 내 기록 확인하기'))
+      : (connected ? t('Check the demo report', '가상 기록 확인') : t('Continue as demo student', '가상 학생으로 계속하기'));
+
+    // The same choice determines the explanation and the existing command sent on approval.
+    function update() {
+      const pause = !!only?.checked;
+      if (review) review.disabled = pause;
+      const preview = !pause && !!review?.checked;
+      const scope = pause ? t('Open the sign-in page.', '로그인 화면을 열어요.')
+        : preview ? t('Show the rows here for you to review.', '검토할 수 있도록 기록을 여기에 보여 드려요.')
+        : tour ? t('Read the listed application pages.', '위 신청 화면을 읽어요.')
+        : filling ? t('Enter your answers in this form.', '이 양식에 답변을 입력해요.')
+        : t('Read the listed reports for this question.', '이 질문에 필요한 위 기록을 조회해요.');
+      const restriction = pause ? t('I won’t send your records to Gemini.', '기록을 Gemini로 보내지 않아요.')
+        : preview ? t('I won’t send unselected rows to Gemini.', '선택하지 않은 항목은 Gemini로 보내지 않아요.')
+        : filling ? t('I won’t press the final submit button for you.', '마지막 제출 버튼은 대신 누르지 않아요.')
+        : t('I won’t change your records or submit a form.', '기록을 수정하거나 양식을 제출하지 않아요.');
+      request.show({
+        ko: t(false, true),
+        heading: pause ? t('Sign in only?', '로그인만 할까요?')
+          : filling ? t('Fill in this form together?', '양식을 함께 작성할까요?')
+          : tour ? t('Look through the application pages?', '신청 화면을 살펴볼까요?')
+          : t('Allow access to your student records?', '학생 기록에 접근할까요?'),
+        description: permissionDescription(data, pause, preview),
+        scope: [scope],
+        restrictions: [restriction],
+        duration: t('For this request. The connection ends after 15 minutes without use.',
+          '이번 요청에만 사용해요. 15분 동안 쓰지 않으면 연결이 종료돼요.'),
+        grant: pause ? t('Sign in only', '로그인만 하기')
+          : preview ? (connected ? t('Review rows', '항목 검토하기') : t('Sign in and review rows', '로그인하고 항목 검토하기'))
+          : label,
+        deny: connected ? t('Deny and disconnect', '거절하고 연결 해제') : undefined,
+        options: extra.childElementCount ? extra : undefined,
+        onDeny: () => panel.querySelector('#my-close').click(),
+        onGrant: () => pause ? send('connect', { pause_after_signin: true }) : send(preview ? 'connect' : 'research'),
+      });
+    }
+    settings.addEventListener('change', update);
+    update();
+    return h('div', { className: 'record-consent' }, data.demo && !connected ? line('record-sample',
+      t('Demo · Fictional student · No credentials needed', '체험용 · 가상 학생 계정 · 로그인 정보 불필요')) : null, request);
   }
 
   function render(data) {

@@ -5,13 +5,16 @@ import json
 import threading
 
 import pytest
+from starlette.responses import Response
+from starlette.routing import Route
 
 from app import main
 from app.core.sessions.connections import Conflict
 from app.features.notices import routes as notices_routes
 from app.features.student_portal.container.catalog import public_question
 from app.features.student_portal.reasoning import MenuChoice, Reading, Selection
-from tests.support.chat_page import assert_absent_from_disk, click, serve_app, submit, visible, wait_for
+from tests.support.chat_page import assert_absent_from_disk, click, serve_app, submit, tap, visible, wait_for
+from tests.support.chrome import another_tab
 from tests.support.portal import CREDITS, Local, Window
 
 pytestmark = pytest.mark.browser
@@ -899,4 +902,160 @@ def test_a_vague_class_question_is_asked_back_and_answered_by_the_real_server(ch
 			]
 			assert_absent_from_disk(tmp_path, b'the one with debates', b'weekly debates')
 		finally:
+			tab.goto('about:blank')
+
+
+def test_portal_permissions_follow_the_students_choice_before_any_connection(chrome, web_records):
+	tab, _ = chrome
+	window = Window()
+	web_records.state.private_interpreter = Local()
+	web_records.state.portal_factory = lambda: window
+	with serve_app(web_records) as base:
+		try:
+			tab.goto(base, '!!document.querySelector("#ask-text")')
+			click(tab, '[data-lang=en]')
+			wait_for(tab, "document.documentElement.lang === 'en'")
+			submit(tab, CREDITS)
+			ready(tab, '#record-connect')
+			if not tab.js("document.querySelector('.record-settings').open"):
+				click(tab, '.record-settings summary')
+			ready(tab, '#record-review-first')
+			click(tab, '#record-review-first')
+			visible(tab, 'You choose which lines to send after previewing them.')
+			assert tab.js("document.querySelector('#record-connect').textContent") == 'Sign in and review rows'
+			click(tab, '#record-signin-only')
+			visible(tab, 'I’ll wait for your permission')
+			assert tab.js("document.querySelector('#record-connect').textContent") == 'Sign in only'
+			assert tab.js("document.querySelector('#record-review-first').disabled")
+			click(tab, 'bufs-permission [data-action=deny]')
+			wait_for(tab, "document.querySelector('#portal-session').hidden")
+			assert not window.opened and not window.visits
+		finally:
+			tab.goto('about:blank')
+
+
+def test_deny_after_sign_in_disconnects_without_reading_a_report(chrome, web_records):
+	tab, _ = chrome
+	window = Window()
+	web_records.state.portal_factory = lambda: window
+	with serve_app(web_records) as base:
+		try:
+			tab.send('Emulation.setDeviceMetricsOverride', width=320, height=640, deviceScaleFactor=1, mobile=True)
+			tab.goto(base, '!!document.querySelector("#ask-text")')
+			click(tab, '[data-lang=ko]')
+			wait_for(tab, "document.documentElement.lang === 'ko'")
+			submit(tab, CREDITS)
+			ready(tab, '#record-signin-only')
+			click(tab, '#record-signin-only')
+			visible(tab, '기록을 Gemini로 보내지 않아요.')
+			click(tab, '#record-connect')
+			ready(tab, '#record-continue')
+			window.signed_in = True
+			ready(tab, '#record-connect')
+			visible(tab, '거절하고 연결 해제')
+			assert window.opened == 1 and not window.visits
+			assert tab.js("((card) => card.scrollWidth <= card.clientWidth)(document.querySelector('bufs-permission'))")
+			tab.js("document.querySelector('bufs-permission [data-action=deny]').scrollIntoView({block:'center'})")
+			tap(tab, 'bufs-permission [data-action=deny]')
+			wait_for(tab, "document.querySelector('#portal-session').hidden")
+		finally:
+			tab.send('Emulation.clearDeviceMetricsOverride')
+			tab.goto('about:blank')
+	assert window.closed and not window.visits
+
+
+def test_a_form_opened_while_permission_files_load_is_protected(chrome, web_records):
+	tab, _ = chrome
+	release = threading.Event()
+	window = Window()
+	web_records.state.portal_factory = lambda: window
+
+	async def delayed_style(request):
+		assert await asyncio.to_thread(release.wait, 15)
+		return Response('', media_type='text/css')
+
+	web_records.router.routes.insert(0, Route('/static/components/sign_in/permission-grant.css', delayed_style))
+	with serve_app(web_records) as base:
+		try:
+			tab.goto(base, '!!document.querySelector("#ask-text")')
+			click(tab, '[data-lang=en]')
+			wait_for(tab, "document.documentElement.lang === 'en'")
+			submit(tab, CREDITS)
+			visible(tab, 'Loading permission details…')
+			# The other window now has an unfinished form. Starting here would discard it.
+			with another_tab(tab, base) as other:
+				other.js("""window.formCheck = new BroadcastChannel('portal-reset');
+					window.formCheck.onmessage = event => { if (event.data === 'form?') window.formCheck.postMessage('form-open'); };
+					true""")
+				release.set()
+				wait_for(tab, "!!document.querySelector('#my-take-over, #record-connect')")
+				assert tab.js("document.querySelector('#my-take-over')?.checkVisibility()")
+				assert tab.js("document.querySelector('#record-connect') === null")
+				assert not window.opened
+				click(tab, '#my-close')
+		finally:
+			release.set()
+			tab.goto('about:blank')
+
+
+def test_a_slow_script_that_does_not_define_the_card_never_opens_a_sign_in(chrome, web_records):
+	tab, _ = chrome
+	window = Window()
+	web_records.state.portal_factory = lambda: window
+	release = threading.Event()
+
+	async def incomplete_script(request):
+		assert await asyncio.to_thread(release.wait, 15)
+		return Response('', media_type='text/javascript')
+
+	web_records.router.routes.insert(0, Route('/static/components/sign_in/permission-grant.js', incomplete_script))
+	with serve_app(web_records) as base:
+		try:
+			tab.goto(base, '!!document.querySelector("#ask-text")')
+			click(tab, '[data-lang=ko]')
+			wait_for(tab, "document.documentElement.lang === 'ko'")
+			submit(tab, CREDITS)
+			visible(tab, '접근 권한 안내를 불러오고 있어요…')
+			release.set()
+			visible(tab, '접근 권한 안내를 불러오지 못했어요.')
+			assert tab.js("document.querySelector('#record-connect') === null")
+			click(tab, '#my-close')
+			wait_for(tab, "document.querySelector('#portal-session').hidden")
+			assert not window.opened
+		finally:
+			release.set()
+			tab.goto('about:blank')
+
+
+@pytest.mark.parametrize('blocked', ['js', 'css'])
+def test_public_chat_skips_permission_files_and_a_failed_load_can_be_retried(chrome, web_records, blocked):
+	tab, _ = chrome
+	window = Window()
+	web_records.state.portal_factory = lambda: window
+	with serve_app(web_records) as base:
+		tab.send('Network.enable')
+		tab.send('Network.setCacheDisabled', cacheDisabled=True)
+		try:
+			tab.goto(base, 'document.readyState === "complete" && !!document.querySelector("#ask-text")')
+			click(tab, '[data-lang=en]')
+			wait_for(tab, "document.documentElement.lang === 'en'")
+			assert not tab.js("performance.getEntriesByType('resource').some(item => item.name.includes('permission-grant.'))")
+			tab.send('Network.setBlockedURLs', urls=[f'*/static/components/sign_in/permission-grant.{blocked}*'])
+			submit(tab, CREDITS)
+			visible(tab, 'Couldn’t load the permission card.')
+			assert tab.js("document.querySelector('#record-connect') === null")
+			assert not window.opened
+			tab.send('Network.setBlockedURLs', urls=[])
+			click(tab, '#my-retry')
+			ready(tab, '#record-connect')
+			visible(tab, 'Allow access to your student records?')
+			assert tab.js("document.querySelectorAll('head script[src*=permission-grant]').length") == 1
+			assert tab.js("document.querySelectorAll('head link[href*=permission-grant]').length") == 1
+			click(tab, 'bufs-permission [data-action=deny]')
+			wait_for(tab, "document.querySelector('#portal-session').hidden")
+			assert not window.opened and not window.visits
+		finally:
+			tab.send('Network.setBlockedURLs', urls=[])
+			tab.send('Network.setCacheDisabled', cacheDisabled=False)
+			tab.send('Network.disable')
 			tab.goto('about:blank')

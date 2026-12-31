@@ -2,7 +2,7 @@
 
 BUFS Welfare is one Python server for students of Busan University of Foreign Studies. It runs as one process, answers every address, and keeps its data in the folder `data/`. A student asks a question on a web page. For a public question, several research agents search and read public websites. For a question about the student's own records, a private card opens, and the student signs in on the real university site inside a temporary browser.
 
-The page is plain HTML, CSS and JavaScript without a build step.
+The page runs without a build step. It uses HTML, CSS and JavaScript with a [prebuilt React permission card](../decisions/permission-card.md).
 
 ## The main parts
 

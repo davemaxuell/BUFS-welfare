@@ -19,6 +19,8 @@ This table is about the library card. The other two parts belong to other featur
 
 ## How it works now
 
+The [permission card](../how-to/change-the-permission-card.md) lists what the assistant can read about loans and study rooms. The library card sends none of that to the AI. **Deny** closes the card without opening the library.
+
 | Part | What the student gets | Where the code is |
 | --- | --- | --- |
 | Notices | Up to five library notices on the notice panel, with the closing hour and later dates | `Pyxis` in `app/features/notices/_sources.py`. See [Notices](notices.md). |

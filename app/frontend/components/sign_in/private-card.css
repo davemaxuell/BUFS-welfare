@@ -3,8 +3,6 @@
 #portal-session .private-card h4 { margin: 0; color: var(--ink); font-size: var(--t-regular); font-weight: var(--w-semibold); line-height: 1.4; }
 #portal-session .private-card .my-note { font-size: var(--t-small); }
 
-.private-terms { display: grid; gap: var(--s-1); margin: 0; padding-inline-start: 1.2em; color: var(--ink-2); font-size: var(--t-small); line-height: 1.55; }
-
 .private-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); }
 .private-head h3 { flex: 1 1 auto; }
 #portal-session .private-taken { color: var(--ink-2); font-size: var(--t-small); font-variant-numeric: tabular-nums; }

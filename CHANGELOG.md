@@ -8,6 +8,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
+- A [permission card](docs/how-to/change-the-permission-card.md) shows what the student portal, e-Class and library can read, what stays out of reach and when access ends. Students can decline before sign-in.
 - Students can [track an application plan](docs/features/chat.md#application-plans) from a public answer, check steps and return to the next deadline under **My tasks**.
 - [Saved notices](docs/features/notices.md#saved-notice-changes) show previous titles, deadlines and follow-up dates beside their replacements.
 - [Topic watches](docs/features/notices.md#topic-watches) flag matching open notices in the app for 7, 30 or 90 days. Active checks can use up to half of the student's daily AI allowance.

@@ -95,6 +95,18 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
   /** What a card says about the sign-in before it begins. */
   const signInTerm = usual => OwnChrome.offered ? OwnChrome.terms(t) : usual;
 
+  // Keep consent local to this card. Only an explicit grant starts its sign-in flow.
+  function permission({ heading, description, scope, restrictions, duration, grant }, warning) {
+    const request = h('bufs-permission', { className: 'private-terms' });
+    request.show({
+      heading, description: signInTerm(description), scope, restrictions, duration, grant,
+      ko: t(false, true),
+      onDeny: () => closeButton.click(),
+      onGrant: () => send('connect'),
+    });
+    frame.replaceChildren(...(warning ? [warning, request] : [request]));
+  }
+
   async function checkLogin(event) {
     const control = event.currentTarget, busy = panel.querySelector('.record-busy');
     if (!isCurrent() || !busy || control.disabled) return;
@@ -247,5 +259,5 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
       line('my-note', text), h('div', { className: 'record-actions' }, againButton(), open(home, homeLabel)));
   }
 
-  return { send, icon, open, day, againButton, head, unread, signInTerm };
+  return { send, icon, open, day, againButton, head, unread, permission };
 };

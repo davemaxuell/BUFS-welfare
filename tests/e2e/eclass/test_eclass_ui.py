@@ -421,3 +421,16 @@ def test_notices_that_gemini_never_read_are_not_called_unimportant(card, monkeyp
 	visible(tab, '확인하지 않은 공지가 1개')
 	assert '지금 챙겨야 할 공지는 없어요' not in tab.js('document.querySelector("#eclass-notices").innerText')
 	assert tab.js('document.querySelector("#eclass-notices > ul").innerText').split('\n')[:2] == ['미확인', '시험 장소']
+
+
+def test_denying_eclass_access_keeps_the_private_browser_closed(card):
+	tab, browser = card('en')
+	visible(tab, 'Allow access to e-Class?')
+	assert 'Google Gemini' in tab.js("document.querySelector('bufs-permission [data-slot=scope]').innerText")
+	assert 'never hand in work' in tab.js("document.querySelector('bufs-permission [data-slot=restrictions]').innerText")
+	tab.js("document.querySelector('bufs-permission [data-action=deny]').focus()")
+	assert tab.js('document.activeElement.dataset.action') == 'deny'
+	tab.send('Input.dispatchKeyEvent', type='keyDown', key='Enter', code='Enter', windowsVirtualKeyCode=13, text='\r')
+	tab.send('Input.dispatchKeyEvent', type='keyUp', key='Enter', code='Enter', windowsVirtualKeyCode=13)
+	wait_for(tab, "document.querySelector('#portal-session').hidden")
+	assert not browser.opened

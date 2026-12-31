@@ -58,6 +58,7 @@ app/                    the web service
   research/              how the AI finds and checks a public answer
   tools/                 the readers of documents, pictures and web pages
   frontend/              what the student's browser loads, with the same feature names
+components/             React and Tailwind sources for the private permission card
 tests/                  automated tests. They are free and need no key
 evaluation/             measures how good the AI's answers are. Live runs cost money
 scripts/                tools for developers

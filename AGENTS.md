@@ -2,7 +2,7 @@
 
 For AI coding agents, and for people who open the project for the first time. The code decides. If this page says something else, correct the page.
 
-BUFS Student Assistant is one Python web application. It answers students' questions from public pages with Gemini Helium or DeepSeek Flash, and it helps a signed-in student with their own records. Accounts are optional. With two settings students sign in with Google, and the app keeps no name, email address or password. The page is plain HTML, CSS and JavaScript without a build step.
+BUFS Student Assistant is one Python web application. It answers students' questions from public pages with Gemini Helium or DeepSeek Flash, and it helps a signed-in student with their own records. Accounts are optional. With two settings students sign in with Google, and the app keeps no name, email address or password. The page runs without a build step. Its only React component is the [permission card](docs/how-to/change-the-permission-card.md).
 
 ## Ask the owner first
 
@@ -87,6 +87,7 @@ An arrow means "uses". Nothing uses what stands above it, with one exception. Th
 | Change who counts as a student, or how they sign in | `owner` in `app/core/web_policy.py`, and `app/features/account/` |
 | Change what the AI may do in the student portal | `app/features/student_portal/container/catalog.py`, and the decisions in [its access list](docs/features/student-portal-access.md) |
 | Hide a kind of personal data | [Hide personal data](docs/how-to/hide-personal-data.md) |
+| Change the private permission card | `components/ui/permission-grant.tsx` and [its build instructions](docs/how-to/change-the-permission-card.md) |
 | Change how an answer looks | `app/frontend/features/chat/answer-view.js` for the text, with `answer-view.css` beside it, and `app/frontend/features/chat/turns.js` for the card around it |
 | Change a word on the page | `app/frontend/components/words.js`, or the script of the feature. Always in Korean and in English |
 | Change what the privacy page says | `app/frontend/features/account/privacy.html`, in both languages, with the new date at its end. [Account](docs/features/account.md#the-privacy-page) |

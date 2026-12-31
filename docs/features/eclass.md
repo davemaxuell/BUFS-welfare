@@ -19,6 +19,8 @@ The sign-in itself works as in [the private browser](../architecture/private-bro
 
 ## What the student gets
 
+The [permission card](../how-to/change-the-permission-card.md) explains what Gemini reads, when it reads it and the limits of hiding personal details. **Deny** closes the card before e-Class opens. **Sign in to e-Class** starts the usual sign-in.
+
 | Part | Source | Who decides |
 | --- | --- | --- |
 | Work to do now, late work that still counts, missed work, work that opens soon, work without a deadline | The dates on e-Class | Code |
