@@ -4,6 +4,12 @@ What changed for students, for the owner and for developers, newest first. The p
 
 Write one line for each change under the day, in one of the groups Added, Changed, Fixed and Removed. Say what is different now, and link the page that explains it. A change that nobody notices belongs into the commit message only.
 
+## 2027-01-01
+
+### Added
+
+- **Six skills behind a slash.** A message can begin with `/요약`, `/자격`, `/준비`, `/과제`, `/도서관` or `/마감`, in English `/summary`, `/eligible`, `/checklist`, `/eclass`, `/library` or `/deadlines`. `/` or the new button **스킬** at the chat box shows the list. The first three help with a notice, the next two open their card at once, and the last one opens My tasks. See [Skills](docs/features/chat.md#skills).
+
 ## 2026-12-31
 
 ### Added

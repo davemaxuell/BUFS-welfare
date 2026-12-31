@@ -45,6 +45,8 @@ Many questions depend on the date. Read [the notes on the questions](../../evalu
 | The question for a missing detail | `uv run python -m evaluation.clarify messages --threshold-usd 0.42 --max-requests 26` lists the messages, and `dialogs` in place of `messages` the replies and skips | The same command with `--live` |
 | The scope check | Add `--help` to see its options | `uv run python -m evaluation.scope --threshold-usd 1.3 --max-requests 90` |
 
+Three cases of the search, `summary`, `eligible` and `checklist`, begin with a [skill](../features/chat.md#skills). Run them after a change in `app/research/skills.py`, and read the answers.
+
 The five commands in the last two rows use made-up students. They have no plan to look at first. **They start at once, without `--live`.** `--threshold-usd` and `--max-requests` are required. The numbers above are only an example. The spending is checked between requests, so the last one can go past the threshold. They print the result, and `--output` also saves it.
 
 **The scope check** decides whom the chat refuses. Measure it after every change of its instructions or of the model. It asks 87 messages in seven groups, one after the other. `--group` chooses some of them, and `--provider deepseek` lets you compare DeepSeek against Gemini. This is what a good result looks like:

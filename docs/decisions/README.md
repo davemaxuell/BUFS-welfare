@@ -6,6 +6,7 @@ A decision record says why the project is built the way it is. Read the record b
 
 | Record | Date | What was decided |
 | --- | --- | --- |
+| [Skills behind a slash](skills.md) | 1 Jan 2027 | A name at the start of a message and a few sentences for the model. No keywords and no rules for topics |
 | [Keeping a student's deadlines current](student-deadlines.md) | 31 Dec 2026 | Ask once before an ambiguous search, propose date changes and export selected dates on the device |
 | [The permission card](permission-card.md) | 31 Dec 2026 | Build the one React component locally and ship its assets with the page |
 | [A window of the student's own Chrome for the student portal](lent-chrome-window.md) | 31 Dec 2026 | Our extension lends the server one window, and the reader of the container works in it |
@@ -31,7 +32,7 @@ A decision record says why the project is built the way it is. Read the record b
 | [When to keep looking](research-decisions.md) | 20 Dec 2026 | Gemini follows a lead only if the missing fact could change the answer |
 | [How the notice service was designed](notice-service.md) | 19 Dec 2026 | One writer, one state file, and what is due is read from that file |
 
-The second record is about answers that leave something out. The first record and the five after the second are about opening the service to students. The other records of 29 December describe the restructuring and older choices that nobody had written down. The three research records of 20 December were made for the single browser agent. The team replaced it for most questions two days later.
+[A second look](second-look.md) is about answers that leave something out. The records about signing in, accounts, the trial and the block after three refusals are about opening the service to students. The other records of 29 December describe the restructuring and older choices that nobody had written down. The three research records of 20 December were made for the single browser agent. The team replaced it for most questions two days later.
 
 ## Write a new record
 

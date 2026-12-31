@@ -75,6 +75,7 @@ An arrow means "uses". Nothing uses what stands above it, with one exception. Th
 | Do something regularly in the background | A function `keep()` in the feature, and its name in `app.state.keepers` in `app/main.py`. If it needs the database, start it in `lifespan` there, as [Add a feature](docs/how-to/add-a-feature.md#other-kinds-of-features) says |
 | Save something new | A class in the feature that creates its own table, as `app/features/profile/store.py` does. [Saved data](docs/architecture/data-and-storage.md) |
 | Change how a public question is understood or answered | The prompts in `app/research/agents/goals.py` and `app/research/agents/team.py` |
+| Add or change a skill behind `/` | [Add or change a skill](docs/features/chat.md#add-or-change-a-skill) |
 | Change where the AI looks | `app/research/search/` and `app/tools/public_sites/` |
 | Change when a claim counts as proven | `app/research/evidence/checks.py` |
 | Change a time, step or money limit | [Change a limit](docs/how-to/change-a-limit.md) |
