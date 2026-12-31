@@ -154,3 +154,21 @@ def test_reviews_can_request_human_attention_and_only_link_public_sources():
 	for url in ('file:///private.txt', 'https://user:password@campus.test/'):
 		with pytest.raises(ValidationError):
 			EvaluationReview.model_validate({**fields, 'sources': [url]})
+
+
+@pytest.mark.parametrize(
+	'extra',
+	[
+		{'clarification': {'choices': ['Spring', 'Fall']}},
+		{
+			'sources': [
+				{'url': 'https://example.org/apply', 'title': 'Office', 'location': '', 'kind': 'page', 'excerpt': 'Apply.'}
+			],
+			'application': {'title': 'Exchange', 'steps': [{'action': 'Apply', 'source': 0, 'due': '2027-04-01'}]},
+		},
+	],
+)
+def test_a_recording_keeps_the_clarification_and_the_sources_that_a_student_would_see(extra):
+	run, _ = split_report({**REPORT, 'result': REPORT['result'] | extra}, run_id='recording-4', build='baseline')
+	saved = json.loads(run.model_dump_json(exclude_none=True))['result']
+	assert {name: saved[name] for name in extra} == extra

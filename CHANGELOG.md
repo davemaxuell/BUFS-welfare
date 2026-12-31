@@ -29,6 +29,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Fixed
 
+- **An evaluation keeps answers that show sources, an application plan or a question for the student.** It saved each of them as an error, so the paid result was lost. See [Run an evaluation](docs/how-to/run-an-evaluation.md).
 - **A finished answer no longer turns into "I couldn't confirm".** It happened when another page confirmed the same point while the app checked the answer for gaps, or when a new search found such a page and no better answer came. See [Research workflow](docs/architecture/research-workflow.md).
 - **Answers use what stands in pictures again.** Since 30 December, Gemini got no picture from the public search, because its client refused a setting that is meant for DeepSeek. The answer then came from the slower browser agent, which did not see the picture. See [How we choose the model](docs/decisions/deepseek-first.md).
 - **The lead agent sees the best results of its latest searches.** It is shown 25 links that nobody has opened. The oldest came first, so the results of a later search often fell off the list. Now the latest round comes first, and every search gets a turn. See [Research workflow](docs/architecture/research-workflow.md).
