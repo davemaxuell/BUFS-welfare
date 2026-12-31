@@ -140,6 +140,12 @@ function paintComposer(t, view) {
   const count = state.attached.length;
   input.placeholder = records ? label : count > 1 ? t.askAboutNotices : count ? t.askAboutNotice : view === 'home' ? t.askPlaceholder : label;
   if (!records) paintAttached(t);
+  // A card answers from the student's own records, so there is nothing to search more thoroughly.
+  const thorough = $('#thorough-switch');
+  thorough.hidden = !!records;
+  thorough.disabled = closed;
+  thorough.setAttribute('aria-checked', String(state.thorough));
+  $('#thorough-hint').hidden = !!records || !state.thorough;
   const draft = (records ?? state).draft;
   if (input.value !== draft) input.value = draft;
   input.readOnly = state.sending || closed;

@@ -110,7 +110,10 @@ def load(tab, url, ready):
 
 
 NOTE = '!!document.querySelector(".answer .run-note")'
-BOX = 'document.querySelector("#ask-text").readOnly && document.querySelector("#ask button[type=submit]").disabled'
+BOX = (
+	'document.querySelector("#ask-text").readOnly && document.querySelector("#ask button[type=submit]").disabled'
+	' && document.querySelector("#thorough-switch").disabled'
+)
 SAYS = 'document.querySelector("#message-status").innerText.trim()'
 SILENT = 'document.querySelector("#message-status").hidden'
 
