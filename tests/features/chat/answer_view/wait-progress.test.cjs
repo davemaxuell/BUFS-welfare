@@ -126,8 +126,8 @@ test('what is opened after every check has an answer is said to be a search for 
   const during = wire({ ...answered, reads: [read(25, 'page')] });
   assert.equal(say(during).stage, 'writing', 'a page opened before the last answer is no further search');
   const after = wire({ ...answered, searches: [search(31, '2외성')], reads: [read(33, 'page')] });
-  assert.deepEqual(say(after), { stage: 'reading', line: '빠진 것이 없는지 더 찾고 있어요', detail: '‘성적 이의신청 안내’' });
-  assert.equal(say(after, 'en').line, 'Looking for anything missing');
+  assert.deepEqual(say(after), { stage: 'reading', line: '빠진 것이 없는지 확인하고 있어요', detail: '‘성적 이의신청 안내’' });
+  assert.equal(say(after, 'en').line, 'Checking for anything missing');
   assert.match(say(after, 'en', 60_000).detail, /Taking a little longer/);
   const open = wire({ ...answered, progress: rows('supported', 'supported', 'open'), reads: [read(33, 'page')] });
   assert.equal(say(open).stage, 'found', 'a check that is open again is counted as before');

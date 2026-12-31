@@ -39,7 +39,7 @@ The server keeps questions, step logs and results in `data/conversations.sqlite3
 - The copy button under an answer copies it as plain text. Its links stand below the text.
 - A student can attach up to five notices to a question.
 
-While a student waits, the card names the page that is being read and counts the parts of the question that have an answer. When all of them have one and the search goes on, the card says that it is looking for anything missing.
+While a student waits, the card names the page that is being read and counts the parts of the question that have an answer. When all of them have one and the search goes on, the card says that it is checking for anything missing.
 
 ## The queue
 
