@@ -1,8 +1,8 @@
 """The dormitory's public notices and weekly menu (dorm.bufs.ac.kr), read from the JSON behind them.
 
 The pages draw both with a script, so they show nothing to the page reader. The site answers them to a form POST, and
-`READ_BY_POST` names the only addresses a POST may go to. The names of writers are never fields. The question board is
-not read, because students write there under their own names. Nothing here signs in.
+`READ_BY_POST` names the only addresses a POST may go to. The names of writers are never fields. A board other than the
+notices is named as not read, because students write there under their own names. Nothing here signs in.
 """
 
 from __future__ import annotations
@@ -13,10 +13,11 @@ import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date
-from typing import Literal, TypeVar
-from urllib.parse import parse_qs, urlsplit
+from typing import Annotated, Literal, TypeVar
+from urllib.parse import parse_qs
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+import httpx
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError
 
 from .library import Entry
 
@@ -40,6 +41,7 @@ WEEKDAYS = '월화수목금토일'
 PICTURES = ('.gif', '.jpeg', '.jpg', '.png', '.webp')
 
 Post = Callable[[str, dict[str, str]], Awaitable[bytes]]  # one public form POST; its own errors pass through
+Text = Annotated[str, BeforeValidator(lambda value: '' if value is None else value)]  # an empty field can come as null
 
 
 class Unreadable(Exception):
@@ -88,13 +90,13 @@ class _Notice(_Wire):
 	board: Literal['notice'] = Field(alias='BBS_ID')  # an answer from another board is refused
 	subject: str
 	regdate: date
-	sebu_gubun: str = ''
-	contents: str = ''
-	file_name1: str = ''
-	file_name2: str = ''
-	file_name3: str = ''
-	file_name4: str = ''
-	file_name5: str = ''
+	sebu_gubun: Text = ''
+	contents: Text = ''
+	file_name1: Text = ''
+	file_name2: Text = ''
+	file_name3: Text = ''
+	file_name4: Text = ''
+	file_name5: Text = ''
 
 
 class _Notices(_Wire):
@@ -103,9 +105,9 @@ class _Notices(_Wire):
 
 class _Day(_Wire):
 	day: date
-	morning: str
-	noon: str
-	evening: str
+	morning: Text
+	noon: Text
+	evening: Text
 
 
 class _Step(_Wire):
@@ -114,7 +116,7 @@ class _Step(_Wire):
 
 
 class _Week(_Wire):
-	rows: list[dict[str, str | int]] = Field(alias='WEEKLYMENU')  # one row holds seven days, in numbered fields
+	rows: list[dict[str, str | int | None]] = Field(alias='WEEKLYMENU')  # one row holds seven days, in numbered fields
 	steps: list[_Step] = Field(alias='LASTNEXT')
 
 
@@ -137,25 +139,30 @@ def _words(text: str) -> str:
 	return ' '.join(html.unescape(text.replace('\\"', '"')).split())
 
 
-def _query(url: str) -> dict[str, str]:
-	return {key: values[0] for key, values in parse_qs(urlsplit(url).query).items()}
+def _asked(url: str) -> tuple[str, int]:
+	"""Which page of the site an address opens, however it is written, and the number of a notice. ('', 0) for any other."""
+	other = ('', 0)
+	try:
+		asked = httpx.URL(url)
+	except httpx.InvalidURL:
+		return other
+	# The whole authority must be the host, so a user name or a port is refused.
+	if asked.scheme not in ('http', 'https') or asked.netloc.decode() != HOST or asked.userinfo:
+		return other
+	query = parse_qs(asked.query.decode())
+	boards = query.get('bbs_id', [])
+	if any(board != BOARD for board in boards):
+		return QUESTIONS, 0
+	address = SITE + re.sub(r';[^/]*|/(?=/)', '', asked.path)
+	if address == NOTICE:
+		seq = query.get('seq', [''])[0]
+		return (NOTICE, int(seq)) if boards and seq.isascii() and seq.isdecimal() else other
+	return (address, 0) if address in (NOTICES, MENU, QUESTIONS) else other
 
 
 def reads(url: str) -> bool:
-	"""Whether this is the notice list, one notice, the weekly menu or the question board."""
-	try:
-		parts = urlsplit(url)
-	except ValueError:
-		return False
-	# The whole authority must be the host, so a user name or a port is refused.
-	if parts.scheme not in ('http', 'https') or parts.netloc.lower() != HOST:
-		return False
-	address = SITE + parts.path
-	if address == NOTICE:
-		query = _query(url)
-		seq = query.get('seq', '')
-		return query.get('bbs_id') == BOARD and seq.isascii() and seq.isdecimal()
-	return address in (NOTICES, MENU, QUESTIONS)
+	"""Whether this is the notice list, one notice, the weekly menu or a board that is named as not read."""
+	return _asked(url) != ('', 0)
 
 
 def notice_url(seq: int) -> str:
@@ -164,17 +171,16 @@ def notice_url(seq: int) -> str:
 
 async def read(post: Post, url: str) -> DormPage:
 	"""The page at an address that `reads` accepts. Raises Unreadable."""
-	if not reads(url):
-		raise Unreadable(f'{url}: not a dormitory page that is read')
-	address = SITE + urlsplit(url).path
-	if address == NOTICES:
+	page, seq = _asked(url)
+	if page == NOTICES:
 		return await _notices(post)
-	if address == NOTICE:
-		return await _notice(post, int(_query(url)['seq']))
-	if address == MENU:
+	if page == NOTICE:
+		return await _notice(post, seq)
+	if page == MENU:
 		return await _menu(post)
-	gap = 'the question and answer board was not read: students write there under their own names'
-	return DormPage(QUESTIONS, '기숙사 Q&A', unseen=(gap,))
+	if page == QUESTIONS:
+		return DormPage(url, '기숙사 게시판', unseen=('this board was not read: students write there under their own names',))
+	raise Unreadable(f'{url}: not a dormitory page that is read')
 
 
 async def _notices(post: Post) -> DormPage:
@@ -235,32 +241,43 @@ async def _notice(post: Post, seq: int) -> DormPage:
 	)
 
 
+def _day(row: dict[str, str | int | None], number: int) -> _Day:
+	"""One of the seven days of a row. A field that is missing altogether means that the site has changed."""
+	fields = {'day': 'fo_date', 'morning': 'fo_menu_mor', 'noon': 'fo_menu_lun', 'evening': 'fo_menu_eve'}
+	return _typed(
+		_Day, {key: row[name] for key, field in fields.items() if (name := f'{field}{number}') in row}, 'the weekly menu'
+	)
+
+
 async def _menu(post: Post) -> DormPage:
 	"""This week, and the next one when the site names it, a day at a time."""
 
-	async def week(monday: str) -> _Week:
+	async def week(monday: str) -> tuple[list[_Day], list[_Step]]:
 		form = {'locgbn': CAMPUS, 'sch_date': monday}
-		return _typed(_Weeks, await post(WEEK_MENU, form), 'the weekly menu').root[0]
+		found = _typed(_Weeks, await post(WEEK_MENU, form), 'the weekly menu').root[0]
+		return [_day(row, number) for row in found.rows for number in range(1, 8)], found.steps
 
-	shown = await week('')
-	weeks = [(shown, MENU)]
-	for step in shown.steps:
-		if step.go == 'next_mon' and step.mon_date:
-			weeks.append((await week(f'{step.mon_date}'), f'{NEXT_MENU}?sch_date={step.mon_date}&locgbn={CAMPUS}'))
-	entries = []
 	unseen = []
-	for found, address in weeks:
-		if not found.rows:
+	days, steps = await week('')
+	weeks = [(days, MENU)]
+	for step in steps:
+		if step.go == 'next_mon' and step.mon_date:
+			try:
+				days, _ = await week(f'{step.mon_date}')
+			except Exception:  # an error of the request too. This week's menu stands without the next one
+				unseen.append(f'the menu of the week from {step.mon_date} could not be read')
+				continue
+			weeks.append((days, f'{NEXT_MENU}?sch_date={step.mon_date}&locgbn={CAMPUS}'))
+	entries = []
+	for days, address in weeks:
+		if not days:
 			unseen.append('the site sent no menu for a week, so that menu is unknown')
-		for row in found.rows:
-			for number in range(1, 8):
-				fields = {'day': 'fo_date', 'morning': 'fo_menu_mor', 'noon': 'fo_menu_lun', 'evening': 'fo_menu_eve'}
-				day = _typed(_Day, {key: row.get(f'{field}{number}') for key, field in fields.items()}, 'the weekly menu')
-				meals = (('조식', day.morning), ('중식', day.noon), ('석식', day.evening))
-				lines = [f'{meal}: {_words(dishes)}' for meal, dishes in meals if dishes.strip()]
-				label = f'{day.day} ({WEEKDAYS[day.day.weekday()]}) 기숙사 식단'
-				if lines:
-					entries.append(Entry(label, '\n'.join((label, *lines)), address))
-				else:
-					unseen.append(f'{day.day}: no menu is entered on the site')
+		for day in days:
+			meals = (('조식', day.morning), ('중식', day.noon), ('석식', day.evening))
+			lines = [f'{meal}: {_words(dishes)}' for meal, dishes in meals if dishes.strip()]
+			label = f'{day.day} ({WEEKDAYS[day.day.weekday()]}) 기숙사 식단'
+			if lines:
+				entries.append(Entry(label, '\n'.join((label, *lines)), address))
+			else:
+				unseen.append(f'{day.day}: no menu is entered on the site')
 	return DormPage(MENU, '부산외국어대학교 기숙사 주간식단표', tuple(entries), unseen=tuple(unseen), with_page=True)

@@ -193,13 +193,46 @@ async def test_the_menu_gives_the_meal_times_of_the_page_and_the_dishes_of_this_
 	urls = {part.url for share in shares for part in share.parts if part.detail == 'dormitory entry'}
 	assert urls == {f'{SITE}/60/6050.do', f'{SITE}/food/getWMLastNext.do?sch_date=2031-03-10&locgbn=BU'}
 	assert site.posted() == [MENU, MENU]
+	assert not any(link.url in urls for share in shares for link in share.links), 'a day has nothing behind it to follow'
+
+
+@pytest.mark.parametrize('answer', [b'<html>error</html>', httpx.Response(500), {'root': [{}]}])
+@run
+async def test_this_weeks_menu_stays_when_the_next_one_cannot_be_read(answer):
+	shares = await Dorm(weeks={'': week(3, '2031-03-10'), '2031-03-10': answer}).open(f'{SITE}/60/6050.do')
+	assert '점심국수4' in texts(shares) and 'the menu of the week from 2031-03-10 could not be read' in gaps(shares)
 
 
 @run
-async def test_the_question_board_is_named_as_not_read_and_never_requested():
+async def test_a_field_that_the_site_left_empty_is_no_text_and_a_missing_one_is_a_changed_site():
+	days = monday(3) | {'fo_menu_mor1': None, 'fo_menu_mor2': None, 'fo_menu_lun2': None, 'fo_menu_eve2': None}
+	said = {'root': [{'WEEKLYMENU': [days], 'LASTNEXT': []}]}
+	shares = await Dorm(weeks={'': said}).open(f'{SITE}/60/6050.do')
+	assert '2031-03-03 (월) 기숙사 식단\n중식: 점심국수4' in texts(shares) and '2031-03-04: no menu is entered' in gaps(shares)
+	notice = NOTICE | {'contents': None, 'file_name1': None, 'file_name3': None, 'sebu_gubun': None}
+	assert '빨래 바구니' in texts(await Dorm(notice={'root': [notice]}).open(dorm.notice_url(13)))
+	del days['fo_menu_eve7']
+	with pytest.raises(SourceError) as failed:
+		await Dorm(weeks={'': said}).open(f'{SITE}/60/6050.do')
+	assert failed.value.kind == 'unreadable'
+
+
+@pytest.mark.parametrize(
+	'url',
+	[
+		f'{SITE}/60/6030.do',
+		f'{SITE}/60/6030.do;jsessionid=1',
+		f'{SITE}//60/6030.do',
+		f'{SITE}/60/x/../6030.do?cPage=2',
+		dorm.notice_url(13).replace('bbs_id=notice', 'bbs_id=qna'),
+		f'{SITE}{LIST}?bbs_id=notice&bbs_id=qna',
+	],
+)
+@run
+async def test_a_board_where_students_write_is_named_as_not_read_and_never_requested(url):
 	site = Dorm()
-	(source,) = await site.open(f'{SITE}/60/6030.do')
-	assert not source.parts and 'question and answer board was not read' in gaps((source,))
+	(source,) = await site.open(url)
+	assert not source.parts and 'not read: students write there under their own names' in gaps((source,))
 	assert not site.requests
 
 
@@ -277,7 +310,8 @@ async def test_a_post_goes_nowhere_but_to_the_read_addresses(monkeypatch, addres
 		(f'{NOTICES}?msebu=whesung', True),
 		(NOTICES.replace('https:', 'http:'), True),
 		(dorm.notice_url(13), True),
-		(dorm.notice_url(13).replace('bbs_id=notice', 'bbs_id=qna'), False),
+		(dorm.notice_url(13).replace('bbs_id=notice', 'bbs_id=qna'), True),
+		(dorm.notice_url(13).replace('seq=13', 'seq=x'), False),
 		(f'{SITE}/60/6020.do', False),
 		(f'{SITE}/', False),
 		(NOTICES.replace('bufs.ac.kr', 'bufs.ac.kr.example.com'), False),
@@ -285,5 +319,5 @@ async def test_a_post_goes_nowhere_but_to_the_read_addresses(monkeypatch, addres
 		('https://[', False),
 	],
 )
-def test_which_addresses_are_read(url, accepted):
+def test_which_addresses_are_answered_here_and_not_by_the_page_reader(url, accepted):
 	assert dorm.reads(url) is accepted

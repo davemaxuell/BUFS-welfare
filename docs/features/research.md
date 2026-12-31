@@ -66,7 +66,7 @@ Two steps keep an answer from leaving something out. [The decision](../decisions
 - **Pages that are being read still count.** When readers have answered every check, the team opens nothing new. It waits up to 8 seconds for the pages that are already open, and the lead agent sees their facts too. A page that takes longer is named to the lead agent, so that it can wait for this page.
 - **Another agent looks at the finished reply.** It lists what this student has to know to decide and act, and compares the reply with that list. The checks were written before anyone had read a source, so some needs show up only now, for example a second dormitory. If something is missing, the lead agent gets the list. It sends the team out when a source is likely to have it, and then writes the reply again. What nobody finds is called unconfirmed.
 
-There is one such look, and it may take 20 seconds. It is left out when the reply asks the student something, when the last round brought nothing new, and when only the time for the reply is left. If the look or anything after it fails, the student gets the reply that was finished before.
+There is one such look, and it may take 20 seconds. It is left out when the reply asks the student something, when the last round brought nothing new, and when only the time for the reply is left. If the look or anything after it fails, or if the new reply only asks the student something, the student gets the reply that was finished before.
 
 ## A thorough search
 
@@ -91,7 +91,7 @@ The university library's site is a script, so `app/tools/public_sites/library.py
 
 The public course plans at sugang.bufs.ac.kr are drawn by a script too. `app/tools/public_sites/syllabus.py` reads them from the data behind them.
 
-The dormitory's notices and weekly menu at dorm.bufs.ac.kr are drawn by a script as well. `app/tools/public_sites/dorm.py` reads them from the data behind them. The notice list shows the pinned and the newest notices of both dormitories, and each one is linked and can be opened with its pictures and files. The menu shows this week, and the next one when the site has it. The site answers these to a form POST, so the server posts to these three read addresses and to no other address, and follows no redirect of a POST. The question board is not read, because students write there under their own names. The research says that it was not read.
+The dormitory's notices and weekly menu at dorm.bufs.ac.kr are drawn by a script as well. `app/tools/public_sites/dorm.py` reads them from the data behind them. The notice list shows the pinned and the newest notices of both dormitories, and each one is linked and can be opened with its pictures and files. The menu shows this week, and the next one when the site has it. The site answers these to a form POST, so the server posts to these three read addresses and to no other address, and follows no redirect of a POST. The page reader does not read the question board, because students write there under their own names, and the research says so. The browser agent is not kept from it.
 
 The browser agent reads the same kinds of source in its own workspace, with `app/tools/` and one tool of the server.
 
