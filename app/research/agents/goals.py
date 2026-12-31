@@ -21,6 +21,7 @@ from app.features.profile.profiles import AskableField, Profile, ProfileField
 from app.features.student_portal.container.catalog import FORMS, REPORTS
 from app.research.question import Question
 from app.research.search.leads import ADDRESS, LinkBook, Moves
+from app.research.skills import for_intake, for_reply
 
 GOAL_TIMEOUT = 12
 GoalFailure = Literal['timeout', 'network', 'unavailable', 'provider_error', 'invalid_output', 'configuration']
@@ -390,7 +391,7 @@ async def understand_goal(
 	request = ModelRequest(
 		instructions=(
 			f'{instructions}\n\n{GOAL_INSTRUCTIONS}\n\nDirectory of public pages, by section, as link number and name\n'
-			f'{book.directory}\n\n{_now()}'
+			f'{book.directory}\n\n{_now()}{for_intake(question.skill)}'
 		),
 		parts=parts,
 	)
@@ -468,7 +469,7 @@ def browser_task(question: Question, assessment: Assessment | Goal) -> str:
 			task += f'\n\nOriginal question and approved history (JSON)\n{question.prompt(for_browser=True)}'
 		elif question.notices:
 			task += f'\n\nNotices the student attached (JSON)\n{json.dumps(list(question.notices), ensure_ascii=False)}'
-	return task + _again(question)
+	return task + for_reply(question.skill, question.profile) + _again(question)
 
 
 def reader_task(question: Question, assessment: Assessment | Goal) -> str:

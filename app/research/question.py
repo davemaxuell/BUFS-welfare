@@ -7,6 +7,7 @@ from typing import Literal
 
 from app.features.profile.profiles import Profile
 from app.research.evidence.answer_images import AnswerImages
+from app.research.skills import Skill, called
 
 Language = Literal['ko', 'en']
 
@@ -31,10 +32,18 @@ class Question:
 	thorough: bool = False
 	# Present for a live chat only. Never serialized in a prompt or an evaluation trace.
 	answer_images: AnswerImages | None = field(default=None, compare=False, repr=False)
-	# Kept out of prompt(): only intake reads it, and later stages see what intake put in the goal.
+	# Kept out of prompt(): only intake reads it, and later stages see what intake put in the goal. A skill that compares
+	# conditions with it hands it to the agents that write the reply as well.
 	profile: Profile = Profile()
 	# Do not stop the next turn for another intake question, even after a page reload.
 	after_clarification: bool = False
+	# Earlier messages that this one replies for or repeats, the newest first. They can hold the name of the skill.
+	goes_on_with: tuple[str, ...] = ()
+
+	@property
+	def skill(self) -> Skill | None:
+		"""The skill that the student called, with this message or with the one that it goes on with."""
+		return next(filter(None, map(called, (self.text, *self.goes_on_with))), None)
 
 	def prompt(self, *, for_browser: bool = False) -> str:
 		history = self.approved_history if for_browser else self.history

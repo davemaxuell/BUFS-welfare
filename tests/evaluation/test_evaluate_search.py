@@ -15,7 +15,16 @@ from app.research.agents.goals import Goal
 from app.research.evidence.checks import CheckAssessment
 from app.research.memory.notes import Note, ResearchBatch, SearchAttempt, SourceRead
 from app.research.search import public_search
+from app.research.skills import SKILLS
 from evaluation import search as evaluation
+
+
+def test_every_skill_that_asks_a_model_has_a_case_to_measure_it():
+	cases = {case.skill: case for case in evaluation.CASES.values() if case.skill}
+	assert set(cases) == {skill for skill in SKILLS if not skill.card}
+	for skill, case in cases.items():
+		# Without details about the student there is nothing to compare a condition with.
+		assert bool(case.profile.facts()) == skill.compares
 
 
 def test_empty_round_suppresses_one_batch_then_restores_real_tools(monkeypatch):

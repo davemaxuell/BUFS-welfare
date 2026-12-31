@@ -694,10 +694,10 @@ class Conversations:
 		]
 		return {'conversation_id': conversation_id, 'message_id': message_id, 'turns': turns}
 
-	def _context(self, turn: sqlite3.Row) -> tuple[list[dict], sqlite3.Row | None]:
-		"""The notices a turn is about, and our question that it replies to.
+	def _context(self, turn: sqlite3.Row) -> tuple[list[dict], sqlite3.Row | None, list[str]]:
+		"""The notices a turn is about, our question that it replies to, and its message with those that it goes on with.
 
-		A reply to our question and a retry are still about the notices of the turn before."""
+		A reply to our question and a retry go on with the turn before, and are still about its notices."""
 		rows = self.db.execute(
 			"""SELECT task, notice, result, retry FROM turns
 			WHERE owner = ? AND conversation_id = ? AND position < ? ORDER BY position""",
@@ -706,15 +706,18 @@ class Conversations:
 		about: dict[str, dict] = {}
 		# A question for a missing detail stays open until an answer comes. A reply that was replaced or stopped is not one.
 		paused: sqlite3.Row | None = None
+		messages: list[str] = []
 		for row in [*rows, turn]:
+			goes_on = paused or row['retry']
 			own = {notice['key']: notice for notice in stored_notices(row)}
-			about = about | own if paused or row['retry'] else own
+			about = about | own if goes_on else own
+			messages = [row['task'], *(messages if goes_on else [])]
 			if row is turn:
 				break
 			result = json.loads(row['result'])
 			if result.get('type') == 'done':
 				paused = row if 'clarification' in result else None
-		return list(about.values()), paused
+		return list(about.values()), paused, messages
 
 	def question(self, owner: str, receipt: Receipt, task: str, language: Language) -> Question:
 		"""Intake can resolve references across turns. Only fully approved turns are shown to the research again."""
@@ -725,7 +728,7 @@ class Conversations:
 			(owner, receipt.conversation_id, receipt.run_id),
 		)
 		asked = self.run(owner, receipt.run_id)
-		about, paused = self._context(asked)
+		about, paused, messages = self._context(asked)
 		history, approved = [], []
 		for row in rows:
 			result = json.loads(row['result'])
@@ -759,4 +762,5 @@ class Conversations:
 			answer_images=AnswerImages(),
 			profile=self.profiles.get(owner),
 			after_clarification=paused is not None,
+			goes_on_with=tuple(messages[1:]),
 		)
