@@ -93,9 +93,7 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
   }
 
   /** What a card says about the sign-in before it begins. */
-  const signInTerm = usual => !OwnChrome.offered ? usual
-    : t('You sign in on the real page, in a window of your own Chrome. Your password never reaches us. You stay signed in there, so sign out yourself on a shared computer.',
-      '내 Chrome에 새로 열리는 실제 로그인 화면에서 로그인해요. 비밀번호는 저희에게 오지 않아요. Chrome에는 로그인된 채로 남으니, 함께 쓰는 컴퓨터라면 직접 로그아웃해 주세요.');
+  const signInTerm = usual => OwnChrome.offered ? OwnChrome.terms(t) : usual;
 
   async function checkLogin(event) {
     const control = event.currentTarget, busy = panel.querySelector('.record-busy');
@@ -162,9 +160,9 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
     for (const control of panel.querySelectorAll('.private-switch')) control.setAttribute('aria-disabled', 'true');
     const stop = watchProgress(busy, action);
     try {
-      if (action === 'connect' && OwnChrome.offered && !await OwnChrome.ready()) {
-        if (isCurrent()) status.append(t('This needs our Chrome extension. Add it in Chrome on a computer, then reload this page.',
-          'Chrome 확장 프로그램이 필요해요. 컴퓨터의 Chrome에 추가한 뒤 이 페이지를 새로고침해 주세요.'));
+      const missing = action === 'connect' && OwnChrome.offered && await OwnChrome.missing(t);
+      if (missing) {
+        if (isCurrent()) status.append(missing);
         return;
       }
       if (!session.proof) {

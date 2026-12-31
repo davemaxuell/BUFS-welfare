@@ -3,6 +3,6 @@
     "message": "BUFS Student Assistant"
   },
   "description": {
-    "message": "Shows your own e-Class and library records in the BUFS Student Assistant after you sign in. It only reads and never sees passwords."
+    "message": "Reads your own student portal, e-Class and library for the BUFS Student Assistant and fills in forms with you. Sees no passwords."
   }
 }

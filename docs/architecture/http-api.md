@@ -106,7 +106,7 @@ These are in [`app/features/account/routes.py`](../../app/features/account/route
 | `POST /api/portal` | Every command of every card | `app/core/sessions/api.py` |
 | `GET /portal/sign-in` | The small page that shows the sign-in window | `app/core/browser/viewer.py` |
 | WebSocket `/api/portal/display` | The picture of the browser in the container, and the student's keys and clicks | `app/core/browser/viewer.py` |
-| WebSocket `/api/portal/own-chrome` | With `--own-chrome`, the addresses that the server wants to read and the replies that the extension brings. The first message holds the `proof`. | `app/core/browser/own_chrome.py` |
+| WebSocket `/api/portal/own-chrome` | With `--own-chrome`, what the server and the extension say to each other. For e-Class and the library these are addresses and replies, for the student portal the words of its reader. The first message holds the `proof`, and `seen` with the number of the last message that has arrived. | `app/core/browser/own_chrome.py`, `app/core/browser/lent_window.py` |
 | WebSocket `/api/portal/files` | Files between the student and an open portal form | `app/features/student_portal/routes.py` |
 
 The name `portal` in these addresses is older than the other cards. All cards use them.

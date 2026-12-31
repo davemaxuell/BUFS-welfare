@@ -5,6 +5,7 @@ import base64
 import contextlib
 import json
 import threading
+import time
 from uuid import uuid4
 
 import pytest
@@ -19,6 +20,7 @@ from app.features.eclass.bridge import OwnChromeEclass
 from app.features.eclass.container.site import ADDRESSES
 from app.features.library import demo as books
 from app.features.library.bridge import DemoLibrary, OwnChromeLibrary
+from app.features.student_portal.bridge import OwnChromePortal
 from app.main import build_app
 from tests.support.eclass import Model
 from tests.support.private import BASE, request_private
@@ -156,6 +158,7 @@ def test_only_the_tab_that_owns_the_visit_gets_the_line(own):
 	assert refused({'proof': page.proof}), 'the right proof in another browser'
 	own.cookies.set(COOKIE, mine, domain='127.0.0.1')
 	assert refused({'proof': 'another-tab'}) and refused({'proof': page.proof, 'step': page.step}) and refused([])
+	assert refused({'proof': page.proof, 'seen': '1'})
 	own.app.state.library_factory = DemoLibrary
 	other = Page(own, 'library')
 	other.act('connect')
@@ -248,13 +251,26 @@ async def test_a_page_of_text_may_not_be_as_large_as_a_file():
 	line.cancel()
 
 
-def test_the_option_leaves_the_student_portal_as_it_is_and_tells_the_page(tmp_path):
+def test_a_student_who_fills_in_a_page_by_hand_keeps_the_session(own, monkeypatch):
+	monkeypatch.setattr(own_chrome, 'KEEP_SECONDS', 0.05)
+	page = Page(own, 'library', signed_in=True)
+	page.sign_in()
+	(session,) = own.app.state.private_sessions.active.values()
+	early = session.deadline = session.deadline - 600
+	time.sleep(0.3)
+	assert session.deadline == early
+	session.records.stage = 'submit'
+	time.sleep(0.3)
+	assert session.deadline > early + 500
+
+
+def test_the_option_is_for_every_site_with_a_sign_in_and_tells_the_page(tmp_path):
 	from starlette.testclient import TestClient
 
 	app = build_app(database=tmp_path / 'own.sqlite3', own_chrome=True, sample_records=True)
 	app.state.keepers = ()
 	assert (app.state.eclass_factory, app.state.library_factory) == (OwnChromeEclass, OwnChromeLibrary)
-	assert app.state.portal_factory is None
+	assert app.state.portal_factory is OwnChromePortal
 	with TestClient(app, base_url=BASE) as browser:
 		assert '<html data-own-chrome ' in browser.get('/').text
 	assert 'data-own-chrome' not in TestClient(build_app(database=tmp_path / 'usual.sqlite3'), base_url=BASE).get('/').text

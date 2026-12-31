@@ -129,6 +129,7 @@ def inside_image():
 	from unittest.mock import patch
 
 	from browser_use.browser.local import LocalBrowser
+	from playwright.sync_api import sync_playwright
 	from pydantic_ai import models
 	from starlette.testclient import TestClient
 
@@ -138,6 +139,7 @@ def inside_image():
 	sys.argv = sys.argv[2:]
 	sys.path.insert(0, os.getcwd())
 	from app import main
+	from app.features.student_portal.bridge import OwnChromePortal
 
 	with patch('uvicorn.run') as listener:
 		main.main()
@@ -145,7 +147,7 @@ def inside_image():
 	app.state.keepers = ()
 	assert listener.call_args.kwargs['host'] == '0.0.0.0'
 	assert listener.call_args.kwargs['port'] == 9091
-	assert app.state.sample_records and app.state.portal_factory is None
+	assert app.state.sample_records and app.state.portal_factory is OwnChromePortal
 	assert app.state.workers == 1 and app.state.public_origin == 'https://example.test'
 	assert app.state.database == Path('/app/data/conversations.sqlite3')
 	assert 'BUFS_STAGING_PASSWORD' not in os.environ
@@ -156,7 +158,7 @@ def inside_image():
 		assert client.get('/').status_code == 401
 		client.auth = login
 		assert 'Secure' in client.get('/').headers['set-cookie']
-		# Testers sign in to e-Class and the library with their own Chrome.
+		# Testers sign in with their own Chrome.
 		assert 'data-own-chrome' in client.get('/').text
 		assert client.get('/api/conversations').json() == []
 		assert client.get('/static/features/student_portal/student-records.js').status_code == 200
@@ -166,6 +168,9 @@ def inside_image():
 	with TestClient(app, base_url=origin, cookies=cookies) as restarted:
 		assert restarted.get('/api/profile', auth=login).json()['name'] == 'Example'
 	subprocess.run(['node', '--input-type=module', '-e', "import 'kordoc'"], cwd='app/tools/document_reader/node', check=True)
+	# The reader of the student portal brings no browser along, only this program that speaks with one.
+	with sync_playwright() as playwright:
+		assert playwright.chromium
 	browser = LocalBrowser()
 	try:
 		assert browser.start(headless=True).startswith('ws://')

@@ -29,10 +29,14 @@ window.openStudentRecords = function (ui, initial) {
     return h('div', { className: 'record-display' },
       line('record-host', 'login.bufs.ac.kr', h('span', {}, t('Isolated browser', '비공개 브라우저'))), view);
   }
+  /** Brings the portal in the student's own Chrome to the front, while there is a line to it. */
+  let toFront = () => {};
+  /** It takes the keys along. What the student is still writing here would go on in the form, so it waits until they ask for it. */
+  const front = wanted => { if (wanted || !composer.draft.trim()) toFront(); };
   // The window on the page that the student has to themselves, or null.
   let pageView = null;
   function openWindow(options) {
-    pageView = window.formWindow({ h, t }, {
+    const page = {
       title: named(shown.report).name,
       // Their own files travel on a line of their own, for as long as they have the page.
       files: () => window.openPortalFiles(ui, () => ({ proof: session.proof, step })),
@@ -47,8 +51,9 @@ window.openStudentRecords = function (ui, initial) {
         },
       },
       ...options,
-    });
-    frame.append(pageView.card, pageView.root);
+    };
+    pageView = OwnChrome.offered ? window.ownFormWindow({ h, t }, page, front) : window.formWindow({ h, t }, page);
+    frame.append(...[pageView.card, pageView.root].filter(Boolean));
     pageView.show();
   }
   // Nobody sees what the student presses on the page, so these words have to be true before and after they sent the form.
@@ -343,6 +348,12 @@ window.openStudentRecords = function (ui, initial) {
     panel.scrollTop = 0;
     let added, left = Infinity;
     try {
+      const missing = OwnChrome.offered && !shown?.connected && ['connect', 'research', 'show'].includes(name) && await OwnChrome.missing(t, true);
+      if (missing) {
+        if (isCurrent()) status.textContent = missing;
+        added = status;
+        return;
+      }
       if (!session.proof) {
         const start = await ui.request('start_records', '', { language: t('en', 'ko') });
         if (!isCurrent()) return ui.disconnect(start.proof);
@@ -435,6 +446,11 @@ window.openStudentRecords = function (ui, initial) {
     }
   }
 
+  /** What the student should know before the sign-in, when it happens in their own Chrome. */
+  const ownTerms = data => OwnChrome.offered && !data.connected ? [line('record-permission', OwnChrome.terms(t) + ' '
+    + t('A bar at the top of Chrome shows that our extension is at work. “Cancel” there ends the connection.',
+      '연결된 동안 Chrome 위쪽에 확장 프로그램이 디버깅 중이라는 줄이 보여요. 거기서 ‘취소’를 누르면 연결이 끝나요.'))] : [];
+
   /** The page opens for the student alone. Nothing of it goes to Gemini, so there is nothing to agree to. */
   const showButton = label => button('record-show', label, () => send('show'));
   const viewCard = data => h('div', { className: 'record-connect-card' },
@@ -442,7 +458,7 @@ window.openStudentRecords = function (ui, initial) {
       ? t('I’ll open this page in a window for you. The assistant doesn’t read it.', '이 화면을 창으로 열어 드릴게요. AI는 읽지 않아요.')
       : t('This page holds details such as your address and phone number, so the assistant never reads it. I’ll open it in a window, where you can look at it and change it yourself.',
         '이 화면에는 주소나 연락처 같은 개인정보가 있어서 AI는 읽지 않아요. 창으로 열어 드리면 직접 보고 고칠 수 있어요.')),
-    actions(showButton(data.connected ? t('Open the page', '화면 열기') : t('Sign in and open the page', '로그인하고 화면 열기'))));
+    ...ownTerms(data), actions(showButton(data.connected ? t('Open the page', '화면 열기') : t('Sign in and open the page', '로그인하고 화면 열기'))));
 
   /** The lookup ended on a printed document. It goes from the portal straight to this browser when the student asks. */
   function takeHome() {
@@ -523,6 +539,8 @@ window.openStudentRecords = function (ui, initial) {
         message.textContent = data.connected
           ? t('Checking sends data from the listed reports to Google Gemini for this question.',
             '확인하면 위 기록에서 조회한 내용을 Google Gemini로 보내 답을 찾아요.')
+          : OwnChrome.offered ? t('One read-only lookup in a window of your own Chrome. Google Gemini reads the text of the pages it opens. Your name, student number and contact details are hidden first.',
+            '내 Chrome의 창에서 한 번만 조회해요. Google Gemini가 열어 본 화면의 내용을 읽고, 이름·학번·연락처는 먼저 가려요.')
           : live ? t('One read-only lookup in a temporary browser. Google Gemini reads the text of the pages it opens. Your name, student number and contact details are hidden first.',
             '임시 브라우저에서 한 번만 조회해요. Google Gemini가 열어 본 화면의 내용을 읽고, 이름·학번·연락처는 먼저 가려요.')
           : t('Signing in sends fictional data from the listed reports to Google Gemini for this question.',
@@ -581,7 +599,7 @@ window.openStudentRecords = function (ui, initial) {
       h('summary', {}, t('Lookup options', '조회 옵션')),
       scope.querySelector('label'),
       filling || tour ? null : h('label', { className: 'record-opt' }, selectFirst, t('Review rows first', '항목 먼저 확인하기')));
-    card.append(scope, ...(options.querySelector('label') ? [options] : []));
+    card.append(scope, ...ownTerms(data), ...(options.querySelector('label') ? [options] : []));
     const only = card.querySelector('#record-signin-only');
     const label = tour
       ? (data.connected ? t('Look through them', '찾아보기') : t('Sign in and look', '로그인하고 찾아보기'))
@@ -607,7 +625,8 @@ window.openStudentRecords = function (ui, initial) {
     canAsk = false;
     // The student has a page to themselves. The session does not end on a key press then, and its end says what became of it.
     session.theirs = ['submit', 'page'].includes(stage);
-    session.unsaved = !!data.typing || !!data.filling && ['choose', 'submit'].includes(stage);
+    // A page in their own Chrome stays open when the connection ends, so nothing on it can get lost.
+    session.unsaved = !(OwnChrome.offered && session.theirs) && (!!data.typing || !!data.filling && ['choose', 'submit'].includes(stage));
     live = data.live === true;
     frame.dataset.stage = stage;
     frame.classList.toggle('record-live', live);
@@ -814,6 +833,11 @@ window.openStudentRecords = function (ui, initial) {
           send('guide', { public_message_id: id })));
         if (publicId || !data.demo) guidance(data, other);
         if (other !== frame && other.childElementCount > 1) frame.append(other);
+      } else if (stage === 'waiting' && OwnChrome.offered) {
+        // The card can be drawn again while the student signs in, and that must not end the visit.
+        toFront = session.lent ??= OwnChrome.lend(session);
+        frame.append(title(t('Sign in using the new window', '새로 열린 창에서 로그인해 주세요')),
+          h('div', { className: 'record-signin' }, button('record-continue', t('Show the window again', '로그인 창 다시 보기'), checkLogin)));
       } else if (stage === 'waiting') {
         frame.append(h('div', { className: 'record-signin' },
           button('record-continue', live ? t('Check sign-in', '로그인 확인') : t('Check sign-in again', '로그인 상태 다시 확인'), checkLogin)));
@@ -823,13 +847,16 @@ window.openStudentRecords = function (ui, initial) {
           excerpt());
       } else if (stage === 'review') review(data);
     }
+    const notReached = t('I couldn’t reach the window of your Chrome. Please try again.', '내 Chrome의 창에 연결하지 못했어요. 다시 시도해 주세요.');
     const warning = {
-      browser_error: t('The private browser stopped responding. Reconnect to try again.', '브라우저가 응답하지 않아요. 다시 연결해 주세요.'),
+      browser_error: OwnChrome.offered ? notReached
+        : t('The private browser stopped responding. Reconnect to try again.', '브라우저가 응답하지 않아요. 다시 연결해 주세요.'),
       restricted: t('The sign-in page changed unexpectedly. Reconnect to try again.', '로그인 페이지가 변경됐어요. 다시 연결해 주세요.'),
       unconfirmed: t('I couldn’t verify this connection. Please reconnect.', '연결 상태를 확인하지 못했어요. 다시 연결해 주세요.'),
       signed_out: t('Sign in again to continue.', '계속하려면 다시 로그인해 주세요.'),
       size: t('Choose fewer or shorter rows to review together.', '함께 검토할 항목을 줄여 주세요.'),
-      browser: live ? t('The private browser could not reach BUFS. Try again or use the optional report entry below.',
+      browser: OwnChrome.offered ? notReached
+        : live ? t('The private browser could not reach BUFS. Try again or use the optional report entry below.',
         '비공개 브라우저에서 부산외대 로그인 화면을 열지 못했어요. 다시 시도하거나 아래에 기록을 입력할 수 있어요.')
         : t('The demo is unavailable. You can still enter report lines below.', '체험용 포털을 열지 못했어요. 필요한 기록을 직접 입력할 수 있어요.'),
       guide: t('No verified public guidance was attached.', '출처가 확인된 공개 안내를 가져오지 못했어요.'),

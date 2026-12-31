@@ -16,7 +16,7 @@ A limit stands once in the server code, in the file named here. A few have a cop
 | `--no-scope-check` | Off | Answer questions about anything. For development only. |
 | `--portal-demo` | On with `BUFS_PORTAL_DEMO=1` | The private cards show a made-up student |
 | `--sample-records` | Off | The portal offers sample rows only. e-Class and the library use fictional students. This takes precedence over `--portal-demo` and needs no sign-in browser. |
-| `--own-chrome` | Off | Students sign in to e-Class and the library [in their own Chrome](../how-to/sign-in-with-own-chrome.md), without Docker. For these two cards it takes precedence over the made-up students. |
+| `--own-chrome` | Off | Students sign in [in their own Chrome](../how-to/sign-in-with-own-chrome.md), without Docker. It takes precedence over the made-up students and the sample rows. |
 | `--max-seconds` | 210 | Working time for one question. The last 30 seconds are kept for the reply, or half of the time if that is less. |
 | `--max-tokens` | None | Input and output of one question |
 | `--max-usd` | None | Estimated cost of one question, with the prices in `app/core/ai/model.py` |
@@ -180,6 +180,8 @@ The document reader has [limits of its own](../../app/tools/document_reader/READ
 | `MAX_CONNECTIONS` | 128 sessions at the same time | `app/core/sessions/connections.py` |
 | `MAX_TURNS`, `MAX_RECORD_TURNS` | 60 questions about a timetable, 200 steps of the other cards | `app/core/sessions/connections.py` |
 | `REPLY_SECONDS`, `REPLY_CHARS`, `TEXT_BYTES` | 40 seconds for one reply from the student's own Chrome, about 25 MB for all open replies of a visit, and 4 MB for one page of text | `app/core/browser/own_chrome.py` |
+| `MOST_SAID`, `MOST_CHARS` | About 4 million characters in one message from a lent window, and 33 million that may wait for the student's page | `app/core/browser/lent_window.py` |
+| `MOST_READERS` | 12 readers for the student portal in lent windows at the same time, with about 140 MB each | `app/features/student_portal/bridge.py` |
 | `MAX_BODY` | 64 KiB for one command | `app/core/sessions/api.py` |
 | `MAX_ROWS`, `MAX_EVIDENCE` | 80 lines and 12,000 characters of evidence for one portal lookup | `app/features/student_portal/research.py` |
 | `Limits`, `FORM_LIMITS` | 30 actions and 170 seconds for a portal lookup, 120 actions for help with a form | `app/features/student_portal/research.py` |

@@ -38,7 +38,7 @@ Not everything that a card needs is in an image. `app/core/browser/bridge.py`, `
 Run these commands in the project folder, in this order. `bufs-browser` comes before the two that build on it. On Windows, `start.bat` runs the same commands.
 
 ```sh
-docker build --tag bufs-portal:12 --file infrastructure/docker/student_portal/Dockerfile app
+docker build --tag bufs-portal:13 --file infrastructure/docker/student_portal/Dockerfile app
 docker build --tag bufs-browser:1 --file infrastructure/docker/browser/Dockerfile app
 docker build --tag bufs-eclass:4 --file infrastructure/docker/eclass/Dockerfile app
 docker build --tag bufs-library:3 --file infrastructure/docker/library/Dockerfile app

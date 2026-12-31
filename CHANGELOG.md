@@ -8,11 +8,12 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
+- **The student portal works in the student's own Chrome too.** After the sign-in, our extension lends the assistant this one window. It reads there and fills in forms, and the student checks the form in the same window and sends it. The server then needs no Docker for the portal either. The extension has the new version 0.2.0 and needs more rights, and a bar at the top of Chrome says so as long as the window is lent. See [the decision](docs/decisions/lent-chrome-window.md).
 - **Students can sign in to e-Class and the library in their own Chrome.** The server then needs no Docker for these two cards. A small window with the real sign-in page opens and closes by itself, and no password reaches the server. It needs our Chrome extension and a computer, and it is off without the new option `--own-chrome`. See [Let students sign in with their own Chrome](docs/how-to/sign-in-with-own-chrome.md).
 
 ### Changed
 
-- **The trial on Railway shows real e-Class and library records.** Testers sign in with their own Chrome and our extension. Without the extension, these two cards ask for it and no longer show a made-up student. The student portal still offers sample rows there. See [Use it on Railway](docs/how-to/sign-in-with-own-chrome.md#use-it-on-railway).
+- **The trial on Railway shows real records.** Testers sign in to the student portal, e-Class and the library with their own Chrome and our extension. Without the extension, the three cards ask for it and no longer show made-up records. See [Use it on Railway](docs/how-to/sign-in-with-own-chrome.md#use-it-on-railway).
 
 ## 2026-12-30
 

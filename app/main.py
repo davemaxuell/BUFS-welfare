@@ -62,7 +62,7 @@ from app.features.profile.profiles import Profile
 from app.features.profile.routes import change_profile, read_profile
 from app.features.profile.store import Profiles
 from app.features.student_portal import commands as portal_commands
-from app.features.student_portal.bridge import LivePortalBridge, PortalBridge
+from app.features.student_portal.bridge import LivePortalBridge, OwnChromePortal, PortalBridge
 from app.features.student_portal.routes import private_files
 from app.features.timetable import commands as timetable_commands
 from app.features.timetable.language import GeminiInterpreter, Interpreter
@@ -161,8 +161,9 @@ def build_app(
 	)
 	# The client cannot switch transports. Only a server-side test option enables fixtures.
 	app.state.sample_records = sample_records
-	app.state.portal_factory = None if sample_records else PortalBridge if portal_demo else LivePortalBridge
 	app.state.own_chrome = own_chrome
+	real_portal = PortalBridge if portal_demo else LivePortalBridge
+	app.state.portal_factory = OwnChromePortal if own_chrome else None if sample_records else real_portal
 	demo = portal_demo or sample_records
 	app.state.eclass_factory = OwnChromeEclass if own_chrome else DemoEclass if demo else LiveEclass
 	app.state.library_factory = OwnChromeLibrary if own_chrome else DemoLibrary if demo else LiveLibrary

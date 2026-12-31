@@ -2,7 +2,7 @@
 
 Formerly Block 6K. It also carries out Block 6G, the web service.
 
-This page shows how the [student portal](student-portal.md) card gets from a question to a signed-in browser. The browser runs on the server, so the student installs nothing.
+This page shows how the [student portal](student-portal.md) card gets from a question to a signed-in browser. The browser runs on the server, so the student installs nothing. [With the student's own Chrome](#with-the-students-own-chrome) some of it is different.
 
 [Interactive walkthrough](../archive/architecture.html#timetable) · [Server setup](../how-to/host.md) · [Access and privacy](student-portal-privacy.md) · [The private browser](../architecture/private-browser.md)
 
@@ -34,6 +34,17 @@ flowchart TD
 | Research loop, `app/features/student_portal/research.py` | It shows Gemini each approved page with its [permitted controls](student-portal-access.md), one move at a time. It keeps to the approved scope and checks the citations. |
 
 The student has five minutes to sign in. A session ends after 15 minutes without use and after one hour in all.
+
+## With the student's own Chrome
+
+With `--own-chrome` the server needs no Docker, and the student needs [our Chrome extension](../how-to/sign-in-with-own-chrome.md).
+
+1. After the student has agreed, the extension opens the portal in a new window and goes on to the sign-in page. A student who is signed in already skips this.
+2. The server asks every few seconds whether the page has a button to sign out. It hears only yes or no.
+3. When the answer is yes, the reader starts, and the chat comes to the front again. The window stays open behind it. It also works when other windows cover it or when it is minimized.
+4. If the student closes the window before they have signed in, the card can open it again. If they close it later, or press **Cancel** in the bar of Chrome, the visit ends, and the card says so.
+
+[A window for the student portal](../architecture/private-browser.md#a-window-for-the-student-portal) says which part does what.
 
 ## What was tried
 

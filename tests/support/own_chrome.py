@@ -1,4 +1,4 @@
-"""A student's own Chrome with our extension, and a made-up e-Class and library under their real names. Nothing leaves this computer."""
+"""A student's own Chrome with our extension, and made-up sites under the real names of BUFS. Nothing leaves this computer."""
 
 import base64
 import contextlib
@@ -7,7 +7,7 @@ import threading
 import time
 from collections.abc import Iterator
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import uvicorn
 from playwright.sync_api import BrowserContext, Playwright
@@ -19,6 +19,7 @@ from app import config
 from app.features.eclass import demo as eclass
 from app.features.library import demo as library
 from tests.support.library import write_certificate
+from tests.support.practice import portal
 
 EXTENSION = config.ROOT / 'app/extension'
 TOKEN = 'fictional-token'
@@ -26,6 +27,9 @@ TRIAL = 'https://bufs-welfare-staging.up.railway.app'
 TESTER = {'username': 'made-up', 'password': 'made-up-word'}
 PASSWORD = 'fictional-password'
 FORM = '<meta charset="utf-8"><title>로그인</title><h1>{site}</h1><form method="post"><input name="pw" type="password"><button>로그인</button></form>'
+HOME = 'https://m.bufs.ac.kr/Default.aspx'
+# The portal leads to its sign-in page only after a press.
+ENTRY = '<meta charset="utf-8"><button onclick="location.href = \'https://login.bufs.ac.kr/\'">통합로그인</button>'
 # The library writes its cookie by script, with the name of the student in it.
 WRITE = '<script>document.cookie = "PUFS_PYXIS3=" + encodeURIComponent({held}) + "; path=/"; location.replace("/")</script>'
 
@@ -37,10 +41,12 @@ def token(hours: float) -> str:
 
 
 class Bufs:
-	"""Both sites and the sign-in page of e-Class. It keeps every request, so a test can say what the student's Chrome has asked for."""
+	"""e-Class, the library, the student portal and their sign-in pages. It keeps every request, so a test can say what the student's
+	Chrome has asked for, and what was in each form that the portal got."""
 
 	def __init__(self):
 		self.asked: list[tuple[str, str]] = []
+		self.forms: list[dict[str, str]] = []
 
 	async def __call__(self, scope, receive, send):
 		if scope['type'] == 'http':
@@ -50,7 +56,26 @@ class Bufs:
 	async def _answer(self, request: Request) -> Response:
 		host, path = request.url.hostname, request.url.path + (f'?{request.url.query}' if request.url.query else '')
 		self.asked.append((request.method, f'https://{host}{path}'))
-		right = f'pw={PASSWORD}' in (await request.body()).decode()
+		body = (await request.body()).decode()
+		right = f'pw={PASSWORD}' in body
+		if host == 'login.bufs.ac.kr':
+			if not right:
+				return HTMLResponse(FORM.format(site='통합로그인'))
+			home = RedirectResponse(HOME, 303)
+			home.set_cookie('portal', TOKEN, domain='bufs.ac.kr', secure=True, httponly=True)
+			return home
+		if host == 'm.bufs.ac.kr':
+			if request.url.path == '/logout':
+				return RedirectResponse('https://login.bufs.ac.kr/')
+			if request.cookies.get('portal') != TOKEN:
+				return HTMLResponse(ENTRY)
+			if request.method == 'POST':
+				self.forms.append({name: value for name, (value, *_) in parse_qs(body).items()})
+				return HTMLResponse(portal.HEAD + portal.ACCEPTED)
+			if request.url.path == '/file':
+				return Response('made-up records', headers={'content-disposition': 'attachment; filename="records.txt"'})
+			page = portal.PAGES.get(request.url.path)
+			return HTMLResponse(portal.HEAD + page) if page else Response(status_code=404)
 		if host == 'eclass.bufs.ac.kr':
 			return (
 				RedirectResponse('https://canvas.bufs.ac.kr/learningx/login', 303)

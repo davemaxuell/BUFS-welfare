@@ -31,7 +31,7 @@ The server listens only after the lifespan is ready. If the database is locked o
 ## `start.bat`
 
 1. It goes to the project folder. It takes no argument except `--help` and `/?`.
-2. It builds four images, in this order: `bufs-portal:12`, `bufs-browser:1`, `bufs-eclass:4`, `bufs-library:3`. The last two start from `bufs-browser`. If Docker is missing or a build fails, it says so and goes on without private sign-ins.
+2. It builds four images, in this order: `bufs-portal:13`, `bufs-browser:1`, `bufs-eclass:4`, `bufs-library:3`. The last two start from `bufs-browser`. If Docker is missing or a build fails, it says so and goes on without private sign-ins.
 3. It starts the server with `--open --no-scope-check`. The page opens in the default browser at `http://127.0.0.1:7861/`. If `BUFS_PUBLIC_ORIGIN` is set, it starts the server without these two options.
 
 `start.bat` reads two names, and it reads them from the environment only. It does not look into `.env`.
@@ -99,8 +99,8 @@ The commands of the private cards are joined in `PRIVATE_COMMANDS` while the mod
 | `daily_limits` | What a day may cost | `build_app` |
 | `contact` | Whom a student can ask, or `None` | `build_app` |
 | `portal_factory`, `eclass_factory`, `library_factory` | What opens a private browser. With `--portal-demo` it is a made-up one. | `build_app` |
-| `sample_records` | With this on, the portal has no browser and only offers sample rows. e-Class and the library use their demo readers, unless `own_chrome` is on. | `build_app` |
-| `own_chrome` | Whether students sign in to e-Class and the library in their own Chrome | `build_app` |
+| `sample_records` | With this on, the portal has no browser and only offers sample rows, and e-Class and the library use their demo readers. `own_chrome` takes precedence. | `build_app` |
+| `own_chrome` | Whether students sign in in their own Chrome | `build_app` |
 | `private_commands` | The commands of `POST /api/portal` | `build_app` |
 | `private_interpreter` | Private requests to Gemini | `build_app` |
 | `keepers` | The background tasks | `build_app` |

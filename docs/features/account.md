@@ -57,7 +57,7 @@ Some sentences are true only with certain settings. They stand between `<!--if n
 | `usage-data` | The package browser-use sends usage data. It does so only with `ANONYMIZED_TELEMETRY=true`. |
 | `contact`, `no-contact` | `BUFS_CONTACT` is set, or it is not. |
 | `accounts`, `no-accounts` | The two settings of Google are set, or they are not. |
-| `own-chrome` | Students sign in to e-Class and the library in their own Chrome. |
+| `own-chrome`, `container` | Students sign in in their own Chrome, or in a browser that the server makes. |
 | `can-delete`, `must-sign-in` | The delete button, or the button of Google where a student has to sign in first. |
 
 **The page is a promise.** Change it in the same commit when the code saves something new or sends something to somebody new. Change both languages and the date at the end. A test compares the outline of the two languages, but nobody checks the sentences.

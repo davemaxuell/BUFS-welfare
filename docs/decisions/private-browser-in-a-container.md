@@ -1,6 +1,6 @@
 # A private browser in a container
 
-29 December 2026. In force. The choice itself is older than this record. Since 30 December 2026 there is [a second way](own-chrome-extension.md) for e-Class and the library.
+29 December 2026. In force. The choice itself is older than this record. Since 30 December 2026 there is [a second way](own-chrome-extension.md) for e-Class and the library, and since 31 December 2026 [one for the student portal](lent-chrome-window.md).
 
 ## Situation
 

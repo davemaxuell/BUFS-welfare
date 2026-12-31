@@ -34,9 +34,11 @@ def test_the_page_calls_the_extension_by_the_number_that_chrome_gives_it():
 
 
 def test_the_extension_reaches_only_the_sites_that_it_reads():
-	worker = (FOLDER / 'worker.js').read_text('utf-8')
-	assert MANIFEST['host_permissions'] == [f'{home}/*' for home in re.findall(r"home: '([^']+)'", worker)]
-	assert MANIFEST['permissions'] == ['cookies', 'storage'] and 'content_scripts' not in MANIFEST
+	read = re.findall(r"home: '([^']+)'", (FOLDER / 'worker.js').read_text('utf-8'))
+	lent = re.findall(r"^const PORTAL = '([^']+)';", (FOLDER / 'lend.js').read_text('utf-8'), re.M)
+	assert MANIFEST['host_permissions'] == [f'{home}/*' for home in (*read, *lent)] and len(lent) == 1
+	assert MANIFEST['permissions'] == ['cookies', 'debugger', 'declarativeNetRequest', 'scripting', 'storage']
+	assert 'content_scripts' not in MANIFEST
 
 
 def test_only_the_app_can_ask_the_extension_and_no_other_program_on_the_computer():

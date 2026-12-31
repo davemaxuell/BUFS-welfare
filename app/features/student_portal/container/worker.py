@@ -12,15 +12,18 @@ STEP = ('cursor', 'choice', 'option', 'text', 'filling', 'lookup')
 LINE_BYTES = 2**16
 
 
-async def run():
+def usual_window():
 	if sys.argv[1:] == ['--live']:
 		from .live import UniversityPortal
 
-		window = UniversityPortal()
-	else:
-		from app.features.student_portal.demo.simulation import FictionalPortal
+		return UniversityPortal()
+	from app.features.student_portal.demo.simulation import FictionalPortal
 
-		window = FictionalPortal()
+	return FictionalPortal()
+
+
+async def run(window=None):
+	window = window or usual_window()
 	try:
 		while line := await asyncio.to_thread(sys.stdin.buffer.readline, LINE_BYTES):
 			try:

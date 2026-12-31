@@ -1,12 +1,12 @@
 'use strict';
 
 /**
- * Reads e-Class and the library for the BUFS Student Assistant, with the sign-in of this Chrome.
+ * Reads e-Class and the library for the BUFS Student Assistant, with the sign-in of this Chrome. The student portal is in lend.js.
  *
  * Only the sites under `externally_connectable` in manifest.json can ask. They get the reply to a GET of an address in addresses.js,
  * and nothing else. The student's cookie and token never leave this file.
  */
-importScripts('addresses.js');
+importScripts('addresses.js', 'lend.js');
 
 const SITES = {
   eclass: {
@@ -86,7 +86,7 @@ async function base64(answer) {
 let windows = Promise.resolve();
 
 async function carryOut({ op, site, path }) {
-  if (op === 'hello') return { status: 200 };
+  if (op === 'hello') return { status: 200, lends: true };
   if (!Object.hasOwn(OPS, op) || !Object.hasOwn(SITES, site)) return { status: 0 };
   const run = () => OPS[op](SITES[site], site, path);
   return op === 'read' ? run() : (windows = windows.then(run, run));

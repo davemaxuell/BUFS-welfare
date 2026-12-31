@@ -206,7 +206,7 @@ A research run uses a temporary folder whose name starts with `bufs-`. It is rem
 
 Every name in localStorage and sessionStorage starts with `playground.`. A changed prefix would make every student lose saved notices and choices.
 
-The private cards keep nothing in the browser. With `--own-chrome` the extension remembers the number of its sign-in window until Chrome closes.
+The private cards keep nothing in the browser. With `--own-chrome` the extension remembers the number of its sign-in window for e-Class and the library until Chrome closes. While the student has a page of the portal to themselves, it leaves the note `bufsTheirs` in the sessionStorage of that tab, so that the page may print. It goes with the tab.
 
 Whoever has the cookie has the chats. With accounts this ends with the sign-out or after 90 days, and a student who loses the cookie signs in again and finds everything. Without accounts a student who deletes the cookie cannot reach the old chats again, and they stay in the database.
 

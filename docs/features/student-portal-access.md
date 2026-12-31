@@ -150,13 +150,15 @@ Known limit: Gemini alone decides whether a button is a lookup. If it took a sav
 
 Known limit: a page can open an empty window, write a form into it and send that form at once. Such a form can leave before the gate covers the new window. `test_nothing_leaves_while_the_agent_fills_in` in `tests/features/student_portal/test_portal_network.py` tries this way. On 29 December 2026 it failed in 33 of 56 runs under heavy load, and also in 3 of 12 runs on a computer in ordinary use. Whether a page of the real portal does this is not known.
 
+**In the student's own Chrome.** With `--own-chrome` the page is in the lent window, and the list of what was filled in stands in the chat. The rules above hold there too. While the student has the page, everything works as in any other window of Chrome. They pick files from their own computer without our limits, the page may print, and windows of other companies open. While the agent has it, Chrome itself blocks a form that the page writes into a new window.
+
 ### A page for the student alone
 
 The student can ask for any page, for example 개인정보 변경 to correct an address, or press **학생포털 화면으로 보기** below an answer. The page opens in the same window. From then on neither the agent nor Gemini sees it. The app only learns that the student is done.
 
 - Whatever the student saves or applies for there really happens. The window says so.
 - Lines of a closed page are never asked for in the chat either.
-- Windows that the page opens itself appear inside the same picture, with a way back. Windows of other companies stay blocked: address search, identity check and payment. Such a step needs the BUFS portal in the student's own browser.
+- Windows that the page opens itself appear inside the same picture, with a way back. Windows of other companies stay blocked: address search, identity check and payment. Such a step needs the BUFS portal in the student's own browser. With `--own-chrome` they work.
 
 ### What can I apply for now?
 
