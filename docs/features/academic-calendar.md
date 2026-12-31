@@ -40,9 +40,9 @@ The page adds the deadline of each notice that the student saved. It is a dot be
 
 ## Calendar export
 
-In the [My tasks dashboard](chat.md#my-tasks-dashboard), choose deadlines from unfinished steps and notices that are still checked. Later dates on a notice say when they apply. Past deadlines and unconfirmed plan changes stay out. The same source and time appear once.
+In the [My tasks dashboard](chat.md#my-tasks-dashboard), choose deadlines from unfinished steps and notices that are still checked. Later dates on a notice say when they apply. Past deadlines and plan changes that wait for the student stay out. A plan deadline that could not be confirmed has a warning beside it. The same source and time appear once.
 
-**Download .ics** creates a file in the browser. Import it into a calendar such as Google Calendar or Apple Calendar. A day without an hour becomes an all-day event. A stated Korean time becomes the same instant in UTC. The file has no chat links or account identifiers. Future edits and deletions do not sync.
+**Download .ics** creates a file in the browser. Import it into a calendar such as Google Calendar or Apple Calendar. A day without an hour becomes an all-day event. A stated Korean time becomes the same instant in UTC. The file has no chat links or account identifiers. Future edits and deletions do not sync. A deadline of a notice keeps the same event name in every file, so importing a new file can replace the old date.
 
 `app/frontend/features/home/deadline-calendar.js` writes [iCalendar](https://www.rfc-editor.org/rfc/rfc5545.html). It escapes text and folds long lines at character boundaries so Korean titles survive the download.
 

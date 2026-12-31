@@ -49,19 +49,19 @@ When two meanings would lead to different searches, the assistant can ask one sh
 
 Ask how to apply for something. If the [research lead](research.md#application-plans-and-source-passages) can give a checklist, the answer shows each action, a link to its source and any verified deadline in Korean time. The checklist reflects the sources at the time of the answer. Check the latest notice before applying.
 
-Choose **Track plan** to add it to **My tasks**. The link there reopens the answer and shows the number of completed steps and the earliest confirmed deadline still unchecked. Only the student marks steps. Nothing is submitted to the university. **Stop tracking** clears the ticks and accepted date changes. Deleting the chat removes its plans and progress too.
+Choose **Track plan** to add it to **My tasks**. The link there reopens the answer and shows the number of completed steps and the earliest deadline still unchecked. Only the student marks steps. Nothing is submitted to the university. **Stop tracking** clears the ticks and accepted date changes. Deleting the chat removes its plans and progress too.
 
 ### When a deadline moves
 
-Tracking links a step to a notice when the cited URL and date match its main deadline. A stated hour must match too. The app checks the notice attached to the question first, then the current list for other sources. A date shared with a later step is ambiguous and stays unlinked.
+Tracking links a step to a notice when the cited URL and date match its main deadline. A stated hour must match too. If the answer gave no hour, the tracked step takes it from the notice and says so. A notice that is listed only after tracking began is linked the next time the plans are opened, if its date still matches. The app checks the notice attached to the question first, then the current list for other sources. A date shared with a later step is ambiguous and stays unlinked.
 
-When a linked notice changes, the checklist shows both dates. Open **Check notice** before choosing **Use new deadline**. The server compares the proposal with the latest copy again. An accepted date changes only the tracked step. The original answer and evidence stay as written, including any dates in their text. A missing or ambiguous deadline gets a warning. Other sources and changes to application requirements still need a manual check.
+When a linked notice changes, the checklist shows both dates. Open **Check notice** before choosing **Use new deadline**. The server compares the proposal with the latest copy again. An accepted date changes only the tracked step. The original answer and evidence stay as written, including any dates in their text. A missing or ambiguous deadline gets a warning until the day is over. The last accepted date stays in the lists. Other sources and changes to application requirements still need a manual check.
 
 ## My tasks dashboard
 
-Open **My tasks → Open dashboard**. Changes to review link to a plan or the saved notice's history. The dashboard also shows upcoming dates in Korean time, each unfinished plan with its next step, and unread matches for [topic watches](notices.md#topic-watches).
+Open **My tasks → Open dashboard**. Changes to review link to a plan or the saved notice's history. Steps that are done need no review. The dashboard also shows upcoming dates in Korean time, each unfinished plan with its next step, and unread matches for [topic watches](notices.md#topic-watches).
 
-Select deadlines and choose **Download .ics** to [take them to a calendar](academic-calendar.md#calendar-export). A pending correction stays out of the list until accepted. A separately saved notice can still supply its current date.
+Select deadlines and choose **Download .ics** to [take them to a calendar](academic-calendar.md#calendar-export). A pending correction stays out of the list until accepted. A date that could not be confirmed stays in it with a warning. A separately saved notice can still supply its current date.
 
 `app/frontend/features/home/task-dashboard.js` and its stylesheet draw this view. `tests/e2e/home/test_task_dashboard_ui.py` checks both languages, changed dates and the downloaded file.
 

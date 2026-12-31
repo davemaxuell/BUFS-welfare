@@ -27,8 +27,9 @@ const ApplicationPlans = (() => {
       'Ask about an application and its deadlines in chat, then track the checklist in the answer.'));
     for (const { application, message_id, done } of plans) {
       const { title, steps } = application;
-      const due = steps.filter((step, i) => !done.includes(i) && step.due && !step.proposal && !step.unconfirmed).map(when).sort()[0];
-      const review = steps.some((step) => step.proposal || step.unconfirmed);
+      const left = steps.filter((step, i) => !done.includes(i));
+      const due = left.filter((step) => step.due && !step.proposal).map(when).sort()[0];
+      const review = left.some((step) => step.proposal || step.unconfirmed);
       list.append(h('a', { className: 'plan-link', href: '/t/' + encodeURIComponent(message_id) },
         h('strong', {}, title), h('span', {}, progress(done.length, steps.length)),
         review ? h('span', { className: 'plan-alert' }, ko ? '마감일 확인 필요' : 'Review deadline') : null,
@@ -57,7 +58,8 @@ const ApplicationPlans = (() => {
       const href = AnswerView.safeHref(step.source_url);
       const message = step.proposal ? (ko ? '공지의 새 마감일' : 'New deadline in the notice') + ' · ' + when(step.proposal)
         : step.unconfirmed ? (ko ? '현재 마감일을 확인할 수 없어요.' : 'The current deadline could not be confirmed.')
-          : (ko ? '공지에 따라 마감일을 변경했어요.' : 'Deadline updated from the notice.');
+          : step.due === date.dataset.original ? (ko ? '마감 시각은 공지에서 가져왔어요.' : 'The hour comes from the notice.')
+            : (ko ? '공지에 따라 마감일을 변경했어요.' : 'Deadline updated from the notice.');
       review.append(h('span', {}, message));
       if (href) review.append(h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, ko ? '공지 확인' : 'Check notice'));
       if (step.proposal) {

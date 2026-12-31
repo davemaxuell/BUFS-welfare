@@ -1,5 +1,6 @@
 """Compare the dates in a tracked checklist with the published deadlines of the same notices."""
 
+from app.core.clock import seoul_now
 from app.features import notices
 
 
@@ -41,7 +42,8 @@ def bind(result: dict, attached: list[dict], current: dict[str, dict]) -> dict:
 			continue
 		if step.get('time') and step['time'] != item.get('closes_at'):
 			continue
-		dates[str(index)] = {'key': item['key'], 'due': step['due'], 'time': step.get('time')}
+		# An hour that only the notice states belongs to the same deadline. It is not a change to review.
+		dates[str(index)] = {'key': item['key'], 'due': step['due'], 'time': item.get('closes_at')}
 	return dates
 
 
@@ -52,6 +54,7 @@ def _stamp(day: str, hour: str | None) -> str:
 def checklist(result: dict, dates: dict, current: dict[str, dict]) -> dict:
 	"""Overlay approved dates on a newly decoded answer. Keep the original result and quotations in the chat."""
 	application = result['application']
+	today = seoul_now().date().isoformat()
 	for index, step in enumerate(application['steps']):
 		if not step.get('due'):
 			continue
@@ -59,11 +62,14 @@ def checklist(result: dict, dates: dict, current: dict[str, dict]) -> dict:
 		bound = dates.get(str(index))
 		if not bound:
 			continue
+		step['notice'] = bound['key']
 		if (step['due'], step.get('time')) != (bound['due'], bound['time']):
 			step.update(due=bound['due'], time=bound['time'], revised=True)
 		item = current.get(url)
 		if not item or item['key'] != bound['key'] or not _distinct_deadline(item):
-			step['unconfirmed'] = True
+			# The list drops a notice the day after its deadline. There is nothing left to confirm then.
+			if bound['due'] >= today:
+				step['unconfirmed'] = True
 			continue
 		day, hour = item['deadline'], item.get('closes_at')
 		old, new = _stamp(bound['due'], bound['time']), _stamp(day, hour)

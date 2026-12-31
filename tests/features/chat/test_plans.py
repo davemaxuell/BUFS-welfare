@@ -1,16 +1,42 @@
 """The student can track just the steps of one of their own checked answers."""
 
+from datetime import datetime, timedelta
+
 import pytest
 from starlette.testclient import TestClient
 
+from app.core.clock import KST
 from app.core.database import connect
 from app.core.web_policy import COOKIE
 from app.features import notices
+from app.features.chat import plan_dates
 from app.features.chat.conversations import Conversations
 from app.main import build_app
 from tests.support.research import question
 
 NOTICE = {'key': 'board:7', 'url': 'https://example.org/post?id=7', 'deadline': '2027-04-01', 'closes_at': '13:00'}
+NOW = datetime(2027, 1, 2, 9, tzinfo=KST)
+
+
+@pytest.fixture(autouse=True)
+def before_every_deadline(monkeypatch):
+	monkeypatch.setattr(plan_dates, 'seoul_now', lambda: NOW)
+
+
+def track(store, *steps):
+	"""A tracked plan whose steps all cite the notice."""
+	receipt = store.submit('a', 'message', None, 'How to apply?', 10)
+	application = {'title': 'Exchange', 'steps': [{'action': 'Apply', 'source': 0} | step for step in steps]}
+	store.finish(receipt.run_id, {'type': 'done', 'answer': 'Apply', 'sources': [NOTICE], 'application': application})
+	store.change_plan('a', receipt.run_id)
+	return receipt.run_id
+
+
+@pytest.fixture
+def store(tmp_path):
+	store = Conversations(connect(tmp_path / 'store.sqlite'))
+	yield store
+	store.close()
 
 
 def test_old_chats_still_open_without_a_plan_progress_column(tmp_path):
@@ -168,3 +194,51 @@ def test_a_notice_attached_before_tracking_can_already_have_moved(tmp_path, monk
 		assert store.plans('a')[0]['application']['steps'][0]['unconfirmed']
 	finally:
 		store.close()
+
+
+def test_an_hour_that_only_the_notice_states_is_shown_and_is_no_change_to_review(store, monkeypatch):
+	item = NOTICE.copy()
+	monkeypatch.setattr(notices, 'view', lambda: {'items': [item]})
+	run = track(store, {'due': NOTICE['deadline']})
+	step = store.plans('a')[0]['application']['steps'][0]
+	assert (step['due'], step['time']) == ('2027-04-01', '13:00')
+	assert 'proposal' not in step and 'unconfirmed' not in step
+	item.update(closes_at='12:00')
+	proposal = store.plans('a')[0]['application']['steps'][0]['proposal']
+	assert proposal['time'] == '12:00'
+	store.change_plan('a', run, step=0, accept=proposal['version'])
+	assert 'proposal' not in store.plans('a')[0]['application']['steps'][0]
+
+
+def test_a_deadline_that_is_over_needs_no_confirmation(store, monkeypatch):
+	panel = {'items': [NOTICE]}
+	monkeypatch.setattr(notices, 'view', lambda: panel)
+	track(store, {'due': NOTICE['deadline']})
+	panel.update(items=[])  # The list drops a notice the day after its deadline.
+	last_day = datetime(2027, 4, 1, 23, 59, tzinfo=KST)
+	for now, waits in ((last_day, True), (last_day + timedelta(minutes=1), False)):
+		monkeypatch.setattr(plan_dates, 'seoul_now', lambda now=now: now)
+		assert ('unconfirmed' in store.plans('a')[0]['application']['steps'][0]) == waits
+
+
+@pytest.mark.parametrize('unreadable', [False, True])
+def test_a_notice_listed_after_tracking_began_is_still_followed(store, monkeypatch, unreadable):
+	item, panel = NOTICE.copy(), {'items': []}
+
+	def view():
+		if panel is None:
+			raise notices.StateUnreadable
+		return panel
+
+	monkeypatch.setattr(notices, 'view', view)
+	if unreadable:
+		panel = None
+	run = track(store, {'due': NOTICE['deadline']}, {'due': '2027-05-01'})
+	store.change_plan('a', run, step=1, done=True)
+	assert 'notice' not in store.plans('a')[0]['application']['steps'][0]
+	panel = {'items': [item]}
+	first, other = store.plans('a')[0]['application']['steps']
+	assert first['notice'] == NOTICE['key'] and 'proposal' not in first and 'notice' not in other
+	item.update(deadline='2027-04-03')
+	plan = store.plans('a')[0]
+	assert plan['application']['steps'][0]['proposal']['due'] == '2027-04-03' and plan['done'] == [1]

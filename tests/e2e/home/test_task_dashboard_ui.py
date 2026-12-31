@@ -36,6 +36,42 @@ def open_dashboard(tab):
 	wait_for(tab, "document.querySelector('#task-dashboard').open")
 
 
+def tracked(tab, base, *, saved=()):
+	"""Asks how to apply and tracks the plan of the answer."""
+	open_home(tab, base, list(saved))
+	submit(tab, 'How can I apply?')
+	answers(tab, 1)
+	click(tab, '.plan-track')
+	wait_for(tab, "!!document.querySelector('.plan-link')")
+
+
+def plan_for(item):
+	"""An answer whose one step has the deadline of this notice."""
+	step = {'action': 'Apply', 'source': 0, 'due': item['deadline']}
+
+	async def driver(question, max_steps, emit):
+		return {
+			'type': 'done',
+			'answer': 'Apply.',
+			'sources': [{'url': item['url'], 'title': 'Office', 'excerpt': 'Apply in time.'}],
+			'application': {'title': 'Exchange', 'steps': [step]},
+		}
+
+	return driver
+
+
+def exported(tab, folder):
+	"""Downloads the chosen deadlines and returns the lines of the file."""
+	tab.send('Browser.setDownloadBehavior', behavior='allow', downloadPath=str(folder))
+	click(tab, '#download-deadlines')
+	download = folder / 'bufs-deadlines.ics'
+	until = time.monotonic() + 10
+	while not download.is_file():
+		assert time.monotonic() < until, tab.js("document.querySelector('#download-result').innerText")
+		time.sleep(0.05)
+	return download.read_bytes().decode().split('\r\n')
+
+
 def test_saved_changes_and_only_new_visible_matches_open_from_the_dashboard(chrome, tmp_path, panel, monkeypatch):
 	original = notice(1, 'Exchange', deadline='2027-01-10')
 	panel.extend([original | {'deadline': '2027-01-12'}, notice(2, 'Internship'), notice(3, 'Old match')])
@@ -148,3 +184,59 @@ def test_a_tracked_step_shares_one_date_with_a_saved_notice_and_a_proposal_waits
 		wait_for(tab, "document.querySelector('.plan-progress').textContent.includes('1 of 1')")
 		open_dashboard(tab)
 		assert not tab.js("!!document.querySelector('.dashboard-plans')")
+
+
+def test_a_date_whose_notice_left_the_list_stays_with_a_warning_until_the_step_is_done(chrome, tmp_path, panel):
+	item = notice(1, 'Exchange', deadline='2027-01-10')
+	panel.append(item)
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', plan_for(item)) as base:
+		tracked(tab, base)
+		panel.clear()
+		open_dashboard(tab)
+		wait_for(tab, "document.querySelector('.dashboard-date small')?.textContent === 'Check the deadline'")
+		assert tab.js("document.querySelector('.dashboard-date time').dateTime") == '2027-01-10'
+		assert tab.js("document.querySelectorAll('.dashboard-changes a').length") == 1
+		assert 'Due 2027-01-10' in tab.js("document.querySelector('.plan-link').textContent")
+		assert tab.js("!!document.querySelector('.plan-alert')")
+		click(tab, '.dashboard-date input')
+		assert 'DTSTART;VALUE=DATE:20270110' in exported(tab, tmp_path)
+		click(tab, '#close-dashboard')
+		click(tab, '.plan-step input')
+		wait_for(tab, "document.querySelector('.plan-progress').textContent.includes('1 of 1')")
+		assert not tab.js("!!document.querySelector('.plan-alert')")
+		open_dashboard(tab)
+		assert not tab.js("!!document.querySelector('.dashboard-changes') || !!document.querySelector('.dashboard-date')")
+
+
+@pytest.mark.parametrize('saved', [False, True])
+def test_a_new_file_replaces_the_event_of_a_deadline_that_moved(chrome, tmp_path, panel, saved):
+	item = notice(1, 'Exchange', deadline='2027-01-10')
+	panel.append(item)
+	tab, _ = chrome
+
+	def event(folder):
+		folder.mkdir()
+		click(tab, '.dashboard-date input')
+		lines = exported(tab, folder)
+		return {name: [line for line in lines if line.startswith(name)] for name in ('UID', 'SEQUENCE', 'DTSTART')}
+
+	with local_chat(tmp_path / 'chat.sqlite', plan_for(item)) as base:
+		tracked(tab, base, saved=[item] if saved else [])
+		open_dashboard(tab)
+		before = event(tmp_path / 'before')
+		item['deadline'] = '2027-01-05'
+		click(tab, '#close-dashboard')
+		click(tab, '#tasks-disclosure > summary')
+		click(tab, '#tasks-disclosure > summary')
+		wait_for(tab, "!!document.querySelector('.plan-accept')")
+		click(tab, '.plan-accept')
+		wait_for(tab, "!document.querySelector('.plan-accept')")
+		tab.js('loadNotices(); true')
+		freeze(tab, date(2027, 1, 3), 9)
+		click(tab, '#open-dashboard')
+		wait_for(tab, "document.querySelector('.dashboard-date time')?.dateTime === '2027-01-05'")
+		after = event(tmp_path / 'after')
+		assert before['DTSTART'] == ['DTSTART;VALUE=DATE:20270110'] and after['DTSTART'] == ['DTSTART;VALUE=DATE:20270105']
+		assert before['UID'] == after['UID'] and len(after['UID']) == 1
+		assert int(before['SEQUENCE'][0].split(':')[1]) < int(after['SEQUENCE'][0].split(':')[1])

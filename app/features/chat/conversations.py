@@ -186,23 +186,28 @@ class Conversations:
 	def plans(self, owner: str) -> list[dict]:
 		"""Only tracked checklists. The answer owns the proposed steps, the student owns the ticks."""
 		rows = self.db.execute(
-			"""SELECT message_id, run_id, result, plan_progress, plan_dates FROM turns
+			"""SELECT message_id, run_id, result, notice, plan_progress, plan_dates FROM turns
 			WHERE owner = ? AND plan_progress IS NOT NULL ORDER BY position DESC""",
 			(owner,),
 		).fetchall()
 		current = plan_dates.lineup() if rows else {}
 		plans = []
-		for row in rows:
-			result = json.loads(row['result'])
-			dates = json.loads(row['plan_dates'])
-			plans.append(
-				{
-					'message_id': row['message_id'],
-					'run_id': row['run_id'],
-					'application': plan_dates.checklist(result, dates, current),
-					'done': json.loads(row['plan_progress']),
-				}
-			)
+		with self.db:
+			for row in rows:
+				result = json.loads(row['result'])
+				linked = json.loads(row['plan_dates'])
+				# A notice can be listed after tracking began. Link it now, while its date still matches.
+				dates = plan_dates.bind(result, stored_notices(row), current) | linked
+				if dates != linked:
+					self.db.execute('UPDATE turns SET plan_dates = ? WHERE run_id = ?', (json.dumps(dates), row['run_id']))
+				plans.append(
+					{
+						'message_id': row['message_id'],
+						'run_id': row['run_id'],
+						'application': plan_dates.checklist(result, dates, current),
+						'done': json.loads(row['plan_progress']),
+					}
+				)
 		return plans
 
 	def change_plan(

@@ -13,33 +13,41 @@ const TaskDashboard = (() => {
 
   function upcoming(plans) {
     const entries = new Map();
-    function add(url, day, time, title, primary = false) {
+    function add({ url, day, time, title, id, primary = false, unconfirmed = false }) {
       if (!day || AcademicCalendar.passed(day, time)) return;
       const key = JSON.stringify([url, day, time || '']);
+      if (!entries.has(key)) entries.set(key, { key, id: key, day, time, titles: new Set(), unconfirmed: true });
+      const entry = entries.get(key);
+      // A date of a notice can move. Its calendar event keeps this name, so a new import replaces the old date.
+      if (id) entry.id = id;
+      entry.unconfirmed &&= unconfirmed;
       // A saved notice can repeat the plan deadline. Keep separate actions on that same date together.
-      if (primary && entries.has(key)) return;
-      if (!entries.has(key)) entries.set(key, { key, day, time, titles: new Set() });
-      entries.get(key).titles.add(title);
+      if (!primary || !entry.titles.size) entry.titles.add(title);
     }
+    const dateOf = (notice, which) => JSON.stringify([notice, which]);
     if (!ApplicationPlans.failed()) {
       for (const { application, done } of plans) {
         application.steps.forEach((step, i) => {
-          if (done.includes(i) || step.proposal || step.unconfirmed || !step.source_url) return;
-          add(step.source_url, step.due, step.time, application.title + ' · ' + step.action);
+          if (done.includes(i) || step.proposal || !step.source_url) return;
+          add({
+            url: step.source_url, day: step.due, time: step.time, title: application.title + ' · ' + step.action,
+            id: step.notice && dateOf(step.notice, 'deadline'), unconfirmed: step.unconfirmed,
+          });
         });
       }
     }
     if (state.notices.status === 'ready') {
       for (const notice of state.saved) {
         if (!state.followed?.has(notice.key)) continue;
-        for (const { day, time, title, step } of AcademicCalendar.noticeDates(notice)) {
-          add(notice.url.split('#')[0], day, time, title[state.lang], !step);
-        }
+        AcademicCalendar.noticeDates(notice).forEach(({ day, time, title, step }, i) => add({
+          url: notice.url.split('#')[0], day, time, title: title[state.lang],
+          id: dateOf(notice.key, step ? i : 'deadline'), primary: !step,
+        }));
       }
     }
     const order = (entry) => entry.day + (entry.time || '24:00');
     return [...entries.values()].sort((a, b) => order(a).localeCompare(order(b)))
-      .map(({ key, day, time, titles }) => ({ key, day, time, title: [...titles].join(' / ') }));
+      .map(({ titles, ...entry }) => ({ ...entry, title: [...titles].join(' / ') }));
   }
 
   function showChange(key) {
@@ -62,7 +70,7 @@ const TaskDashboard = (() => {
     setText($('#download-result'), '');
   }
 
-  function deadline({ key, day, time, title }) {
+  function deadline({ key, day, time, title, unconfirmed }) {
     const check = h('input', { type: 'checkbox', checked: selected.has(key) });
     check.dataset.focus = key;
     check.addEventListener('change', () => {
@@ -73,7 +81,8 @@ const TaskDashboard = (() => {
     const left = AcademicCalendar.daysUntil(day);
     const relative = (ko() ? ['오늘', '내일'] : ['Today', 'Tomorrow'])[left];
     return h('label', { className: 'dashboard-date' }, check,
-      h('span', {}, h('time', { dateTime: day }, [relative, day, time].filter(Boolean).join(' · ')), h('span', {}, title)));
+      h('span', {}, h('time', { dateTime: day }, [relative, day, time].filter(Boolean).join(' · ')), h('span', {}, title),
+        unconfirmed ? h('small', {}, ko() ? '마감일 확인 필요' : 'Check the deadline') : null));
   }
 
   function section(title, rows, name) {
@@ -114,7 +123,7 @@ const TaskDashboard = (() => {
     const reviews = [];
     const stamp = ({ due, time }) => [due, time].filter(Boolean).join(' ');
     for (const plan of plans) {
-      const changes = plan.application.steps.filter((step) => step.proposal || step.unconfirmed);
+      const changes = plan.application.steps.filter((step, i) => !plan.done.includes(i) && (step.proposal || step.unconfirmed));
       if (!changes.length) continue;
       const details = changes.map((step) => step.proposal ? stamp(step) + ' → ' + stamp(step.proposal)
         : (ko() ? '마감일 확인 필요' : 'Check the deadline') + ' · ' + stamp(step));
@@ -168,11 +177,11 @@ const TaskDashboard = (() => {
       NoticeWatches.load();
     });
     $('#close-dashboard').addEventListener('click', () => dialog.close());
-    download.addEventListener('click', async () => {
+    download.addEventListener('click', () => {
       paint(); // A deadline could have passed while the dialog was open.
       if (!dialog.open || !selected.size) return;
       try {
-        await DeadlineCalendar.download(dates.filter(({ key }) => selected.has(key)));
+        DeadlineCalendar.download(dates.filter(({ key }) => selected.has(key)));
         setText($('#download-result'), ko() ? '파일에서 선택한 일정을 가져오세요.' : 'Import the downloaded file in your calendar.');
       } catch {
         setText($('#download-result'), ko() ? '파일을 만들지 못했어요. 다시 시도하세요.' : 'Could not create the file. Try again.');
