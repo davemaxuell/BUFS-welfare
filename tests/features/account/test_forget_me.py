@@ -71,6 +71,7 @@ def new_student(client):
 		google.signed_in = getattr(google, 'signed_in', 0) + 1
 		sign_in(client, google, str(google.signed_in))
 	assert client.patch('/api/profile', json={'name': '남은 글', 'note': 'leftover note'}).status_code == 200
+	assert client.post('/api/notices/watches', json={'topic': 'leftover topic', 'days': 7}).status_code == 200
 	chat = client.post('/api/messages', json=question('leftover question, 남은 글')).json()
 	assert 'leftover answer' in client.get(f'/api/runs/{chat["run_id"]}/events').text
 	assert client.patch(f'/api/conversations/{chat["conversation_id"]}', json={'title': 'leftover title'}).status_code == 200

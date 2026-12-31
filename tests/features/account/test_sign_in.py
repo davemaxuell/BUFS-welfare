@@ -90,6 +90,9 @@ def test_without_a_sign_in_the_notices_are_open_and_a_question_is_not(client):
 		client.get('/api/profile'),
 		client.patch('/api/profile', json={'note': 'mine'}),
 		client.get('/api/notices/mine'),
+		client.get('/api/plans'),
+		client.get('/api/notices/watches'),
+		client.post('/api/notices/watches', json={'topic': 'Exchange', 'days': 7}),
 		client.post('/api/portal', json={'op': 'start', 'source': 'pine'}),
 	):
 		assert (answer.status_code, answer.json()['reason']) == (401, 'sign_in')
@@ -362,6 +365,7 @@ def test_what_a_browser_had_before_there_were_accounts_moves_into_the_account(se
 	chat = ask(without, 'from before')
 	assert without.patch(f'/api/conversations/{chat["conversation_id"]}', json={'title': 'Named', 'pinned': True}).is_success
 	without.patch('/api/profile', json={'note': 'from before'})
+	assert without.post('/api/notices/watches', json={'topic': 'Exchange', 'days': 7}).is_success
 	block(without)
 	cookie = without.cookies[COOKIE]
 	browser = sha256(cookie.encode()).hexdigest()
@@ -375,6 +379,7 @@ def test_what_a_browser_had_before_there_were_accounts_moves_into_the_account(se
 	assert (moved['title'], moved['pinned']) == ('Named', True)
 	assert client.get(f'/api/messages/{chat["message_id"]}').json()['turns'][0]['task'] == 'from before'
 	assert client.get('/api/profile').json()['note'] == 'from before'
+	assert client.get('/api/notices/watches').json()[0]['topic'] == 'Exchange'
 	ends_by_itself = {'spending'}  # within a day
 	assert tables(client, browser) == ends_by_itself, 'something stayed behind. Hand it over in `sign_in` in app/main.py'
 	more = question('and more') | {'parent_id': chat['message_id']}

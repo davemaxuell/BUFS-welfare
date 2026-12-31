@@ -43,6 +43,7 @@ from app.features.chat.routes import (
 	delete_conversations,
 	edit_conversation,
 	events,
+	plans,
 	recent,
 	research,
 	snapshot,
@@ -57,7 +58,8 @@ from app.features.library.bridge import DemoLibrary, LiveLibrary, OwnChromeLibra
 from app.features.notices import Matcher
 from app.features.notices import background as notice_background
 from app.features.notices import keep as keep_notices
-from app.features.notices.routes import fitting_notices, notices
+from app.features.notices.routes import fitting_notices, notices, update_watch, watches
+from app.features.notices.watches import Watches
 from app.features.profile.profiles import Profile
 from app.features.profile.routes import change_profile, read_profile
 from app.features.profile.store import Profiles
@@ -146,8 +148,12 @@ def build_app(
 			Route('/api/runs/{run_id:uuid}/images/{slot:int}', answer_image),
 			Route('/api/runs/{run_id:uuid}/events', events),
 			Route('/api/runs/{run_id:uuid}/stop', stop, methods=['POST']),
+			Route('/api/plans', plans),
+			Route('/api/plans/{run_id:uuid}', plans, methods=['PATCH']),
 			Route('/api/notices', notices),
 			Route('/api/notices/mine', fitting_notices),
+			Route('/api/notices/watches', watches, methods=['GET', 'POST']),
+			Route('/api/notices/watches/{watch_id:uuid}', update_watch, methods=['PATCH', 'DELETE']),
 			Route('/api/calendar', calendar),
 			Route('/api/profile', read_profile),
 			Route('/api/profile', change_profile, methods=['PATCH']),
@@ -182,7 +188,7 @@ def build_app(
 	app.state.workers = workers
 	app.state.queue_size = queue_size
 	# The first two make paid requests and all three use the network, so tests put () here.
-	app.state.keepers = (keep_notices, academic.keep, holidays.keep)
+	app.state.keepers = (keep_notices, academic.keep, holidays.keep, lambda: app.state.watches.keep())
 	app.state.notice_background = notice_background
 	app.state.matcher = Matcher()
 	return app
@@ -195,6 +201,7 @@ async def lifespan(app: Starlette):
 		app.state.accounts = Accounts(db, endless=app.state.google is None)
 		app.state.misuse = Misuse(db, blocks=app.state.scope_check)
 		app.state.spending = Spending(db, app.state.daily_limits, app.state.misuse)
+		app.state.watches = Watches(db, app.state.spending)
 		app.state.runs = Runs(
 			Conversations(db),
 			app.state.driver,
@@ -210,6 +217,7 @@ async def lifespan(app: Starlette):
 				app.state.private_sessions.clear(before)
 				app.state.runs.store.hand_over(before, account)
 				app.state.profiles.hand_over(before, account)
+				app.state.watches.hand_over(before, account)
 				app.state.misuse.hand_over(before, account)
 				app.state.accounts.sign_out(before)
 			app.state.accounts.sign_in(browser, account)
@@ -226,6 +234,7 @@ async def lifespan(app: Starlette):
 					app.state.private_sessions.clear(one)
 				# Before the wait for a running question. The student can sign in on another device and save a new profile meanwhile.
 				app.state.profiles.save(owner, Profile())
+				app.state.watches.forget(owner)
 				await app.state.runs.delete_all(owner)
 				app.state.accounts.sign_out(*browsers)
 				write_back(db)

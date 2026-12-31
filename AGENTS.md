@@ -135,7 +135,7 @@ If the test stops you, the usual answer is to move the shared part down, or to l
 
 - Every change in behavior has a test that fails without it. Test what a user can observe.
 - A test uses made-up students, a made-up key and no network. `tests/conftest.py` uses fake keys and blocks model requests. It does not stop other requests, so replace them in your test.
-- A test that starts the app sets `app.state.keepers = ()`. Otherwise the background tasks start, and two of them make paid requests.
+- A test that starts the app sets `app.state.keepers = ()`. Otherwise the background tasks start. The notices, academic dates and active topic watches can make paid requests.
 - A test that depends on the date sets the date itself.
 - `@pytest.mark.browser` marks a test that opens Chrome, always without a window. `@pytest.mark.docker` marks a test that needs an image.
 - Shared fixtures and helpers stand in `tests/support/`. A test file never imports another test file.

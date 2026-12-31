@@ -3,6 +3,7 @@
 import asyncio
 from typing import Any, Literal
 
+from pydantic import BaseModel, Field, TypeAdapter
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response, StreamingResponse
@@ -204,6 +205,30 @@ async def delete_conversations(request: Request) -> Response:
 	require_json(request)
 	await request.app.state.runs.delete_all(owner(request))
 	return Response(status_code=204, headers=NO_STORE)
+
+
+class TrackPlan(BaseModel, extra='forbid', strict=True):
+	tracking: bool
+
+
+class CheckStep(BaseModel, extra='forbid', strict=True):
+	step: int = Field(ge=0)
+	done: bool
+
+
+plan_change = TypeAdapter(TrackPlan | CheckStep)
+
+
+async def plans(request: Request) -> Response:
+	store = request.app.state.runs.store
+	if request.method == 'PATCH':
+		require_json(request)
+		try:
+			change = plan_change.validate_json(await request.body())
+		except ValueError as error:
+			raise HTTPException(400, 'Send a tracking choice or a step and its completion state.') from error
+		store.change_plan(owner(request), str(request.path_params['run_id']), **change.model_dump())
+	return JSONResponse(store.plans(owner(request)), headers=NO_STORE)
 
 
 async def research(request: Request) -> Response:

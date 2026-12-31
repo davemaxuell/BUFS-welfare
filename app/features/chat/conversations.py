@@ -84,6 +84,7 @@ class Conversations:
 				goal TEXT,
 				notice TEXT,
 				usage TEXT,
+				plan_progress TEXT,
 				result TEXT,
 				retry INTEGER,
 				public_only INTEGER,
@@ -140,7 +141,7 @@ class Conversations:
 		""")
 		# Leave earlier turns without fields that weren't collected at the time.
 		columns = {column['name'] for column in self.db.execute('PRAGMA table_info(turns)')}
-		for field_name in ('goal', 'notice', 'usage'):
+		for field_name in ('goal', 'notice', 'usage', 'plan_progress'):
 			if field_name not in columns:
 				self.db.execute(f'ALTER TABLE turns ADD COLUMN {field_name} TEXT')
 		for field_name in ('retry', 'public_only'):
@@ -169,6 +170,42 @@ class Conversations:
 		if row is None:
 			raise NotFound
 		return row
+
+	def plans(self, owner: str) -> list[dict]:
+		"""Only tracked checklists. The answer owns the proposed steps, the student owns the ticks."""
+		rows = self.db.execute(
+			"""SELECT message_id, run_id, result, plan_progress FROM turns
+			WHERE owner = ? AND plan_progress IS NOT NULL ORDER BY position DESC""",
+			(owner,),
+		)
+		return [
+			{
+				'message_id': row['message_id'],
+				'run_id': row['run_id'],
+				'application': json.loads(row['result'])['application'],
+				'done': json.loads(row['plan_progress']),
+			}
+			for row in rows
+		]
+
+	def change_plan(self, owner: str, run_id: str, *, tracking: bool = True, step: int | None = None, done: bool = False):
+		with self.db:
+			row = self.run(owner, run_id)
+			application = row['result'] and json.loads(row['result']).get('application')
+			if not application:
+				raise NotFound
+			progress = set(json.loads(row['plan_progress'] or '[]'))
+			if step is not None:
+				if row['plan_progress'] is None or not 0 <= step < len(application['steps']):
+					raise NotFound
+				if done:
+					progress.add(step)
+				else:
+					progress.discard(step)
+			self.db.execute(
+				'UPDATE turns SET plan_progress = ? WHERE owner = ? AND run_id = ?',
+				(json.dumps(sorted(progress)) if tracking else None, owner, run_id),
+			)
 
 	def submit(
 		self,
