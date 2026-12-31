@@ -137,6 +137,12 @@ def test_after_a_failure_the_window_says_so_and_the_question_goes_out_the_next_t
 	assert chats(tab) == ['patient']
 
 
+def test_the_deadlines_of_a_student_ask_for_the_sign_in(tab, app):
+	submit(tab, '/deadlines')
+	wait_for(tab, WINDOW)
+	assert draft(tab) == '' and not app.state.asked
+
+
 def test_closing_the_window_leaves_the_page_as_it_was(tab):
 	submit(tab, 'not now')
 	wait_for(tab, WINDOW)

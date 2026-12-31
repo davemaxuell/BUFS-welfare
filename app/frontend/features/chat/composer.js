@@ -185,6 +185,7 @@ function paintComposer(t, view) {
   $('#hint-toggle').setAttribute('aria-expanded', String(state.hintOpen));
   $('#hint-unread').hidden = state.hintSeen;
   $('#hint-text').hidden = !state.hintOpen;
+  Skills.paint();
 }
 
 // ───────────────────────────────────────────── input
@@ -204,6 +205,7 @@ function wireComposer() {
   });
 
   input.addEventListener('keydown', (event) => {
+    if (Skills.key(event)) return;
     // Enter that commits an IME composition (Korean, Japanese, Chinese) is not a send.
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
     event.preventDefault();

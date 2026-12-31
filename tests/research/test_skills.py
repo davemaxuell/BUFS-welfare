@@ -6,6 +6,7 @@ import re
 import pytest
 from pydantic_ai.models.function import FunctionModel
 
+from app import config
 from app.features.profile.profiles import Profile
 from app.research import run as research_run
 from app.research.agents import goals
@@ -47,6 +48,13 @@ def test_a_message_calls_a_skill_with_its_first_word(message):
 )
 def test_every_other_message_is_an_ordinary_question(message):
 	assert called(message) is None
+
+
+def test_the_page_offers_every_skill_under_the_same_names():
+	page = (config.FRONTEND / 'features' / 'chat' / 'skills.js').read_text(encoding='utf-8')
+	offered = set(re.findall(r"{ ko: '([^']+)', en: '([^']+)', icon", page))
+	assert offered == {skill.names for skill in SKILLS} | {('마감', 'deadlines')}, 'only the page knows the deadlines'
+	assert len(NAMES) == 2 * len(SKILLS), 'two skills share a name'
 
 
 @pytest.mark.asyncio
