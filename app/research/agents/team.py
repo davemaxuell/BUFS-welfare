@@ -131,9 +131,13 @@ class SecondLook(BaseModel):
 	model_config = ConfigDict(extra='forbid')
 
 	needs: list[str] = Field(description='What this student has to know to decide and act, each in a few words.')
+	unconfirmed: list[str] = Field(
+		description='Those of them that the reply says it could not confirm. Name for each the source still being read or the '
+		'listed link that is likely to state it, or say that there is none.'
+	)
 	missing: list[str] = Field(
-		description='Those of them that the reply leaves out. One sentence each says what is missing and why it matters to '
-		'this student. Empty when nothing is.'
+		description='Those that the reply leaves out, and the unconfirmed ones with such a source or link. One sentence each says '
+		'what is missing, why it matters to this student and where it may stand. Empty when nothing is.'
 	)
 
 
@@ -211,7 +215,8 @@ show a need that they do not name, such as a second place, another group of stud
 Then compare the reply with your list. Something is missing if the student would decide wrongly, could not act or would have to ask
 again without it. It can be a part of the question without an answer, a finding that changes the answer and was left out or
 contradicted, or another case that may be this student's own and that the reply does not mention.
-What the reply openly calls unconfirmed is not missing, unless a source still being read or a listed link is likely to state it.
+What the reply openly calls unconfirmed is missing only if a source still being read or a listed link is likely to state it. Look
+through both lists for each such point. A recent notice about the same subject often states more than its title says.
 Extras that are only nice to know are not missing, and more words are no gain. Many replies are complete. Then missing is empty.
 What an earlier look found missing has been searched for since. Do not name it again if the reply now gives it or says that it could
 not be confirmed.

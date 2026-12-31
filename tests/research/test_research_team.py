@@ -61,7 +61,7 @@ class World:
 		self.scout = lambda text: {'open': [], 'searches': []}
 		self.reader = lambda text: finding()
 		self.lead = lambda text, may_ask: answer(read_ids=[1])
-		self.look = lambda text: {'needs': [], 'missing': []}
+		self.look = lambda text: lacking()
 		self.delays = {}
 		monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(self.respond))
 		monkeypatch.setattr(research_run, 'Library', lambda: self)
@@ -166,6 +166,11 @@ def answer(text='It closes on 19 June.', *, read_ids=(), check=1, verdict='suppo
 
 def more(*, open=(), searches=(), browser=None):
 	return {'missing': 'the date', 'open': list(open), 'searches': list(searches), 'browser': browser}
+
+
+def lacking(*missing):
+	"""What the second look says about a finished reply."""
+	return {'needs': [], 'unconfirmed': [], 'missing': list(missing)}
 
 
 def look_for(query='deadline', source='BUFS'):
@@ -543,7 +548,7 @@ def test_a_complete_reply_goes_out_after_one_look(monkeypatch, searching):
 def test_a_gap_in_a_finished_reply_sends_the_team_out_again(monkeypatch, searching):
 	world = World(monkeypatch, LATE, start=searching, hits=['fast'])
 	world.reader = off_campus
-	world.look = lambda text: {'needs': ['both campuses'], 'missing': ['The date for students off campus.']}
+	world.look = lambda text: lacking('The date for students off campus.')
 
 	def lead(text, may_ask):
 		if 'The date for students off campus.' not in text:
@@ -574,7 +579,7 @@ def test_a_gap_that_the_findings_fill_needs_no_new_search(monkeypatch, searching
 
 	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(slow_lead))
 	# The page reported while the reply was being written, so only the second look can notice it.
-	world.look = lambda text: {'needs': [], 'missing': ['Off campus.'] if 'Off campus it closes' in text else []}
+	world.look = lambda text: lacking('Off campus.') if 'Off campus it closes' in text else lacking()
 	replies = iter([answer(read_ids=[1]), answer('19 June, off campus 26 June.', read_ids=[1])])
 	world.lead = lambda text, may_ask: next(replies)
 	result = world.drive()
@@ -586,7 +591,7 @@ def test_a_rewritten_reply_keeps_the_links_of_the_first_one_and_gets_none_from_t
 	world = World(monkeypatch, pages, start=searching, hits=['apply', 'form', *(f'x{i}' for i in range(4))])
 	world.scout = lambda text: {'open': [links_in(text, 'apply')], 'searches': []}
 	world.reader = lambda text: finding() if 'until 19 June' in text else NOTHING
-	world.look = lambda text: {'needs': [], 'missing': [f'The form at {SITE}form and the one at {SITE}made-up.']}
+	world.look = lambda text: lacking(f'The form at {SITE}form and the one at {SITE}made-up.')
 	form, made_up = f'[Form]({SITE}form)', f'[Form 2]({SITE}made-up)'
 
 	def lead(text, may_ask):
@@ -613,7 +618,7 @@ def browser_that_writes(answer, notes, verdict='supported'):
 
 def test_the_browser_agent_learns_what_the_finished_reply_lacked(monkeypatch, searching):
 	world = World(monkeypatch, LATE, start=searching, hits=['fast'])
-	world.look = lambda text: {'needs': [], 'missing': ['The date for students off campus.']}
+	world.look = lambda text: lacking('The date for students off campus.')
 	errand = more(browser={'link': 1, 'need': 'Press the tab.'})
 	world.lead = lambda text, may_ask: errand if 'off campus' in text else answer(read_ids=[1])
 	notes = []
@@ -626,7 +631,7 @@ def test_the_browser_agent_learns_what_the_finished_reply_lacked(monkeypatch, se
 @pytest.mark.parametrize('writer', ['lead', 'browser'])
 def test_a_question_back_never_takes_the_place_of_a_finished_reply(monkeypatch, searching, writer):
 	world = World(monkeypatch, LATE, start=searching, hits=['fast'])
-	world.look = lambda text: {'needs': [], 'missing': ['Off campus.']}
+	world.look = lambda text: lacking('Off campus.')
 	question = 'Which dormitory do you live in?'
 	again = {'lead': answer(question, verdict='needs_input'), 'browser': more(browser={'link': 1, 'need': 'Press the tab.'})}
 	world.lead = lambda text, may_ask: again[writer] if 'Off campus.' in text else answer(read_ids=[1])
@@ -667,7 +672,7 @@ def test_a_finished_reply_survives_whatever_happens_after_it(monkeypatch, search
 	monkeypatch.setattr(team, 'DELIVERY_SECONDS', 0.3)
 	world = World(monkeypatch, LATE, start=searching, hits=['fast'])
 	world.reader = off_campus
-	world.look = lambda text: 'not json' if trouble == 'broken look' else {'needs': [], 'missing': ['Off campus.']}
+	world.look = lambda text: 'not json' if trouble == 'broken look' else lacking('Off campus.')
 	world.delays = {'late': 30}
 	respond = world.respond
 
@@ -712,7 +717,7 @@ def test_a_finished_reply_survives_whatever_happens_after_it(monkeypatch, search
 
 def test_a_look_that_took_long_leaves_no_time_for_another_round(monkeypatch, searching):
 	world = World(monkeypatch, LATE, start=searching, hits=['fast'])
-	world.look = lambda text: {'needs': [], 'missing': ['Off campus.']}
+	world.look = lambda text: lacking('Off campus.')
 	world.lead = (
 		lambda text, may_ask: more(searches=[look_for('more')]) if may_ask and 'Off campus.' in text else answer(read_ids=[1])
 	)
@@ -786,7 +791,7 @@ def test_a_thorough_search_goes_on_until_nothing_is_missing(monkeypatch, searchi
 	world = World(monkeypatch, pages, start=searching, hits=['0'])
 	world.reader = lambda text: finding(settles=())
 	gaps = iter([['Case 1.'], ['Case 2.'], []])
-	world.look = lambda text: {'needs': [], 'missing': next(gaps)}
+	world.look = lambda text: lacking(*next(gaps))
 	turns = iter([answer('A', read_ids=[1]), None, answer('B', read_ids=[1, 2]), None, answer('C', read_ids=[1, 2, 3])])
 
 	def lead(text, may_ask):
