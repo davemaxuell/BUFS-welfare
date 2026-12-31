@@ -38,6 +38,14 @@ The almanac for a year comes out during the year before. Until then the calendar
 
 The page adds the deadline of each notice that the student saved. It is a dot beside the day's number and not a bar, because only three bars fit under a day and a deadline must never be the one left out. The list links to the notice.
 
+## Calendar export
+
+In the [My tasks dashboard](chat.md#my-tasks-dashboard), choose deadlines from unfinished steps and notices that are still checked. Later dates on a notice say when they apply. Past deadlines and plan changes that wait for the student stay out. A plan deadline that could not be confirmed has a warning beside it. The same source and time appear once.
+
+**Download .ics** creates a file in the browser. Import it into a calendar such as Google Calendar or Apple Calendar. A day without an hour becomes an all-day event. A stated Korean time becomes the same instant in UTC. The file has no chat links or account identifiers. Future edits and deletions do not sync. A deadline of a notice keeps the same event name in every file, so importing a new file can replace the old date.
+
+`app/frontend/features/home/deadline-calendar.js` writes [iCalendar](https://www.rfc-editor.org/rfc/rfc5545.html). It escapes text and folds long lines at character boundaries so Korean titles survive the download.
+
 ## Update it by hand
 
 The dates live in `state.json` and `holidays.json` in `data/calendar`, or in the folder that `CALENDAR_HOME` names.

@@ -8,6 +8,7 @@ const ApplicationPlans = (() => {
   let writing = false;
   let failed = false;
   let unsaved = ''; // the answer whose last change did not reach the server
+  let stale = '';
   const korean = () => state.lang === 'ko';
   const when = (step) => step.due ? [step.due, step.time, 'KST'].filter(Boolean).join(' ') : '';
   const progress = (count, total) => korean() ? total + '개 중 ' + count + '개 완료' : count + ' of ' + total + ' done';
@@ -17,6 +18,7 @@ const ApplicationPlans = (() => {
     const view = JSON.stringify([state.lang, plans, failed]);
     if (saved === view) return;
     saved = view;
+    TaskDashboard.paint();
     setText($('#tasks-title'), ko ? '내 할 일' : 'My tasks');
     const list = $('#plan-list');
     list.replaceChildren(h('h3', {}, ko ? '신청 계획' : 'Application plans'));
@@ -25,16 +27,48 @@ const ApplicationPlans = (() => {
       'Ask about an application and its deadlines in chat, then track the checklist in the answer.'));
     for (const { application, message_id, done } of plans) {
       const { title, steps } = application;
-      const due = steps.filter((step, i) => !done.includes(i) && step.due).map(when).sort()[0];
+      const left = steps.filter((step, i) => !done.includes(i));
+      const due = left.filter((step) => step.due && !step.proposal).map(when).sort()[0];
+      const review = left.some((step) => step.proposal || step.unconfirmed);
       list.append(h('a', { className: 'plan-link', href: '/t/' + encodeURIComponent(message_id) },
         h('strong', {}, title), h('span', {}, progress(done.length, steps.length)),
+        review ? h('span', { className: 'plan-alert' }, ko ? '마감일 확인 필요' : 'Review deadline') : null,
         due ? h('span', {}, (ko ? '마감 ' : 'Due ') + due) : null));
     }
   }
 
   /** While a change is on its way the controls wait. A disabled one would lose the keyboard focus. */
   function pause(box) {
-    box.querySelectorAll('.plan-track, input').forEach((control) => control.setAttribute('aria-disabled', String(writing)));
+    box.querySelectorAll('.plan-track, .plan-accept, input').forEach((control) => control.setAttribute('aria-disabled', String(writing)));
+  }
+
+  function reviewDate(row, step, index, runId) {
+    const date = row.querySelector('time');
+    if (!date) return;
+    const ko = korean();
+    const review = row.nextElementSibling;
+    const active = review.contains(document.activeElement);
+    const view = JSON.stringify([state.lang, step]);
+    if (review.dataset.view === view) return;
+    review.dataset.view = view;
+    date.dateTime = step?.due ?? date.dataset.original;
+    setText(date, step ? when(step) : date.dataset.label);
+    review.replaceChildren();
+    if (step?.proposal || step?.unconfirmed || step?.revised) {
+      const href = AnswerView.safeHref(step.source_url);
+      const message = step.proposal ? (ko ? '공지의 새 마감일' : 'New deadline in the notice') + ' · ' + when(step.proposal)
+        : step.unconfirmed ? (ko ? '현재 마감일을 확인할 수 없어요.' : 'The current deadline could not be confirmed.')
+          : step.due === date.dataset.original ? (ko ? '마감 시각은 공지에서 가져왔어요.' : 'The hour comes from the notice.')
+            : (ko ? '공지에 따라 마감일을 변경했어요.' : 'Deadline updated from the notice.');
+      review.append(h('span', {}, message));
+      if (href) review.append(h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, ko ? '공지 확인' : 'Check notice'));
+      if (step.proposal) {
+        const accept = h('button', { type: 'button', className: 'plan-accept' }, ko ? '새 마감일 적용' : 'Use new deadline');
+        accept.addEventListener('click', () => request(runId, { step: index, accept: step.proposal.version }));
+        review.append(accept);
+      }
+    }
+    if (active) (review.querySelector('a') ?? row.querySelector('input')).focus({ preventScroll: true });
   }
 
   function sync(box) {
@@ -48,10 +82,12 @@ const ApplicationPlans = (() => {
     checks.forEach((check, index) => {
       check.checked = plan?.done.includes(index) ?? false;
       check.disabled = !plan;
+      reviewDate(check.closest('.plan-step'), plan?.application.steps[index], index, box.dataset.run);
     });
     pause(box);
     setText(box.querySelector('[role=status]'), failed && !plan ? (ko ? '저장한 진행 상황을 불러오지 못했어요.' : 'Could not load your progress.') :
-      unsaved === box.dataset.run ? (ko ? '저장하지 못했어요.' : 'Could not save changes.') : '');
+      unsaved === box.dataset.run ? (ko ? '저장하지 못했어요.' : 'Could not save changes.') :
+        stale === box.dataset.run ? (ko ? '마감일이 다시 바뀌었어요. 확인해 주세요.' : 'The deadline changed again. Please review it.') : '');
   }
 
   async function request(id, body) {
@@ -61,6 +97,7 @@ const ApplicationPlans = (() => {
     if (id) {
       writing = true;
       unsaved = '';
+      stale = '';
       boxes().forEach(pause);
     }
     try {
@@ -70,6 +107,11 @@ const ApplicationPlans = (() => {
       if (id && await wantsSignIn(response)) {
         render();
         return askToSignIn();
+      }
+      if (response.status === 409 && body?.accept) {
+        stale = id;
+        writing = false;
+        return request();
       }
       if (!response.ok) throw new Error();
       const data = await response.json();
@@ -110,8 +152,10 @@ const ApplicationPlans = (() => {
         sources[step.source].focus();
         evidence.classList.remove('keep');
       });
-      box.append(h('div', { className: 'plan-step' }, h('label', {}, check, h('span', {}, step.action,
-        step.due ? h('time', { dateTime: step.due }, when(step)) : null)), source));
+      const date = step.due ? h('time', { dateTime: step.due }, when(step)) : null;
+      if (date) Object.assign(date.dataset, { original: step.due, label: when(step) });
+      box.append(h('div', { className: 'plan-step' }, h('label', {}, check, h('span', {}, step.action, date)), source));
+      if (date) box.append(h('div', { className: 'plan-review' }));
     });
     box.append(h('p', { role: 'status' }));
     sync(box);
@@ -135,5 +179,5 @@ const ApplicationPlans = (() => {
     card.append(evidence);
   }
 
-  return { append, paint, load: () => request() };
+  return { append, paint, load: () => request(), current: () => plans, failed: () => failed };
 })();

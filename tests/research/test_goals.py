@@ -33,6 +33,38 @@ from tests.support.research import (
 )
 
 
+def test_clarification_is_optional_and_stays_out_of_the_public_research_assignment():
+	question = {'question': 'Which term?', 'choices': ['Spring', 'Fall', 'Fall']}
+	goal = Goal.model_validate(SHUTTLE.model_dump() | {'clarification': question})
+	assert goal.clarification.choices == ['Spring', 'Fall']
+	assert 'clarification' in Goal.model_json_schema()['properties']
+	assert 'Spring' not in goal.research_json() and 'clarification' not in goal.model_dump()
+	for bad in ({}, {'question': ''}, {'question': 'Email me at test@example.com'}, {'question': 'Go to HTTPS://example.com'}):
+		assert Goal.model_validate(SHUTTLE.model_dump() | {'clarification': bad}).clarification is None
+
+
+@pytest.mark.asyncio
+async def test_one_intake_question_can_pause_research_but_a_reply_or_retry_always_continues(monkeypatch):
+	payload = json.loads(approved(SHUTTLE))
+	question = {'question': 'Which route?', 'choices': ['Campus', 'Station']}
+	payload['goal'].update(unknowns=['Route'], clarification=question)
+
+	async def respond(messages, info):
+		return reply(json.dumps(payload))
+
+	browsed = fake_browser(monkeypatch, respond)
+	events = []
+	result = await research_run.drive(Question('How much is the shuttle?'), 4, events.append)
+	assert result['completion'] == 'clarify' and result['answer'] == 'Which route?'
+	assert result['clarification']['choices'] == question['choices'] and not browsed
+	assert len(events) == 1 and result['steps'] == 0
+	for follow_up in (Question('Campus', after_clarification=True), Question('How much is the shuttle?', retry=True)):
+		assert (await research_run.drive(follow_up, 4, events.append))['completion'] == 'complete'
+	payload['goal']['unknowns'] = []
+	assert (await research_run.drive(Question('Campus shuttle?'), 4, events.append))['completion'] == 'complete'
+	assert len(browsed) == 3
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize('scope_check', [False, True])
 async def test_only_required_outcomes_get_check_ids_and_can_hold_up_delivery(monkeypatch, scope_check):
@@ -546,6 +578,15 @@ def test_a_retry_reaches_the_prompt_and_every_browser_task_once():
 		task = goals.browser_task(again, assessment)
 		assert task.count(goals.RETRY_NOTE) == 1 and task.endswith(goals.RETRY_NOTE), assessment
 		assert 'retry' not in goals.browser_task(plain, assessment).lower()
+
+
+def test_going_on_without_the_detail_is_never_described_as_an_answer_that_did_not_help():
+	skipped = Question('Shuttle?', retry=True, skipped=True)
+	for for_browser in (False, True):
+		assert list(json.loads(skipped.prompt(for_browser=for_browser))) == ['history', 'detail_skipped', 'latest_user_message']
+	for task in (goals.browser_task(skipped, SHUTTLE), goals.reader_task(skipped, SHUTTLE)):
+		assert task.endswith(goals.SKIP_NOTE) and goals.RETRY_NOTE not in task
+	assert 'When the message has detail_skipped' in goals.GOAL_INSTRUCTIONS
 
 
 def test_the_instructions_tell_both_models_what_a_retry_means():

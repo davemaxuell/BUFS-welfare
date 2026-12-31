@@ -28,3 +28,12 @@
 .plan-link strong { color: var(--link); font-size: var(--t-regular); font-weight: var(--w-medium); }
 .plan-link:hover strong { text-decoration: underline; }
 .plan-link span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.plan-link .plan-alert { color: var(--warn); font-weight: var(--w-medium); }
+.plan-review:not(:empty) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); background: var(--panel);
+  border-radius: var(--r-m); padding: var(--s-2) var(--s-3); margin-bottom: var(--s-2); font-size: var(--t-small);
+}
+.plan-review span { flex-basis: 100%; font-variant-numeric: tabular-nums; }
+.plan-review a { color: var(--link); text-underline-offset: 3px; }
+.plan-review .plan-accept { margin-inline-start: auto; background: var(--accent); color: var(--accent-ink); }
+.plan-review .plan-accept:hover { background: var(--accent); text-decoration: underline; }

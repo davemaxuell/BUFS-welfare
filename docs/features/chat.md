@@ -8,7 +8,7 @@ A student asks, gets an answer, and finds the conversation again later.
 | --- | --- |
 | Purpose | Take a question, run it, show its progress and keep the conversation. |
 | Entry points | `app/main.py` maps the addresses to functions in `app/features/chat/routes.py`.<br>`POST /api/messages` sends a question to `submit`. `GET /api/messages/{id}` gives its state.<br>`/api/conversations` and `/api/conversations/{id}` list, rename, pin and delete chats.<br>`/api/runs/{id}/…` gives the events, the research record and the pictures of one run, and stops it.<br>[Server addresses](../architecture/http-api.md) lists them all. |
-| Source files | `app/features/chat/routes.py` checks what the page sends and answers it.<br>`app/features/chat/runs.py` starts, stops and streams runs.<br>`app/features/chat/conversations.py` owns the saved chats and decides what a later question may know. |
+| Source files | `app/features/chat/routes.py` checks what the page sends and answers it.<br>`app/features/chat/runs.py` starts, stops and streams runs.<br>`app/features/chat/conversations.py` owns the saved chats and decides what a later question may know.<br>`app/features/chat/plan_dates.py` compares tracked steps with published deadlines. |
 | Frontend files | In `app/frontend/features/chat/`:<br>`state.js` holds the state of the page.<br>`send.js` sends, tries again and follows a run.<br>`composer.js` is the input with its attached notices.<br>`turns.js` builds the cards of questions and answers.<br>`recent-chats.js` is the list in the side menu.<br>`application-plans.js` and `application-plans.css` draw checklists, their progress and the source passages.<br>`answer-view.js` and `answer-view.css` draw an [answer](answers.md).<br>`wait-progress.js` and `wait-progress.css` say what happens while a student waits.<br>`app/frontend/components/render.js` draws the whole page. |
 | Dependencies | `app/core/queue.py` for the order of the runs, `app/core/spending.py` for the amount of the day, `app/core/misuse.py` for the block after three refusals, `app/core/web_policy.py` for the cookie and the request checks, and `app/core/database.py`, which opens the database.<br>`app/research/` finds the answer.<br>`app/features/profile/` and `app/features/notices/` supply the student's details and the attached notices. |
 | Configuration | `--workers`, `--queue-size`, `--daily-usd-per-student` and `--daily-usd` of `app/main.py`.<br>Lengths and counts of a request in `app/features/chat/routes.py`.<br>`CHATS_SHOWN` and `IMAGE_STORE_BYTES` in `app/features/chat/conversations.py`.<br>[Settings and limits](../architecture/settings-and-limits.md) lists the values. |
@@ -41,11 +41,29 @@ The server keeps questions, step logs and results in `data/conversations.sqlite3
 
 While a student waits, the card names the page that is being read and counts the parts of the question that have an answer. When all of them have one and the search goes on, the card says that it is checking for anything missing.
 
+## Before a search
+
+When two meanings would lead to different searches, the assistant can ask one short question. Pick a suggested reply to edit it in the chat box or type your own. Nothing goes out until you send it. **Search without this detail** repeats the original question with its attachments. Both choices let research proceed without another pause, also when a reply was stopped or replaced before its answer came. A reply is still about the notices attached to the original question, and the assistant knows the choices it offered. A skipped detail is not asked for again. Reopening the chat keeps this choice available on the latest turn.
+
 ## Application plans
 
 Ask how to apply for something. If the [research lead](research.md#application-plans-and-source-passages) can give a checklist, the answer shows each action, a link to its source and any verified deadline in Korean time. The checklist reflects the sources at the time of the answer. Check the latest notice before applying.
 
-Choose **Track plan** to add it to **My tasks**. The link there reopens the answer and shows the number of completed steps and the earliest dated step still unchecked. Only the student marks steps. Nothing is submitted to the university. **Stop tracking** clears the ticks. Deleting the chat removes its plans and progress too.
+Choose **Track plan** to add it to **My tasks**. The link there reopens the answer and shows the number of completed steps and the earliest deadline still unchecked. Only the student marks steps. Nothing is submitted to the university. **Stop tracking** clears the ticks and accepted date changes. Deleting the chat removes its plans and progress too.
+
+### When a deadline moves
+
+Tracking links a step to a notice when the cited URL and date match its main deadline. A stated hour must match too. If the answer gave no hour, the tracked step takes it from the notice and says so. A notice that is listed only after tracking began is linked the next time the plans are opened, if its date still matches. The app checks the notice attached to the question first, then the current list for other sources. A date shared with a later step is ambiguous and stays unlinked.
+
+When a linked notice changes, the checklist shows both dates. Open **Check notice** before choosing **Use new deadline**. The server compares the proposal with the latest copy again. An accepted date changes only the tracked step. The original answer and evidence stay as written, including any dates in their text. A missing or ambiguous deadline gets a warning until the day is over. The last accepted date stays in the lists. Other sources and changes to application requirements still need a manual check.
+
+## My tasks dashboard
+
+Open **My tasks → Open dashboard**. Changes to review link to a plan or the saved notice's history. Steps that are done need no review. The dashboard also shows upcoming dates in Korean time, each unfinished plan with its next step, and unread matches for [topic watches](notices.md#topic-watches).
+
+Select deadlines and choose **Download .ics** to [take them to a calendar](academic-calendar.md#calendar-export). A pending correction stays out of the list until accepted. A date that could not be confirmed stays in it with a warning. A separately saved notice can still supply its current date.
+
+`app/frontend/features/home/task-dashboard.js` and its stylesheet draw this view. `tests/e2e/home/test_task_dashboard_ui.py` checks both languages, changed dates and the downloaded file.
 
 ## The queue
 

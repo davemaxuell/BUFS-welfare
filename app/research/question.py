@@ -25,19 +25,25 @@ class Question:
 	notices: tuple[dict, ...] = ()
 	# The student asked this question again because the earlier answer did not help.
 	retry: bool = False
+	# This retry is the student's choice to search without the detail that the last turn asked for.
+	skipped: bool = False
 	# The student chose to wait longer for a fuller answer. Only the research team reads it, so it is in no prompt of this file.
 	thorough: bool = False
 	# Present for a live chat only. Never serialized in a prompt or an evaluation trace.
 	answer_images: AnswerImages | None = field(default=None, compare=False, repr=False)
 	# Kept out of prompt(): only intake reads it, and later stages see what intake put in the goal.
 	profile: Profile = Profile()
+	# Do not stop the next turn for another intake question, even after a page reload.
+	after_clarification: bool = False
 
 	def prompt(self, *, for_browser: bool = False) -> str:
 		history = self.approved_history if for_browser else self.history
 		prompt: dict[str, object] = {'history': history}
 		if self.notices:
 			prompt['background_notices'] = self.notices
-		if self.retry:
+		if self.skipped:
+			prompt['detail_skipped'] = True
+		elif self.retry:
 			prompt['retry'] = True
 		prompt['latest_user_message'] = self.text
 		return json.dumps(prompt, ensure_ascii=False)

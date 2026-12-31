@@ -4,11 +4,13 @@
 function paintDates() {
   AcademicCalendar.paint(state.lang, state.saved, state.followed);
   ClosingSoon.paint(state.lang, state.saved, state.followed);
+  TaskDashboard.paint();
 }
 // "Tomorrow" must not outlive the day, nor "today at 10:00" the hour, on a page left open or a laptop that slept.
 const moment = () => JSON.stringify([AcademicCalendar.today(), datesOver([...state.notices.items, ...state.saved])]);
 let paintedMoment = moment();
 function turnMoment() {
+  TaskDashboard.paint();
   const now = moment();
   if (paintedMoment === now) return;
   paintedMoment = now;
@@ -48,6 +50,7 @@ function dismissClosingSoon() {
 }
 
 function wireDates() {
+  TaskDashboard.start();
   setInterval(turnMoment, 60_000);
   document.addEventListener('visibilitychange', turnMoment);
   window.addEventListener('storage', (event) => {
