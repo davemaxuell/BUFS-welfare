@@ -287,6 +287,24 @@ def test_a_phone_keeps_the_question_box_in_reach_but_never_over_the_strip(chrome
 			tab.send('Emulation.clearDeviceMetricsOverride')
 
 
+def test_the_tasks_of_a_student_hardly_move_the_home_screen_below_a_closed_menu(chrome, tmp_path, monkeypatch):
+	saved = [notice(i, f'Scholarship {i}', deadline=ahead(i)) for i in range(1, 4)]
+	script(monkeypatch, standby=saved)
+	box = "document.querySelector('#ask').getBoundingClientRect().top"
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
+		try:
+			for width, height in ((360, 740), (768, 1024)):
+				tab.send('Emulation.setDeviceMetricsOverride', width=width, height=height, deviceScaleFactor=1, mobile=False)
+				open_home(tab, base, saved)
+				wait_for(tab, "document.querySelectorAll('.closing-row').length === 3")
+				assert tab.js("document.querySelector('#tasks-disclosure').checkVisibility()")
+				moved = tab.js(f"{box} - (document.querySelector('#tasks-disclosure').hidden = true, {box})")
+				assert 0 <= moved <= 10, (width, moved)
+		finally:
+			tab.send('Emulation.clearDeviceMetricsOverride')
+
+
 def test_dismissing_hides_the_strip_through_reloads_until_tomorrow_in_korea(chrome, tmp_path, monkeypatch):
 	kept = notice(1, 'Scholarship', deadline=ahead(4))
 	script(monkeypatch, [event('Exams', -1, 1)], items=[kept])
