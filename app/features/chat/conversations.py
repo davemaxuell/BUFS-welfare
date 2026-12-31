@@ -697,19 +697,32 @@ class Conversations:
 		]
 		return {'conversation_id': conversation_id, 'message_id': message_id, 'turns': turns}
 
+	@staticmethod
+	def _background(row: sqlite3.Row, before: list[dict], paused: sqlite3.Row | None) -> list[dict]:
+		"""The notices a turn is about. A reply to our question and a retry are still about those of the turn before."""
+		own = stored_notices(row)
+		if not (paused or row['retry']):
+			return own
+		return list({notice['key']: notice for notice in [*before, *own]}.values())
+
 	def question(self, owner: str, receipt: Receipt, task: str, language: Language) -> Question:
 		"""Intake can resolve references across turns. Only fully approved turns are shown to the research again."""
 		rows = self.db.execute(
-			"""SELECT task, notice, goal, result FROM turns WHERE owner = ? AND conversation_id = ? AND position < (
+			"""SELECT task, notice, goal, result, retry FROM turns WHERE owner = ? AND conversation_id = ? AND position < (
 				SELECT position FROM turns WHERE run_id = ?
 			) ORDER BY position""",
 			(owner, receipt.conversation_id, receipt.run_id),
 		)
+		asked = self.run(owner, receipt.run_id)
 		history, approved = [], []
-		after_clarification = False
+		# A question for a missing detail stays open until an answer comes. A reply that was replaced or stopped is not one.
+		paused: sqlite3.Row | None = None
+		background: list[dict] = []
 		for row in rows:
 			result = json.loads(row['result'])
-			after_clarification = 'clarification' in result
+			background = self._background(row, background, paused)
+			if result.get('type') == 'done':
+				paused = row if 'clarification' in result else None
 			goal = json.loads(row['goal']) if row['goal'] else {}
 			personal = goal.get('records') or goal.get('timetable')
 			if personal == 'also' and goal.get('objective'):
@@ -722,20 +735,20 @@ class Conversations:
 					{'role': 'user', 'text': row['task'], **({'notices': notices} if (notices := stored_notices(row)) else {})}
 				]
 			if answer := result.get('answer'):
-				turn.append({'role': 'assistant', 'text': answer})
+				choices = result.get('clarification', {}).get('choices')
+				turn.append({'role': 'assistant', 'text': answer, **({'suggested_replies': choices} if choices else {})})
 			history.extend(turn)
 			if result.get('type') == 'done' and result.get('decision') == 'answer':
 				approved.extend(turn)
-		asked = self.run(owner, receipt.run_id)
 		return Question(
 			task,
 			language,
 			history,
 			approved,
 			self._transcripts(owner, receipt.conversation_id),
-			notices=tuple(stored_notices(asked)),
+			notices=tuple(self._background(asked, background, paused)),
 			retry=bool(asked['retry']),
 			answer_images=AnswerImages(),
 			profile=self.profiles.get(owner),
-			after_clarification=after_clarification,
+			after_clarification=paused is not None,
 		)
