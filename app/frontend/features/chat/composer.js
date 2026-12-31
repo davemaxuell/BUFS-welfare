@@ -148,7 +148,7 @@ function paintComposer(t, view) {
   $('#thorough-hint').hidden = !!records || !state.thorough;
   const draft = (records ?? state).draft;
   if (input.value !== draft) input.value = draft;
-  input.readOnly = state.sending || closed;
+  input.readOnly = state.sending || closed || window.Portal.opening();
   submit.disabled = state.sending || closed || !draft.trim() || (window.Portal.active() && !records?.ready);
   form.setAttribute('aria-busy', String(state.sending));
   // A chat that is not there yet says so first. It can be opened during a block.

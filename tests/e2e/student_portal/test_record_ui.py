@@ -998,6 +998,38 @@ def test_a_form_opened_while_permission_files_load_is_protected(chrome, web_reco
 			tab.goto('about:blank')
 
 
+def test_nothing_written_while_the_permission_files_load_ends_up_in_the_public_chat(chrome, web_records):
+	tab, _ = chrome
+	release = threading.Event()
+
+	async def delayed_style(request):
+		assert await asyncio.to_thread(release.wait, 15)
+		return Response('', media_type='text/css')
+
+	web_records.router.routes.insert(0, Route('/static/components/sign_in/permission-grant.css', delayed_style))
+	with serve_app(web_records) as base:
+		try:
+			tab.goto(base, '!!document.querySelector("#ask-text")')
+			click(tab, '[data-lang=en]')
+			wait_for(tab, "document.documentElement.lang === 'en'")
+			submit(tab, CREDITS)
+			visible(tab, 'Loading permission details…')
+			draft(tab, 'early-canary')
+			assert tab.js('document.querySelector("#ask-text").value') == ''
+			release.set()
+			ready(tab, '#record-connect')
+			draft(tab, 'private-canary')
+			assert tab.js('document.querySelector("#ask-text").value') == 'private-canary'
+			click(tab, '#my-close')
+			wait_for(tab, "document.querySelector('#portal-session').hidden")
+			assert tab.js('document.querySelector("#ask-text").value') == ''
+			draft(tab, 'a public question')
+			assert tab.js('document.querySelector("#ask-text").value') == 'a public question'
+		finally:
+			release.set()
+			tab.goto('about:blank')
+
+
 def test_a_slow_script_that_does_not_define_the_card_never_opens_a_sign_in(chrome, web_records):
 	tab, _ = chrome
 	window = Window()

@@ -238,18 +238,24 @@
     };
     if (recordsQuestion !== undefined) {
       session.records = true;
-      const start = () => (otherCard()?.open ?? window.openStudentRecords)({
-        ...ui,
-        restart: () => open(null, ''),
-        timetable: () => open({}),
-        openCard: (name, question) => { offer = name; open(null, question); },
-        initialQuestion: activeTurn?.task,
-        messageId: activeTurn?.messageId,
-        said,
-        draft,
-        searched: afterSearch(activeTurn),
-        helping: forForm(activeTurn),
-      }, recordsQuestion);
+      // Until the card is there, nobody knows whether the message field is private.
+      session.opening = true;
+      composerChanged();
+      const start = () => {
+        session.opening = false;
+        (otherCard()?.open ?? window.openStudentRecords)({
+          ...ui,
+          restart: () => open(null, ''),
+          timetable: () => open({}),
+          openCard: (name, question) => { offer = name; open(null, question); },
+          initialQuestion: activeTurn?.task,
+          messageId: activeTurn?.messageId,
+          said,
+          draft,
+          searched: afterSearch(activeTurn),
+          helping: forForm(activeTurn),
+        }, recordsQuestion);
+      };
       const loading = setTimeout(() => {
         session.status.textContent = t('Loading permission details…', '접근 권한 안내를 불러오고 있어요…');
       }, 350);
@@ -357,6 +363,8 @@
   window.Portal = {
     active: () => activeTurn !== null,
     composer: () => current?.composer,
+    /** The card is still loading, or waits for the student to take over from another tab. */
+    opening: () => !!current?.opening,
     mount(slot, turn, label) {
       function begin() {
         activeTurn = turn;

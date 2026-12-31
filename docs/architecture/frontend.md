@@ -119,7 +119,7 @@ The inner page for the sign-in picture has a policy of its own in `app/core/brow
 
 ## Built assets
 
-The [permission card](../how-to/change-the-permission-card.md) ships as `app/frontend/components/sign_in/permission-grant.js` and `app/frontend/components/sign_in/permission-grant.css`. A template keeps both files out of public chat. When the student opens a card that needs consent, `app/frontend/components/sign_in/portal.js` loads the files and the script registers a custom element. Each instance mounts the React component when it shows a request and releases it when it leaves the page. Only the existing sign-in scripts can start a request.
+The [permission card](../how-to/change-the-permission-card.md) ships as `app/frontend/components/sign_in/permission-grant.js` and `app/frontend/components/sign_in/permission-grant.css`. A template keeps both files out of public chat. When the student opens a card that needs consent, `app/frontend/components/sign_in/portal.js` loads the files and the script registers a custom element. The message field takes no text until the card has opened, so nothing meant for the card lands in public chat. Each instance mounts the React component when it shows a request and releases it when it leaves the page. Only the existing sign-in scripts can start a request.
 
 ### Browser display
 
