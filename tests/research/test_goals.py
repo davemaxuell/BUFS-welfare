@@ -33,6 +33,16 @@ from tests.support.research import (
 )
 
 
+def test_clarification_is_optional_and_stays_out_of_the_public_research_assignment():
+	question = {'question': 'Which term?', 'choices': ['Spring', 'Fall', 'Fall']}
+	goal = Goal.model_validate(SHUTTLE.model_dump() | {'clarification': question})
+	assert goal.clarification.choices == ['Spring', 'Fall']
+	assert 'clarification' in Goal.model_json_schema()['properties']
+	assert 'Spring' not in goal.research_json() and 'clarification' not in goal.model_dump()
+	for bad in ({}, {'question': ''}, {'question': 'Email me at test@example.com'}, {'question': 'Go to HTTPS://example.com'}):
+		assert Goal.model_validate(SHUTTLE.model_dump() | {'clarification': bad}).clarification is None
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize('scope_check', [False, True])
 async def test_only_required_outcomes_get_check_ids_and_can_hold_up_delivery(monkeypatch, scope_check):
