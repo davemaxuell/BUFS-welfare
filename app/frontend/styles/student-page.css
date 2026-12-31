@@ -169,6 +169,9 @@ body { font-family: NanumSquareRound, "Pretendard Variable", Pretendard, -apple-
 @media (hover: hover) { .new-chat:hover { background: var(--surface); } }
 .notice-panel > details + details { margin-top: var(--s-2); padding-top: var(--s-2); }
 @media (max-width: 599px) {
+  /* Keep four full-size tap targets above the home page without pushing deadlines under the composer. */
+  .notice-panel:has(#tasks-disclosure:not([hidden])) > details + details { margin-top: 0; padding-top: 0; }
+  .notice-panel:has(#tasks-disclosure:not([hidden])) > details > .notice-heading { padding-block: var(--s-1); }
   .chat-layout:has(:is(#recent-disclosure, #calendar-disclosure, #tasks-disclosure)[open]) .campus { display: none; }
 }
 .recent-running { height: 8px; width: 8px; flex: none; background: var(--accent); border-radius: 50%; }

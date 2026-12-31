@@ -132,6 +132,8 @@ function startServer() {
       return json(researchOf(research[1], researchFetches));
     }
     if (url.pathname === '/api/notices') return json({ checking: false, items: [] });
+    if (url.pathname === '/api/notices/watches') return json([]);
+    if (url.pathname === '/api/plans') return json([]);
     if (url.pathname === '/api/calendar') return json({ checked_at: null, years: [] });
     if (url.pathname === '/api/profile') return json({ name: null, department: null, entry_year: null, year_of_study: null, student_group: null, nationality: null });
     if (url.pathname === '/api/conversations') return json([]);
