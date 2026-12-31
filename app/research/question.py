@@ -31,6 +31,8 @@ class Question:
 	answer_images: AnswerImages | None = field(default=None, compare=False, repr=False)
 	# Kept out of prompt(): only intake reads it, and later stages see what intake put in the goal.
 	profile: Profile = Profile()
+	# Do not stop the next turn for another intake question, even after a page reload.
+	after_clarification: bool = False
 
 	def prompt(self, *, for_browser: bool = False) -> str:
 		history = self.approved_history if for_browser else self.history

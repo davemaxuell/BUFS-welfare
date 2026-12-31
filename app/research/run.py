@@ -154,6 +154,23 @@ async def drive(
 				scope_info = {'scope_checked': False}
 				goal = intake
 
+			if (
+				goal.clarification
+				and goal.unknowns
+				and not (goal.records or goal.profile_missing or question.retry or question.after_clarification)
+				and (not isinstance(intake, Assessment) or intake.decision == 'answer')
+			):
+				on_step(goal)
+				return finish(
+					{
+						'answer': goal.clarification.question,
+						'clarification': {'choices': goal.clarification.choices},
+						'completion': 'clarify',
+						'success': False,
+					},
+					0,
+					metrics(),
+				)
 			portal_may_help, form_may_help = goal.portal_may_help, goal.form_may_help
 			personal = goal.records
 			if personal:

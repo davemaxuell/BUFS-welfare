@@ -137,3 +137,11 @@ html:has(.visual-viewer[open]) { overflow: hidden; }
   .visual-viewer[open] { animation: visual-enter 140ms ease-out; }
   @keyframes visual-enter { from { opacity: .5; transform: translateY(4px); } }
 }
+.clarify-choices:not([hidden]) { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-block: var(--s-3); }
+.clarify-choices button {
+  color: var(--link); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-l);
+  min-height: var(--control); padding: var(--s-1) var(--s-3); cursor: pointer; overflow-wrap: anywhere;
+}
+.clarify-choices button:hover { background: var(--accent-soft); }
+.clarify-choices small { flex-basis: 100%; color: var(--ink-2); font-size: var(--t-small); }
+

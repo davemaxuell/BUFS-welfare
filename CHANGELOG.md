@@ -8,6 +8,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
+- For an ambiguous public question, students can [answer one short question or skip it](docs/features/chat.md#before-a-search) before research begins.
 - Students can [track an application plan](docs/features/chat.md#application-plans) from a public answer, check steps and return to the next deadline under **My tasks**.
 - [Saved notices](docs/features/notices.md#saved-notice-changes) show previous titles, deadlines and follow-up dates beside their replacements.
 - [Topic watches](docs/features/notices.md#topic-watches) flag matching open notices in the app for 7, 30 or 90 days. Active checks can use up to half of the student's daily AI allowance.

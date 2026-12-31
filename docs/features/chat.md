@@ -41,6 +41,10 @@ The server keeps questions, step logs and results in `data/conversations.sqlite3
 
 While a student waits, the card names the page that is being read and counts the parts of the question that have an answer. When all of them have one and the search goes on, the card says that it is checking for anything missing.
 
+## Before a search
+
+When two meanings would lead to different searches, the assistant can ask one short question. Pick a suggested reply to edit it in the chat box or type your own. Nothing goes out until you send it. **Search without this detail** repeats the original question with its attachments. Both choices let research proceed without another pause. Reopening the chat keeps this choice available on the latest turn.
+
 ## Application plans
 
 Ask how to apply for something. If the [research lead](research.md#application-plans-and-source-passages) can give a checklist, the answer shows each action, a link to its source and any verified deadline in Korean time. The checklist reflects the sources at the time of the answer. Check the latest notice before applying.

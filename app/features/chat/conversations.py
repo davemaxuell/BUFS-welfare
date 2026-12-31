@@ -667,8 +667,10 @@ class Conversations:
 			(owner, receipt.conversation_id, receipt.run_id),
 		)
 		history, approved = [], []
+		after_clarification = False
 		for row in rows:
 			result = json.loads(row['result'])
+			after_clarification = 'clarification' in result
 			goal = json.loads(row['goal']) if row['goal'] else {}
 			personal = goal.get('records') or goal.get('timetable')
 			if personal == 'also' and goal.get('objective'):
@@ -696,4 +698,5 @@ class Conversations:
 			retry=bool(asked['retry']),
 			answer_images=AnswerImages(),
 			profile=self.profiles.get(owner),
+			after_clarification=after_clarification,
 		)

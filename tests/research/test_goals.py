@@ -44,6 +44,28 @@ def test_clarification_is_optional_and_stays_out_of_the_public_research_assignme
 
 
 @pytest.mark.asyncio
+async def test_one_intake_question_can_pause_research_but_a_reply_or_retry_always_continues(monkeypatch):
+	payload = json.loads(approved(SHUTTLE))
+	question = {'question': 'Which route?', 'choices': ['Campus', 'Station']}
+	payload['goal'].update(unknowns=['Route'], clarification=question)
+
+	async def respond(messages, info):
+		return reply(json.dumps(payload))
+
+	browsed = fake_browser(monkeypatch, respond)
+	events = []
+	result = await research_run.drive(Question('How much is the shuttle?'), 4, events.append)
+	assert result['completion'] == 'clarify' and result['answer'] == 'Which route?'
+	assert result['clarification']['choices'] == question['choices'] and not browsed
+	assert len(events) == 1 and result['steps'] == 0
+	for follow_up in (Question('Campus', after_clarification=True), Question('How much is the shuttle?', retry=True)):
+		assert (await research_run.drive(follow_up, 4, events.append))['completion'] == 'complete'
+	payload['goal']['unknowns'] = []
+	assert (await research_run.drive(Question('Campus shuttle?'), 4, events.append))['completion'] == 'complete'
+	assert len(browsed) == 3
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize('scope_check', [False, True])
 async def test_only_required_outcomes_get_check_ids_and_can_hold_up_delivery(monkeypatch, scope_check):
 	goal = SHUTTLE.model_copy(update={'optional_context': ['Where is the lost property office?']})
