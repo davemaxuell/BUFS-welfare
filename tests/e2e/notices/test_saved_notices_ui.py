@@ -28,7 +28,7 @@ def bookmark(position, tab_name='notice'):
 
 
 def test_saved_changes_show_the_previous_deadline_and_later_steps_even_after_leaving_the_panel(chrome, tmp_path, monkeypatch):
-	listed = [{**notice(7, 'Scholarship', deadline='2027-03-12'), 'closes_at': '17:00'}]
+	listed = [{**notice(7, 'Scholarship', deadline='2027-03-12'), 'closes_at': '17:00', 'next_steps': []}]
 	standby = []
 	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': listed, 'standby': standby, 'checking': False})
 	tab, _ = chrome
@@ -40,6 +40,7 @@ def test_saved_changes_show_the_previous_deadline_and_later_steps_even_after_lea
 		tab.js('loadNotices(); true')
 		wait_for(tab, "document.querySelector('#saved-tab').hasAttribute('data-changed')")
 		tap(tab, '[data-notice-tab="saved"]')
+		wait_for(tab, "document.getAnimations().every((a) => a.transitionProperty !== 'translate')")  # the list slides in
 		tap(tab, '.notice-history summary')
 		wait_for(tab, "!document.querySelector('#saved-tab').hasAttribute('data-changed')")
 		assert tab.js(find('.notice-history del') + '.textContent') == '2027-03-12 17:00'
