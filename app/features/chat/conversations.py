@@ -158,13 +158,11 @@ class Conversations:
 			for row in self.db.execute('SELECT run_id FROM turns WHERE result IS NULL').fetchall():
 				self._finish(row['run_id'], {'type': 'interrupted'}, recovered=True)
 			# Older plans already have ticks. Remember the matching notice before its deadline moves.
-			legacy = self.db.execute(
-				'SELECT run_id, result, notice FROM turns WHERE plan_progress IS NOT NULL AND plan_dates IS NULL'
-			).fetchall()
+			legacy = self.db.execute('SELECT * FROM turns WHERE plan_progress IS NOT NULL AND plan_dates IS NULL').fetchall()
 			if legacy:
 				current = plan_dates.lineup()
 				for row in legacy:
-					dates = plan_dates.bind(json.loads(row['result']), stored_notices(row), current)
+					dates = plan_dates.bind(json.loads(row['result']), self._context(row)[0], current)
 					self.db.execute('UPDATE turns SET plan_dates = ? WHERE run_id = ?', (json.dumps(dates), row['run_id']))
 
 	def close(self):
@@ -186,8 +184,7 @@ class Conversations:
 	def plans(self, owner: str) -> list[dict]:
 		"""Only tracked checklists. The answer owns the proposed steps, the student owns the ticks."""
 		rows = self.db.execute(
-			"""SELECT message_id, run_id, result, notice, plan_progress, plan_dates FROM turns
-			WHERE owner = ? AND plan_progress IS NOT NULL ORDER BY position DESC""",
+			'SELECT * FROM turns WHERE owner = ? AND plan_progress IS NOT NULL ORDER BY position DESC',
 			(owner,),
 		).fetchall()
 		current = plan_dates.lineup() if rows else {}
@@ -197,7 +194,7 @@ class Conversations:
 				result = json.loads(row['result'])
 				linked = json.loads(row['plan_dates'])
 				# A notice can be listed after tracking began. Link it now, while its date still matches.
-				dates = plan_dates.bind(result, stored_notices(row), current) | linked
+				dates = plan_dates.bind(result, self._context(row)[0], current) | linked
 				if dates != linked:
 					self.db.execute('UPDATE turns SET plan_dates = ? WHERE run_id = ?', (json.dumps(dates), row['run_id']))
 				plans.append(
@@ -228,7 +225,7 @@ class Conversations:
 			progress = set(json.loads(row['plan_progress'] or '[]'))
 			dates = json.loads(row['plan_dates'] or '{}')
 			if tracking and step is None and row['plan_progress'] is None:
-				dates = plan_dates.bind(result, stored_notices(row), plan_dates.lineup())
+				dates = plan_dates.bind(result, self._context(row)[0], plan_dates.lineup())
 			if step is not None:
 				if row['plan_progress'] is None or not 0 <= step < len(result['application']['steps']):
 					raise NotFound
@@ -697,32 +694,41 @@ class Conversations:
 		]
 		return {'conversation_id': conversation_id, 'message_id': message_id, 'turns': turns}
 
-	@staticmethod
-	def _background(row: sqlite3.Row, before: list[dict], paused: sqlite3.Row | None) -> list[dict]:
-		"""The notices a turn is about. A reply to our question and a retry are still about those of the turn before."""
-		own = stored_notices(row)
-		if not (paused or row['retry']):
-			return own
-		return list({notice['key']: notice for notice in [*before, *own]}.values())
+	def _context(self, turn: sqlite3.Row) -> tuple[list[dict], sqlite3.Row | None]:
+		"""The notices a turn is about, and our question that it replies to.
+
+		A reply to our question and a retry are still about the notices of the turn before."""
+		rows = self.db.execute(
+			"""SELECT task, notice, result, retry FROM turns
+			WHERE owner = ? AND conversation_id = ? AND position < ? ORDER BY position""",
+			(turn['owner'], turn['conversation_id'], turn['position']),
+		).fetchall()
+		about: dict[str, dict] = {}
+		# A question for a missing detail stays open until an answer comes. A reply that was replaced or stopped is not one.
+		paused: sqlite3.Row | None = None
+		for row in [*rows, turn]:
+			own = {notice['key']: notice for notice in stored_notices(row)}
+			about = about | own if paused or row['retry'] else own
+			if row is turn:
+				break
+			result = json.loads(row['result'])
+			if result.get('type') == 'done':
+				paused = row if 'clarification' in result else None
+		return list(about.values()), paused
 
 	def question(self, owner: str, receipt: Receipt, task: str, language: Language) -> Question:
 		"""Intake can resolve references across turns. Only fully approved turns are shown to the research again."""
 		rows = self.db.execute(
-			"""SELECT task, notice, goal, result, retry FROM turns WHERE owner = ? AND conversation_id = ? AND position < (
+			"""SELECT task, notice, goal, result FROM turns WHERE owner = ? AND conversation_id = ? AND position < (
 				SELECT position FROM turns WHERE run_id = ?
 			) ORDER BY position""",
 			(owner, receipt.conversation_id, receipt.run_id),
 		)
 		asked = self.run(owner, receipt.run_id)
+		about, paused = self._context(asked)
 		history, approved = [], []
-		# A question for a missing detail stays open until an answer comes. A reply that was replaced or stopped is not one.
-		paused: sqlite3.Row | None = None
-		background: list[dict] = []
 		for row in rows:
 			result = json.loads(row['result'])
-			background = self._background(row, background, paused)
-			if result.get('type') == 'done':
-				paused = row if 'clarification' in result else None
 			goal = json.loads(row['goal']) if row['goal'] else {}
 			personal = goal.get('records') or goal.get('timetable')
 			if personal == 'also' and goal.get('objective'):
@@ -746,7 +752,7 @@ class Conversations:
 			history,
 			approved,
 			self._transcripts(owner, receipt.conversation_id),
-			notices=tuple(self._background(asked, background, paused)),
+			notices=tuple(about),
 			retry=bool(asked['retry']),
 			# A retry repeats a message word for word. Repeating the paused one means going on without the detail.
 			skipped=bool(asked['retry'] and paused and paused['task'] == asked['task']),

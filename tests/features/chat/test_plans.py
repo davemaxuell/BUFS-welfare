@@ -196,6 +196,23 @@ def test_a_notice_attached_before_tracking_can_already_have_moved(tmp_path, monk
 		store.close()
 
 
+@pytest.mark.parametrize('tracked_before_the_fix', [False, True])
+def test_a_reply_to_our_question_follows_the_notice_that_was_attached_before_it(store, monkeypatch, tracked_before_the_fix):
+	asks = {'type': 'done', 'answer': 'Which one?', 'clarification': {'choices': ['Leave', 'Return']}}
+	first = store.submit('a', 'first', None, 'Until when?', 10, [NOTICE])
+	store.finish(first.run_id, asks)
+	reply = store.submit('a', 'reply', 'first', 'Leave', 10)
+	step = {'source': 0, 'action': 'Apply', 'due': NOTICE['deadline'], 'time': NOTICE['closes_at']}
+	result = {'type': 'done', 'answer': 'Apply.', 'sources': [NOTICE], 'application': {'title': 'Leave', 'steps': [step]}}
+	store.finish(reply.run_id, result)
+	monkeypatch.setattr(notices, 'view', lambda: {'items': [NOTICE | {'deadline': '2027-04-08'}]})
+	store.change_plan('a', reply.run_id)
+	if tracked_before_the_fix:
+		with store.db:
+			store.db.execute("UPDATE turns SET plan_dates = '{}' WHERE run_id = ?", (reply.run_id,))
+	assert store.plans('a')[0]['application']['steps'][0]['proposal']['due'] == '2027-04-08'
+
+
 def test_an_hour_that_only_the_notice_states_is_shown_and_is_no_change_to_review(store, monkeypatch):
 	item = NOTICE.copy()
 	monkeypatch.setattr(notices, 'view', lambda: {'items': [item]})
