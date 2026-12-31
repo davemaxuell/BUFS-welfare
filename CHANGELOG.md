@@ -10,10 +10,19 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 - **The student portal works in the student's own Chrome too.** After the sign-in, our extension lends the assistant this one window. It reads there and fills in forms, and the student checks the form in the same window and sends it. The server then needs no Docker for the portal either. The extension has the new version 0.2.0 and needs more rights, and a bar at the top of Chrome says so as long as the window is lent. See [the decision](docs/decisions/lent-chrome-window.md).
 - **Students can sign in to e-Class and the library in their own Chrome.** The server then needs no Docker for these two cards. A small window with the real sign-in page opens and closes by itself, and no password reaches the server. It needs our Chrome extension and a computer, and it is off without the new option `--own-chrome`. See [Let students sign in with their own Chrome](docs/how-to/sign-in-with-own-chrome.md).
+- **A switch for a thorough search.** With **꼼꼼하게 찾기** at the chat box a question takes longer and leaves less out. The app opens up to 16 pages in one round instead of 8, and it goes on while something is missing. The switch is off at first. A thorough search uses more of a student's amount for the day. See [A thorough search](docs/features/research.md#a-thorough-search).
+- **The assistant reads the dormitory's notices and weekly menu.** Until now it saw only a heading and a sign-in link on these pages. See [Reading sources](docs/features/research.md#reading-sources).
 
 ### Changed
 
 - **The trial on Railway shows real records.** Testers sign in to the student portal, e-Class and the library with their own Chrome and our extension. Without the extension, the three cards ask for it and no longer show made-up records. See [Use it on Railway](docs/how-to/sign-in-with-own-chrome.md#use-it-on-railway).
+- **The app checks each answer for gaps before it goes out.** It waits up to 8 seconds, not 3, for pages that are already open. Then another agent looks at the finished reply once. If something is missing, the app searches for it or says that it could not confirm it. Each answer takes some seconds longer and needs one more request to Gemini. See [the decision](docs/decisions/second-look.md).
+- **The card that a student sees while waiting says when the app is checking for anything missing.** It used to say that everything was found, even when pages were still being read. See [Chat](docs/features/chat.md#what-a-student-can-do).
+
+### Fixed
+
+- **Answers use what stands in pictures again.** Since 30 December, Gemini got no picture from the public search, because its client refused a setting that is meant for DeepSeek. The answer then came from the slower browser agent, which did not see the picture. See [How we choose the model](docs/decisions/deepseek-first.md).
+- **The lead agent sees the best results of its latest searches.** It is shown 25 links that nobody has opened. The oldest came first, so the results of a later search often fell off the list. Now the latest round comes first, and every search gets a turn. See [Research workflow](docs/architecture/research-workflow.md).
 
 ## 2026-12-30
 

@@ -123,9 +123,11 @@ async def submit(request: Request) -> Response:
 		message_id = parse_id(body.get('message_id'))
 		parent_id = parse_id(body['parent_id']) if body.get('parent_id') is not None else None
 		language: Language = 'ko' if request.headers.get('accept-language', '').lower().startswith('ko') else 'en'
-		from_card = body.get('from_card', False)
+		from_card, thorough = body.get('from_card', False), body.get('thorough', False)
 		if not isinstance(from_card, bool):
 			raise ValueError('"from_card" must be a boolean.')
+		if not isinstance(thorough, bool):
+			raise ValueError('"thorough" must be a boolean.')
 		receipt = request.app.state.runs.submit(
 			owner(request),
 			message_id,
@@ -135,6 +137,7 @@ async def submit(request: Request) -> Response:
 			language,
 			notices=notices,
 			retry=bool(retry_of),
+			thorough=thorough,
 			# Only what the student has just written can be misuse. A private card words its own questions, and the same
 			# question again is not a second one.
 			sent_at=None if retry_of or from_card else sent_at,

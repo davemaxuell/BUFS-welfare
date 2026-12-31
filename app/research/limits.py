@@ -15,6 +15,7 @@ from pydantic_ai.models.wrapper import WrapperModel
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import RequestUsage
 
+from app.core.ai.gemini_pictures import for_gemini
 from app.core.ai.model import FLASH, Band, price_band
 from app.core.ai.usage import Charges
 from app.core.spending import payer
@@ -234,6 +235,8 @@ class MeteredModel(WrapperModel):
 		if self.model_name == FLASH and model_settings and 'thinking' in model_settings:
 			model_settings = model_settings.copy()
 			model_settings.pop('thinking')
+		if self.model_name != FLASH:
+			messages = for_gemini(messages)
 		meter = self.meter
 		if meter is None:
 			return await self.wrapped.request(messages, model_settings, model_request_parameters)

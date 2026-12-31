@@ -7,6 +7,7 @@ A decision record says why the project is built the way it is. Read the record b
 | Record | Date | What was decided |
 | --- | --- | --- |
 | [A window of the student's own Chrome for the student portal](lent-chrome-window.md) | 31 Dec 2026 | Our extension lends the server one window, and the reader of the container works in it |
+| [A second look before the answer goes out](second-look.md) | 31 Dec 2026 | Open pages still count, another agent names what a finished reply leaves out, and a switch allows a thorough search |
 | [Signing in with the student's own Chrome](own-chrome-extension.md) | 30 Dec 2026 | Our own extension reads e-Class and the library where the server has no Docker |
 | [A day without new questions after three refusals](misuse-block.md) | 30 Dec 2026 | Three requests that are misuse block a student for 24 hours, after two warnings and a measurement of the check |
 | [Students sign in with Google](google-accounts.md) | 30 Dec 2026 | Google says who a student is, only the number of the account is kept, and two settings switch it on |
@@ -27,7 +28,7 @@ A decision record says why the project is built the way it is. Read the record b
 | [When to keep looking](research-decisions.md) | 20 Dec 2026 | Gemini follows a lead only if the missing fact could change the answer |
 | [How the notice service was designed](notice-service.md) | 19 Dec 2026 | One writer, one state file, and what is due is read from that file |
 
-The first six records are about opening the service to students. The other records of 29 December describe the restructuring and older choices that nobody had written down. The three research records of 20 December were made for the single browser agent. The team replaced it for most questions two days later.
+The second record is about answers that leave something out. The first record and the five after the second are about opening the service to students. The other records of 29 December describe the restructuring and older choices that nobody had written down. The three research records of 20 December were made for the single browser agent. The team replaced it for most questions two days later.
 
 ## Write a new record
 

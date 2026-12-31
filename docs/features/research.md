@@ -47,9 +47,10 @@ A checked result carries `decision`, `reason` and up to three `dropped` reasons.
 | Agent | Input | Output |
 | --- | --- | --- |
 | Intake | The question, the history and the numbered [link directory](../../app/research/search/leads.py) | The checks, plus the first links to open and searches to run |
-| Scout | The new results of up to four searches. Code opens up to three of them without asking a scout. | Up to five results to open, or better searches |
+| Scout | The new results of up to four searches. Code opens up to three of them without asking a scout. | Up to five results to open, ten in a [thorough search](#a-thorough-search), or better searches |
 | Reader | One whole source with its text, tables, attachments and pictures | Facts with exact quotes, and links worth following |
 | Lead | Every finding, its source and any pictures behind it | The reply, another round for a named gap, or one page for the browser agent |
+| Second look | A finished reply, with the findings and what nobody has read yet | What this student would still need and the reply leaves out, or nothing |
 | Browser agent | The findings so far and one page to open | The reply |
 
 - The server looks for each text quote in its source. A quote it cannot find becomes a lead, and a reply cannot cite a lead. The lead agent compares quotes from pictures with the picture.
@@ -58,6 +59,30 @@ A checked result carries `decision`, `reason` and up to three `dropped` reasons.
 
 [Research workflow](../architecture/research-workflow.md) explains the numbers of the links, when a round ends and what counts as a step.
 
+## Before the answer goes out
+
+Two steps keep an answer from leaving something out. [The decision](../decisions/second-look.md) says what was measured.
+
+- **Pages that are being read still count.** When readers have answered every check, the team opens nothing new. It waits up to 8 seconds for the pages that are already open, and the lead agent sees their facts too. A page that takes longer is named to the lead agent, so that it can wait for this page.
+- **Another agent looks at the finished reply.** It lists what this student has to know to decide and act, and compares the reply with that list. The checks were written before anyone had read a source, so some needs show up only now, for example a second dormitory. A point that the reply calls unconfirmed also counts as missing, if a page that is still being read or a listed link is likely to state it. If something is missing, the lead agent gets the list. It sends the team out when a source is likely to have it, and then writes the reply again. What nobody finds is called unconfirmed.
+
+There is one such look, and it may take 20 seconds. It is left out when the reply asks the student something, when the last round brought nothing new, and when only the time for the reply is left. If the look or anything after it fails, or if the new reply only asks the student something, the student gets the reply that was finished before.
+
+## A thorough search
+
+The student can switch on **꼼꼼하게 찾기** at the [chat box](chat.md#what-a-student-can-do), in English **Thorough search**. It is off at first.
+
+| | Usual | Thorough |
+| --- | --- | --- |
+| Sources that are opened in one round | 8 | 16 |
+| Results that one scout may choose | 5 | 10 |
+| When readers have answered every check | The team opens nothing new | The team reads on |
+| When the lead agent replies | As soon as the findings answer the checks | When no source is likely to add something that matters to this student |
+| Looks at a finished reply | One | One after each further round, until nothing is missing |
+| Rounds, seconds and the amount of the day | The same | The same |
+
+`USUAL` and `THOROUGH` in `app/research/agents/team.py` hold the difference. The choice travels with the question as `thorough`, and the server does not save it.
+
 ## Reading sources
 
 `app/tools/public_sites/sources.py` opens a public address without Chrome. It returns the page, its attachments and its pictures as one source for one reader. A long source is split among up to three readers. The server opens public web addresses only and checks every redirect. It names whatever it had to leave out.
@@ -65,6 +90,8 @@ A checked result carries `decision`, `reason` and up to three `dropped` reasons.
 The university library's site is a script, so `app/tools/public_sites/library.py` reads its public pages from the data behind them. Each book or other entry is quoted and linked by itself. `중앙도서관` is also a search source that leads to the catalogue's results. The page reader never requests the library's sign-in, account or paid-database addresses, or the thesis repository, whose robots.txt forbids programs.
 
 The public course plans at sugang.bufs.ac.kr are drawn by a script too. `app/tools/public_sites/syllabus.py` reads them from the data behind them.
+
+The dormitory's notices and weekly menu at dorm.bufs.ac.kr are drawn by a script as well. `app/tools/public_sites/dorm.py` reads them from the data behind them. The notice list shows the pinned and the newest notices of both dormitories, and each one is linked and can be opened with its pictures and files. The menu shows this week, and the next one when the site has it. The site answers these to a form POST, so the server posts to these three read addresses and to no other address, and follows no redirect of a POST. The page reader does not read the question board, because students write there under their own names, and the research says so. The browser agent is not kept from it.
 
 The browser agent reads the same kinds of source in its own workspace, with `app/tools/` and one tool of the server.
 

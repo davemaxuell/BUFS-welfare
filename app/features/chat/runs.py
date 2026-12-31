@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from functools import partial
 
 from app.core.queue import Queue
@@ -54,6 +55,7 @@ class Runs:
 		notices: list[dict] | tuple[dict, ...] = (),
 		*,
 		retry: bool = False,
+		thorough: bool = False,
 		sent_at: float | None = None,
 	) -> Receipt:
 		"""`sent_at` is when the student sent what they had just written. Without it a refusal brings them no closer to a block."""
@@ -68,7 +70,9 @@ class Runs:
 		self.spending.add(owner, UNKNOWN_USD)
 		if receipt.replaced_run:
 			self.queue.cancel(receipt.replaced_run)
-		self.queue.put(receipt.run_id, owner, partial(self._execute, owner, receipt, task, max_steps, language, sent_at))
+		self.queue.put(
+			receipt.run_id, owner, partial(self._execute, owner, receipt, task, max_steps, language, thorough, sent_at)
+		)
 		return receipt
 
 	async def _execute(
@@ -78,6 +82,7 @@ class Runs:
 		task: str,
 		max_steps: int,
 		language: Language,
+		thorough: bool,
 		sent_at: float | None,
 		ready: asyncio.Event,
 	):
@@ -114,7 +119,7 @@ class Runs:
 				self.spending.may_ask(owner)
 			self.store.start(run_id)
 			self._notify()
-			question = self.store.question(owner, receipt, task, language)
+			question = replace(self.store.question(owner, receipt, task, language), thorough=thorough)
 			try:
 				with self.spending.by(owner):
 					result = await self.drive(question, max_steps, on_step)

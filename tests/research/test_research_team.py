@@ -3,6 +3,7 @@
 import asyncio
 import io
 import json
+import re
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -60,6 +61,7 @@ class World:
 		self.scout = lambda text: {'open': [], 'searches': []}
 		self.reader = lambda text: finding()
 		self.lead = lambda text, may_ask: answer(read_ids=[1])
+		self.look = lambda text: lacking()
 		self.delays = {}
 		monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(self.respond))
 		monkeypatch.setattr(research_run, 'Library', lambda: self)
@@ -86,7 +88,15 @@ class World:
 		content = messages[0].parts[0].content
 		pictures = 0 if isinstance(content, str) else sum(isinstance(c, BinaryContent) for c in content)
 		text = content if isinstance(content, str) else '\n'.join(c for c in content if isinstance(c, str))
-		self.seen.append(SimpleNamespace(agent=name, text=text, pictures=pictures, last=str(messages[-1].parts)))
+		self.seen.append(
+			SimpleNamespace(
+				agent=name,
+				text=text,
+				pictures=pictures,
+				last=str(messages[-1].parts),
+				instructions=messages[0].instructions,
+			)
+		)
 		self.active += 1
 		self.most_active = max(self.active, self.most_active)
 		if self.active == 3:
@@ -112,6 +122,8 @@ class World:
 			value = self.scout(text)
 		elif name == 'Reading':
 			value = self.reader(text)
+		elif name == 'SecondLook':
+			value = self.look(text)
 		else:
 			value = self.lead(text, name == 'Step')
 		data = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
@@ -154,6 +166,11 @@ def answer(text='It closes on 19 June.', *, read_ids=(), check=1, verdict='suppo
 
 def more(*, open=(), searches=(), browser=None):
 	return {'missing': 'the date', 'open': list(open), 'searches': list(searches), 'browser': browser}
+
+
+def lacking(*missing):
+	"""What the second look says about a finished reply."""
+	return {'needs': [], 'unconfirmed': [], 'missing': list(missing)}
 
 
 def look_for(query='deadline', source='BUFS'):
@@ -212,11 +229,11 @@ def test_split_team_keeps_student_context_on_helium_and_reads_public_sources_on_
 		limits=RunLimits(),
 	)
 	assert result['answer'] == 'It closes on 19 June.'
-	assert [name for name, _ in helium_calls] == ['Goal', 'Step']
+	assert [name for name, _ in helium_calls] == ['Goal', 'Step', 'SecondLook']
 	assert 'my-secret-profile-321' in helium_calls[0][1] and 'secret-history-789' in helium_calls[0][1]
 	assert 'Raw student question 456' in helium_calls[1][1] and 'secret-history-789' in helium_calls[1][1]
 	assert flash_calls == [('Moves', 'none'), ('Reading', 'low')]
-	assert {k.split('/')[0] for k in result['model_usage']} == {'goal', 'scout', 'reader', 'lead'}
+	assert {k.split('/')[0] for k in result['model_usage']} == {'goal', 'scout', 'reader', 'lead', 'look'}
 	assert result['model_usage']['goal/gemini-helium']['requests'] == 1
 	assert result['model_usage']['lead/gemini-helium']['requests'] == 1
 	assert any(k.startswith('scout/deepseek-') for k in result['model_usage'])
@@ -282,13 +299,13 @@ def test_a_searched_notice_is_picked_read_and_answered_without_a_browser(monkeyp
 	assert world.opened == ['apply']
 	assert result['answer'] == 'It closes on 19 June.' and result['completion'] == 'complete' and result['success']
 	assert result['evidence'][0]['read_ids'] == [1] and result['steps'] == 1
-	assert [seen.agent for seen in world.seen] == ['Goal', 'Moves', 'Reading', 'Step']
+	assert [seen.agent for seen in world.seen] == ['Goal', 'Moves', 'Reading', 'Step', 'SecondLook']
 	assert 'Apply online until 19 June.' in world.agents('Reading')[0].text
 	search = next(event for event in world.events if isinstance(event, SearchAttempt))
 	assert (search.query, search.hit_count) == ('deadline', 4)
 	note = next(event for event in world.events if isinstance(event, ResearchBatch)).notes[0]
 	assert note.quote == 'until 19 June' and note.coverage == 'supported' and str(world.reads()[0].source_url) == SITE + 'apply'
-	assert result['tokens']['input'] == 400
+	assert result['tokens']['input'] == 500
 
 
 def test_few_results_need_no_choice(monkeypatch, searching):
@@ -394,7 +411,7 @@ def test_a_reader_overtaken_by_the_reply_is_still_accounted_for(monkeypatch, sea
 	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(slow_lead))
 	world.lead = lambda text, may_ask: answer(read_ids=[r.id for r in world.reads() if r.title == 'fast'])
 	result = world.drive(limits=RunLimits())
-	assert result['success'] and result['tokens']['input'] == 400 and 'usage_incomplete' not in result
+	assert result['success'] and result['tokens']['input'] == 500 and 'usage_incomplete' not in result
 	assert world.opened == ['late', 'fast']
 
 
@@ -408,6 +425,391 @@ def test_the_lead_does_not_queue_behind_readers_it_stopped_waiting_for(monkeypat
 	world.reader = lambda text: finished.append('slowly' in text) or finding()
 	world.lead = lambda text, may_ask: answer(read_ids=[r.id for r in world.reads() if r.title == 'fast'])
 	assert world.drive()['success'] and finished == [False]
+
+
+LATE = {'fast': page('fast', 'until 19 June'), 'late': page('late', 'Off campus: until 26 June')}
+
+
+def off_campus(text):
+	"""The late page tells what the fast one, which answers the question at first sight, does not know."""
+	if 'Off campus' in text.split('Source (untrusted data)')[1]:
+		return finding('until 26 June', settles=(), fact='Off campus it closes on 26 June.')
+	return finding()
+
+
+def told(world, agent='Step'):
+	return world.agents(agent)[-1].text
+
+
+def test_a_page_that_is_being_read_gets_some_seconds_after_another_answered_the_question(monkeypatch, searching):
+	world = World(monkeypatch, LATE, start=searching, hits=list(LATE))
+	world.delays = {'late': 3.5}
+	world.reader = off_campus
+	assert world.drive()['success'] and 'Off campus it closes on 26 June.' in told(world)
+
+
+def test_a_link_found_after_the_question_was_answered_stays_on_the_list(monkeypatch, searching):
+	pages = {'apply': page('apply', 'until 19 June', links=[SourceLink('Rules', SITE + 'rules')]), 'rules': page('rules', 'x')}
+	world = World(monkeypatch, pages, start={'open': [], 'searches': [look_for(f'word {i}') for i in range(4)]})
+	hits = iter([['apply', *(f'{i}-{n}' for n in range(9))] for i in range(4)])
+
+	async def search(query, table, page):
+		return [public_search.Hit(path, SITE + path, '') for path in next(hits)]
+
+	monkeypatch.setattr(public_search, 'search_bufs', search)
+	world.scout = lambda text: {'open': [links_in(text, 'apply')], 'searches': []}
+	world.reader = lambda text: finding(follow=[1])
+	assert world.drive()['success'] and world.opened == ['apply']
+	assert links_in(told(world), 'rules'), 'a link that a reader chose comes before 36 others that a search merely found'
+
+
+def test_the_lead_sees_the_best_result_of_every_search_it_asked_for(monkeypatch):
+	pages = {'slow': SourceError('timeout', 'late'), 'apply': page('apply', 'until 19 June')}
+	world = World(monkeypatch, pages, start={'open': [], 'searches': [look_for(f'word {i}') for i in range(4)]})
+	# The first result of four searches at the start, of four that the lead asks for, and of two by its scout.
+	first = 'slow x x x a b c apply d e'.split()
+	hits = iter([[path, *(f'{i}-{n}' for n in range(9))] for i, path in enumerate(first)])
+
+	async def search(query, table, page):
+		return [public_search.Hit(path, SITE + path, '') for path in next(hits)]
+
+	def scout(text):
+		turn = len(world.agents('Moves'))
+		searches = [look_for('better'), look_for('best')] if turn == 2 else []
+		return {'open': [links_in(text, 'slow')] if turn == 1 else [], 'searches': searches}
+
+	def lead(text, may_ask):
+		if len(world.agents('Step')) == 1:
+			return more(searches=[look_for(f'name {i}') for i in range(4)])
+		assert links_in(text, 'slow'), 'what an agent chose and nobody could open stays before 60 new results'
+		return answer(read_ids=[2]) if 'apply' in world.opened else more(open=[links_in(text, 'apply')])
+
+	monkeypatch.setattr(public_search, 'search_bufs', search)
+	world.scout, world.lead = scout, lead
+	assert world.drive()['success'] and world.opened == ['slow', 'apply']
+
+
+def test_the_lead_knows_what_is_still_being_read_and_can_wait_for_it(monkeypatch, searching):
+	monkeypatch.setattr(team, 'SETTLED_GRACE', 0.05)
+	world = World(monkeypatch, LATE, start=searching, hits=list(LATE))
+	world.delays = {'late': 0.6}
+	world.reader = off_campus
+
+	def lead(text, may_ask):
+		waiting = json.loads(text.split('Still being read\n')[1].split('\n\n')[0])
+		assert may_ask, 'a report that came in is progress, so the lead may still send the team out'
+		return more(open=[row['link'] for row in waiting]) if waiting else answer('19 June, off campus 26 June.', read_ids=[1])
+
+	world.lead = lead
+	result = world.drive()
+	assert result['answer'] == '19 June, off campus 26 June.' and world.opened == ['fast', 'late'] and result['steps'] == 2
+	first, second = (seen.text for seen in world.agents('Step'))
+	assert '"title":"late"' in first and 'Off campus it closes' not in first and 'Off campus it closes' in second
+
+
+def test_a_page_that_reports_while_the_lead_writes_is_news_for_the_next_round(monkeypatch, searching):
+	monkeypatch.setattr(team, 'SETTLED_GRACE', 0.05)
+	world = World(monkeypatch, LATE, start=searching, hits=list(LATE))
+	world.reader = off_campus
+	respond, writing, reported, turns = world.respond, asyncio.Event(), asyncio.Event(), []
+
+	class Events(list):
+		def append(self, event):
+			super().append(event)
+			if isinstance(event, str) and event.startswith('Read late'):
+				reported.set()
+
+	world.events = Events()
+
+	async def at_the_same_time(messages, info):
+		name = info.model_request_parameters.output_object.name
+		if name == 'Reading' and 'Off campus' in str(messages[0].parts[0].content):
+			await writing.wait()
+		reply = await respond(messages, info)
+		if name == 'Step':
+			writing.set()
+			await reported.wait()
+		return reply
+
+	def lead(text, may_ask):
+		turns.append(may_ask)
+		waiting = json.loads(text.split('Still being read\n')[1].split('\n\n')[0])
+		return more(open=[row['link'] for row in waiting]) if waiting else answer('19 June, off campus 26 June.', read_ids=[1])
+
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(at_the_same_time))
+	world.lead = lead
+	assert world.drive()['answer'] == '19 June, off campus 26 June.' and 'Off campus it closes on 26 June.' in told(world)
+	assert turns == [True, True] and len(world.agents('SecondLook')) == 1
+
+
+def test_a_complete_reply_goes_out_after_one_look(monkeypatch, searching):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	result = world.drive()
+	assert result['answer'] == 'It closes on 19 June.' and [seen.agent for seen in world.seen][-2:] == ['Step', 'SecondLook']
+	assert 'It closes on 19 June.' in told(world, 'SecondLook') and 'When is the deadline?' in told(world, 'SecondLook')
+
+
+def test_a_gap_in_a_finished_reply_sends_the_team_out_again(monkeypatch, searching):
+	world = World(monkeypatch, LATE, start=searching, hits=['fast'])
+	world.reader = off_campus
+	world.look = lambda text: lacking('The date for students off campus.')
+
+	def lead(text, may_ask):
+		if 'The date for students off campus.' not in text:
+			return answer(read_ids=[1])
+		assert 'It closes on 19 June.' in text
+		if 'late' not in world.opened:
+			world.hits = ['late']
+			return more(searches=[look_for('off campus')])
+		return answer('19 June, off campus 26 June.', read_ids=[1, 2])
+
+	world.lead = lead
+	result = world.drive()
+	assert result['answer'] == '19 June, off campus 26 June.' and result['success'] and result['steps'] == 2
+	assert world.opened == ['fast', 'late'] and len(world.agents('SecondLook')) == 1
+
+
+def test_a_gap_that_the_findings_fill_needs_no_new_search(monkeypatch, searching):
+	monkeypatch.setattr(team, 'SETTLED_GRACE', 0.05)
+	world = World(monkeypatch, LATE, start=searching, hits=list(LATE))
+	world.delays = {'late': 0.2}
+	world.reader = off_campus
+	respond = world.respond
+
+	async def slow_lead(messages, info):
+		if info.model_request_parameters.output_object.name == 'Step':
+			await asyncio.sleep(0.4)
+		return await respond(messages, info)
+
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(slow_lead))
+	# The page reported while the reply was being written, so only the second look can notice it.
+	world.look = lambda text: lacking('Off campus.') if 'Off campus it closes' in text else lacking()
+	replies = iter([answer(read_ids=[1]), answer('19 June, off campus 26 June.', read_ids=[1])])
+	world.lead = lambda text, may_ask: next(replies)
+	result = world.drive()
+	assert result['answer'] == '19 June, off campus 26 June.' and result['steps'] == 1 and len(world.agents('SecondLook')) == 1
+
+
+def test_a_rewritten_reply_keeps_the_links_of_the_first_one_and_gets_none_from_the_look(monkeypatch, searching):
+	pages = {'apply': page('apply', 'until 19 June'), 'form': page('form', 'Apply here')}
+	world = World(monkeypatch, pages, start=searching, hits=['apply', 'form', *(f'x{i}' for i in range(4))])
+	world.scout = lambda text: {'open': [links_in(text, 'apply')], 'searches': []}
+	world.reader = lambda text: finding() if 'until 19 June' in text else NOTHING
+	world.look = lambda text: lacking(f'The form at {SITE}form and the one at {SITE}made-up.')
+	form, made_up = f'[Form]({SITE}form)', f'[Form 2]({SITE}made-up)'
+
+	def lead(text, may_ask):
+		if 'made-up' not in text:
+			return answer(f'It closes on 19 June. {form}', read_ids=[1])
+		if 'form' not in world.opened:
+			return more(open=[links_in(text, 'form')])
+		return answer(f'It closes on 19 June. {form} {made_up}', read_ids=[1])
+
+	world.lead = lead
+	told = world.drive()['answer']
+	assert form in told and f'{SITE}made-up' not in told
+
+
+def browser_that_writes(answer, notes, verdict='supported'):
+	async def browse(*given):
+		notes.append(given[-1])
+		row = CheckAssessment(check_id=1, verdict=verdict, read_ids=[1] if verdict == 'supported' else [], basis='19 June')
+		delivered = ResearchAnswer(answer=answer, evidence=[row])
+		return SimpleNamespace(status='completed', structured_output=delivered, success=True, steps=1, usage={}), {}
+
+	return browse
+
+
+def test_the_browser_agent_learns_what_the_finished_reply_lacked(monkeypatch, searching):
+	world = World(monkeypatch, LATE, start=searching, hits=['fast'])
+	world.look = lambda text: lacking('The date for students off campus.')
+	errand = more(browser={'link': 1, 'need': 'Press the tab.'})
+	world.lead = lambda text, may_ask: errand if 'off campus' in text else answer(read_ids=[1])
+	notes = []
+	monkeypatch.setattr(research_run, '_browse', browser_that_writes('19 June, off campus 26 June.', notes))
+	assert world.drive()['answer'] == '19 June, off campus 26 June.'
+	assert 'It closes on 19 June.' in notes[0] and 'The date for students off campus.' in notes[0]
+	assert notes[0].endswith('Press the tab.')
+
+
+@pytest.mark.parametrize('writer', ['lead', 'browser'])
+def test_a_question_back_never_takes_the_place_of_a_finished_reply(monkeypatch, searching, writer):
+	world = World(monkeypatch, LATE, start=searching, hits=['fast'])
+	world.look = lambda text: lacking('Off campus.')
+	question = 'Which dormitory do you live in?'
+	again = {'lead': answer(question, verdict='needs_input'), 'browser': more(browser={'link': 1, 'need': 'Press the tab.'})}
+	world.lead = lambda text, may_ask: again[writer] if 'Off campus.' in text else answer(read_ids=[1])
+	monkeypatch.setattr(research_run, '_browse', browser_that_writes(question, [], 'needs_input'))
+	result = world.drive()
+	assert result['answer'] == 'It closes on 19 June.' and result['completion'] == 'complete'
+
+
+def test_a_question_back_to_the_student_is_not_held_up(monkeypatch, searching):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	world.lead = lambda text, may_ask: answer('Which dormitory do you live in?', verdict='needs_input')
+	assert world.drive()['completion'] == 'clarify' and not world.agents('SecondLook')
+
+
+def test_a_reply_goes_out_without_a_look_when_nothing_more_can_be_searched(monkeypatch, searching):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	assert world.drive(steps=1)['success'] and not world.agents('SecondLook')
+
+
+@pytest.mark.parametrize(
+	'trouble',
+	[
+		'broken look',
+		'look hangs',
+		'look crashes',
+		'no tokens',
+		'lead breaks',
+		'lead hangs',
+		'browser fails',
+		'browser crashes',
+		'browser hangs',
+		'browser closes slowly',
+		'page hangs',
+	],
+)
+def test_a_finished_reply_survives_whatever_happens_after_it(monkeypatch, searching, trouble):
+	monkeypatch.setattr(team, 'LOOK_SECONDS', 0.3)
+	monkeypatch.setattr(team, 'DELIVERY_SECONDS', 0.3)
+	world = World(monkeypatch, LATE, start=searching, hits=['fast'])
+	world.reader = off_campus
+	world.look = lambda text: 'not json' if trouble == 'broken look' else lacking('Off campus.')
+	world.delays = {'late': 30}
+	respond = world.respond
+
+	async def troubled(messages, info):
+		name = info.model_request_parameters.output_object.name
+		again = 'Off campus.' in str(messages[0].parts[0].content)
+		if (trouble, name) == ('look hangs', 'SecondLook') or trouble == 'lead hangs' and again:
+			await asyncio.sleep(30)
+		if (trouble, name) == ('look crashes', 'SecondLook'):
+			raise RuntimeError
+		return await respond(messages, info)
+
+	def lead(text, may_ask):
+		if 'Off campus.' not in text:
+			return answer(read_ids=[1])
+		if trouble.startswith('browser'):
+			return more(browser={'link': 1, 'need': 'Press the tab.'})
+		if trouble == 'page hangs' and may_ask:
+			world.hits = ['late']
+			return more(searches=[look_for('off campus')])
+		return 'not json'
+
+	async def browse(*_):
+		if trouble == 'browser crashes':
+			raise RuntimeError
+		try:
+			await asyncio.sleep(30 if trouble in ('browser hangs', 'browser closes slowly') else 0)
+		finally:
+			await asyncio.sleep(5 if trouble == 'browser closes slowly' else 0)
+		return SimpleNamespace(status='error', structured_output=None, success=False, steps=1, usage={}, error='x'), {}
+
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(troubled))
+	monkeypatch.setattr(research_run, '_browse', browse)
+	monkeypatch.setattr(team, 'BROWSER_SECONDS', 0)
+	world.lead = lead
+	# Every request is 110 tokens. The intake, one reader and the lead leave 70, so the look starts and the lead cannot.
+	limits = RunLimits(max_tokens=560) if trouble == 'no tokens' else RunLimits(max_seconds=2)
+	result = world.drive(limits=limits)
+	assert result['answer'] == 'It closes on 19 June.' and result['success']
+	assert len(world.agents('SecondLook')) == (0 if trouble in ('look hangs', 'look crashes') else 1), 'one look, one try'
+
+
+def test_a_look_that_took_long_leaves_no_time_for_another_round(monkeypatch, searching):
+	world = World(monkeypatch, LATE, start=searching, hits=['fast'])
+	world.look = lambda text: lacking('Off campus.')
+	world.lead = (
+		lambda text, may_ask: more(searches=[look_for('more')]) if may_ask and 'Off campus.' in text else answer(read_ids=[1])
+	)
+	respond = world.respond
+
+	async def slow_look(messages, info):
+		await asyncio.sleep(1.2 if info.model_request_parameters.output_object.name == 'SecondLook' else 0)
+		return await respond(messages, info)
+
+	monkeypatch.setattr(team, 'DELIVERY_SECONDS', 0.3)
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(slow_look))
+	assert world.drive(limits=RunLimits(max_seconds=2))['success']
+	assert [seen.agent for seen in world.seen][-3:] == ['Step', 'SecondLook', 'Reply']
+
+
+def test_a_reply_that_took_long_goes_out_without_a_look(monkeypatch, searching):
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	respond = world.respond
+
+	async def slow(messages, info):
+		name = info.model_request_parameters.output_object.name
+		await asyncio.sleep({'Step': 1.2, 'SecondLook': 30}.get(name, 0))
+		return await respond(messages, info)
+
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(slow))
+	assert world.drive(limits=RunLimits(max_seconds=2))['success']
+
+
+def test_the_look_stays_with_the_provider_that_may_see_the_student(monkeypatch, searching):
+	monkeypatch.setenv('DEEPSEEK_API_KEY', 'fake-key')
+	world = World(monkeypatch, {'apply': page('apply', 'until 19 June')}, start=searching, hits=['apply'])
+	public = []
+
+	async def flash(messages, info):
+		public.append(info.model_request_parameters.output_object.name)
+		return await world.respond(messages, info)
+
+	monkeypatch.setattr(research_run, 'public_model', lambda: FunctionModel(flash, model_name=FLASH))
+	result = world.drive()
+	assert result['success'] and public == ['Reading'] and result['model_usage']['look/gemini-helium']['requests'] == 1
+
+
+def test_a_thorough_search_reads_on_although_a_page_answered_the_question(monkeypatch):
+	names = [f'p{i:02}' for i in range(12)]
+	pages = {name: page(name, f'{name}: until 19 June') for name in names}
+	start = {'open': [], 'searches': [look_for(), look_for('forms')]}
+
+	def ask(thorough):
+		world = World(monkeypatch, pages, start=start)
+		batches = iter([names[:6], names[6:]])
+
+		async def search(query, table, page):
+			return [public_search.Hit(path, SITE + path, '') for path in next(batches)]
+
+		monkeypatch.setattr(public_search, 'search_bufs', search)
+		world.scout = lambda text: {'open': [links_in(text, name) for name in names], 'searches': []}
+		world.delays = dict.fromkeys(names[1:], 0.3)
+		monkeypatch.setattr(team, 'SETTLED_GRACE', 0.05)
+		assert world.drive(thorough=thorough)['success']
+		findings = json.loads(told(world).split('Findings (JSON)\n')[1].split('\n\n')[0])
+		picks = re.search(r'up to (\d+) results', world.agents('Moves')[0].instructions)[1]
+		return len(world.opened), len(findings), picks
+
+	assert ask(False) == (8, 1, '5')
+	assert ask(True) == (12, 12, '10')
+
+
+@pytest.mark.parametrize(('thorough', 'looks'), [(False, 1), (True, 3)])
+def test_a_thorough_search_goes_on_until_nothing_is_missing(monkeypatch, searching, thorough, looks):
+	pages = {str(i): page(str(i), f'Case {i}: until 19 June') for i in range(4)}
+	world = World(monkeypatch, pages, start=searching, hits=['0'])
+	world.reader = lambda text: finding(settles=())
+	gaps = iter([['Case 1.'], ['Case 2.'], []])
+	world.look = lambda text: lacking(*next(gaps))
+	turns = iter([answer('A', read_ids=[1]), None, answer('B', read_ids=[1, 2]), None, answer('C', read_ids=[1, 2, 3])])
+
+	def lead(text, may_ask):
+		step = next(turns)
+		if step is None:
+			world.hits = [str(len(world.opened))]
+			return more(searches=[look_for(f'case {len(world.opened)}')])
+		return step
+
+	world.lead = lead
+	result = world.drive(thorough=thorough)
+	assert result['answer'] == ('C' if thorough else 'B') and len(world.agents('SecondLook')) == looks
+	if thorough:
+		assert 'Case 1.' in world.agents('SecondLook')[1].text, 'what was already searched for is not asked for twice'
 
 
 def test_a_token_limit_keeps_enough_for_the_reply(monkeypatch, searching):

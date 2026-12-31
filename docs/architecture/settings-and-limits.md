@@ -123,9 +123,10 @@ These hold only on a server with [accounts](../features/account.md#signing-in-wi
 | --- | --- | --- |
 | `GOAL_TIMEOUT` | 12 seconds for one try to understand the goal | `app/research/agents/goals.py` |
 | `AGENTS` | 8 model requests at the same time | `app/research/agents/team.py` |
-| `WAVE_SOURCES` | 8 sources between two turns of the lead agent | `app/research/agents/team.py` |
+| `USUAL`, `THOROUGH` | 8 sources between two turns of the lead agent and 5 results that one scout may choose. 16 and 10 in [a thorough search](../features/research.md#a-thorough-search). | `app/research/agents/team.py` |
 | `HOPS` | 3 links from a search result onward | `app/research/agents/team.py` |
-| `SETTLED_GRACE` | 3 seconds for a reader that is still at work when all is settled | `app/research/agents/team.py` |
+| `SETTLED_GRACE` | 8 seconds for a source that is still being read when all is settled | `app/research/agents/team.py` |
+| `LOOK_SECONDS` | 20 seconds for the look at a finished reply | `app/research/agents/team.py` |
 | `BROWSER_SECONDS` | 60 seconds. With less time left, no browser agent starts. | `app/research/agents/team.py` |
 | `DELIVERY_SECONDS` | 3 seconds to check and save the reply | `app/research/agents/team.py` |
 | `MAX_IMAGES` | 6 pictures in an answer | `app/research/evidence/answer_images.py` |

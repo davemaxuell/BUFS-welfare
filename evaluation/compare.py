@@ -68,7 +68,7 @@ def compare(before: Records, after: Records) -> dict:
 				'new_execution_failure': old['status'] == 'completed' and new['status'] != 'completed',
 				'changed_settings': [
 					field
-					for field in ('model', 'step_limit', 'timeout_seconds', 'variant', 'focused')
+					for field in ('model', 'step_limit', 'timeout_seconds', 'variant', 'focused', 'thorough')
 					if getattr(one, field) != getattr(two, field)
 				],
 				'delta': {m: round(new[m] - old[m], 9) if new[m] is not None and old[m] is not None else None for m in MEASURES},

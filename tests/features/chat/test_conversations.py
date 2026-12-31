@@ -1157,6 +1157,19 @@ def test_a_retry_is_refused_unless_it_repeats_the_message_it_follows(tmp_path):
 		assert len(calls) == 3 and calls[2].retry and calls[2].text == 'second question'
 
 
+def test_the_search_is_as_thorough_as_the_student_chose_for_this_message(tmp_path):
+	calls = []
+	with assistant(tmp_path, calls) as client:
+		usual = start_chat(client, 'When is the deadline?')
+		chosen = start_chat(client, 'And for transfers?', usual['message_id'], thorough=True)
+		again = client.post('/api/messages', json=retry_request(chosen, thorough=True))
+		settle(client, again.json())
+		settle(client, client.post('/api/messages', json=retry_request(again.json())).json())
+		assert [(call.thorough, call.retry) for call in calls] == [(False, False), (True, False), (True, True), (False, True)]
+		refused = {**question('And the fee?'), 'thorough': 'yes'}
+		assert client.post('/api/messages', json=refused).status_code == 400 and len(calls) == 4
+
+
 def test_a_retry_is_idempotent_by_message_id(tmp_path):
 	calls = []
 	with assistant(tmp_path, calls) as client:

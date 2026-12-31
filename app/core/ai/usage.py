@@ -5,7 +5,8 @@ from pydantic_ai.models import Model, ModelRequestParameters
 from pydantic_ai.models.wrapper import WrapperModel
 from pydantic_ai.settings import ModelSettings
 
-from .model import Band, estimate_cost, price_band
+from .gemini_pictures import for_gemini
+from .model import FLASH, Band, estimate_cost, price_band
 
 
 class Charges:
@@ -34,6 +35,8 @@ class ChargedModel(WrapperModel):
 		self, messages: list[ModelMessage], model_settings: ModelSettings | None, model_request_parameters: ModelRequestParameters
 	) -> ModelResponse:
 		band = price_band(self.model_name)
+		if self.model_name != FLASH:
+			messages = for_gemini(messages)
 		response = await super().request(messages, model_settings, model_request_parameters)
 		usage = response.usage
 		self.charges.add(

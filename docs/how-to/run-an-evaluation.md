@@ -61,4 +61,4 @@ So few messages find a category that is broken. They cannot show that mistakes a
 
 The recovery check uses made-up pages on this computer. `--trial` tests an extra instruction to stop earlier. The replay compares values, links, reads and the final decision. An answer that also names a second value goes to a person for review.
 
-The search check has its own `--steps`, `--timeout` and `--focused`. They change only the evaluation.
+The search check has its own `--steps`, `--timeout`, `--focused` and `--thorough`. They change only the evaluation. `--thorough` searches as when a student switched on [a thorough search](../features/research.md#a-thorough-search).

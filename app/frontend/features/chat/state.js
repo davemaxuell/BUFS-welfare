@@ -41,6 +41,8 @@ const state = {
   draft: '',
   hintOpen: false,
   hintSeen: store.read('hintSeen', ['1']) === '1',
+  /** Whether the next question is searched thoroughly. The student's choice lasts on this device until they change it. */
+  thorough: store.read('thorough', ['on']) === 'on',
   conversationId: null,
   opening: location.pathname.startsWith('/t/'),
   sending: false,

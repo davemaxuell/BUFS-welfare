@@ -28,7 +28,7 @@ from app.research.agents.goals import (
 )
 from app.research.agents.progress import UNCONFIRMED, ResearchAnswer, ResearchModel, limited_delivery
 from app.research.agents.scope_replies import PRIVATE_LOOKUP, UNAVAILABLE, scope_message
-from app.research.agents.team import Outcome, Team
+from app.research.agents.team import Outcome, SentBack, Team
 from app.research.evidence.reader_log import ReaderLog
 from app.research.memory.notes import ResearchMemory
 from app.research.search.leads import LinkBook
@@ -103,6 +103,7 @@ async def drive(
 	scope_info: Line = {}
 	message = ''
 	portal_may_help = form_may_help = False
+	sent_back: list[SentBack] = []  # finished replies for which the team still looks for something
 
 	def metrics(browser_usage=None, vision=None) -> Line:
 		if meter:
@@ -168,13 +169,16 @@ async def drive(
 				meter.check()
 			token = _public_readers.set(public_readers)
 			try:
-				result, vision_usage = await _research(question, intake, max_steps, on_step, model, memory, meter)
+				result, vision_usage = await _research(question, intake, max_steps, on_step, model, memory, meter, sent_back)
 			finally:
 				_public_readers.reset(token)
 	except TimeoutError:
 		if not deadline.expired():
 			raise
-		return limited('time')
+		if not sent_back:
+			return limited('time')
+		# Chrome can take longer to close than the seconds that are kept for the reply.
+		result, vision_usage = Outcome('completed', sent_back[-1].reply, None, meter.steps if meter else 0, {}), {}
 	except LimitReached as error:
 		return limited(error.reason)
 
@@ -220,6 +224,7 @@ async def _research(
 	model: Model,
 	memory: ResearchMemory,
 	meter: RunMeter | None,
+	sent_back: list[SentBack],
 ) -> tuple[Outcome, dict]:
 	"""Chrome starts only if the team hands a page over to the browser agent."""
 
@@ -232,7 +237,17 @@ async def _research(
 		public_model() if _public_readers.get() and deepseek_enabled() and goal and allows_public_readers(goal, book) else model
 	)
 	return await Team(
-		question, intake, max_steps, on_step, model, memory, meter, Library(), reader_model=reader_model, book=book
+		question,
+		intake,
+		max_steps,
+		on_step,
+		model,
+		memory,
+		meter,
+		Library(),
+		reader_model=reader_model,
+		book=book,
+		sent_back=sent_back,
 	).run(browse)
 
 
