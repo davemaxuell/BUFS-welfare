@@ -75,6 +75,26 @@ def test_the_choice_goes_with_every_question_until_the_student_changes_it(page, 
 	]
 
 
+def test_changing_the_choice_makes_no_second_question_of_one_whose_receipt_was_lost(page):
+	tab, asked = page
+	language(tab, 'en')
+	tab.js("""(() => {
+		const real = window.fetch;
+		window.fetch = async (url, options) => {
+			const response = await real(url, options);
+			if (options?.method !== 'POST') return response;
+			window.fetch = real;
+			throw new TypeError('the receipt never arrived');
+		};
+	})()""")
+	submit(tab, 'When is the fee due?')
+	wait_for(tab, 'document.querySelector("#message-status").innerText.includes("wasn’t confirmed")')
+	click(tab, '#thorough-switch')
+	click(tab, '#ask button[type=submit]')
+	answers(tab, 1)
+	assert asked == [('When is the fee due?', False, False)]
+
+
 def test_a_card_that_reads_private_records_has_no_such_switch(page):
 	tab, _ = page
 	language(tab, 'en')
