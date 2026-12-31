@@ -112,7 +112,7 @@ test('a single check never shows a count, and open or mismatched checks do not c
 
 test('when every check is supported the card says the answer is being put together', () => {
   const all = say(wire({ progress: rows('supported', 'supported', 'supported'), searches: [search(1, '질문')] }));
-  assert.deepEqual(all, { stage: 'writing', line: '찾던 내용을 모두 찾았어요', detail: '답변을 정리하고 빠진 것이 없는지 확인하고 있어요' });
+  assert.deepEqual(all, { stage: 'writing', line: '찾던 내용을 모두 찾았어요', detail: '답변을 정리하고 한 번 더 확인하고 있어요' });
   const one = say(wire({ goal: ONE, progress: rows('supported') }));
   assert.equal(one.stage, 'writing');
   assert.equal(say(wire({ goal: ONE, progress: rows('supported') }), 'en').line, 'Found what you asked about');
@@ -126,8 +126,8 @@ test('what is opened after every check has an answer is said to be a search for 
   const during = wire({ ...answered, reads: [read(25, 'page')] });
   assert.equal(say(during).stage, 'writing', 'a page opened before the last answer is no further search');
   const after = wire({ ...answered, searches: [search(31, '2외성')], reads: [read(33, 'page')] });
-  assert.deepEqual(say(after), { stage: 'reading', line: '찾던 내용은 찾았고, 빠진 것이 없는지 더 살펴보고 있어요', detail: '‘성적 이의신청 안내’' });
-  assert.equal(say(after, 'en').line, 'Found what you asked about, now looking for anything missing');
+  assert.deepEqual(say(after), { stage: 'reading', line: '빠진 것이 없는지 더 찾고 있어요', detail: '‘성적 이의신청 안내’' });
+  assert.equal(say(after, 'en').line, 'Looking for anything missing');
   assert.match(say(after, 'en', 60_000).detail, /Taking a little longer/);
   const open = wire({ ...answered, progress: rows('supported', 'supported', 'open'), reads: [read(33, 'page')] });
   assert.equal(say(open).stage, 'found', 'a check that is open again is counted as before');

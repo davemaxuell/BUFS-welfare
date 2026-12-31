@@ -6,7 +6,7 @@
 
 Students sometimes got an answer that left something out, although a public page had it. The first idea was to let the app choose how many steps a question may take.
 
-The limits were not the cause. 17 saved runs of [the team](research-team.md) ended after 1 to 3 of 30 rounds, and after 22 to 58 of 210 seconds. In 14 of them readers had called every part of the question answered, and the reply began 3 seconds later. In 7 runs that was too early. 10 pages with 24 facts reported up to 4.4 seconds after it. Two of the six final answers were worse for it, and both still counted as complete.
+The limits were not the cause. 17 saved test runs of [the team](research-team.md) from 22 December ended after 1 to 3 of 30 rounds, and after 22 to 58 of 210 seconds. In 14 of them readers had called every part of the question answered, and the reply began 3 seconds later. In 7 runs that was too early. 10 pages with 24 facts reported up to 4.4 seconds after it. Two of the six final answers were worse for it, and both still counted as complete. Seven of these runs are in [the archive](../archive/evaluation/evidence/evaluations/), the others only on the owner's computer.
 
 A reader sees one page. It can say that this page answers the question. It cannot know what the other pages say.
 
