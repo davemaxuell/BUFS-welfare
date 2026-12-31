@@ -302,6 +302,17 @@ def test_on_a_phone_the_list_and_the_three_buttons_have_their_room(page, lang, w
 		wait_for(tab, 'document.querySelector("#thorough-hint").checkVisibility()')
 		click(tab, '#skill-button')
 		listed(tab, *NAMES[lang])
+		# The list stands in the place of the note, also while the note is still due.
+		wait_for(
+			tab,
+			"""(() => {
+				const note = document.querySelector('#thorough-hint'), { hidden } = note;
+				note.hidden = false;
+				const shown = note.checkVisibility();
+				note.hidden = hidden;
+				return !shown;
+			})()""",
+		)
 		box, menu, first, last = places('#ask', '#skill-menu', '.skill-option', '.skill-option:last-child')
 		assert menu[0] >= 0 and menu[2] <= width and menu[1] >= 0 and menu[3] < 741
 		assert menu[3] <= box[1] or menu[1] >= box[3], 'the list covers the box'

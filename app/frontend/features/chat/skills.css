@@ -4,6 +4,7 @@ main[data-task=""] .skill-button { margin-inline-end: calc(var(--s-2) * -1); }
 #ask[data-private] .skill-button { display: none; }
 .skill-menu { position: absolute; z-index: 3; inset-inline: 0; inset-block-start: calc(100% + var(--s-2)); box-sizing: border-box; max-height: 50dvh; padding: var(--s-1); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--r-l); background: var(--panel); color: var(--ink); box-shadow: var(--menu-shadow); }
 main:not([data-task=""]) .skill-menu { inset-block: auto calc(100% + var(--s-2)); }
+.skill-menu:not([hidden]) ~ .thorough-hint { display: none; }
 .skill-option { display: flex; align-items: center; gap: var(--s-3); box-sizing: border-box; min-height: var(--control); padding: 6px var(--s-3); border-radius: var(--r-m); font-size: var(--t-regular); line-height: 1.35; cursor: pointer; -webkit-user-select: none; user-select: none; }
 .skill-option .icon { flex: none; width: 18px; height: 18px; color: var(--ink-2); }
 .skill-option[aria-selected="true"] { background: var(--surface); }
