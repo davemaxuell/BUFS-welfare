@@ -28,7 +28,8 @@ from app.research.agents.goals import (
 )
 from app.research.agents.progress import UNCONFIRMED, ResearchAnswer, ResearchModel, limited_delivery
 from app.research.agents.scope_replies import PRIVATE_LOOKUP, UNAVAILABLE, scope_message
-from app.research.agents.team import Outcome, Team
+from app.research.agents.team import Outcome, Reply, Team
+from app.research.evidence.answer_sources import for_student
 from app.research.evidence.reader_log import ReaderLog
 from app.research.memory.notes import ResearchMemory
 from app.research.search.leads import LinkBook
@@ -197,6 +198,9 @@ async def drive(
 		delivery = ResearchAnswer(answer=UNCONFIRMED[question.language], evidence=[])
 	if isinstance(delivery, ResearchAnswer):
 		fields = delivery.delivery(memory, result.success, question.language)
+		if result.status == 'completed':
+			plan = delivery.application if isinstance(delivery, Reply) and not delivery.assumed and not personal else None
+			fields.update(for_student(memory, fields, plan))
 		images = question.answer_images
 		if images and delivery.images and result.status == 'completed':
 			# A slow preview must not consume the remaining turn budget at the expense of a checked reply.

@@ -180,6 +180,50 @@ def test_an_invalid_optional_checklist_does_not_retry_or_discard_a_good_reply(mo
 	assert len(world.agents('Step')) == 1 and '"finding_id":1' in world.agents('Step')[0].text.replace(' ', '')
 
 
+@pytest.mark.parametrize('finding_id, due, expected', [(1, '2027-03-01', True), (1, '2027-03-02', False), (99, '', False)])
+def test_a_plan_links_a_cited_text_finding_and_keeps_only_its_dates(monkeypatch, searching, finding_id, due, expected):
+	quote = '신청서 제출 2027. 3. 1. 17:00'
+	world = World(monkeypatch, {'a': page('a', quote, title='Exchange')}, start=searching, hits=['a'])
+	world.reader = lambda text: finding(quote, fact='Submit the application.')
+	step = {'action': 'Submit the application', 'finding_id': finding_id, 'due': due, 'time': '17:00'}
+	world.lead = lambda text, may_ask: {**answer(read_ids=[1]), 'application': {'title': 'Exchange', 'steps': [step]}}
+	result = world.drive()
+	assert result['sources'] == [{'url': SITE + 'a', 'title': 'Exchange', 'location': '', 'kind': 'page', 'excerpt': quote}]
+	if finding_id == 99:
+		assert 'application' not in result
+	else:
+		extra = {'due': due, 'time': '17:00'} if expected else {}
+		assert result['application']['steps'] == [{'action': 'Submit the application', 'source': 0, **extra}]
+
+
+@pytest.mark.parametrize('action', ['Send 12 documents', 'Visit https://made-up.example', 'Contact student@example.org'])
+def test_an_unsupported_number_link_or_contact_drops_only_the_checklist(monkeypatch, searching, action):
+	world = World(monkeypatch, {'a': page('a', 'Apply until 19 June')}, start=searching, hits=['a'])
+	plan = {'title': 'Exchange', 'steps': [{'action': action, 'finding_id': 1}]}
+	world.lead = lambda text, may_ask: {**answer(read_ids=[1]), 'application': plan}
+	result = world.drive()
+	assert result['success'] and result['sources'] and 'application' not in result
+
+
+def test_passages_with_personal_details_cannot_become_evidence_cards_or_plans(monkeypatch, searching):
+	quote = 'Email student@example.org until 19 June'
+	world = World(monkeypatch, {'a': page('a', quote)}, start=searching, hits=['a'])
+	world.reader = lambda text: finding(quote)
+	plan = {'title': 'Exchange', 'steps': [{'action': 'Email the office', 'finding_id': 1}]}
+	world.lead = lambda text, may_ask: {**answer(read_ids=[1]), 'application': plan}
+	result = world.drive()
+	assert result['success'] and 'sources' not in result and 'application' not in result
+
+
+@pytest.mark.parametrize('verdict', ['conflict', 'open', 'needs_input'])
+def test_uncertain_answers_cannot_publish_uncited_passages_or_plans(monkeypatch, searching, verdict):
+	world = World(monkeypatch, {'a': page('a', 'Apply until 19 June')}, start=searching, hits=['a'])
+	plan = {'title': 'Test', 'steps': [{'action': 'Apply', 'finding_id': 1}]}
+	world.lead = lambda text, may_ask: {**answer(read_ids=[1], verdict=verdict), 'application': plan}
+	result = world.drive()
+	assert not result['success'] and 'sources' not in result and 'application' not in result
+
+
 def test_split_team_keeps_student_context_on_helium_and_reads_public_sources_on_flash(monkeypatch, searching):
 	monkeypatch.setenv('DEEPSEEK_API_KEY', 'fake-key')
 	world = World(
@@ -671,7 +715,10 @@ def test_a_picture_fact_is_shown_to_the_lead_and_can_be_shown_to_the_student(mon
 	world.reader = lambda text: finding('19 June', part=2)
 	world.lead = lambda text, may_ask: answer(read_ids=[2], images=[{'read_id': 2, 'caption': 'Schedule'}])
 	question = Question('When?', answer_images=AnswerImages())
-	assert world.drive(question)['success']
+	result = world.drive(question)
+	assert result['success']
+	(source,) = result['sources']
+	assert source['kind'] == 'visual' and source['excerpt'] == '' and source['url'] == SITE + 'poster'
 	assert world.agents('Reading')[0].pictures == 1 and world.agents('Step')[0].pictures == 1
 	assert '"available_for_display":true' in world.agents('Step')[0].text
 	assert [image.source_url for image in question.answer_images.selected] == [SITE + 'poster.png']

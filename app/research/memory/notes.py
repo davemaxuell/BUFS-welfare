@@ -110,6 +110,8 @@ class ResearchMemory:
 		self.notes = list(notes)
 		# Only inline updates explicitly written for the student may be used during a forced stop.
 		self.public_facts: set[int] = set()
+		# Only the public readers can supply source excerpts. None means a visual, never a text quotation.
+		self.excerpts: dict[int, str | None] = {}
 		self.pages: dict[
 			int, str
 		] = {}  # by read: the page that offers a file or picture, since some sites refuse its own address

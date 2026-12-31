@@ -41,6 +41,7 @@ from pydantic_ai.usage import RequestUsage
 
 from app.core.ai.model import FLASH
 from app.research.events import Progress
+from app.research.evidence.answer_sources import excerpt
 from app.research.evidence.checks import CheckAssessment, review
 from app.research.limits import LimitReached, MeteredModel, RunMeter, counts
 from app.research.memory.notes import Note, PositiveID, ResearchMemory, SearchAttempt, SourceRead
@@ -641,6 +642,9 @@ class Team:
 		if notes:
 			ids_saved = self.memory.record(notes, self.on_step)['ids']
 			self.memory.public_facts.update(i for i, note in zip(ids_saved, notes) if note.kind == 'finding')
+			for i, (finding, part, _, proven) in zip(ids_saved, checked, strict=True):
+				if proven:
+					self.memory.excerpts[i] = None if part.tiles else excerpt(finding.quote, part.label, part.text)
 		unproven = sum(not proven for *_, proven in checked)
 		self.on_step(
 			f'Read {source.title}: {len(checked) - unproven} findings'
@@ -708,6 +712,7 @@ class Team:
 				attached.add(read_id)
 				pictures.extend([f'\nPicture of read_id {read_id}', *(_picture(tile) for tile in tiles)])
 		text = f'{self.brief}\n\n{self.board(attached)}'
+		last_finding = len(self.memory.notes)
 		if not last:
 			text += f'\n\nDirectory of public pages, by section, as link number and name\n{self.book.directory}'
 		if self.meter and (guidance := self.meter.guidance()):
@@ -738,6 +743,13 @@ class Team:
 		step = await self.ask(output, instructions, [text, *pictures], thinking='low', seconds=60, problem=problem)
 		if isinstance(step, ResearchAnswer):
 			answer = _without(step.answer, _unlisted(step.answer, text))
+			# An outstanding reader can add notes while the lead is writing. It never saw those findings.
+			plan = step.application if isinstance(step, Reply) else None
+			if plan and (
+				ADDRESS.search(plan.title)
+				or any(item.finding_id > last_finding or ADDRESS.search(item.action) for item in plan.steps)
+			):
+				step = step.model_copy(update={'application': None})
 			return step.model_copy(update={'answer': answer, 'evidence': self.credit(step.evidence)})
 		return step
 
