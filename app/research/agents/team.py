@@ -154,7 +154,8 @@ class Reply(ResearchAnswer):
 		default=None,
 		description='Only when the student is preparing an application and the sources give concrete steps, offer an ordered '
 		'checklist in addition to the reply. Use only actions stated in cited public text. No guesses, personal details, '
-		'URLs or claims of completion. Put dates and hours only in due and time. Otherwise omit. Do not search just for this.',
+		'URLs or claims of completion. In the steps, put dates and hours only in due and time. The reply still states them. '
+		'Otherwise omit. Do not search just for this.',
 	)
 
 	@field_validator('application', mode='before')
