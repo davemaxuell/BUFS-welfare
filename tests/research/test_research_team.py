@@ -458,6 +458,28 @@ def test_a_link_found_after_the_question_was_answered_stays_on_the_list(monkeypa
 	assert links_in(told(world), 'rules'), 'a link that a reader chose comes before 36 others that a search merely found'
 
 
+def test_the_lead_sees_what_its_own_search_found_before_older_results(monkeypatch):
+	pages = {'slow': SourceError('timeout', 'late'), 'apply': page('apply', 'until 19 June')}
+	world = World(monkeypatch, pages, start={'open': [], 'searches': [look_for(f'word {i}') for i in range(4)]})
+	older = [['slow', *(f'0-{n}' for n in range(9))], *([f'{i}-{n}' for n in range(10)] for i in range(1, 4))]
+	hits = iter([*older, ['apply', *(f'new-{n}' for n in range(9))], *([f'newer-{i}-{n}' for n in range(10)] for i in range(2))])
+
+	async def search(query, table, page):
+		return [public_search.Hit(path, SITE + path, '') for path in next(hits)]
+
+	monkeypatch.setattr(public_search, 'search_bufs', search)
+	world.scout = lambda text: {'open': [] if world.opened else [links_in(text, 'slow')], 'searches': []}
+
+	def lead(text, may_ask):
+		if len(world.agents('Step')) == 1:
+			return more(searches=[look_for(name) for name in ('the real name', 'another', 'a third')])
+		assert links_in(text, 'slow'), 'what an agent chose and nobody could open stays before 30 new results'
+		return answer(read_ids=[2]) if 'apply' in world.opened else more(open=[links_in(text, 'apply')])
+
+	world.lead = lead
+	assert world.drive()['success'] and world.opened == ['slow', 'apply']
+
+
 def test_the_lead_knows_what_is_still_being_read_and_can_wait_for_it(monkeypatch, searching):
 	monkeypatch.setattr(team, 'SETTLED_GRACE', 0.05)
 	world = World(monkeypatch, LATE, start=searching, hits=list(LATE))

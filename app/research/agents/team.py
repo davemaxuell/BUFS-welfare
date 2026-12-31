@@ -370,7 +370,7 @@ class Team:
 		self.may_settle = True
 		self.paused = False
 		self.opened: set[int] = set()
-		self.unopened: dict[int, None] = {}  # in the order found
+		self.unopened: dict[int, bool] = {}  # whether an agent chose it, in the order the lead sees them
 		self.asked: set[tuple[str, str]] = set()
 		self.seen: set[str] = set()
 		self.settled: set[int] = set()  # checks a reader called answered. Enough to stop looking, not to tell the student
@@ -519,17 +519,26 @@ class Team:
 			self.opened.add(number)
 			self.unopened.pop(number, None)
 			self.work[asyncio.create_task(self.open(number, hops))] = number
-		# An agent chose these, so they come before what a search merely found. The lead sees only the start of this list.
-		self.unopened = {**dict.fromkeys(held), **self.unopened}
+		self.leave(held, chosen=True)
 		orders = [o for o in moves.searches if (o.query, o.source) not in self.asked][:4]
 		if orders and hops > 0 and not closing:
 			self.asked.update((o.query, o.source) for o in orders)
 			self.work[asyncio.create_task(self.search(orders, hops))] = None
 
+	def leave(self, numbers: Collection[int], *, chosen: bool) -> None:
+		"""Links that wait for the lead, which sees only the start of the list.
+
+		What an agent chose comes before what a search merely found, and the newest before the older. Otherwise the lead would not
+		see what a search found that it asked for itself.
+		"""
+		new = {number: chosen or self.unopened.get(number, False) for number in numbers}
+		links = new | {number: was for number, was in self.unopened.items() if number not in new}
+		self.unopened = dict(sorted(links.items(), key=lambda link: not link[1]))
+
 	def put_back(self, number: int) -> None:
 		"""Nobody read it, so the lead may ask for it again."""
 		self.opened.discard(number)
-		self.unopened = {number: None, **self.unopened}  # first, because the lead sees only the start of this list
+		self.leave([number], chosen=True)
 
 	async def search(self, orders: Sequence[Any], hops: int) -> None:
 		results = await asyncio.gather(*(public_search.search(o.query, o.source) for o in orders))
@@ -556,7 +565,7 @@ class Team:
 					)
 					if len(hits) == 1 and number not in alone:
 						alone.append(number)
-		self.unopened.update(dict.fromkeys(found))
+		self.leave(found, chosen=False)
 		if 0 < len(found) <= 3:
 			return self.follow(Moves(open=list(found), searches=[]), hops)
 		if alone:
