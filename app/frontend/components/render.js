@@ -113,6 +113,8 @@ function wireControls() {
     } else if (target.id === 'thorough-switch') {
       state.thorough = !state.thorough;
       store.write('thorough', state.thorough ? 'on' : 'off');
+      if (state.thorough) showThoroughHint();
+      else clearThoroughHint();
       render();
     } else if (target.id === 'hint-toggle') {
       state.hintOpen = !state.hintOpen;

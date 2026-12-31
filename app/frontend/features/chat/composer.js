@@ -65,6 +65,28 @@ const chatLimit = input.maxLength;
 const form = $('#ask');
 const submit = form.querySelector('button[type="submit"]');
 
+/** How long the thorough-search note stays popped up after switching it on, in ms. */
+const THOROUGH_HINT_MS = 3000;
+let thoroughHintTimer = 0;
+
+function clearThoroughHint() {
+  if (thoroughHintTimer) {
+    clearTimeout(thoroughHintTimer);
+    thoroughHintTimer = 0;
+  }
+  state.thoroughHint = false;
+}
+
+function showThoroughHint() {
+  clearThoroughHint();
+  state.thoroughHint = true;
+  thoroughHintTimer = setTimeout(() => {
+    thoroughHintTimer = 0;
+    state.thoroughHint = false;
+    render();
+  }, THOROUGH_HINT_MS);
+}
+
 function buildAttachment(key) {
   const card = h(
     'div',
@@ -145,7 +167,8 @@ function paintComposer(t, view) {
   thorough.hidden = !!records;
   thorough.disabled = closed;
   thorough.setAttribute('aria-checked', String(state.thorough));
-  $('#thorough-hint').hidden = !!records || !state.thorough;
+  if (records || closed || !state.thorough) clearThoroughHint();
+  $('#thorough-hint').hidden = !state.thoroughHint;
   const draft = (records ?? state).draft;
   if (input.value !== draft) input.value = draft;
   input.readOnly = state.sending || closed || window.Portal.opening();
@@ -191,6 +214,12 @@ function wireComposer() {
     event.preventDefault();
     if (window.Portal.active()) return window.Portal.composer()?.submit();
     send();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !state.thoroughHint) return;
+    clearThoroughHint();
+    render();
   });
 
 }

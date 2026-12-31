@@ -613,24 +613,44 @@ main:not([data-task=""]) .ask-notices[data-empty] { margin-top: 0; }
   main:not([data-task=""]) .composer-row { display: contents; }
   main:not([data-task=""]) .my-entry { grid-column: 1 / -1; order: 1; margin: 0 0 var(--s-1); }
 }
-/* The switch for a thorough search, beside Send and paler than it. While it is on, one line below says what it costs, so its
- * state never depends on the colour alone. A phone in a chat has room for the icon only, so there the line begins with the name. */
+/* The switch for a thorough search, beside Send and paler than it. Switching it on pops up a quick note beside the composer
+ * saying what it costs, without shifting the box. A phone in a chat has room for the icon only, so there the note begins with the name. */
 .thorough { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: var(--control); min-height: var(--control); padding: 0 var(--s-3); border: 0; border-radius: var(--r-l); background: none; box-shadow: none; color: var(--ink-2); font-size: var(--t-small); font-weight: var(--w-medium); white-space: nowrap; }
 .thorough .icon { flex: none; width: 18px; height: 18px; }
 @media (hover: hover) { .thorough:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); } }
 .thorough[aria-checked="true"], .thorough[aria-checked="true"]:hover:not(:disabled) { background: var(--bubble); color: var(--ink); }
 :root:not([data-pointer]) .thorough:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 main[data-task=""] .thorough { margin-inline-end: auto; }
-.thorough-hint { margin: var(--s-2) 0 0; color: var(--ink-2); font-size: var(--t-small); line-height: 1.45; }
+.thorough-hint {
+  --thorough-shift: -4px;
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + var(--s-2));
+  inset-inline-start: 0;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 6px var(--s-3);
+  border-radius: var(--r-m);
+  background: var(--ink);
+  box-shadow: var(--menu-shadow);
+  color: var(--canvas-top);
+  font-size: var(--t-small);
+  line-height: 1.4;
+  pointer-events: none;
+}
 .thorough-hint b { display: none; }
-main:not([data-task=""]) .thorough-hint { grid-column: 1 / -1; order: 1; margin: 0 0 var(--s-1); }
+main:not([data-task=""]) .thorough-hint { --thorough-shift: 4px; inset-block: auto calc(100% + var(--s-2)); inset-inline: auto 0; }
 @media (max-width: 599px) {
   main:not([data-task=""]) .composer:not([data-private]) { grid-template-columns: minmax(0, 1fr) auto auto; }
   main:not([data-task=""]) .thorough { padding: 0; }
   main:not([data-task=""]) .thorough span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  main:not([data-task=""]) .thorough-hint b { display: inline; color: var(--ink); font-weight: var(--w-semibold); }
+  main:not([data-task=""]) .thorough-hint b { display: inline; margin-inline-end: 0.25em; font-weight: var(--w-semibold); }
 }
-@media (forced-colors: active) { .thorough[aria-checked="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+@media (forced-colors: active) {
+  .thorough[aria-checked="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .thorough-hint { border: 1px solid CanvasText; }
+}
 /* An attached notice, as an attachment card inside the composer: an app-icon tile, the board over the title, a round clear button. The title can occupy two lines. */
 .ask-notice { display: flex; flex: 1 0 min(240px, 100%); align-items: center; gap: var(--s-3); min-width: 0; padding: var(--s-2); overflow: clip; border-radius: 14px; scroll-snap-align: start; white-space: nowrap; background: color-mix(in srgb, var(--bubble) 75%, var(--surface)); box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--ink) 12%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent); color: var(--ink); }
 .ask-notice[data-leaving] { pointer-events: none; }
@@ -752,6 +772,7 @@ html { scrollbar-gutter: stable; }
   --composer-shadow-focus: 0 4px 16px -2px #00000066, 0 12px 28px -6px #0000004d;
 }
 .composer {
+  position: relative;
   border: 0;
   background: var(--composer-bg);
   outline: none;
@@ -1088,7 +1109,10 @@ html:has(.profile[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .lang .flag { transition: opacity var(--state) var(--ease), filter var(--state) var(--ease); }
   .thorough { transition: background var(--state) var(--ease), color var(--state) var(--ease); }
-  .thorough-hint { transition: opacity 0.2s var(--ease); @starting-style { opacity: 0; } }
+  .thorough-hint { transition: opacity 0.18s var(--ease), translate 0.24s var(--spring-glide), display 0.18s allow-discrete; }
+  .thorough-hint[hidden] { opacity: 0; translate: 0 var(--thorough-shift); transition: opacity var(--state) var(--ease), translate var(--state) var(--ease), display var(--state) allow-discrete; }
+  .composer[data-private] .thorough-hint { transition: none; }
+  @starting-style { .thorough-hint:not([hidden]) { opacity: 0; translate: 0 var(--thorough-shift); } }
   .switch-track, .switch-track::after { transition: background var(--state) var(--ease), translate var(--regular) var(--spring-glide); }
   .settings {
     opacity: 0;

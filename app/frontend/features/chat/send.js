@@ -260,6 +260,7 @@ async function send(again = false) {
   state.sending = true;
   state.sendingSlow = false;
   state.issue = '';
+  clearThoroughHint();
   clearSendingTimer();
   sendingTimer = setTimeout(() => {
     sendingTimer = 0;

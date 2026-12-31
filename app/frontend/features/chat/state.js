@@ -43,6 +43,8 @@ const state = {
   hintSeen: store.read('hintSeen', ['1']) === '1',
   /** Whether the next question is searched thoroughly. The student's choice lasts on this device until they change it. */
   thorough: store.read('thorough', ['on']) === 'on',
+  /** Whether the brief note about thorough search is currently popped up after switching it on. */
+  thoroughHint: false,
   conversationId: null,
   opening: location.pathname.startsWith('/t/'),
   sending: false,
