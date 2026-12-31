@@ -7,6 +7,7 @@ const ApplicationPlans = (() => {
   let loading = 0;
   let writing = false;
   let failed = false;
+  let unsaved = ''; // the answer whose last change did not reach the server
   const korean = () => state.lang === 'ko';
   const when = (step) => step.due ? [step.due, step.time, 'KST'].filter(Boolean).join(' ') : '';
   const progress = (count, total) => korean() ? total + '개 중 ' + count + '개 완료' : count + ' of ' + total + ' done';
@@ -31,19 +32,26 @@ const ApplicationPlans = (() => {
     }
   }
 
+  /** While a change is on its way the controls wait. A disabled one would lose the keyboard focus. */
+  function pause(box) {
+    box.querySelectorAll('.plan-track, input').forEach((control) => control.setAttribute('aria-disabled', String(writing)));
+  }
+
   function sync(box) {
     const plan = plans.find((entry) => entry.run_id === box.dataset.run);
     const button = box.querySelector('.plan-track');
     const checks = box.querySelectorAll('input');
     const ko = korean();
-    button.disabled = writing;
     setText(button, plan ? (ko ? '추적 중지' : 'Stop tracking') : (ko ? '내 할 일에 저장' : 'Track plan'));
     const label = plan ? progress(plan.done.length, checks.length) : (ko ? '신청 계획' : 'Application plan');
     setText(box.querySelector('.plan-progress'), label);
     checks.forEach((check, index) => {
       check.checked = plan?.done.includes(index) ?? false;
-      check.disabled = !plan || writing;
+      check.disabled = !plan;
     });
+    pause(box);
+    setText(box.querySelector('[role=status]'), failed && !plan ? (ko ? '저장한 진행 상황을 불러오지 못했어요.' : 'Could not load your progress.') :
+      unsaved === box.dataset.run ? (ko ? '저장하지 못했어요.' : 'Could not save changes.') : '');
   }
 
   async function request(id, body) {
@@ -52,15 +60,17 @@ const ApplicationPlans = (() => {
     const boxes = () => document.querySelectorAll('.application-plan');
     if (id) {
       writing = true;
-      boxes().forEach((box) => {
-        if (box.dataset.run === id) setText(box.querySelector('[role=status]'), '');
-        box.querySelectorAll('button.plan-track, input').forEach((control) => { control.disabled = true; });
-      });
+      unsaved = '';
+      boxes().forEach(pause);
     }
     try {
       const response = await fetch('/api/plans' + (id ? '/' + encodeURIComponent(id) : ''), id ? {
         method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
       } : { cache: 'no-store' });
+      if (id && await wantsSignIn(response)) {
+        render();
+        return askToSignIn();
+      }
       if (!response.ok) throw new Error();
       const data = await response.json();
       if (ticket !== loading) return;
@@ -68,10 +78,8 @@ const ApplicationPlans = (() => {
       failed = false;
     } catch {
       if (ticket !== loading) return;
-      if (!id) failed = true;
-      else boxes().forEach((box) => {
-        if (box.dataset.run === id) setText(box.querySelector('[role=status]'), korean() ? '저장하지 못했어요.' : 'Could not save changes.');
-      });
+      if (id) unsaved = id;
+      else failed = true;
     } finally {
       if (ticket === loading) {
         writing = false;
@@ -92,6 +100,7 @@ const ApplicationPlans = (() => {
     box.dataset.run = runId;
     application.steps.forEach((step, index) => {
       const check = h('input', { type: 'checkbox' });
+      check.addEventListener('click', (event) => writing && event.preventDefault());
       check.addEventListener('change', () => request(runId, { step: index, done: check.checked }));
       const source = h('button', { type: 'button', className: 'plan-source' }, (ko ? '근거 ' : 'Source ') + (step.source + 1));
       source.addEventListener('click', () => {

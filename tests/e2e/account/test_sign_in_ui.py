@@ -228,6 +228,30 @@ def test_a_tab_whose_sign_in_has_ended_goes_on_when_the_same_student_signs_in_ag
 		says(tab, '#app', 'first question')
 
 
+@pytest.mark.parametrize('task', ['plan', 'watch'])
+def test_saving_a_task_after_the_sign_in_has_ended_asks_for_a_new_one(tab, monkeypatch, task):
+	async def with_plan(question, steps, emit):
+		source = {'url': 'https://www.example.org/apply', 'title': 'Office', 'kind': 'page', 'excerpt': 'Send the form.'}
+		plan = {'title': 'Exchange', 'steps': [{'action': 'Send the form', 'source': 0}]}
+		done = {'type': 'done', 'status': 'completed', 'completion': 'complete', 'success': True, 'answer': 'Done.'}
+		return {**done, 'sources': [source], 'application': plan}
+
+	monkeypatch.setitem(globals(), 'idle_driver', with_plan)
+	submit(tab, 'How do I apply?')
+	wait_for(tab, WINDOW)
+	at_google(tab)
+	wait_for(tab, '!!document.querySelector(".plan-track")')
+	tab.send('Network.clearBrowserCookies')
+	if task == 'plan':
+		click(tab, '.plan-track')
+	else:
+		tab.js(
+			"document.querySelector('#watch-topic').value = 'Study abroad'; document.querySelector('#watch-form').requestSubmit(); true"
+		)
+	wait_for(tab, WINDOW)
+	assert tab.js(SIGNED_OUT) and tab.js("document.querySelector('#tasks-disclosure').hidden")
+
+
 def test_nobody_sees_the_last_student_behind_the_question_whether_to_leave_a_form(tab, site):
 	"""The browser asks before it throws a half-filled form of the student portal away. The next student can answer "Cancel"."""
 	click(tab, '#menu-profile')

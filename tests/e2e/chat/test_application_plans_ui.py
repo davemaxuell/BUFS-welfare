@@ -2,6 +2,7 @@
 
 import pytest
 
+from app.features.chat.conversations import Conversations
 from app.features.notices import routes as notices_routes
 from tests.support.chat_page import answers, click, local_chat, open_home, submit, wait_for
 
@@ -61,3 +62,43 @@ def test_each_step_opens_its_evidence_and_only_tracked_steps_can_be_checked(chro
 		assert tab.js("document.querySelector('.application-plan').getBoundingClientRect().right <= innerWidth")
 		click(tab, '.plan-track')
 		wait_for(tab, "!document.querySelector('.plan-link') && document.querySelector('.plan-step input').disabled")
+
+
+def test_the_keyboard_stays_on_the_control_that_was_used(chrome, tmp_path, monkeypatch):
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', answer) as base:
+		open_home(tab, base)
+		submit(tab, 'I want to apply.')
+		answers(tab, 1)
+		for control, done in (
+			('.plan-track', "document.querySelector('.plan-track').textContent === 'Stop tracking'"),
+			('.plan-step input', "document.querySelector('.plan-progress').textContent === '1 of 2 done'"),
+		):
+			tab.js(f"document.querySelector('{control}').focus(); document.querySelector('{control}').click(); true")
+			wait_for(tab, f"{done} && document.querySelector('{control}').getAttribute('aria-disabled') === 'false'")
+			assert tab.js(f"document.activeElement === document.querySelector('{control}')"), control
+
+
+def test_progress_that_could_not_be_loaded_is_not_shown_as_lost(chrome, tmp_path, monkeypatch):
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	note = "document.querySelector('.application-plan [role=status]').textContent"
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', answer) as base:
+		open_home(tab, base)
+		submit(tab, 'I want to apply.')
+		answers(tab, 1)
+		click(tab, '.plan-track')
+		wait_for(tab, "!document.querySelector('.plan-step input').disabled")
+		click(tab, '.plan-step input')
+		wait_for(tab, "document.querySelector('.plan-progress').textContent === '1 of 2 done'")
+
+		def broken(self, owner):
+			raise OSError
+
+		with monkeypatch.context() as patch:
+			patch.setattr(Conversations, 'plans', broken)
+			tab.goto(tab.js('location.href'))
+			wait_for(tab, f"document.querySelector('.application-plan') && {note} === 'Could not load your progress.'")
+		click(tab, '.plan-track')
+		wait_for(tab, f"document.querySelector('.plan-progress').textContent === '1 of 2 done' && {note} === ''")
