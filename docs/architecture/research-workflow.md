@@ -143,7 +143,9 @@ The notes and reads of an earlier run are not passed on. A follow-up reads its s
 
 If a limit ends the run without a checked reply, `limited_delivery` writes one without Gemini. It lists the confirmed facts with their addresses, and then the facts that were found but not fully checked, marked as such. The result is `partial` and has a `limit_reason`. [Reliable student searches](../features/research-reliability.md) has the tests of this.
 
-If the lead gives no usable output twice, the browser agent takes over with the findings so far. After a second look there is a finished reply already. `Team.run` then sends that one, whatever fails.
+If the lead gives no usable output twice, the browser agent takes over with the findings so far. It also gets a reply that the second look sent back, with what was missing.
+
+After a second look there is a finished reply already. The student gets that one if anything fails later. `Team.run` sends it, and `drive` does so at the time limit.
 
 ## Where to change what
 
