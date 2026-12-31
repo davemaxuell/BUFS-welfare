@@ -174,30 +174,33 @@ const menuToggle = $('#menu-toggle');
 /** @type {Animation | null} */
 let menuFlipAnim = null;
 
-// On a phone all four disclosures occupy the same space. Close the previous
-// body immediately and animate the shared panel once, from its visible height.
+// Observe the sections at their natural size, never the panel we animate. A list
+// that arrives partway through a slide starts its next move from the visible height.
 function wirePhonePanel(panel) {
-  let frame, resize;
-  // Capture the visible height before the notice tabs replace their list.
-  panel.addEventListener('click', (event) => {
-    if (wide.matches || !uiMotion.allowed || !event.target.closest('#notice-panel > details > summary, [data-notice-tab]')) return;
-    if (!CSS.supports('selector(details::details-content) and (width: 1cqi)')) return;
-    const height = panel.offsetHeight;
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      resize?.cancel();
-      if (wide.matches || !uiMotion.allowed) return;
-      const target = panel.offsetHeight;
-      if (target === height) return;
-      // Let the height follow incoming content where possible. Other browsers need two pixel values.
-      const auto = getComputedStyle(panel).getPropertyValue('interpolate-size') === 'allow-keywords';
-      resize = panel.animate(
-        [{ height: `${height}px`, overflow: 'clip' }, { height: auto ? 'auto' : `${target}px`, overflow: 'clip' }],
-        { duration: uiMotion.regular, easing: uiMotion.glide },
-      );
-    });
-  }, { capture: true });
-  wide.addEventListener('change', () => resize?.cancel());
+  if (!CSS.supports('selector(details::details-content) and (width: 1cqi)')) return;
+  let width, height, slide;
+  const sections = new ResizeObserver(() => {
+    const from = slide?.playState === 'running' ? panel.offsetHeight : height;
+    const lastWidth = width;
+    slide?.cancel();
+    width = panel.offsetWidth;
+    height = panel.offsetHeight;
+    if (!from || !height || width !== lastWidth || height === from) return;
+    slide = panel.animate(
+      [{ height: `${from}px`, overflow: 'clip' }, { height: `${height}px`, overflow: 'clip' }],
+      { duration: uiMotion.regular, easing: uiMotion.glide },
+    );
+  });
+  function watch() {
+    sections.disconnect();
+    slide?.cancel();
+    height = 0;
+    if (wide.matches || !uiMotion.allowed) return;
+    for (const { section } of Object.values(MENU)) sections.observe(section);
+  }
+  wide.addEventListener('change', watch);
+  uiMotion.media.addEventListener('change', watch);
+  watch();
 }
 
 function wireSideMenu() {

@@ -248,6 +248,37 @@ def test_switching_phone_sections_never_paints_two_panels_or_dips_between_their_
 		assert any(low < height < high for height, _ in frames), frames
 
 
+def test_recent_chats_can_arrive_after_the_phone_panel_opens_without_a_height_jump(page):
+	tab = page
+	tab.send('Emulation.setDeviceMetricsOverride', width=390, height=844, deviceScaleFactor=1, mobile=False)
+	tab.js("""(() => {
+		const real = window.fetch;
+		window.fetch = async (url, options) => {
+			if (url !== '/api/conversations') return real(url, options);
+			window.fetch = real;
+			return {ok: true, json: () => new Promise(resolve => { window.deliverChats = resolve; })};
+		};
+	})()""")
+	tap(tab, '#recent-disclosure > summary')
+	wait_for(tab, f'!!window.deliverChats && {SETTLED}')
+	before, middle, after = tab.js("""(async () => {
+		const panel = document.querySelector('#notice-panel');
+		const before = panel.offsetHeight;
+		window.deliverChats(Array.from({length: 5}, (_, i) => ({
+			conversation_id: 'chat' + i, message_id: 'question' + i, status: 'completed',
+			title: 'Example ' + i, pinned: false, renamed: false, updated_at: Date.now() / 1000,
+		})));
+		await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		const slide = panel.getAnimations().find(a => a.effect.getKeyframes().some(f => f.height));
+		if (slide) slide.currentTime = slide.effect.getTiming().duration * .3;
+		const middle = panel.offsetHeight;
+		slide?.finish();
+		return [before, middle, panel.offsetHeight];
+	})()""")
+	assert tab.js("document.querySelectorAll('#recent-list li').length") == 5
+	assert before < middle < after
+
+
 def test_an_open_privacy_tab_follows_the_theme_in_settings(page):
 	tab = page
 	with another_tab(tab, tab.js("new URL('/privacy', location.href).href")) as privacy:
