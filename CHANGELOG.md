@@ -10,7 +10,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 - Students can [track an application plan](docs/features/chat.md#application-plans) from a public answer, check steps and return to the next deadline under **My tasks**.
 - [Saved notices](docs/features/notices.md#saved-notice-changes) show previous titles, deadlines and follow-up dates beside their replacements.
-- [Topic watches](docs/features/notices.md#topic-watches) flag matching open notices in the app for 7, 30 or 90 days. Active checks can use the student's daily AI allowance.
+- [Topic watches](docs/features/notices.md#topic-watches) flag matching open notices in the app for 7, 30 or 90 days. Active checks can use up to half of the student's daily AI allowance.
 - [View evidence](docs/features/answers.md#view-evidence) opens the source passages behind a checked answer.
 - **The student portal works in the student's own Chrome too.** After the sign-in, our extension lends the assistant this one window. It reads there and fills in forms, and the student checks the form in the same window and sends it. The server then needs no Docker for the portal either. The extension has the new version 0.2.0 and needs more rights, and a bar at the top of Chrome says so as long as the window is lent. See [the decision](docs/decisions/lent-chrome-window.md).
 - **Students can sign in to e-Class and the library in their own Chrome.** The server then needs no Docker for these two cards. A small window with the real sign-in page opens and closes by itself, and no password reaches the server. It needs our Chrome extension and a computer, and it is off without the new option `--own-chrome`. See [Let students sign in with their own Chrome](docs/how-to/sign-in-with-own-chrome.md).
@@ -25,6 +25,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Fixed
 
+- **A finished answer no longer turns into "I couldn't confirm".** It happened when another page confirmed the same point while the app checked the answer for gaps, or when a new search found such a page and no better answer came. See [Research workflow](docs/architecture/research-workflow.md).
 - **Answers use what stands in pictures again.** Since 30 December, Gemini got no picture from the public search, because its client refused a setting that is meant for DeepSeek. The answer then came from the slower browser agent, which did not see the picture. See [How we choose the model](docs/decisions/deepseek-first.md).
 - **The lead agent sees the best results of its latest searches.** It is shown 25 links that nobody has opened. The oldest came first, so the results of a later search often fell off the list. Now the latest round comes first, and every search gets a turn. See [Research workflow](docs/architecture/research-workflow.md).
 

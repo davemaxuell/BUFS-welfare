@@ -26,7 +26,7 @@ The 공지 panel in the side menu shows the notices that matter most to BUFS stu
 
 ### Saved notice changes
 
-When a saved notice is on the panel or standing by, each refresh compares its title, closing date and hour, and later steps with the last version in this browser. A dot on **Saved** marks changes. Open **What changed** on a notice to compare the old and new values and clear its dot. The date is when this browser saw the change. It can miss intervening edits.
+When a saved notice is on the panel or standing by, each refresh compares its Korean title, closing date and hour, and the days and hours of later steps with the last version in this browser. A dot on **Saved** marks changes. The other words come from the AI, which can phrase the same facts anew, so a new wording is no change. Neither is an hour or a step that this browser had never stored. Open **What changed** on a notice to compare the old and new values and clear its dot. The date is when this browser saw the change. It can miss intervening edits.
 
 Up to five earlier versions stay with each bookmark. Removing the bookmark removes its history. If a notice leaves the lineup, its saved details stay as last seen.
 
@@ -36,7 +36,7 @@ In **My tasks**, describe an opportunity in your own words. Leave out personal i
 
 `app/features/notices/watches.py` checks the current public lineup, including notices standing by. Coverage depends on which notices the notice service keeps. It uses the interest judgment in `_match.py` with the topic alone. Gemini sees the topic and each notice's key, audience and title. A match suggests relevance. Check eligibility and deadlines in the original.
 
-The server checks when a watch starts and every ten minutes, even with the page closed. It asks Gemini only about new titles or audiences for that watch. Successful comparisons survive a restart. A failure is retried later. The student's and the server's daily limits apply. Stopping a watch or deleting everything removes the topic and results. Expired watches disappear at midnight in Korea and are deleted on the next check.
+The server checks when a watch starts and every ten minutes, even with the page closed. It asks Gemini only about new titles or audiences for that watch. Successful comparisons survive a restart. After a failure the topic waits 10 minutes, then twice as long each time, up to 6 hours. The wait survives a restart. A failed check counts one cent, any other check what Gemini reports. No check starts once half of the student's or of the common daily amount is used, so the other half stays for questions. A match stays listed while its corrected notice waits for a check. Stopping a watch or deleting everything removes the topic and results. Expired watches disappear at midnight in Korea and are deleted on the next check.
 
 ### The 곧 마감 strip
 

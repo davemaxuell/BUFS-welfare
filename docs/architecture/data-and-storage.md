@@ -101,6 +101,8 @@ erDiagram
         TEXT until
         TEXT reviewed "JSON"
         TEXT status
+        INTEGER failures
+        REAL rest_until
     }
     profiles {
         TEXT owner PK
@@ -141,7 +143,7 @@ erDiagram
 - `sign_ins` has one row for each browser that is signed in. `browser` is the hash of its cookie. `until` is 90 days after the sign-in. A row whose time is over counts for nothing. The next sign-in of anybody removes it, and so does the next start of the server.
 - `parent_id` can be used once for each owner, so a chat never branches.
 - `result` can include selected source passages and a proposed plan. `plan_progress` stays empty until the student starts tracking. Clearing it keeps the answer. Deleting a chat removes both.
-- `notice_watches` belongs to `app/features/notices/watches.py`. Each topic keeps its end date, status and, for each open notice, the key, a hash of the compared fields, match and unread flags. A student can stop a watch. The next check deletes expired watches. Signing in moves watches with the chats. Deleting everything removes both.
+- `notice_watches` belongs to `app/features/notices/watches.py`. Each topic keeps its end date, status and, for each open notice, the key, a hash of the compared fields, match and unread flags. After failed checks it also keeps how many there were and when the next one may start. A student can stop a watch. The next check deletes expired watches. Signing in moves watches with the chats. Deleting everything removes both.
 - `spending` holds the estimated cost of the current day in Korea. The rows of an earlier day go when the next cost is written.
 - `misuse` counts [refused requests](../features/chat.md#after-three-refusals). `ends_at` is 24 hours after the first one. With the third it moves to 24 hours after that one, and the student is blocked until then. A row whose time is over counts for nothing. The next refusal for misuse of anybody removes it, and so does the next start of the server.
 

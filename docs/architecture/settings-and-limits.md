@@ -103,7 +103,7 @@ The package browser-use reads more names of its own, which start with `BROWSER_U
 | `MAX_QUERY_CHARS` | 100 characters in a search of the chats | `app/features/chat/routes.py` |
 | `MAX_NOTICES` | 5 notices attached to a question | `app/features/chat/routes.py`, and `MAX_ATTACHED` in `app/frontend/features/chat/send.js` |
 | `MAX_SOURCES` | Up to 24 source entries per answer | `app/research/evidence/answer_sources.py` |
-| `Application` | Up to 12 steps per plan | `app/research/agents/team.py` |
+| `Application` | Up to 12 steps per plan. A longer plan is left out. | `app/research/agents/team.py` |
 | `DEFAULT_STEPS`, `STEPS_LIMIT` | 30 steps, at most 100 | `app/research/limits.py`, and `MAX_STEPS` in `app/frontend/features/chat/send.js` |
 | `CHATS_SHOWN` | 50 chats in the list, and every pinned one | `app/features/chat/conversations.py` |
 | `IMAGE_STORE_BYTES` | 128 MiB of saved pictures. The oldest go first. | `app/features/chat/conversations.py` |
@@ -162,6 +162,8 @@ The document reader has [limits of its own](../../app/tools/document_reader/READ
 | `MAX_NOTICE_CHANGES` | 5 previous versions per bookmark, kept in the browser | `app/frontend/features/notices/stored.js` |
 | `MAX_WATCHES`, `Topic` | 5 active topics, 240 characters each, for 7, 30 or 90 days | `app/features/notices/watches.py` |
 | `INTERVAL` | 600 seconds between topic checks. The first comparison starts when the watch is added. | `app/features/notices/watches.py` |
+| `REST` | After a failed check a topic waits 10 minutes. The wait doubles, up to 6 hours. | `app/features/notices/watches.py` |
+| `SHARE` | Topic checks stop at half of the student's and of the common daily amount | `app/features/notices/watches.py` |
 | `READ_BOARD_EVERY`, `READ_BOARD_MAX` | Each board every 3 hours. After failures the wait doubles, up to 6 hours. | `app/features/notices/_keeper.py` |
 | `WATCH_SHOWN_EVERY`, `WATCH_STANDBY_EVERY` | 4 hours for a shown notice, 12 for one that stands by | `app/features/notices/_keeper.py` |
 | `MAX_PAGES` | 3 pages of a list in one round | `app/features/notices/_keeper.py` |

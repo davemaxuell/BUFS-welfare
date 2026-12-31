@@ -164,11 +164,13 @@ The model judges meaning and authority. `app/research/evidence/checks.py` checks
 
 ## Application plans and source passages
 
-The lead can include an optional application plan in its existing reply. It sees numbered findings and decides by meaning when a checklist would help. Each step cites one finding. A malformed suggestion drops out without asking the model again.
+The lead can include an optional application plan in its existing reply. It sees numbered findings and decides by meaning when a checklist would help. Each step cites one finding. A malformed suggestion drops out without asking the model again. The second look judges only the reply. When it sends the reply back, the lead gets the plan along with it and can give it again. A reply of the browser agent has no plan.
 
-`app/research/evidence/answer_sources.py` uses the final evidence review. Only a usable read for the same supported check can supply an entry. It verifies the words of a quoted passage in the order in which they occur, allowing whitespace changes and marking gaps. Images have no text quote. The page receives selected passages and locations, never the lead's working notes in the answer.
+The schema for Gemini names no highest number of steps. Google copies an item for every place of a counted list and refuses a schema that grows too large, and the lead sends this one with every public question. The server alone enforces the limit.
 
-Only a complete public reply without assumptions can carry a plan. A missing citation, missing text passage or unsupported figure in an action drops the whole plan. Dates and hours are optional and checked against that step's passage. The model still judges what an action means. Students can check the source themselves.
+`app/research/evidence/answer_sources.py` uses the final evidence review. Only a usable read for the same supported check can supply an entry. It verifies the words of a quoted passage in the order in which they occur, allowing whitespace changes and marking gaps. Images have no text quote. Contacts in a passage are hidden. When there are more passages than the page shows, those of the plan come first. The page receives selected passages and locations, never the lead's working notes in the answer.
+
+Only a complete public reply without assumptions can carry a plan. A missing citation, missing text passage or unsupported figure in an action drops the whole plan. Dates and hours are optional and checked against that step's passage. An hour counts only for the day written right before it. The model still judges what an action means. Students can check the source themselves.
 
 ## Limits
 

@@ -101,7 +101,7 @@ With `also`, the agents get the goal and not the student's own words, so the pri
 ## How a reply is checked
 
 1. `problem`, inside `Team.lead`, looks for wrong references, for addresses that are not listed, and for facts that the lead took for granted. The lead gets one chance to correct them.
-2. `Team.credit` drops every read without a checked finding. `_without` removes addresses that are still not listed.
+2. `Team.credit` drops every read without a checked finding. It also notes that the lead chose the others, so a page that confirms the same check later cannot take the reply back. `_without` removes addresses that are still not listed.
 3. `Team.second_look` asks another agent what the reply leaves out. If it names something, the lead gets the reply and the list, and may send the team out before it writes again. The new reply passes steps 1 and 2 too.
 4. `review` in `app/research/evidence/checks.py` makes one row for each check. A `supported` check needs a usable read that nobody disputed.
 5. `ResearchAnswer.delivery` in `app/research/agents/progress.py` decides the outcome. If a row still has an issue, it does not send the free text. The student gets the short facts of the supported checks and a sentence that the rest could not be confirmed.
