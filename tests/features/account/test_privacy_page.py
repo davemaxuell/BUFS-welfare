@@ -2,6 +2,7 @@
 
 import re
 
+import pytest
 from starlette.testclient import TestClient
 
 from app.features.account.privacy import PAGE, PART
@@ -62,6 +63,20 @@ def test_it_names_the_extension_only_where_students_sign_in_with_it(tmp_path):
 		assert ('Chrome 확장 프로그램이 내 로그인으로' in text) == ('Our Chrome extension reads it' in text) == own_chrome
 		assert ('그 창 하나만 서버에 빌려줘요' in text) == ('lends the server this one window' in text) == own_chrome
 		assert ('전용 브라우저에서 열려요' in text) == ('It opens in a private browser' in text) == (not own_chrome)
+
+
+@pytest.mark.parametrize(
+	('language', 'watch', 'sentences'),
+	[
+		('ko', '관심 공지', ('서버를 운영하는 사람은', '서버의 대화와 프로필')),
+		('en', 'topic', ('Whoever runs the server', 'This deletes your chats')),
+	],
+)
+def test_it_says_that_topic_watches_can_be_seen_by_the_operator_and_go_with_everything(tmp_path, language, watch, sentences):
+	text = page(tmp_path).text
+	for sentence in sentences:
+		(line,) = [line for line in text.splitlines() if f'<p>{sentence}' in line]
+		assert watch in line, language
 
 
 def test_no_mark_of_an_optional_part_reaches_the_student(tmp_path):
