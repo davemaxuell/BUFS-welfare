@@ -11,6 +11,7 @@ from starlette.routing import Route
 
 from app import main
 from app.features.notices import routes as notices_routes
+from tests.support.calendar import private_day
 from tests.support.chat_page import click, serve_app, submit, visible, wait_for
 
 pytestmark = pytest.mark.browser
@@ -30,11 +31,7 @@ def on(days):
 
 def written(days, language):
 	"""A day as the page writes it, such as 3.11 (수) or Mar 11, Wed."""
-	day = on(days)
-	name = f'{day.month}.{day.day} ({"월화수목금토일"[day.weekday()]})' if language == 'ko' else f'{day:%b} {day.day}, {day:%a}'
-	if day.year != on(0).year:
-		name = f'{day.year}.{name}' if language == 'ko' else f'{name} {day.year}'
-	return name
+	return private_day(on(days), language, on(0).year)
 
 
 def loan(title, days, **facts):

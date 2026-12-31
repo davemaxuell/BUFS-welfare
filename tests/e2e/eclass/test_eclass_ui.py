@@ -13,6 +13,7 @@ from app.features.eclass.container.inside import Inside
 from app.features.eclass.container.shapes import Course, Notice, Snapshot, Task
 from app.features.eclass.flow import Eclass
 from app.features.notices import routes as notices_routes
+from tests.support.calendar import private_day
 from tests.support.chat_page import assert_absent_from_disk, click, serve_app, submit, visible, wait_for
 
 pytestmark = pytest.mark.browser
@@ -322,11 +323,7 @@ def on(days, hour=23, minute=59):
 
 def written(days, language, clock=''):
 	"""A day as the page writes it, such as 3.11 (수) or Mar 11, Wed."""
-	day = on(days)
-	name = f'{day.month}.{day.day} ({"월화수목금토일"[day.weekday()]})' if language == 'ko' else f'{day:%b} {day.day}, {day:%a}'
-	if day.year != TODAY.year:
-		name = f'{day.year}.{name}' if language == 'ko' else f'{name} {day.year}'
-	return f'{name} {clock}'.strip()
+	return f'{private_day(on(days), language, TODAY.year)} {clock}'.strip()
 
 
 def holding(*tasks, notices=(), closed=0):
