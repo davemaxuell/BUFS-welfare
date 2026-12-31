@@ -1,6 +1,6 @@
 # A page without a build step
 
-29 December 2026. In force. The choice itself is older than this record.
+29 December 2026. In force with one later exception for the [permission card](permission-card.md). The choice itself is older than this record.
 
 ## Situation
 

@@ -26,12 +26,13 @@
   display: grid; min-width: 0; gap: 12px; padding: 16px; background: var(--panel);
   border: 1px solid var(--line-strong); border-radius: 14px;
 }
-.record-progress { display: grid; gap: 7px; font-size: .94rem; line-height: 1.55; color: var(--ink); }
+.record-progress { display: grid; gap: var(--s-2); padding: var(--s-3); border-radius: 10px; background: var(--panel); font-size: .94rem; line-height: 1.55; color: var(--ink); }
 .record-progress span { display: flex; align-items: center; gap: 10px; }
 .record-progress span::before { content: ''; width: 16px; height: 16px; flex: 0 0 16px; }
 .record-progress .record-done::before {
   content: '✓'; text-align: center; font-size: 13px; line-height: 16px; font-weight: bold; color: var(--good);
 }
+.record-progress .record-current { font-weight: var(--w-semibold); }
 .record-progress .record-current::before {
   box-sizing: border-box; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--good);
 }
@@ -41,12 +42,9 @@
 .record-pane .record-path { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; padding: 0; background: none; }
 .record-pane .record-path strong { margin: 0; font-size: .91rem; font-weight: 600; }
 .record-related, .record-permission { font-size: .85rem; line-height: 1.45; color: var(--ink-2); }
-.record-scope { display: flex; gap: 8px 16px; align-items: center; justify-content: space-between; }
-#portal-session .record-scope .record-opt { flex: none; color: var(--good); min-height: 32px; }
 .record-checking > :is(.my-note, h3, .record-signin) { display: none; }
-@media (max-width: 510px) {
-  .record-scope { flex-direction: column; align-items: flex-start; gap: 2px; }
-}
+/* A permission is a question. While a step runs it is answered, and it comes back if the step fails. */
+.my-records[inert] > .record-consent { display: none; }
 .record-extra summary { cursor: pointer; color: var(--link); }
 #portal-session .record-extra[open] .my-note { margin: 10px 0; }
 .record-rows { max-height: 32dvh; overflow-y: auto; border: 1px solid var(--line-strong); border-radius: 13px; }
@@ -116,7 +114,6 @@
 #portal-session .record-live .record-connect-card {
   grid-template-columns: minmax(0, 1fr) auto; align-items: center;
 }
-#portal-session .record-live .record-scope, #portal-session .record-settings[open] { grid-column: 1 / -1; }
 #portal-session .record-settings[open] summary { margin-bottom: var(--s-2); }
 #portal-session .record-alternatives[open] > * + * { margin-top: var(--s-3); }
 #portal-session .record-live.record-checking > .record-summary { display: none; }

@@ -259,6 +259,32 @@ def test_a_notice_saved_in_another_tab_is_shown_and_never_erased(chrome, tmp_pat
 		wait_for(tab, "document.querySelectorAll('.closing-row').length === 0")
 
 
+@pytest.mark.parametrize(('width', 'height'), [(320, 568), (375, 667)])
+def test_a_short_phone_shows_three_dates_and_send_before_scrolling(chrome, tmp_path, monkeypatch, width, height):
+	script(monkeypatch, [event(title, 0, 0) for title in ('Winter term registration', 'Grade review', 'Exchange deadline')])
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
+		try:
+			tab.send('Emulation.setDeviceMetricsOverride', width=width, height=height, deviceScaleFactor=1, mobile=True)
+			open_home(tab, base)
+			wait_for(tab, "document.querySelectorAll('.closing-row').length === 3")
+			# During the language transition Chrome returns the document instead of the button under the pointer.
+			wait_for(
+				tab,
+				"""(() => {
+				const close = document.querySelector('#closing-dismiss').getBoundingClientRect();
+				return document.elementFromPoint(close.right - 2, close.bottom - 42)?.closest('#closing-dismiss') != null;
+			})()""",
+			)
+			assert tab.js("""(() => {
+				const ask = document.querySelector('#ask').getBoundingClientRect();
+				const dates = document.querySelector('#closing-list').getBoundingClientRect();
+				return scrollY === 0 && dates.height > 0 && dates.bottom <= ask.top && ask.bottom <= innerHeight;
+			})()""")
+		finally:
+			tab.send('Emulation.clearDeviceMetricsOverride')
+
+
 def test_a_phone_keeps_the_question_box_in_reach_but_never_over_the_strip(chrome, tmp_path, monkeypatch):
 	saved = [notice(i, f'A scholarship with quite a long name, number {i}', deadline=ahead(i % 4)) for i in range(9)]
 	script(monkeypatch, standby=saved)

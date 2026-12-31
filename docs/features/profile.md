@@ -15,6 +15,8 @@ A student can save a few details, so that answers fit them.
 | Tests | `tests/features/profile/`.<br>`tests/e2e/profile/` needs Chrome. |
 | Extension points | [Add a profile field](../how-to/add-a-profile-field.md) names every place that a new field touches. |
 
+The profile groups study details, interests and language tests under separate headings. Settings shows the interface language and dark mode above developer mode.
+
 ## What is saved
 
 The name, optional avatar colour and icon, major, double major or minor, entry year, expected graduation term, year of study, enrollment status, academic tracks, domestic or international, an international student's nationality and visa type, housing, a commuting student's commute mode, current semester focus, interests, target countries, the languages they speak and want to learn, language test levels, and a short note.

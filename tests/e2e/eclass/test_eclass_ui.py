@@ -13,6 +13,7 @@ from app.features.eclass.container.inside import Inside
 from app.features.eclass.container.shapes import Course, Notice, Snapshot, Task
 from app.features.eclass.flow import Eclass
 from app.features.notices import routes as notices_routes
+from tests.support.calendar import private_day
 from tests.support.chat_page import assert_absent_from_disk, click, serve_app, submit, visible, wait_for
 
 pytestmark = pytest.mark.browser
@@ -322,11 +323,7 @@ def on(days, hour=23, minute=59):
 
 def written(days, language, clock=''):
 	"""A day as the page writes it, such as 3.11 (수) or Mar 11, Wed."""
-	day = on(days)
-	name = f'{day.month}.{day.day} ({"월화수목금토일"[day.weekday()]})' if language == 'ko' else f'{day:%b} {day.day}, {day:%a}'
-	if day.year != TODAY.year:
-		name = f'{day.year}.{name}' if language == 'ko' else f'{name} {day.year}'
-	return f'{name} {clock}'.strip()
+	return f'{private_day(on(days), language, TODAY.year)} {clock}'.strip()
 
 
 def holding(*tasks, notices=(), closed=0):
@@ -424,3 +421,16 @@ def test_notices_that_gemini_never_read_are_not_called_unimportant(card, monkeyp
 	visible(tab, '확인하지 않은 공지가 1개')
 	assert '지금 챙겨야 할 공지는 없어요' not in tab.js('document.querySelector("#eclass-notices").innerText')
 	assert tab.js('document.querySelector("#eclass-notices > ul").innerText').split('\n')[:2] == ['미확인', '시험 장소']
+
+
+def test_denying_eclass_access_keeps_the_private_browser_closed(card):
+	tab, browser = card('en')
+	visible(tab, 'Allow access to e-Class?')
+	assert 'Google Gemini' in tab.js("document.querySelector('bufs-permission [data-slot=scope]').innerText")
+	assert 'never hand in work' in tab.js("document.querySelector('bufs-permission [data-slot=restrictions]').innerText")
+	tab.js("document.querySelector('bufs-permission [data-action=deny]').focus()")
+	assert tab.js('document.activeElement.dataset.action') == 'deny'
+	tab.send('Input.dispatchKeyEvent', type='keyDown', key='Enter', code='Enter', windowsVirtualKeyCode=13, text='\r')
+	tab.send('Input.dispatchKeyEvent', type='keyUp', key='Enter', code='Enter', windowsVirtualKeyCode=13)
+	wait_for(tab, "document.querySelector('#portal-session').hidden")
+	assert not browser.opened

@@ -21,6 +21,8 @@ With `--own-chrome` the sign-in and the pages are in a window of the student's o
 
 ## From the question to the answer
 
+The [permission card](../how-to/change-the-permission-card.md) describes the requested action. **Sign in only** pauses before the lookup. **Review rows first** lets the student choose which rows Gemini sees. Changing either choice updates the explanation before the student agrees. The card goes away while the lookup runs, and **Disconnect** at the top ends it. A page opened for the student alone keeps its own button.
+
 1. The chat sends the first question to the public research. When Gemini judges that it needs the student's own records, the answer offers this card. The chat keeps that first question. It does not keep what follows in the card.
 2. Gemini reads the question again, now for the portal. It decides by meaning whether the student wants a record, a class, a form, a list of open applications, or a page for themselves. The card hands a question about e-Class or the library on to the [e-Class](eclass.md) or [library](library.md) card.
 3. The card names the pages that the agent wants to read. The student agrees and signs in on the real BUFS page. A browser in a container that is destroyed afterwards shows that page as a picture. Gemini sees nothing of the sign-in.

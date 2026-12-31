@@ -275,8 +275,8 @@ button[type="submit"], a.primary { padding-inline: var(--s-4); border-color: tra
 .error { margin: var(--s-2) 0 0; padding: var(--s-2) var(--s-3); }
 
 /*
- * The home workspace groups the welcome, public question and examples. Phones keep
- * the composer within thumb reach. A conversation always uses the bottom dock.
+ * The home screen groups the welcome, public question and examples.
+ * A conversation always uses the bottom dock.
  */
 .chat-layout { display: flex; flex-direction: column; }
 #app { display: flex; flex-direction: column; padding-bottom: 0; }
@@ -318,11 +318,20 @@ main[data-task=""] .composer button[type="submit"] { width: auto; min-width: 44p
 #ask-hint { display: flex; align-items: flex-start; gap: var(--s-2); flex: 1; color: var(--ink-2); font-size: var(--t-small); line-height: 1.45; text-wrap: pretty; }
 #ask-hint .icon { width: 16px; height: 16px; margin-top: 0.1em; }
 main:not([data-task=""]) .send-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.home-sites { order: 5; padding-block-start: var(--s-6); margin-top: auto; }
-.home-sites .sites { justify-content: center; gap: var(--s-1) var(--s-5); padding-block: var(--s-3); font-size: var(--t-small); }
-.home-sites .sites a { text-decoration: none; gap: var(--s-1); }
-.home-sites .sites a[target="_blank"]::after { content: "↗"; font-size: 1.1em; }
-@media (hover: hover) { .sites a:hover, .home-sites .sites a:hover { color: var(--ink); text-decoration: underline; } }
+.home-sites { container-type: inline-size; order: 5; padding-block-start: var(--s-6); margin-top: auto; }
+.home-sites .sites { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-1); padding-block: var(--s-3); border-top: 1px solid var(--line); }
+.home-sites .sites a { display: flex; flex-direction: column; justify-content: center; gap: var(--s-1); min-height: 52px; padding-block: var(--s-1); border-radius: var(--r-m); font-size: var(--t-small); line-height: 1.3; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.home-sites .sites .icon { width: 18px; height: 18px; }
+@container (min-width: 40rem) {
+  .home-sites .sites { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@media (hover: hover) {
+  .home-sites .sites a:hover { background: var(--panel); color: var(--ink); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-sites .sites .icon { transition: transform 0.16s var(--ease); }
+  .home-sites .sites a:is(:hover, :focus-visible) .icon { transform: translateY(-2px); }
+}
 .intro { margin: 0; color: var(--ink-2); letter-spacing: 0; text-wrap: balance; }
 
 /* The question box: the one raised thing on the screen, round as a bubble, the same at home and docked under a conversation. */
@@ -363,26 +372,19 @@ textarea::placeholder { color: var(--ink-2); opacity: 1; }
   .campus { display: none; }
 }
 
-/*
- * Phones keep the examples above the composer. The notice
- * disclosure expands in document flow so a student can scroll back into the chat.
- */
+/* Keep the question before examples in both reading and keyboard order. */
 @media (max-width: 599px) {
   main[data-task=""] { padding-top: var(--s-4); }
   .campus { width: min(85%, 18rem, 33svh); margin-bottom: var(--s-4); }
-  /* Leave the flexible space above the welcome so the notices bar can
-     appear there without moving the heading or the controls below it. */
-  .hero { padding-bottom: var(--s-4); margin-bottom: clamp(0px, (100svh - 47rem) / 2, var(--s-8)); }
+  .hero { padding-bottom: var(--s-4); }
   .hero-title { font-size: clamp(1.75rem, 8.8vw, 2.375rem); margin-bottom: var(--s-2); }
   .hero .intro { font-size: var(--t-regular); }
-  .examples { order: 2; margin-top: var(--s-3); }
+  .examples { margin-top: var(--s-4); }
   .examples h2 { text-align: start; margin-bottom: var(--s-2); }
   .examples ul { display: block; }
   .examples button { width: 100%; min-height: clamp(44px, 10svh - 30px, 54px); justify-content: flex-start; gap: var(--s-3); padding-inline: var(--s-1) var(--s-2); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; text-align: start; }
   .examples button::after { content: ""; flex: none; width: 6px; height: 6px; margin-inline-start: auto; border: solid var(--ink-2); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
-  main[data-task=""] .dock { order: 4; padding: clamp(var(--s-4), 10svh - 60px, var(--s-5)) 0 max(var(--s-1), env(safe-area-inset-bottom)); }
-  main[data-task=""] .dock nav { display: block; }
-  .home-sites { display: none; }
+  .home-sites { padding-block: var(--s-4) env(safe-area-inset-bottom); }
   main[data-task=""] .composer { padding: var(--s-3); }
   main[data-task=""] .composer textarea { min-height: 2.4lh; padding-inline: 0; font-size: var(--t-body); }
   main[data-task=""] .composer-row { align-items: flex-end; }
@@ -390,21 +392,17 @@ textarea::placeholder { color: var(--ink-2); opacity: 1; }
   #ask-hint { gap: var(--s-1); font-size: var(--t-mini); }
   main[data-task=""] .send-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* Make room for an error without shrinking the question or the controls. */
-  main:has(#ask-error:not([hidden])) .hero { margin-bottom: 0; }
   main:has(#ask-error:not([hidden])) .campus { width: min(65%, 13rem, 25svh); margin-bottom: var(--s-2); }
   .chat-layout:has(#notice-disclosure[open]) .campus { display: none; }
   .chat-layout:has(#notice-disclosure[open]) .hero { margin-block: var(--s-3); padding-bottom: 0; }
-  .chat-layout:has(#notice-disclosure[open]) main[data-task=""] .dock { order: 2; }
-  .chat-layout:has(#notice-disclosure[open]) .examples { order: 3; }
 }
 @media (max-width: 599px) and (max-height: 750px) {
   .campus { width: min(80%, 30svh); margin-bottom: var(--s-2); }
   .hero-title { font-size: clamp(1.5rem, 7.5vw, 2rem); }
-  .examples { margin-top: 0; }
+  .examples { margin-top: var(--s-3); }
 }
 @media (max-width: 599px) and (max-height: 650px), (max-width: 365px) and (max-height: 670px) {
   .campus { display: none; }
-  .hero { margin-bottom: auto; }
 }
 
 /* A list: rows in one bordered box, divided by hairlines. */
@@ -732,14 +730,12 @@ main:not([data-task=""]) .composer button[type="submit"] { border-radius: calc(v
 main:not([data-task=""]) .composer .error { grid-column: 1 / -1; margin-bottom: var(--s-2); }
 /* While BUFS searches, the box says which question the text will be added to: one line over the box, cut where it runs out. */
 main:not([data-task=""]) .ask-target { grid-column: 1 / -1; margin: 0; padding: var(--s-1) var(--s-3) 0 0; overflow: hidden; color: var(--ink-2); font-size: var(--t-mini); line-height: 1.4; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
-/* On short phones keep all three examples and the privacy hint above the fold. */
+/* Keep the question and Send together on the shortest screens. */
 @media (max-width: 599px) and (max-height: 620px) {
   main[data-task=""] { padding-top: var(--s-1); }
   main[data-task=""] .hero { padding-block: var(--s-1); }
   main[data-task=""] .hero-title { font-size: var(--t-title); }
   .examples h2 { margin-bottom: 0; }
-  main[data-task=""] .dock { padding-top: var(--s-2); }
-  #ask-hint .icon { display: none; }
   main[data-task=""] .composer { padding: var(--s-2) var(--s-3); }
   main[data-task=""] .composer textarea { min-height: var(--control); }
   .dock .sites { gap: 0 var(--s-2); font-size: var(--t-mini); }

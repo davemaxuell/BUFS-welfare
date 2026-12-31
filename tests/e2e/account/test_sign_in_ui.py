@@ -17,8 +17,9 @@ pytestmark = pytest.mark.browser
 
 PAGE = 'document.readyState === "complete" && !!document.querySelector("#ask-text")'
 WINDOW = 'document.querySelector("#sign-in")?.open === true'
-SIGNED_IN = f'!["out", undefined].includes(document.documentElement.dataset.account) && {PAGE}'
-SIGNED_OUT = f'document.documentElement.dataset.account === "out" && {PAGE}'
+# Chrome can have no document element yet while returning from the sign-in page.
+SIGNED_IN = f'{PAGE} && !["out", undefined].includes(document.documentElement.dataset.account)'
+SIGNED_OUT = f'{PAGE} && document.documentElement.dataset.account === "out"'
 
 
 @pytest.fixture
@@ -375,3 +376,22 @@ def test_inside_another_app_the_window_names_the_way_out(tab, site, browser, ins
 		assert tab.js('document.querySelector("#sign-in-inside-app").checkVisibility()') is inside
 	finally:
 		tab.send('Emulation.setUserAgentOverride', userAgent=usual)
+
+
+def test_the_phone_menu_uses_the_whole_row_without_private_tasks(tab):
+	try:
+		tab.send('Emulation.setDeviceMetricsOverride', width=320, height=640, deviceScaleFactor=1, mobile=True)
+		wait_for(tab, SIGNED_OUT)
+		wait_for(tab, "!document.querySelector('#notice-disclosure').open && document.querySelector('#tasks-disclosure').hidden")
+		tap(tab, '#notice-disclosure summary')
+		wait_for(tab, "document.querySelector('#notice-list li')?.checkVisibility()")
+		assert tab.js("""(() => {
+			const panel = document.querySelector('#notice-panel');
+			const row = [...panel.querySelectorAll('details:not([hidden]) > summary')].map(node => node.getBoundingClientRect());
+			const body = panel.querySelector('#notice-disclosure .notice-body').getBoundingClientRect();
+			return row.length === 3 && row.every(box => box.top === row[0].top && box.width >= panel.clientWidth / 3 - 1)
+				&& Math.abs(body.left - row[0].left) < 1 && Math.abs(body.right - row[2].right) < 1
+				&& document.documentElement.scrollWidth <= innerWidth;
+		})()""")
+	finally:
+		tab.send('Emulation.clearDeviceMetricsOverride')

@@ -88,7 +88,7 @@ const NoticeWatches = (() => {
     }
     const count = $('#watch-count');
     count.hidden = !total;
-    setText(count, (ko ? '새 소식 ' : 'New ') + total);
+    count.replaceChildren(h('span', {}, ko ? '새 소식 ' : 'New '), String(total));
     TaskDashboard.paint();
   }
 

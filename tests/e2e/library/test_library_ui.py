@@ -11,6 +11,7 @@ from starlette.routing import Route
 
 from app import main
 from app.features.notices import routes as notices_routes
+from tests.support.calendar import private_day
 from tests.support.chat_page import click, serve_app, submit, visible, wait_for
 
 pytestmark = pytest.mark.browser
@@ -30,11 +31,7 @@ def on(days):
 
 def written(days, language):
 	"""A day as the page writes it, such as 3.11 (수) or Mar 11, Wed."""
-	day = on(days)
-	name = f'{day.month}.{day.day} ({"월화수목금토일"[day.weekday()]})' if language == 'ko' else f'{day:%b} {day.day}, {day:%a}'
-	if day.year != on(0).year:
-		name = f'{day.year}.{name}' if language == 'ko' else f'{name} {day.year}'
-	return name
+	return private_day(on(days), language, on(0).year)
 
 
 def loan(title, days, **facts):
@@ -736,3 +733,23 @@ def test_the_rooms_fit_a_narrow_phone(card, language):
 		.map(node => node.tagName + '.' + node.className)"""
 	assert tab.js(wide) == []
 	assert tab.js('document.documentElement.scrollWidth <= innerWidth')
+
+
+@pytest.mark.parametrize(
+	'language, heading, deny',
+	[('ko', '도서관 이용 정보에 접근할까요?', '거절'), ('en', 'Allow access to your library account?', 'Deny')],
+)
+def test_library_permission_fits_a_phone_and_deny_never_starts_sign_in(card, language, heading, deny):
+	tab, library = card(language, width=320)
+	visible(tab, heading)
+	assert text(tab, 'bufs-permission [data-action=deny]') == deny
+	assert tab.js("""(() => {
+		const panel = document.querySelector('bufs-permission');
+		const buttons = [...panel.querySelectorAll('button')];
+		return panel.scrollWidth <= panel.clientWidth && buttons.length === 2
+			&& buttons.every(button => button.offsetHeight >= 44 && button.getBoundingClientRect().right <= innerWidth)
+			&& panel.querySelector('[data-slot=duration]').innerText.includes('15');
+	})()""")
+	click(tab, 'bufs-permission [data-action=deny]')
+	wait_for(tab, "document.querySelector('#portal-session').hidden")
+	assert library.asked == []

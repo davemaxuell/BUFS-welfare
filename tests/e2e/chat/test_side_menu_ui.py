@@ -204,3 +204,29 @@ def test_a_chats_menu_closes_when_the_side_menu_scrolls(menu):
 	)
 	tab.send('Input.dispatchMouseEvent', type='mouseWheel', x=x, y=y, deltaX=0, deltaY=200)
 	wait_for(tab, f'!({MENU_OPEN})')
+
+
+def test_phone_menu_keeps_the_shortcuts_together_and_opens_one_full_width_section(menu):
+	tab = menu(width=360, height=740)
+	for name in ('recent', 'tasks', 'notice', 'calendar'):
+		selector = f'#{name}-disclosure'
+		tap(tab, selector + ' > summary')
+		wait_for(tab, SETTLED)
+		assert tab.js("[...document.querySelectorAll('#notice-panel > details[open]')].map(node => node.id)") == [selector[1:]]
+		assert tab.js("""(() => {
+			const panel = document.querySelector('#notice-panel');
+			const body = panel.querySelector('details[open] .notice-body').getBoundingClientRect();
+			const headings = [...panel.querySelectorAll('details > summary')].map(node => node.getBoundingClientRect());
+			return headings.every(box => box.top === headings[0].top && box.width >= 44 && box.height >= 44
+				&& box.bottom <= body.top) && body.width >= panel.clientWidth - 2 && body.left >= 0
+				&& body.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth;
+		})()"""), name
+	assert tab.js("""[...document.querySelectorAll('#calendar-events li')].every(event => {
+		const when = event.querySelector('.calendar-when').getBoundingClientRect();
+		const title = event.querySelector('.calendar-what').getBoundingClientRect();
+		return title.top >= when.bottom && title.width >= when.width;
+	})""")
+	tap(tab, '#calendar-disclosure > summary')
+	# A closing ::details-content can still occupy space after its open attribute is gone.
+	wait_for(tab, "document.querySelector('#notice-panel').offsetHeight < 90")
+	assert tab.js("document.querySelector('#notice-panel > details[open]') === null")

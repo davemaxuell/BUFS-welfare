@@ -526,26 +526,23 @@ window.openLibrary = function (ui, first = 'loans') {
       unfinished: t('The library asks you to finish another step first, such as a privacy agreement or a new password. Finish it once on the library’s own site, then sign in here again.',
         '도서관에서 먼저 해야 할 일이 있대요. 개인정보 동의나 비밀번호 변경 같은 거예요. 도서관 사이트에서 한 번 마친 뒤 여기서 다시 로그인해 주세요.'),
     }[issue] ?? t('Something went wrong, so I stopped. Please try again.', '문제가 생겨 멈췄어요. 다시 시도해 주세요.') : null;
-    const signIn = button('record-connect', t('Sign in to the library', '도서관 로그인'), () => send('connect'));
-    frame.replaceChildren(...[
-      h('h3', { tabIndex: -1 }, first === 'rooms' ? t('I’ll look for free study rooms', '빈 스터디룸을 확인해 드릴게요')
-        : t('I’ll check your library loans', '도서관 대출 현황을 확인해 드릴게요')),
-      warning ? line('record-warning', warning, ...(issue === 'unfinished' ? [' ', open(SIGN_IN, t('Open the library sign-in', '도서관 로그인 페이지 열기'))] : [])) : null,
-      line('', first === 'rooms'
-        ? t('After you sign in, you’ll see which study rooms are free and when, your room bookings, and your library loans.',
-          '로그인하면 스터디룸이 언제 비는지와 내 예약, 빌린 책까지 보여 드려요.')
-        : t('After you sign in, you’ll see your borrowed books, due dates, reservations, borrowing restrictions and free study rooms.',
-          '로그인하면 빌린 책과 반납일, 예약한 책, 대출 제한, 빈 스터디룸을 한눈에 보여 드려요.')),
-      h('ul', { className: 'private-terms' },
-        h('li', {}, cards.signInTerm(t('You sign in on the real library page, in a private browser on our server. Your password is never saved or sent to the AI.',
-          '서버의 비공개 브라우저에 열린 실제 도서관 화면에서 로그인해요. 비밀번호는 저장하지 않고 AI에게도 보내지 않아요.'))),
-        h('li', {}, t('I only read your loans, reservations and restrictions, and the study rooms with your bookings and no-show count. I don’t extend or reserve anything.',
-          '대출, 책 예약, 대출 제한과 스터디룸 빈 시간, 내 스터디룸 예약, 예약하고 안 간 횟수만 읽어요. 연장이나 예약은 대신 하지 않아요.')),
-        h('li', {}, t('Nothing read here is sent to the AI.', '여기서 읽은 내용은 AI에게 보내지 않아요.')),
-        h('li', {}, t('Everything is forgotten when you close this card, or after 15 minutes without use.',
-          '이 창을 닫으면 모두 잊어요. 15분 동안 쓰지 않아도 닫혀요.'))),
-      h('div', { className: 'record-actions' }, signIn),
-    ].filter(Boolean));
+    cards.permission({
+      heading: first === 'rooms' ? t('Check for free study rooms?', '빈 스터디룸을 확인해 볼까요?')
+        : t('Allow access to your library account?', '도서관 이용 정보에 접근할까요?'),
+      description: t('You sign in on the real library page, in a private browser on our server. Your password is never saved or sent to the AI.',
+        '서버의 비공개 브라우저에 열린 실제 도서관 화면에서 로그인해요. 비밀번호는 저장하지 않고 AI에게도 보내지 않아요.'),
+      scope: [
+        t('Read your loans, due dates, reservations and borrowing restrictions.', '빌린 책과 반납일, 예약한 책, 대출 제한을 확인해요.'),
+        t('Check free study rooms, your bookings and your no-show count.', '스터디룸 빈 시간과 내 예약, 예약하고 안 간 횟수를 확인해요.'),
+      ],
+      restrictions: [
+        t('I don’t extend or reserve anything.', '연장이나 예약은 대신 하지 않아요.'),
+        t('Nothing read here is sent to the AI.', '여기서 읽은 내용은 AI에게 보내지 않아요.'),
+      ],
+      duration: t('Everything is forgotten when you close this card, or after 15 minutes without use.',
+        '이 창을 닫으면 모두 잊어요. 15분 동안 쓰지 않아도 닫혀요.'),
+      grant: t('Sign in to the library', '도서관 로그인'),
+    }, warning && line('record-warning', warning, ...(issue === 'unfinished' ? [' ', open(SIGN_IN, t('Open the library sign-in', '도서관 로그인 페이지 열기'))] : [])));
   }
 
   consent();

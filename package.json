@@ -1,0 +1,26 @@
+{
+  "name": "bufs-permission-grant",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build:permission": "tsc --noEmit && node scripts/build-permission-grant.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.10.0",
+    "@solar-icons/react": "2.8.0",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2",
+    "lucide-react": "1.98.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}

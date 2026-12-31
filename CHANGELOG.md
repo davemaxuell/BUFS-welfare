@@ -13,6 +13,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 - The [My tasks dashboard](docs/features/chat.md#my-tasks-dashboard) brings together upcoming deadlines, unfinished applications, saved notice changes and unread topic matches.
 - Students can [download selected deadlines](docs/features/academic-calendar.md#calendar-export) for their calendar.
 - For an ambiguous public question, students can [answer one short question or skip it](docs/features/chat.md#before-a-search) before research begins.
+- A [permission card](docs/how-to/change-the-permission-card.md) shows what the student portal, e-Class and library can read, what stays out of reach and when access ends. Students can decline before sign-in.
 - Students can [track an application plan](docs/features/chat.md#application-plans) from a public answer, check steps and return to the next deadline under **My tasks**.
 - [Saved notices](docs/features/notices.md#saved-notice-changes) show previous titles, deadlines and follow-up dates beside their replacements.
 - [Topic watches](docs/features/notices.md#topic-watches) flag matching open notices in the app for 7, 30 or 90 days. Active checks can use up to half of the student's daily AI allowance.
@@ -24,6 +25,10 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Changed
 
+- The [phone menu](docs/features/chat.md#home-screen) fits on one row. [Notices](docs/features/notices.md#what-the-student-sees) show more of each title and [calendar events](docs/features/academic-calendar.md) have a separate line for the name.
+- [Chat](docs/features/chat.md) shows longer progress messages and attached titles. [Answers](docs/features/answers.md#view-evidence) separate evidence from the main text.
+- Settings puts language first. The [profile](docs/features/profile.md) groups study details and languages. Private cards give keyboard focus a visible outline and common controls more room.
+- On the [home screen](docs/features/chat.md#home-screen), the question box comes before examples on phones, campus links show their names and short notices take less space.
 - **The trial on Railway shows real records.** Testers sign in to the student portal, e-Class and the library with their own Chrome and our extension. Without the extension, the three cards ask for it and no longer show made-up records. See [Use it on Railway](docs/how-to/sign-in-with-own-chrome.md#use-it-on-railway).
 - **The app checks each answer for gaps before it goes out.** It waits up to 8 seconds, not 3, for pages that are already open. Then another agent looks at the finished reply once. If something is missing, the app searches for it or says that it could not confirm it. Each answer takes some seconds longer and needs one more request to Gemini. See [the decision](docs/decisions/second-look.md).
 - **The card that a student sees while waiting says when the app is checking for anything missing.** It used to say that everything was found, even when pages were still being read. See [Chat](docs/features/chat.md#what-a-student-can-do).

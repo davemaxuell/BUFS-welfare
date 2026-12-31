@@ -143,3 +143,22 @@ def test_a_watch_that_was_stopped_on_another_device_leaves_the_list(tasks):
 	click(tab, '.watch-stop')
 	wait_for(tab, "!document.querySelector('.watch-row')")
 	assert tab.js("document.querySelector('#watch-feedback').textContent") == ''
+
+
+def test_a_phone_shows_the_unread_count_beside_the_tasks_icon_in_both_languages(tasks):
+	tab, _ = tasks
+	try:
+		tab.send('Emulation.setDeviceMetricsOverride', width=320, height=640, deviceScaleFactor=1, mobile=True)
+		for lang, label in [('en', 'New 1'), ('ko', '새 소식 1')]:
+			click(tab, f'[data-lang={lang}]')
+			wait_for(tab, f"document.querySelector('#watch-count').textContent === '{label}'")
+			assert tab.js("""(() => {
+				const count = document.querySelector('#watch-count');
+				const badge = count.getBoundingClientRect();
+				const row = count.closest('summary');
+				const text = row.querySelector('.menu-caption').getBoundingClientRect();
+				return count.checkVisibility() && badge.height > 0 && badge.right <= row.getBoundingClientRect().right
+					&& badge.bottom <= text.top && badge.width < row.clientWidth / 2;
+			})()""")
+	finally:
+		tab.send('Emulation.clearDeviceMetricsOverride')

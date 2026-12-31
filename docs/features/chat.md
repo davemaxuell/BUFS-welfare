@@ -17,6 +17,16 @@ A student asks, gets an answer, and finds the conversation again later.
 
 [Request lifecycle](../architecture/request-lifecycle.md) follows one question from the click to the answer.
 
+## Home screen
+
+The question box comes before the three examples on phones and computers. Choosing an example fills the box. The student can edit it before sending. The eight campus links below the examples show their names in the current language.
+
+On a short phone with [upcoming dates](notices.md), the greeting takes less space. The dates stay above the question box and scroll with the page.
+
+On a phone, **Chats**, **Tasks**, **Notices** and **Calendar** share one row. Tap a shortcut to open it, then tap it again to close it. Opening another section closes the previous one. When an account is required, **Tasks** appears after sign-in. A number on **Tasks** tells the student how many new matches there are. A wider screen remembers each section separately.
+
+In a conversation, **New question** is in the top bar. The status above the question box shows the current activity and elapsed time. Long messages wrap so the student can still see the stop button.
+
 ## Numbers that belong to a question
 
 | ID | Created by | Purpose |

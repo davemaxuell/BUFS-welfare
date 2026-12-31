@@ -432,21 +432,23 @@ window.openEclass = function (ui, initial) {
       unconfirmed: t('The sign-in page changed unexpectedly, so I stopped. Please try again.', '로그인 화면이 예상과 달라 멈췄어요. 다시 시도해 주세요.'),
       login: t('Sign-in was not finished in time. Nothing was read.', '로그인이 시간 안에 끝나지 않았어요. 아무것도 읽지 않았어요.'),
     }[issue];
-    const signIn = button('record-connect', t('Sign in to e-Class', 'e-Class 로그인'), () => send('connect'));
-    frame.replaceChildren(...[
-      h('h3', { tabIndex: -1 }, t('I’ll check your e-Class', 'e-Class에서 확인해 드릴게요')),
-      warning ? line('record-warning', warning) : null,
-      line('', t('After you sign in, you’ll see due dates, lectures to watch, coming classes and dates, notices, attendance and unread messages for all your classes in one place. '
-        + 'You can also ask about course plans, class files, boards and scores.',
-        '로그인하면 모든 수업의 과제 마감, 봐야 할 강의, 다가오는 일정, 공지, 출석, 안 읽은 메시지를 한곳에 모아 보여 드려요. 수업계획서, 강의자료, 게시판, 점수도 물어보세요.')),
-      h('ul', { className: 'private-terms eclass-terms' },
-        h('li', {}, t('I only read. I never hand in work or play a video.', '읽기만 해요. 과제를 제출하거나 영상을 재생하지 않아요.')),
-        h('li', {}, t('Google Gemini reads your recent notices and course plans right after you sign in, to pick out what matters and when, and later whatever your question needs, including files, pictures and messages. Your name, student number and contact details are hidden first, but not inside a picture or where your name is written differently, for example without the family name.',
-          '로그인하면 Google Gemini가 최근 공지와 수업계획서를 읽고 중요한 내용과 날짜를 골라요. 질문하면 파일, 사진, 메시지까지 답에 필요한 것을 읽어요. 내 이름과 학번, 연락처는 먼저 가리지만, 사진 속 글자나 이름을 다르게 쓴 곳(예: 성을 뺀 이름)은 가릴 수 없어요.')),
-        h('li', {}, cards.signInTerm(t('You sign in on the real e-Class page.', '로그인은 실제 e-Class 화면에서 해요.')), ' ',
-          t('Nothing is saved, and this closes after 15 minutes without use.', '아무것도 저장하지 않고, 15분 동안 쓰지 않으면 닫혀요.'))),
-      h('div', { className: 'record-actions' }, signIn),
-    ].filter(Boolean));
+    cards.permission({
+      heading: t('Allow access to e-Class?', 'e-Class 접근을 허용할까요?'),
+      description: t('You sign in on the real e-Class page.', '로그인은 실제 e-Class 화면에서 해요.'),
+      scope: [
+        t('Show deadlines, lectures to watch, upcoming classes, notices, attendance and unread messages. You can ask about boards, class files and scores.',
+          '모든 수업의 과제 마감, 봐야 할 강의, 다가오는 일정, 공지, 출석, 안 읽은 메시지를 보여 드려요. 게시판, 강의자료, 점수도 물어보세요.'),
+        t('Google Gemini reads your recent notices and course plans right after you sign in. It also reads files, pictures and messages as needed for your questions.',
+          '로그인하면 Google Gemini가 최근 공지와 수업계획서를 읽고 중요한 내용과 날짜를 골라요. 질문에 따라 파일, 사진, 메시지도 읽어요.'),
+        t('Your name, student number and contact details are hidden first, except in pictures or when your name is written differently.',
+          '이름과 학번, 연락처는 먼저 가려요. 사진 속 글자나 다르게 쓴 이름은 가릴 수 없어요.'),
+      ],
+      restrictions: [
+        t('I only read. I never hand in work or play a video.', '읽기만 해요. 과제를 제출하거나 영상을 재생하지 않아요.'),
+      ],
+      duration: t('Nothing is saved, and this closes after 15 minutes without use.', '아무것도 저장하지 않고, 15분 동안 쓰지 않으면 닫혀요.'),
+      grant: t('Sign in to e-Class', 'e-Class 로그인'),
+    }, warning && line('record-warning', warning));
   }
 
   // ───────────────────────────────────────────────────────────── steps

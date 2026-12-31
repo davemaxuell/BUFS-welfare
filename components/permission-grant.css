@@ -1,0 +1,85 @@
+/* Tailwind only scans the permission component. The rest of the page keeps its own reset and theme. */
+@import "tailwindcss/theme.css" layer(theme);
+@source "./ui/permission-grant.tsx";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-card: var(--surface);
+  --color-foreground: var(--ink);
+  --color-muted-foreground: var(--ink-2);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--focus);
+  --color-muted: var(--panel);
+  --color-border: var(--line-strong);
+  --color-background: var(--surface);
+  --color-destructive: var(--danger-text);
+  --shadow-card: inset 0 0 0 1px var(--line-strong);
+}
+
+#portal-session bufs-permission {
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-ink);
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+
+  & :where(h3, p, ul, li, button) {
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+    list-style: none;
+    background: none;
+    box-shadow: none;
+    font: inherit;
+    color: inherit;
+  }
+
+  @tailwind utilities source(none);
+}
+
+#portal-session bufs-permission [data-slot="permission-grant"] {
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+#portal-session bufs-permission [data-slot="content"] h3 { font-weight: var(--w-semibold); }
+#portal-session bufs-permission [data-slot="permissions"] p { font-weight: var(--w-semibold); }
+#portal-session bufs-permission [data-slot="permissions"] li + li { margin-top: var(--s-2); }
+#portal-session bufs-permission [data-slot="actions"] { align-items: center; flex-wrap: wrap; }
+#portal-session bufs-permission [data-slot="actions"] button {
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  height: auto;
+  padding: 8px 16px;
+  white-space: normal;
+  line-height: 1.35;
+}
+#portal-session bufs-permission [data-slot="options"] { margin-top: var(--s-3); }
+#portal-session bufs-permission [data-slot="options"] summary { min-height: 44px; align-content: center; }
+#portal-session bufs-permission [data-slot="options"] label { min-height: 44px; }
+#portal-session bufs-permission [data-slot="permissions"] li svg { flex: none; }
+#portal-session bufs-permission [data-slot="actions"] button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@container (max-width: 30rem) {
+  #portal-session bufs-permission [data-slot="content"] { display: block; padding: var(--s-4); }
+  #portal-session bufs-permission [data-slot="content"] > span { float: left; margin-inline-end: var(--s-2); }
+  #portal-session bufs-permission h3 { display: flex; align-items: center; min-height: 36px; }
+  #portal-session bufs-permission h3 + p { clear: both; margin-top: var(--s-2); }
+  #portal-session bufs-permission [data-slot="permissions"] { padding: var(--s-3); margin-top: var(--s-3); }
+  #portal-session bufs-permission [data-slot="actions"] { padding: 0 var(--s-4) var(--s-4); }
+  #portal-session bufs-permission [data-slot="actions"] button { padding-inline: var(--s-3); }
+  #portal-session bufs-permission [data-action="grant"] { flex: 1 1 8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-session bufs-permission [data-slot] { transition: none; translate: none; opacity: 1; }
+}
+@media (forced-colors: active) {
+  #portal-session bufs-permission [data-slot="permission-grant"],
+  #portal-session bufs-permission [data-slot="actions"] button { border: 1px solid ButtonText; }
+}

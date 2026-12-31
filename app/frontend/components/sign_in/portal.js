@@ -31,6 +31,31 @@
   const site = () => otherCard()?.name() ?? t('Student portal', '학생포털');
   const composerChanged = () => window.dispatchEvent(new Event('portal-composer'));
 
+  // Keep React off public pages. Reopening a card reuses loaded files and retries only failed ones.
+  const loaded = new Map();
+  function permissionFiles() {
+    const assets = document.getElementById('permission-assets').content;
+    return Promise.all([...assets.children].map(source => {
+      if (!loaded.has(source)) {
+        const file = document.importNode(source, true);
+        loaded.set(source, new Promise((resolve, reject) => {
+          function failed() {
+            file.remove();
+            loaded.delete(source);
+            reject(new Error('Permission card unavailable'));
+          }
+          file.onerror = failed;
+          file.onload = () => {
+            if (file.tagName === 'SCRIPT' && !customElements.get('bufs-permission')) return failed();
+            resolve();
+          };
+          document.head.append(file);
+        }));
+      }
+      return loaded.get(source);
+    }));
+  }
+
   /** Puts the limit that the server named on the error, for `limitNote`. A block also closes the chat box, which waits behind the card. */
   function limited(error, { limit, until }) {
     if (until) state.blockedUntil = until;
@@ -213,25 +238,45 @@
     };
     if (recordsQuestion !== undefined) {
       session.records = true;
-      const start = () => (otherCard()?.open ?? window.openStudentRecords)({
-        ...ui,
-        restart: () => open(null, ''),
-        timetable: () => open({}),
-        openCard: (name, question) => { offer = name; open(null, question); },
-        initialQuestion: activeTurn?.task,
-        messageId: activeTurn?.messageId,
-        said,
-        draft,
-        searched: afterSearch(activeTurn),
-        helping: forForm(activeTurn),
-      }, recordsQuestion);
-      formElsewhere().then(found => {
+      // Until the card is there, nobody knows whether the message field is private.
+      session.opening = true;
+      composerChanged();
+      const start = () => {
+        session.opening = false;
+        (otherCard()?.open ?? window.openStudentRecords)({
+          ...ui,
+          restart: () => open(null, ''),
+          timetable: () => open({}),
+          openCard: (name, question) => { offer = name; open(null, question); },
+          initialQuestion: activeTurn?.task,
+          messageId: activeTurn?.messageId,
+          said,
+          draft,
+          searched: afterSearch(activeTurn),
+          helping: forForm(activeTurn),
+        }, recordsQuestion);
+      };
+      const loading = setTimeout(() => {
+        session.status.textContent = t('Loading permission details…', '접근 권한 안내를 불러오고 있어요…');
+      }, 350);
+      // Another tab can open a form while these files download. Check just before taking over.
+      const checkForm = () => current === session && formElsewhere();
+      permissionFiles().finally(() => {
+        clearTimeout(loading);
+        session.status.textContent = '';
+      }).then(checkForm).then(found => {
         if (current !== session) return;
         if (!found) return start();
         const go = button('my-take-over', t('Go on here', '여기서 계속하기'), () => { session.frame.replaceChildren(); start(); });
         session.frame.append(line('my-note', t('You have an unfinished form open in another tab. If you go on here, that form closes.',
           '다른 탭에 작성 중인 양식이 있어요. 여기서 계속하면 그 양식은 닫혀요.')), h('div', { className: 'record-actions' }, go));
         go.focus();
+      }, () => {
+        if (current !== session) return;
+        const retry = button('my-retry', t('Try again', '다시 시도'), () => open(entries, recordsQuestion, said, draft));
+        session.status.textContent = t('Couldn’t load the permission card.', '접근 권한 안내를 불러오지 못했어요.');
+        session.frame.append(h('div', { className: 'record-actions' }, retry));
+        retry.focus();
       });
       return;
     }
@@ -318,6 +363,8 @@
   window.Portal = {
     active: () => activeTurn !== null,
     composer: () => current?.composer,
+    /** The card is still loading, or waits for the student to take over from another tab. */
+    opening: () => !!current?.opening,
     mount(slot, turn, label) {
       function begin() {
         activeTurn = turn;

@@ -169,7 +169,8 @@ body { font-family: NanumSquareRound, "Pretendard Variable", Pretendard, -apple-
 @media (hover: hover) { .new-chat:hover { background: var(--surface); } }
 .notice-panel > details + details { margin-top: var(--s-2); padding-top: var(--s-2); }
 @media (max-width: 959px) {
-  /* Keep four full-size tap targets above the home page without pushing deadlines under the composer. */
+  .notice-panel .new-chat { display: none; }
+  /* Fallback for browsers without a separately styled disclosure body. */
   .notice-panel:has(#tasks-disclosure:not([hidden])) > details + details { margin-top: 0; padding-top: 0; }
   .notice-panel:has(#tasks-disclosure:not([hidden])) > details > .notice-heading { padding-block: var(--s-1); }
 }
@@ -305,6 +306,10 @@ svg.campus[hidden] { display: none; }
  * rewrap while the box widens. 8.5em leaves room for the toggle in either language while keeping the note on one line on desktop. */
 #ask-hint { container-type: inline-size; flex-direction: row; justify-content: center; align-items: center; gap: 0; margin-top: var(--s-2); text-align: start; --hint-width: calc(100cqi - 8.5em); }
 #hint-toggle { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 var(--s-2); border: 0; border-radius: var(--r-m); background: none; box-shadow: none; color: var(--ink-2); font: inherit; font-size: var(--t-mini); white-space: nowrap; cursor: pointer; }
+@media (max-width: 599px) {
+  #hint-toggle { min-height: 44px; font-size: var(--t-small); }
+  #ask-hint { margin-top: 0; }
+}
 #hint-toggle .icon { display: block; width: 14px; height: 14px; margin: 0; }
 #hint-toggle[aria-expanded="true"], #hint-toggle:hover { color: var(--ink); }
 .hint-unread { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.625rem; font-weight: var(--w-semibold); line-height: 1.4; letter-spacing: 0; }
@@ -326,17 +331,16 @@ svg.campus[hidden] { display: none; }
 .question, .answer, .sheet { border-radius: 10px; }
 
 /*
- * The official sites are one row of icons. Each name shows centred above its icon on keyboard focus, and on hover
+ * In a conversation the official sites are one row of icons. Each name shows centred above its icon on keyboard focus, and on hover
  * only where the device really hovers. A phone turns a tap into a hover that outlasts the tap, which would leave the
  * name stuck over the page. The label exists only while shown, so a hidden one never widens the page. Under a mouse
  * or keyboard focus the icons magnify. components/gestures.js (magnifySites) sets each link's --zoom, which widens its slot and
  * grows its icon inside the row's height.
  */
-.home-sites .sites, .dock .sites { --site: 40px; flex-wrap: nowrap; justify-content: center; gap: var(--s-1); line-height: 1; }
-.home-sites .sites a, .dock .sites a { position: relative; display: inline-flex; align-items: center; justify-content: center; width: calc(var(--site) * var(--zoom, 1)); min-width: 0; min-height: 40px; padding: 0; border-radius: var(--r-m); color: var(--ink-2); text-decoration: none; }
-.home-sites .sites a .icon, .dock .sites a .icon { width: calc(18px * var(--zoom, 1)); height: calc(18px * var(--zoom, 1)); }
-.home-sites .sites a[target="_blank"]::after { content: none; }
-.home-sites .sites a::before, .dock .sites a::before {
+.dock .sites { --site: 40px; flex-wrap: nowrap; justify-content: center; gap: var(--s-1); line-height: 1; }
+.dock .sites a { position: relative; display: inline-flex; align-items: center; justify-content: center; width: calc(var(--site) * var(--zoom, 1)); min-width: 0; min-height: 40px; padding: 0; border-radius: var(--r-m); color: var(--ink-2); text-decoration: none; }
+.dock .sites a .icon { width: calc(18px * var(--zoom, 1)); height: calc(18px * var(--zoom, 1)); }
+.dock .sites a::before {
   position: absolute;
   bottom: calc(100% + 2px);
   left: 50%;
@@ -350,21 +354,21 @@ svg.campus[hidden] { display: none; }
   white-space: nowrap;
   pointer-events: none;
 }
-.home-sites .sites a:focus-visible::before, .dock .sites a:focus-visible::before { content: attr(aria-label); }
+.dock .sites a:focus-visible::before { content: attr(aria-label); }
 @media (hover: hover) {
-  .home-sites .sites a:hover::before, .dock .sites a:hover::before { content: attr(aria-label); }
-  .home-sites .sites a:hover, .dock .sites a:hover { color: var(--ink); background: var(--panel); text-decoration: none; }
+  .dock .sites a:hover::before { content: attr(aria-label); }
+  .dock .sites a:hover { color: var(--ink); background: var(--panel); text-decoration: none; }
 }
 /* The name rises into place as it appears, in step with the icons' glide. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .home-sites .sites a::before, .dock .sites a::before { animation: site-name-in 0.14s var(--ease-enter) backwards; }
+  .dock .sites a::before { animation: site-name-in 0.14s var(--ease-enter) backwards; }
 }
 @keyframes site-name-in { from { opacity: 0; translate: -50% 3px; } }
 /* Where the icons magnify, growth is the hover cue: a box stretched to the widened slot would read as a pill. Same query as magnifySites. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .home-sites .sites a:hover, .dock .sites a:hover { background: none; } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .dock .sites a:hover { background: none; } }
 /* Eight icons stay on one row down to 320px screens. */
 @media (max-width: 379px) {
-  .home-sites .sites, .dock .sites { --site: 34px; gap: 2px; }
+  .dock .sites { --site: 34px; gap: 2px; }
 }
 
 /*
@@ -486,28 +490,29 @@ main[data-task=""] .composer button[type="submit"] .icon { width: 15px; height: 
 }
 
 /*
- * The notices: each one is a card like the answer card, all the same size. A title runs to two lines at most, and the whole
+ * The notices: each one is a card like the answer card, sized to its contents. A title runs to three lines at most, and the whole
  * card opens the notice. The closing date is in the warning colour when near.
  */
 .notice-change.soon { color: var(--warn); }
 .notice-link { font-size: var(--t-regular); }
-.notice-link > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.notice-link > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; }
 .notice-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .notice-link:focus-visible { outline: none; }
-.notice-list { display: grid; grid-auto-rows: 1fr; gap: var(--s-2); }
+.notice-list { display: grid; gap: var(--s-2); }
 .notice-list li, .notice-list li:first-child { position: relative; padding: var(--s-3) var(--s-4); background: var(--surface); border: 0; border-radius: 10px; }
 
 /* The notice card stacks its parts so the ask button can sit at its bottom left, whatever the title's length. */
 .notice-list li, .notice-list li:first-child { display: flex; flex-direction: column; }
 .notice-list li h3 { margin-bottom: var(--s-3); }
-/* A later date for those who applied: one quiet line under the title. Cards are then as tall as their own lines, not all as tall as the tallest. */
+/* A later date for those who applied: one quiet line under the title. */
 .notice-list li h3:has(+ .notice-step) { margin-bottom: var(--s-1); }
 .notice-step { margin: 0 0 var(--s-1); color: var(--ink-2); font-size: var(--t-small); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
 .notice-step:last-of-type { margin-bottom: var(--s-3); }
-.notice-list:has(.notice-step) { grid-auto-rows: auto; }
 /* The card's last row: the ask button at the bottom left, the deadline at the bottom right. */
 .notice-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); margin-top: auto; }
 .notice-foot .notice-change { display: inline-flex; flex: none; align-items: center; gap: 4px; margin-inline-start: auto; font-size: var(--t-small); }
+.notice-foot .notice-change.soon { padding: 3px var(--s-2); border-radius: 999px; background: var(--warn-bg); color: var(--warn); }
+.notice-list li:has(.notice-ask[aria-pressed="true"]) { box-shadow: inset 0 0 0 2px var(--accent); }
 .notice-foot .notice-change::before { content: none; }
 .notice-foot .notice-change .icon { width: 14px; height: 14px; }
 /* A pale gold pill at the card's bottom left; attached, it turns BUFS gold. Above .notice-link::after, which covers the card. */
@@ -519,7 +524,6 @@ main[data-task=""] .composer button[type="submit"] .icon { width: 15px; height: 
 /* Full: still a button, so a tap says why nothing was added. */
 .notice-ask[aria-disabled="true"] { opacity: 0.45; }
 @media (hover: hover) { .notice-ask[aria-disabled="true"]:hover:not(:disabled) { background: var(--bubble); } }
-.notice-link > span { min-height: 2lh; }
 .notice-change.closed { color: var(--ink-2); }
 #saved-tab[data-changed]::after, .notice-history[data-new] summary::before {
   content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-start: 5px; border-radius: 50%; background: var(--warn); vertical-align: middle;
@@ -572,6 +576,10 @@ main[data-task=""] .composer button[type="submit"] .icon { width: 15px; height: 
 :root[data-theme="dark"] .notice-seg::before { background: color-mix(in srgb, var(--ink) 20%, var(--ground)); }
 .notice-tab { min-width: 0; min-height: 28px; padding: 0 var(--s-2); border: 0; border-radius: 7px; background: none; box-shadow: none; color: var(--ink-2); font-size: var(--t-small); font-weight: var(--w-semibold); letter-spacing: 0; }
 .notice-tab[aria-pressed="true"] { color: var(--ink); }
+@media (max-width: 599px) {
+  .notice-tab { min-height: 44px; }
+  .notice-filter { width: 44px; height: 44px; }
+}
 @media (hover: hover) { .notice-tab:hover:not(:disabled) { background: none; color: var(--ink); } }
 
 /* A card's top row: the dot for a notice the student has not seen, the board, and the bookmark at the right, above the card's link like the ask button. */
@@ -623,7 +631,7 @@ main:not([data-task=""]) .thorough-hint { grid-column: 1 / -1; order: 1; margin:
   main:not([data-task=""]) .thorough-hint b { display: inline; color: var(--ink); font-weight: var(--w-semibold); }
 }
 @media (forced-colors: active) { .thorough[aria-checked="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
-/* An attached notice, as an attachment card inside the composer: an app-icon tile, the board over the title, a round clear button. It never wraps, so it only reveals as it widens. */
+/* An attached notice, as an attachment card inside the composer: an app-icon tile, the board over the title, a round clear button. The title can occupy two lines. */
 .ask-notice { display: flex; flex: 1 0 min(240px, 100%); align-items: center; gap: var(--s-3); min-width: 0; padding: var(--s-2); overflow: clip; border-radius: 14px; scroll-snap-align: start; white-space: nowrap; background: color-mix(in srgb, var(--bubble) 75%, var(--surface)); box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--ink) 12%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent); color: var(--ink); }
 .ask-notice[data-leaving] { pointer-events: none; }
 :root[data-theme="dark"] .ask-notice { box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--ink) 10%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent); }
@@ -631,15 +639,15 @@ main:not([data-task=""]) .thorough-hint { grid-column: 1 / -1; order: 1; margin:
 .ask-notice-tile .icon { width: 18px; height: 18px; }
 .ask-notice-text { display: grid; flex: 1; min-width: 0; line-height: 1.3; }
 .ask-notice-board { overflow: hidden; color: var(--ink-2); font-size: var(--t-mini); text-overflow: ellipsis; }
-.ask-notice-title { overflow: hidden; font-size: var(--t-small); font-weight: var(--w-semibold); text-overflow: ellipsis; white-space: nowrap; }
-.ask-notice-remove { position: relative; flex: none; display: grid; place-items: center; width: 22px; min-width: 22px; height: 22px; min-height: 22px; margin-inline-end: var(--s-1); padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 28%, transparent); box-shadow: none; color: var(--surface); }
+.ask-notice-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--t-small); font-weight: var(--w-semibold); text-overflow: ellipsis; white-space: normal; }
+.ask-notice-remove { position: relative; flex: none; display: grid; place-items: center; width: 22px; min-width: 22px; height: 22px; min-height: 22px; margin-inline-end: var(--s-1); padding: 0; border: 0; border-radius: 50%; background: var(--surface); box-shadow: none; color: var(--ink); }
 .ask-notice-remove::after { content: ""; position: absolute; inset: -11px; }
 .ask-notice-remove .icon { width: 12px; height: 12px; }
 .ask-notice[data-gone] { box-shadow: inset 0 0 0 1.5px var(--danger); }
 .ask-notice[data-gone] .ask-notice-tile { background: var(--danger); color: var(--danger-ink); }
 .ask-notice[data-gone] .ask-notice-board { color: var(--danger-text); font-weight: var(--w-semibold); }
 .ask-notice[data-gone] .ask-notice-title { color: var(--ink-2); text-decoration: line-through; }
-@media (hover: hover) { .ask-notice-remove:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 45%, transparent); } }
+@media (hover: hover) { .ask-notice-remove:hover:not(:disabled) { background: var(--ink); color: var(--surface); } }
 .turn-notices { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-bottom: var(--s-1); }
 .turn-notice { display: inline-flex; align-items: center; gap: var(--s-1); max-width: min(34em, 85%); color: var(--ink-2); font-size: var(--t-small); text-decoration: none; }
 .turn-notice > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -691,7 +699,7 @@ main:not([data-task=""]) .thorough-hint { grid-column: 1 / -1; order: 1; margin:
     .notice-panel > details { flex: none; }
     /* It has a cap and never shrinks. A flexible section would vanish for a moment while another one slides shut. */
     #recent-disclosure { --others: 160px; display: flex; flex-direction: column; max-height: calc(100% - var(--others) - var(--tasks, 0px)); }
-    .notice-panel:has(#tasks-disclosure:not([hidden])) { --tasks: calc(44px + 2 * var(--s-2)); }
+    .notice-panel:has(#tasks-disclosure:not([hidden])) { --tasks: calc(44px + 2 * var(--s-1)); }
     #new-chat:not([hidden]) ~ #recent-disclosure { --others: 208px; }
     #recent-disclosure::details-content { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
     /* The section reaches out to the scrollbar, not the list inside it, which the section would cut. */
@@ -733,7 +741,6 @@ html { scrollbar-gutter: stable; }
   --composer-bg: #faf6eb;
   --composer-ring: #5a46143d;
   --composer-ring-hover: #5a461454;
-  --composer-ring-focus: #5a461478;
   --composer-shadow: 0 2px 8px -2px #5a46141a, 0 8px 22px -6px #5a461414;
   --composer-shadow-focus: 0 4px 14px -2px #5a461424, 0 10px 26px -6px #5a46141a;
 }
@@ -741,7 +748,6 @@ html { scrollbar-gutter: stable; }
   --composer-bg: #2e302a;
   --composer-ring: #ffffff29;
   --composer-ring-hover: #ffffff3d;
-  --composer-ring-focus: #ffffff59;
   --composer-shadow: 0 2px 10px -2px #00000052, 0 10px 24px -6px #0000003d;
   --composer-shadow-focus: 0 4px 16px -2px #00000066, 0 12px 28px -6px #0000004d;
 }
@@ -757,10 +763,11 @@ html { scrollbar-gutter: stable; }
 .composer:focus-within,
 :root:not([data-pointer]) .composer:focus-within {
   outline: none;
-  box-shadow: 0 0 0 1.5px var(--composer-ring-focus), var(--composer-shadow-focus);
+  box-shadow: 0 0 0 1.5px var(--focus), 0 0 0 5px var(--focus-soft), var(--composer-shadow-focus);
 }
 @media (forced-colors: active) {
   .composer { border: 1px solid CanvasText; }
+  .composer:focus-within { outline: 2px solid Highlight; }
 }
 
 .bar, .foot, .notice-panel, .chat-layout > .recent, #recent-list, .notice-profile, .keep[open],
@@ -811,6 +818,9 @@ body:has(#settings:popover-open) #settings-toggle::before { opacity: 1; }
   inset: 54px max(var(--s-3), env(safe-area-inset-right)) auto auto;
   margin: 0;
   width: min(340px, calc(100vw - 2 * var(--s-3)));
+  max-height: calc(100dvh - 68px - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   height: auto;
   padding: var(--s-2);
   border: 0;
@@ -823,7 +833,7 @@ body:has(#settings:popover-open) #settings-toggle::before { opacity: 1; }
    shadow for its lift, and a wide soft one for its distance. --shadow-float is too faint for that on its own. */
 :root { --menu-shadow: 0 0 0 1px #5a46141f, 0 2px 6px -1px #5a461424, 0 14px 36px -6px #5a461438; }
 :root[data-theme="dark"] { --menu-shadow: 0 0 0 1px #ffffff1a, 0 2px 6px -1px #00000066, 0 14px 36px -6px #000000a3; }
-.settings h2 { margin: 0; padding: var(--s-2) var(--s-3); color: var(--ink-2); font-size: var(--t-small); font-weight: var(--w-semibold); letter-spacing: 0; }
+.settings h2 { margin: 0; padding: var(--s-2) var(--s-3); color: var(--ink); font-size: var(--t-body); font-weight: var(--w-semibold); letter-spacing: 0; }
 .switch {
   display: flex;
   align-items: center;
@@ -848,7 +858,7 @@ body:has(#settings:popover-open) #settings-toggle::before { opacity: 1; }
 .switch[aria-checked="true"] .switch-track::after { translate: 16px 0; }
 @media (hover: hover) { .switch:hover:not(:disabled) { background: var(--surface); } }
 /* Language choice inside Settings: a recessed two-column segmented control matching the popover's palette. */
-.settings-lang { display: grid; gap: var(--s-2); padding: var(--s-2) var(--s-3); }
+.settings-lang { background: var(--surface); border-radius: var(--r-m); margin-bottom: var(--s-1); display: grid; gap: var(--s-2); padding: var(--s-2) var(--s-3); }
 .settings-lang-label { font-size: var(--t-regular); font-weight: var(--w-medium); }
 .settings .lang {
   display: grid;
@@ -891,6 +901,8 @@ body:has(#settings:popover-open) #settings-toggle::before { opacity: 1; }
 /* Delete all chats, at the foot of the settings: the same two taps as one chat's Delete. */
 .settings-danger, .settings-link { display: flex; align-items: center; justify-content: flex-start; gap: var(--s-3); width: 100%; min-height: 44px; margin: var(--s-1) 0 0; padding: var(--s-2) var(--s-3); border: 0; border-radius: var(--r-m); background: none; box-shadow: none; color: var(--danger-text); font-size: var(--t-regular); text-align: start; }
 .settings-link { color: var(--ink); text-decoration: none; }
+.settings .to-privacy { margin-top: var(--s-2); box-shadow: 0 -1px var(--line-strong); }
+:root:not([data-pointer]) .settings :is(button, a):focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .settings-danger .icon, .settings-link .icon { width: 18px; height: 18px; }
 .armed-text { display: none; }
 [data-armed] > .armed-text { display: inline; }
@@ -910,7 +922,7 @@ html:has(.profile[open]) { overflow: hidden; }
 @media (hover: hover) { .profile-close:hover:not(:disabled) { background: var(--surface); color: var(--ink); } }
 :root:not([data-pointer]) .profile :is(.profile-close, .profile-face, .avatar-edit, .avatar-swatch, .avatar-icon-btn, .profile-chips button, .profile-pills button, .profile-many button, .note-quick-btn):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .profile-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--s-5) var(--s-4); }
-.profile fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); min-width: 0; margin: 0; padding: 0; border: 0; }
+.profile fieldset { --row-gap: var(--s-4); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--row-gap) var(--s-4); min-width: 0; margin: 0; padding: 0; border: 0; }
 .profile-wide { grid-column: 1 / -1; }
 .profile label, .profile [role="group"] { display: grid; align-content: start; gap: var(--s-1); min-width: 0; color: var(--ink-2); font-size: var(--t-small); }
 .profile-who { display: flex; align-items: end; gap: var(--s-4); }
@@ -926,7 +938,7 @@ html:has(.profile[open]) { overflow: hidden; }
 @media (hover: hover) { .avatar-edit:hover:not(:disabled) { background: var(--surface); color: var(--ink); } }
 .avatar-edit[aria-expanded="true"] { background: var(--surface); color: var(--ink); }
 .profile-avatar-panel { grid-column: 1 / -1; display: grid; grid-template-rows: 1fr; min-width: 0; }
-.profile-avatar-panel[inert] { grid-template-rows: 0fr; margin-top: calc(-1 * var(--s-4)); opacity: 0; visibility: hidden; }
+.profile-avatar-panel[inert] { grid-template-rows: 0fr; margin-top: calc(-1 * var(--row-gap)); opacity: 0; visibility: hidden; }
 .avatar-panel-wrap { overflow: hidden; min-height: 0; }
 .avatar-panel-inner { display: grid; gap: var(--s-3); padding: var(--s-3) var(--s-4); border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); }
 .avatar-row { display: grid; gap: 6px; }
@@ -981,6 +993,8 @@ html:has(.profile[open]) { overflow: hidden; }
 .chip-pick { position: absolute; z-index: -1; inset: 0 auto auto 0; width: var(--width, 0); height: var(--height, 0); translate: var(--left, 0) var(--top, 0); }
 .chip-pick::before { content: ""; display: block; height: 100%; border-radius: var(--r-s); background: var(--ink); opacity: 0; scale: 0.8; }
 .chip-pick[data-on]::before { opacity: 1; scale: 1; }
+.profile-group-heading { margin: var(--s-1) 0 0; font-size: var(--t-body); font-weight: var(--w-semibold); color: var(--ink); }
+.profile-group-heading, .profile-more { padding-top: var(--s-3); border-top: 1px solid var(--line-strong); }
 .profile-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); margin: var(--s-2) 0 0; color: var(--ink); font-size: var(--t-body); font-weight: var(--w-semibold); letter-spacing: 0; }
 .profile-more small { color: var(--ink-2); font-size: var(--t-small); font-weight: 400; }
 .profile-label-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 22px; }
@@ -1025,11 +1039,16 @@ html:has(.profile[open]) { overflow: hidden; }
 .profile-fold-wrap { min-width: 0; }
 .profile-nationality:has(.pick[data-open]), .profile-fold:has(.pick[data-open]) { position: relative; z-index: 6; }
 .profile-nationality[inert] > *, .profile-fold[inert] > * { overflow: hidden; } /* only while folded, or it would cut off the list */
-.profile-nationality[inert], .profile-fold[inert] { grid-template-rows: 0fr; margin-top: calc(-1 * var(--s-4)); opacity: 0; visibility: hidden; }
+.profile-nationality[inert], .profile-fold[inert] { grid-template-rows: 0fr; margin-top: calc(-1 * var(--row-gap)); opacity: 0; visibility: hidden; }
 /* As tall as its button from the start, so the window keeps its size when the first detail brings the button in. */
 .profile-foot { display: flex; align-items: center; gap: var(--s-3); min-height: 44px; }
 #profile-status { flex: 1; min-width: 0; margin: 0; color: var(--ink-2); font-size: var(--t-small); line-height: 1.5; }
 .profile .settings-danger { flex: none; gap: var(--s-2); width: auto; margin: 0; margin-inline-end: calc(-1 * var(--s-3)); }
+@media (min-width: 560px) and (max-height: 760px) {
+  .profile fieldset { --row-gap: var(--s-2); }
+  .profile-head { padding-block: var(--s-2) var(--s-1); }
+  .profile-group-heading { margin-top: 0; padding-top: var(--s-2); }
+}
 @media (max-width: 559px) {
   .profile { width: 100vw; max-height: calc(100dvh - var(--s-5)); margin: auto 0 0; border-radius: 16px 16px 0 0; }
   .profile-body { padding-bottom: max(var(--s-4), env(safe-area-inset-bottom)); }
@@ -1156,3 +1175,76 @@ html:has(.profile[open]) { overflow: hidden; }
 .turn-time[hidden] { display: none; }
 .turn-again { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-1); margin: 0 0 var(--s-1); color: var(--ink-2); font-size: var(--t-small); }
 .turn-again .icon { width: 13px; height: 13px; }
+
+/* A full-width menu body beneath a single row of phone shortcuts. The native summaries
+   keep their full names for assistive technology and their normal keyboard controls. */
+.menu-caption { display: none; }
+@media (max-width: 959px) {
+  @supports selector(details::details-content) and (width: 1cqi) {
+    .notice-panel:not([hidden]) {
+      container-type: inline-size;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: start;
+      padding-block: var(--s-1);
+    }
+    .notice-panel:has(#tasks-disclosure[hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .notice-panel > details { min-width: 0; }
+    .notice-panel > details + details { margin-top: 0; padding-top: 0; }
+    .notice-panel > details > summary {
+      position: relative;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--s-1);
+      min-height: 64px;
+      padding: var(--s-1) 0;
+      border-radius: 12px;
+      color: var(--ink-2);
+    }
+    .notice-panel > details > summary::after { content: none; }
+    .notice-panel > details > summary h2, #watch-count > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .menu-caption { display: block; font-size: var(--t-small); font-weight: var(--w-semibold); line-height: 1.35; overflow-wrap: anywhere; }
+    .notice-panel .notice-symbol { color: inherit; background: none; height: 24px; }
+    .notice-panel .notice-symbol .icon { width: 20px; height: 20px; }
+    .notice-panel > details[open] > summary { background: var(--bubble); color: var(--ink); }
+    #watch-count:not([hidden]) {
+      position: absolute;
+      inset-block-start: var(--s-1);
+      inset-inline-start: calc(50% + 6px);
+      min-width: 18px;
+      border-radius: 999px;
+      text-align: center;
+      line-height: 1.3;
+    }
+    /* Offset each wide body by the number of shortcuts on its left or right. */
+    .notice-panel > details::details-content { width: 100cqi; }
+    #tasks-disclosure::details-content { margin-inline-start: -100%; }
+    #notice-disclosure::details-content { margin-inline-start: calc(200% - 100cqi); }
+    #calendar-disclosure::details-content { margin-inline-start: calc(100% - 100cqi); }
+    .notice-panel .notice-body { padding-block-start: var(--s-3); }
+    #notice-disclosure .notice-body, #tasks-disclosure .notice-body { max-height: min(60dvh, 30rem); scroll-padding-top: 64px; }
+    .notice-panel > details[open] > summary::before {
+      content: "";
+      position: absolute;
+      bottom: var(--s-1);
+      width: 16px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+    @media (forced-colors: active) {
+      .notice-panel > details[open] > summary { outline: 2px solid Highlight; outline-offset: -3px; }
+    }
+  }
+}
+@media (min-width: 960px) {
+  .notice-panel > details[open] > summary .notice-symbol { background: var(--accent); color: var(--accent-ink); }
+  .notice-panel > details:not([open]) > summary .notice-symbol { background: var(--surface); color: var(--ink-2); }
+  .notice-panel > details:not([open]) > summary h2 { font-weight: var(--w-medium); }
+  .notice-panel > details > summary::after { color: var(--ink-2); }
+  .notice-panel > details + details { margin-top: var(--s-1); padding-top: var(--s-1); }
+}
+:root:not([data-pointer]) .notice-panel :is(summary, button, a):focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .notice-panel > details > summary, .notice-symbol { transition: background-color var(--state) var(--ease), color var(--state) var(--ease); }
+}

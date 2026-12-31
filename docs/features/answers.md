@@ -10,6 +10,8 @@ These tests cover it. [Checks](#checks) says how to run them.
 
 The chat formats the server's `answer` and shows its `completion` in a small line at the bottom of the card. Live and reopened chats use the same renderer. Detailed evidence stays in the owner's research view. Rendering costs no model tokens.
 
+Tables keep their column headings on a shaded row. On a phone, wide tables scroll sideways within the answer. Numbered citations link to the original.
+
 ## View evidence
 
 Open **View evidence** under a public answer to see the passages the research team checked. Each entry links to the public source and names the page or part when available. A visual finding links to the original without presenting an AI description as a quote. A text finding whose words do not stand on the page in the same order also shows only the link and location. A telephone number, an email address or a similar number in a passage is hidden. The original shows it. A source button on an [application step](chat.md#application-plans) opens the list at that entry.
