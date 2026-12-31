@@ -17,6 +17,7 @@ VIEW = '<!doctype html><body><script>parent.loads = (parent.loads || 0) + 1;</sc
 LEAVE = {'id': 'leave', 'path': '학적 → 온라인 휴·복학 신청', 'en': 'Leave or return application', 'automatic': True}
 ABSENCE = {'id': 'excused_absence', 'path': '수업 → 공인결석계 신청', 'en': 'Excused absence request', 'automatic': True}
 CONTACTS = {'id': 'contact_details', 'path': '학적 → 개인정보 변경', 'en': 'Contact details', 'automatic': False}
+GRADES = {'id': 'grades', 'path': '성적 → 전체성적조회', 'en': 'All grades', 'automatic': True}
 FORM = {
 	'stage': 'submit',
 	'filling': True,
@@ -543,6 +544,33 @@ def test_what_was_understood_can_be_corrected_before_signing_in_and_a_lookup_can
 	page.locator('#record-retry').click()
 	page.locator('#record-answer').wait_for()
 	assert [call['text'] for call in portal.sent('plan')] == [WISH, 'No, I mean my grades']
+
+
+def test_a_lookup_that_was_allowed_no_longer_offers_to_deny_it(card):
+	page = card(Portal(plan={'stage': 'consent', 'report': GRADES}))
+	held = []
+
+	def hold(route):
+		if json.loads(route.request.post_data).get('action') == 'research':
+			held.append(route)
+		else:
+			route.fallback()
+
+	page.route('**/api/portal', hold)
+	deny = page.get_by_role('button', name='Deny and disconnect')
+	deny.wait_for()
+	page.locator('#record-connect').click()
+	page.locator('.record-busy').wait_for()
+	# The button would do nothing now. The one in the header still ends the connection.
+	assert not page.locator('bufs-permission').is_visible()
+	assert page.locator('#my-close').inner_text() == 'Disconnect' and page.locator('#my-close').is_enabled()
+	while not held:
+		page.wait_for_timeout(20)
+	held.pop().fulfill(status=500, json={})
+	# Nothing was looked up, so the student decides again, and Deny does what it says.
+	page.locator('#record-retry').wait_for()
+	deny.click()
+	page.locator('#portal-session').wait_for(state='hidden')
 
 
 def test_starting_over_keeps_the_sign_in(card):

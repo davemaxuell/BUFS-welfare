@@ -43,6 +43,8 @@
 .record-pane .record-path strong { margin: 0; font-size: .91rem; font-weight: 600; }
 .record-related, .record-permission { font-size: .85rem; line-height: 1.45; color: var(--ink-2); }
 .record-checking > :is(.my-note, h3, .record-signin) { display: none; }
+/* A permission is a question. While a step runs it is answered, and it comes back if the step fails. */
+.my-records[inert] > .record-consent { display: none; }
 .record-extra summary { cursor: pointer; color: var(--link); }
 #portal-session .record-extra[open] .my-note { margin: 10px 0; }
 .record-rows { max-height: 32dvh; overflow-y: auto; border: 1px solid var(--line-strong); border-radius: 13px; }
