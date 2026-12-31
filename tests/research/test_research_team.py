@@ -4,6 +4,7 @@ import asyncio
 import io
 import json
 import re
+import time
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -25,6 +26,7 @@ from app.research.agents.goals import Goal
 from app.research.agents.progress import LIMIT_NOTICE, ResearchAnswer, limited_delivery
 from app.research.agents.team import quoted
 from app.research.evidence.answer_images import AnswerImages
+from app.research.evidence.answer_sources import excerpt
 from app.research.evidence.checks import CheckAssessment
 from app.research.limits import RunLimits
 from app.research.memory.notes import Note, ResearchBatch, ResearchMemory, SearchAttempt, SourceRead
@@ -226,6 +228,78 @@ def test_an_unsupported_number_link_or_contact_drops_only_the_checklist(monkeypa
 	world.lead = lambda text, may_ask: {**answer(read_ids=[1]), 'application': plan}
 	result = world.drive()
 	assert result['success'] and result['sources'] and 'application' not in result
+
+
+@pytest.mark.parametrize(
+	('written', 'quote', 'shown'),
+	[
+		(
+			'1단계\n- 로그인 후 선택\n2단계\n- 결제 (카드)',
+			'1단계 로그인 후 선택 … 2단계 결제 (카드)',
+			'1단계 - 로그인 후 선택 … 2단계 - 결제 (카드)',
+		),
+		('| 접수 | 1. 15.(금) | 작성 / 후 방문 |', '접수 | 1. 15.(금) | 작성 후 방문', '접수 | 1. 15.(금) | 작성 / 후 방문'),
+		('**신청 인원** 13**명**', '신청 인원 13명', '신청 인원 13명'),
+		('- [[학부]  자퇴 신청서](https://made-up.example/7) 작성', '[학부] 자퇴 신청서 작성', '[학부] 자퇴 신청서 작성'),
+		('등록금의 50% 감면', '50% 감면', '50% 감면'),
+		('정원 (50%)', '정원 50%', '정원 (50%'),
+	],
+)
+def test_a_passage_shows_the_words_of_the_page_whatever_the_layout_between_them(monkeypatch, searching, written, quote, shown):
+	world = World(monkeypatch, {'a': page('a', written)}, start=searching, hits=['a'])
+	world.reader = lambda text: finding(quote)
+	world.lead = lambda text, may_ask: with_plan(answer(read_ids=[1]), 'Prepare the form')
+	result = world.drive()
+	assert [source['excerpt'] for source in result['sources']] == [shown]
+	assert result['application']['steps'] == [{'action': 'Prepare the form', 'source': 0}]
+
+
+def test_a_page_full_of_marks_cannot_hold_the_server_up():
+	"""Everybody waits while a passage is searched, and a page is text that nobody checked."""
+	began = time.perf_counter()
+	for quote, text in (
+		('-' * 200 + 'b', '-' * 50_000),
+		('a - b', 'a' + ' -*' * 50_000),
+		('b', '[' * 50_000),
+		('b', '[a]' * 20_000 + ']('),
+		('a' * 300 + 'b', 'a' * 50_000),
+	):
+		assert excerpt(quote, '', text) == ''
+	assert time.perf_counter() - began < 10
+
+
+def test_a_passage_never_takes_a_number_apart_or_changes_the_order(monkeypatch, searching):
+	"""The research check accepts pieces in any order. A passage would then tell another story than the page."""
+	world = World(
+		monkeypatch, {'a': page('a', 'Fee 150 for guests. Fee 15 for members. Apply first.')}, start=searching, hits=['a']
+	)
+	world.lead = lambda text, may_ask: answer(read_ids=[1])
+	for quote, shown in (
+		('Fee 15 … Apply first', 'Fee 15 … Apply first'),
+		('Apply first … Fee 15', ''),
+		('Fee 15 … for guests', ''),
+	):
+		world.reader = lambda text, quote=quote: finding(quote)
+		assert [source['excerpt'] for source in world.drive()['sources']] == [shown]
+
+
+@pytest.mark.parametrize(
+	('action', 'kept'), [('Check that the grade is 3.0 or more', True), ('Check that the grade is 3.5 or more', False)]
+)
+def test_a_step_may_name_a_figure_of_another_passage_that_the_answer_cites(monkeypatch, searching, action, kept):
+	"""One step often joins two rules. Its date still has to stand in its own passage."""
+	world = World(
+		monkeypatch, {'a': page('a', 'Ask a professor by 15 January 2027. Average of 3.0')}, start=searching, hits=['a']
+	)
+	quotes = ('Ask a professor by', '15 January 2027', 'Average of 3.0')
+	world.reader = lambda text: NOTHING | {
+		'findings': [{'check_id': 1, 'part': 1, 'quote': quote, 'fact': quote} for quote in quotes],
+		'settles': [1],
+	}
+	step = {'action': action, 'finding_id': 1, 'due': '2027-01-15'}
+	world.lead = lambda text, may_ask: answer(read_ids=[1]) | {'application': {'title': 'Exchange', 'steps': [step]}}
+	result = world.drive()
+	assert result.get('application') == ({'title': 'Exchange', 'steps': [{'action': action, 'source': 0}]} if kept else None)
 
 
 def test_a_contact_in_a_passage_is_hidden_and_costs_neither_its_card_nor_the_plan(monkeypatch, searching):

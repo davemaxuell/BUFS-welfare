@@ -168,9 +168,9 @@ The lead can include an optional application plan in its existing reply. It sees
 
 The schema for Gemini names no highest number of steps. Google copies an item for every place of a counted list and refuses a schema that grows too large, and the lead sends this one with every public question. The server alone enforces the limit.
 
-`app/research/evidence/answer_sources.py` uses the final evidence review. Only a usable read for the same supported check can supply an entry. It verifies the words of a quoted passage in the order in which they occur, allowing whitespace changes and marking gaps. Images have no text quote. Contacts in a passage are hidden. When there are more passages than the page shows, those of the plan come first. The page receives selected passages and locations, never the lead's working notes in the answer.
+`app/research/evidence/answer_sources.py` uses the final evidence review. Only a usable read for the same supported check can supply an entry. It looks for the words of a quote on the page, in the same order and with whole numbers, and shows them as the page writes them. Other marks between the words do not count, such as a list dash or a line break in a table cell. A gap is marked. Images have no text quote. Contacts in a passage are hidden. When there are more passages than the page shows, those of the plan come first. The page receives selected passages and locations, never the lead's working notes in the answer.
 
-Only a complete public reply without assumptions can carry a plan. A missing citation, missing text passage or unsupported figure in an action drops the whole plan. Dates and hours are optional and checked against that step's passage. An hour counts only for the day written right before it. The model still judges what an action means. Students can check the source themselves.
+Only a complete public reply without assumptions can carry a plan. A missing citation or a missing text passage drops the whole plan. So does a figure in an action that no passage of the answer states. It may be the passage of another step, because one step often joins two rules. Dates and hours are optional and checked against that step's own passage. An hour counts only for the day written right before it. The model still judges what an action means. Students can check the source themselves.
 
 ## Limits
 

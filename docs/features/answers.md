@@ -12,7 +12,7 @@ The chat formats the server's `answer` and shows its `completion` in a small lin
 
 ## View evidence
 
-Open **View evidence** under a public answer to see the passages the research team checked. Each entry links to the public source and names the page or part when available. A visual finding links to the original without presenting an AI description as a quote. A text finding without a verbatim match also shows only the link and location. A telephone number, an email address or a similar number in a passage is hidden. The original shows it. A source button on an [application step](chat.md#application-plans) opens the list at that entry.
+Open **View evidence** under a public answer to see the passages the research team checked. Each entry links to the public source and names the page or part when available. A visual finding links to the original without presenting an AI description as a quote. A text finding whose words do not stand on the page in the same order also shows only the link and location. A telephone number, an email address or a similar number in a passage is hidden. The original shows it. A source button on an [application step](chat.md#application-plans) opens the list at that entry.
 
 The page uses `app/frontend/features/chat/application-plans.js` and `application-plans.css`. It treats quotes as plain text, checks destinations with `AnswerView.safeHref` and opens the original in a separate tab. Earlier answers without the new fields still open as before.
 

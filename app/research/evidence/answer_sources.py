@@ -14,21 +14,33 @@ if TYPE_CHECKING:
 	from app.research.agents.team import Application
 
 MAX_SOURCES = 24
+# A link on a page as its words alone. They can hold brackets of their own, such as [학부].
+_LINK = re.compile(r'\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\([^()\s]*\)')
 
 
 def excerpt(quote: str, label: str, text: str) -> str:
-	"""The research check tolerates punctuation changes. Show only words actually present, in order."""
-	pieces = [' '.join(piece.split()) for piece in re.split(r'\.{3,}|…|\n| / ', quote) if piece.strip()]
-	if not pieces or len(quote) > 400:
-		return ''
-	source = ' '.join(f'{label} {text}'.split())
-	start = 0
-	for piece in pieces:
-		at = source.find(piece, start)
-		if at < 0:
+	"""The page's own words for a quote that the research check accepted. Like that check, it forgives other marks between the words,
+	such as a list dash or a line break in a table cell. Its pieces have to stand on the page in this order."""
+	page = _LINK.sub(r'\1', f'{label}\n{text}')
+	shown, end = [], 0
+	for piece in re.split(r'\.{3,}|…|\n| / ', quote if len(quote) <= 400 else ''):
+		words = re.findall(r'\d+|[^\W\d_]', piece)
+		if not words:
+			continue
+		# A number stays whole. No gap can match in two ways, so even a page full of marks is searched quickly.
+		wording = r'[\W_]*'.join(rf'(?<!\d){word}(?!\d)' if word.isdecimal() else re.escape(word) for word in words)
+		found = re.compile(wording, re.IGNORECASE).search(page, end)
+		if not found:
 			return ''
-		start = at + len(piece)
-	return ' … '.join(pieces)
+		first, end = found.span()
+		# A mark at either end, such as a bracket or a percent sign, comes along when the quote has it as well.
+		before, *_, after = re.split(r'[^\W_]+', piece)
+		while first and page[first - 1] in before:
+			first -= 1
+		while end < len(page) and page[end] in after:
+			end += 1
+		shown.append(' '.join(page[first:end].replace('**', '').split()))
+	return ' … '.join(shown)
 
 
 def _personal(value: str) -> bool:
@@ -92,12 +104,14 @@ def for_student(memory: ResearchMemory, fields: dict, application: 'Application 
 
 def _steps(application: 'Application', slots: dict[int, int], sources: list[dict], today: date) -> list[dict]:
 	"""Discard an incomplete checklist as a unit. An unsupported deadline cannot become a reminder."""
+	# One step often joins two rules, so any passage of the answer can state its figures. A date needs the step's own passage.
+	stated = figures.stated('\n'.join(f'{card["title"]}\n{card["location"]}\n{card["excerpt"]}' for card in sources))
 	steps = []
 	for item in application.steps:
 		slot = slots.get(item.finding_id)
 		if slot is None or not (quote := sources[slot]['excerpt']) or _personal(item.action):
 			return []
-		if not figures.claimed(item.action) <= figures.stated(quote):
+		if not figures.claimed(item.action) <= stated:
 			return []
 		step = {'action': item.action, 'source': slot}
 		if item.due and item.due in map(str, figures.days_in(quote, today)):
