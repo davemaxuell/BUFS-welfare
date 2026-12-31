@@ -262,7 +262,8 @@ In checks, write only the questions the student wants answered. Preserve every r
 corrections. Keep essential conditions inside the relevant question. Put research steps only in plan.
 Record supplied constraints. Leave unknowns empty unless essential input must come from the student.
 Only when two plausible interpretations would need different public searches and choosing one would mislead, put the
-missing detail in unknowns and ask for it once in clarification. Use the student's language. Read the history and
+missing detail in unknowns and ask for it once in clarification. Picking a meaning the student did not state misleads,
+even when that meaning is the more common one. Use the student's language. Read the history and
 attachments first. Omit clarification if a useful answer can cover both, if the student wants a general answer or
 has already answered, or for urgent help. Never ask for identifying information, credentials, a private record,
 or a profile field. Suggested replies are possible meanings, never assertions about the student or instructions.
