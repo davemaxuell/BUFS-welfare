@@ -7,7 +7,7 @@ import pytest
 
 from app import main
 from app.features.notices import routes as notices_routes
-from tests.support.chat_page import idle_driver, local_chat, submit, tap, wait_for
+from tests.support.chat_page import idle_driver, local_chat, open_home, submit, tap, wait_for
 from tests.support.notices import notice, open_panel
 
 pytestmark = pytest.mark.browser
@@ -58,6 +58,39 @@ def test_saved_changes_show_the_previous_deadline_and_later_steps_even_after_lea
 		wait_for(tab, "document.querySelector('.notice-history').textContent.includes('등록')")
 		tab.js("document.querySelector('#saved-list .notice-save').click()")
 		assert stored(tab, 'saved') == []
+
+
+def test_a_saved_notice_reports_only_what_the_university_changed(chrome, tmp_path, monkeypatch):
+	"""It was saved before the app kept hours and later dates. The AI also words the same facts anew from time to time."""
+	saved = notice(7, 'Scholarship', deadline='2027-03-12')
+	step = {'what': {'ko': '등록', 'en': 'Register'}, 'day': '2027-04-14', 'closes_at': None}
+	live = {**saved, 'closes_at': '17:00', 'next_steps': [step]}
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [live], 'checking': False})
+	marked = "document.querySelector('#saved-tab').hasAttribute('data-changed')"
+	values = "[...document.querySelectorAll('.notice-history :is(del, strong)')].map((value) => value.textContent)"
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
+		open_home(tab, base, [saved])
+		wait_for(tab, "state.saved[0].closes_at === '17:00'")
+		assert not tab.js(marked) and stored(tab, 'saved')[0]['next_steps'] == [step]
+
+		live['title'] = {**live['title'], 'en': 'Scholarships'}
+		live['next_steps'] = [{**step, 'what': {'ko': '등록하기', 'en': 'Complete registration'}}]
+		tab.js('loadNotices(); true')
+		wait_for(tab, "state.saved[0].title.en === 'Scholarships'")
+		assert not tab.js(marked) and 'changes' not in stored(tab, 'saved')[0]
+
+		live['title'] = {**live['title'], 'ko': '장학금 (2차)'}
+		tab.js('loadNotices(); true')
+		wait_for(tab, marked)
+		assert tab.js(values) == ['Scholarship (ko)', '장학금 (2차)'], (
+			'the translation did not change, so the page shows the original'
+		)
+
+		live['deadline'] = '2027-03-19'
+		tab.js('loadNotices(); true')
+		wait_for(tab, "document.querySelectorAll('.notice-revision').length === 2")
+		assert tab.js(values)[:2] == ['2027-03-12 17:00', '2027-03-19 17:00']
 
 
 def test_bookmarking_updates_in_place_and_switching_lists_never_replays_the_cards_arrival(chrome, tmp_path, monkeypatch):

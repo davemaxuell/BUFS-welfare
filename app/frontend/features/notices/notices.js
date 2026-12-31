@@ -110,20 +110,22 @@ function noticeHistory(item) {
   const ko = lang === 'ko';
   const date = (day, hour) => day ? [day, hour].filter(Boolean).join(' ') : ko ? '마감일 미정' : 'No deadline listed';
   const deadline = (v) => date(v.deadline, v.closes_at);
-  const later = (v, language) => v.next_steps.map((s) => s.what[language] + ' · ' + date(s.day, s.closes_at)).join('\n');
+  const days = (v) => v.next_steps.map((s) => date(s.day, s.closes_at)).join('\n');
+  const later = (v) => v.next_steps.map((s) => s.what[lang] + ' · ' + date(s.day, s.closes_at)).join('\n');
   const details = h('details', { className: 'notice-evidence notice-history' },
     h('summary', {}, ko ? '변경 내역' : 'What changed'));
   let after = noticeVersion(item);
   for (const { on, before } of item.changes) {
     const row = h('div', { className: 'notice-revision' });
-    for (const [name, get] of [
-      [ko ? '제목' : 'Title', (v, language) => v.title[language]],
-      [ko ? '마감' : 'Deadline', deadline],
-      [ko ? '신청 후 일정' : 'After applying', later],
+    // The university writes the Korean title. Its translation can stay the same when that one changes.
+    const language = before.title[lang] === after.title[lang] ? 'ko' : lang;
+    for (const [name, fact, shown] of [
+      [ko ? '제목' : 'Title', (v) => v.title.ko, (v) => v.title[language]],
+      [ko ? '마감' : 'Deadline', deadline, deadline],
+      [ko ? '신청 후 일정' : 'After applying', days, later],
     ]) {
-      const language = get(before, lang) !== get(after, lang) ? lang : ko ? 'en' : 'ko';
-      if (get(before, language) === get(after, language)) continue;
-      row.append(h('span', {}, name), h('del', {}, get(before, language) || '—'), h('strong', {}, get(after, language) || '—'));
+      if (fact(before) === fact(after)) continue;
+      row.append(h('span', {}, name), h('del', {}, shown(before) || '—'), h('strong', {}, shown(after) || '—'));
     }
     if (row.childElementCount) {
       row.prepend(h('small', {}, (ko ? '확인일 ' : 'Seen ') + on + ' · KST'));

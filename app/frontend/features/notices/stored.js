@@ -16,11 +16,18 @@ function noticeVersion({ title, deadline, closes_at, next_steps }) {
   };
 }
 
+// What the university changes. The other words come from the AI, which can phrase the same thing anew whenever it reads the page.
+const noticeFacts = ({ title, deadline, closes_at, next_steps }) => JSON.stringify([
+  title.ko, deadline, closes_at, next_steps.map((step) => [step.day, step.closes_at]),
+]);
+
 function updatedNotice(kept, live) {
-  const before = noticeVersion(kept);
+  // The hour and the later dates came after the first saved notices. What this browser never knew has not changed.
+  const unknown = { closes_at: kept.deadline === live.deadline ? live.closes_at : null, next_steps: live.next_steps };
+  const before = noticeVersion({ ...unknown, ...kept });
   const current = noticeVersion(live);
   const fresh = { ...kept, url: live.url, board: live.board, posted: live.posted, ...current };
-  if (JSON.stringify(current) !== JSON.stringify(before)) {
+  if (noticeFacts(current) !== noticeFacts(before)) {
     fresh.changes = [{ on: AcademicCalendar.today(), before }, ...(kept.changes ?? [])].slice(0, MAX_NOTICE_CHANGES);
     fresh.unreadChange = true;
   }
