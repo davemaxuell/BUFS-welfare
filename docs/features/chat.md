@@ -65,7 +65,7 @@ A message can begin with the name of a skill, for example `/요약 교환학생 
 | `/도서관`, `/library` | The [library card](library.md) at once, without a search |
 | `/마감`, `/deadlines` | The [My tasks dashboard](#my-tasks-dashboard) |
 
-Picking a name from the list only writes it into the box. Nothing goes out until the student sends it.
+Picking a name from the list only writes it into the box, and nothing goes out until the student sends it. Only `/마감` opens the dashboard at once.
 
 - **The model decides what the message is about.** The words behind the name say it, an attached notice or the chat so far. If nothing does, the assistant [asks one short question](#before-a-search). The reply to it and **다시 찾아보기** keep the skill.
 - **Code only looks up the name**, and only as the first word. A name that no skill has is an ordinary question.
