@@ -112,12 +112,25 @@ test('a single check never shows a count, and open or mismatched checks do not c
 
 test('when every check is supported the card says the answer is being put together', () => {
   const all = say(wire({ progress: rows('supported', 'supported', 'supported'), searches: [search(1, '질문')] }));
-  assert.deepEqual(all, { stage: 'writing', line: '필요한 내용을 모두 찾았어요', detail: '확인한 내용으로 답변을 정리하고 있어요' });
+  assert.deepEqual(all, { stage: 'writing', line: '찾던 내용을 모두 찾았어요', detail: '답변을 정리하고 빠진 것이 없는지 확인하고 있어요' });
   const one = say(wire({ goal: ONE, progress: rows('supported') }));
   assert.equal(one.stage, 'writing');
-  assert.equal(say(wire({ goal: ONE, progress: rows('supported') }), 'en').line, 'Found everything needed');
+  assert.equal(say(wire({ goal: ONE, progress: rows('supported') }), 'en').line, 'Found what you asked about');
   const more = say(wire({ progress: rows('supported', 'supported', 'supported', 'supported') }));
   assert.equal(more.stage, 'writing', 'more supported rows than checks still reads as all found');
+});
+
+test('what is opened after every check has an answer is said to be a search for what is missing', () => {
+  const note = (at, check_id, coverage = 'supported') => ({ id: 1, recorded_at: at, check_id, kind: 'finding', coverage });
+  const answered = { progress: rows('supported', 'supported', 'supported'), notes: [note(20, 1), note(22, 2), note(30, 3), note(50, 1)] };
+  const during = wire({ ...answered, reads: [read(25, 'page')] });
+  assert.equal(say(during).stage, 'writing', 'a page opened before the last answer is no further search');
+  const after = wire({ ...answered, searches: [search(31, '2외성')], reads: [read(33, 'page')] });
+  assert.deepEqual(say(after), { stage: 'reading', line: '찾던 내용은 찾았고, 빠진 것이 없는지 더 살펴보고 있어요', detail: '‘성적 이의신청 안내’' });
+  assert.equal(say(after, 'en').line, 'Found what you asked about, now looking for anything missing');
+  assert.match(say(after, 'en', 60_000).detail, /Taking a little longer/);
+  const open = wire({ ...answered, progress: rows('supported', 'supported', 'open'), reads: [read(33, 'page')] });
+  assert.equal(say(open).stage, 'found', 'a check that is open again is counted as before');
 });
 
 test('after 45 seconds a gentle line joins the detail, and never a claim that the end is near', () => {
