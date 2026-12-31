@@ -8,6 +8,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
+- `python -m evaluation.clarify` measures [when the assistant asks for a missing detail](docs/how-to/run-an-evaluation.md#check-one-part) and what it does after the reply. It is paid only with `--live`.
 - A [tracked plan can propose a new deadline](docs/features/chat.md#when-a-deadline-moves) when the same public notice changes. Students approve each update and keep their progress.
 - The [My tasks dashboard](docs/features/chat.md#my-tasks-dashboard) brings together upcoming deadlines, unfinished applications, saved notice changes and unread topic matches.
 - Students can [download selected deadlines](docs/features/academic-calendar.md#calendar-export) for their calendar.
