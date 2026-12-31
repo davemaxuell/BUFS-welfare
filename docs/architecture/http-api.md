@@ -71,6 +71,8 @@ A result keeps `queue_seconds` apart from the active `seconds`. A run that met a
 
 A checked answer may include `sources`. Each gives a public URL, title, location, kind and excerpt. The excerpt is empty for an image or when the wording could not be verified. An optional `application` has a title and ordered steps. Each has an action and a zero-based index into `sources`. A verified deadline adds `due` and sometimes `time`, in Korean time.
 
+When intake pauses for a detail, the result has `completion: clarify`. The question is in `answer`. The optional `clarification` object has a list of editable replies in `choices`. Send a normal follow-up to reply or use `retry_of` to proceed without the detail.
+
 ## Chats
 
 These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py) too.
@@ -78,8 +80,8 @@ These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py) 
 | Address | What it does |
 | --- | --- |
 | `GET /api/conversations` | The chats of this student: every pinned one, newest pin first, then the 50 that changed last |
-| `GET /api/plans` | This student's tracked applications, each with `message_id`, `run_id`, `application` and the zero-based step numbers in `done` |
-| `PATCH /api/plans/{run_id}` | Send `{"tracking": true}` to start or false to remove progress. Send `{"step": 0, "done": true}` to set one tick. Returns the updated list. An unavailable plan or step gives 404. |
+| `GET /api/plans` | This student's tracked applications, each with `message_id`, `run_id`, `application` and zero-based checked steps in `done`. A dated step includes `source_url`. It may carry `revised`, `unconfirmed` or a `proposal` with `due`, `time` and `version`. |
+| `PATCH /api/plans/{run_id}` | Send `{"tracking": true}` to start or false to clear progress and dates. Send `{"step": 0, "done": true}` to set one tick or `{"step": 0, "accept": "…"}` with the proposal's version to accept a date. Returns the updated list. A stale proposal gives 409. An unavailable plan or step gives 404. |
 | `GET /api/conversations?q=…` | Up to 50 chats with this text in their title or in a question. The text can have up to 100 characters. |
 | `PATCH /api/conversations/{conversation_id}` | Change `title` (1 to 80 characters, or `null` for the first question) or `pinned`. It answers with the chat. |
 | `DELETE /api/conversations/{conversation_id}` | Delete one chat and stop its search. It answers 204, also when there was none. |

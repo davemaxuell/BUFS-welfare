@@ -24,9 +24,22 @@ from . import _sources
 from ._keeper import Report, keep, tick
 from ._match import Matcher
 from ._sources import BOARDS, SITE, Gnuboard
-from ._state import GONE, HOME, BoardId, Digest, Pick, load
+from ._state import GONE, HOME, BoardId, Digest, Pick, StateUnreadable, load
 
-__all__ = ['BOARDS', 'HOME', 'SITE', 'Gnuboard', 'Matcher', 'Report', 'Unreachable', 'background', 'keep', 'tick', 'view']
+__all__ = [
+	'BOARDS',
+	'HOME',
+	'SITE',
+	'Gnuboard',
+	'Matcher',
+	'Report',
+	'StateUnreadable',
+	'Unreachable',
+	'background',
+	'keep',
+	'tick',
+	'view',
+]
 
 
 def view(home: Path = HOME, now: datetime | None = None) -> dict:

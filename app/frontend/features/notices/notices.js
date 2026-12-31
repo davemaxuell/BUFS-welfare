@@ -411,6 +411,7 @@ async function loadNotices() {
     state.followed = new Set(followed.map((notice) => notice.key));
     NoticeWatches.lineup(followed);
     refreshSaved(followed);
+    if (ApplicationPlans.current().length) ApplicationPlans.load();
   } catch {
     state.notices = { ...state.notices, status: 'error' };
     state.followed ??= new Set();

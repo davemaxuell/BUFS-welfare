@@ -17,6 +17,8 @@ from app.research.evidence.answer_images import MAX_IMAGES, AnswerImage, AnswerI
 from app.research.memory.notes import Note, ResearchBatch, ResearchMemory, SearchAttempt, SourceRead
 from app.research.question import Language, Question
 
+from . import plan_dates
+
 IMAGE_STORE_BYTES = 128 * 1024 * 1024
 CHATS_SHOWN = 50
 
@@ -85,6 +87,7 @@ class Conversations:
 				notice TEXT,
 				usage TEXT,
 				plan_progress TEXT,
+				plan_dates TEXT,
 				result TEXT,
 				retry INTEGER,
 				public_only INTEGER,
@@ -141,7 +144,7 @@ class Conversations:
 		""")
 		# Leave earlier turns without fields that weren't collected at the time.
 		columns = {column['name'] for column in self.db.execute('PRAGMA table_info(turns)')}
-		for field_name in ('goal', 'notice', 'usage', 'plan_progress'):
+		for field_name in ('goal', 'notice', 'usage', 'plan_progress', 'plan_dates'):
 			if field_name not in columns:
 				self.db.execute(f'ALTER TABLE turns ADD COLUMN {field_name} TEXT')
 		for field_name in ('retry', 'public_only'):
@@ -154,6 +157,15 @@ class Conversations:
 		with self.db:
 			for row in self.db.execute('SELECT run_id FROM turns WHERE result IS NULL').fetchall():
 				self._finish(row['run_id'], {'type': 'interrupted'}, recovered=True)
+			# Older plans already have ticks. Remember the matching notice before its deadline moves.
+			legacy = self.db.execute(
+				'SELECT run_id, result, notice FROM turns WHERE plan_progress IS NOT NULL AND plan_dates IS NULL'
+			).fetchall()
+			if legacy:
+				current = plan_dates.lineup()
+				for row in legacy:
+					dates = plan_dates.bind(json.loads(row['result']), stored_notices(row), current)
+					self.db.execute('UPDATE turns SET plan_dates = ? WHERE run_id = ?', (json.dumps(dates), row['run_id']))
 
 	def close(self):
 		self._transcripts.cache_clear()
@@ -174,37 +186,59 @@ class Conversations:
 	def plans(self, owner: str) -> list[dict]:
 		"""Only tracked checklists. The answer owns the proposed steps, the student owns the ticks."""
 		rows = self.db.execute(
-			"""SELECT message_id, run_id, result, plan_progress FROM turns
+			"""SELECT message_id, run_id, result, plan_progress, plan_dates FROM turns
 			WHERE owner = ? AND plan_progress IS NOT NULL ORDER BY position DESC""",
 			(owner,),
-		)
-		return [
-			{
-				'message_id': row['message_id'],
-				'run_id': row['run_id'],
-				'application': json.loads(row['result'])['application'],
-				'done': json.loads(row['plan_progress']),
-			}
-			for row in rows
-		]
+		).fetchall()
+		current = plan_dates.lineup() if rows else {}
+		plans = []
+		for row in rows:
+			result = json.loads(row['result'])
+			dates = json.loads(row['plan_dates'])
+			plans.append(
+				{
+					'message_id': row['message_id'],
+					'run_id': row['run_id'],
+					'application': plan_dates.checklist(result, dates, current),
+					'done': json.loads(row['plan_progress']),
+				}
+			)
+		return plans
 
-	def change_plan(self, owner: str, run_id: str, *, tracking: bool = True, step: int | None = None, done: bool = False):
+	def change_plan(
+		self,
+		owner: str,
+		run_id: str,
+		*,
+		tracking: bool = True,
+		step: int | None = None,
+		done: bool = False,
+		accept: str | None = None,
+	):
 		with self.db:
 			row = self.run(owner, run_id)
-			application = row['result'] and json.loads(row['result']).get('application')
-			if not application:
+			result = row['result'] and json.loads(row['result'])
+			if not result or not result.get('application'):
 				raise NotFound
 			progress = set(json.loads(row['plan_progress'] or '[]'))
+			dates = json.loads(row['plan_dates'] or '{}')
+			if tracking and step is None and row['plan_progress'] is None:
+				dates = plan_dates.bind(result, stored_notices(row), plan_dates.lineup())
 			if step is not None:
-				if row['plan_progress'] is None or not 0 <= step < len(application['steps']):
+				if row['plan_progress'] is None or not 0 <= step < len(result['application']['steps']):
 					raise NotFound
-				if done:
+				if accept is not None:
+					proposal = plan_dates.checklist(result, dates, plan_dates.lineup())['steps'][step].get('proposal')
+					if not proposal or proposal['version'] != accept:
+						raise Conflict('The proposed date changed. Review the latest notice.')
+					dates[str(step)].update(due=proposal['due'], time=proposal['time'])
+				elif done:
 					progress.add(step)
 				else:
 					progress.discard(step)
 			self.db.execute(
-				'UPDATE turns SET plan_progress = ? WHERE owner = ? AND run_id = ?',
-				(json.dumps(sorted(progress)) if tracking else None, owner, run_id),
+				'UPDATE turns SET plan_progress = ?, plan_dates = ? WHERE owner = ? AND run_id = ?',
+				(json.dumps(sorted(progress)) if tracking else None, json.dumps(dates) if tracking else None, owner, run_id),
 			)
 
 	def submit(

@@ -50,6 +50,7 @@ erDiagram
         TEXT notice "JSON"
         TEXT usage "JSON"
         TEXT plan_progress "JSON checked step numbers or null"
+        TEXT plan_dates "JSON linked notice keys and accepted dates or null"
         TEXT result "JSON"
         INTEGER retry
         INTEGER public_only
@@ -142,7 +143,8 @@ erDiagram
 - `owner` is the student. With [accounts](../features/account.md#signing-in-with-google) it is `google:` and the SHA-256 hash of the number of the Google account. Without them it is the SHA-256 hash of the cookie. Neither the number nor the cookie is saved.
 - `sign_ins` has one row for each browser that is signed in. `browser` is the hash of its cookie. `until` is 90 days after the sign-in. A row whose time is over counts for nothing. The next sign-in of anybody removes it, and so does the next start of the server.
 - `parent_id` can be used once for each owner, so a chat never branches.
-- `result` can include selected source passages and a proposed plan. `plan_progress` stays empty until the student starts tracking. Clearing it keeps the answer. Deleting a chat removes both.
+- `result` can include selected source passages and a proposed plan. Tracking saves checked steps in `plan_progress`. For a step tied to a public notice, `plan_dates` keeps the notice key and the last deadline the student accepted, starting with the date in the answer. Stopping clears both columns and keeps the answer. Signing in moves them with the chat. Deleting the chat removes all three.
+- The [dashboard](../features/chat.md#my-tasks-dashboard) joins the current views in memory. The browser makes a calendar file only on request. The student controls downloaded copies and calendar imports.
 - `notice_watches` belongs to `app/features/notices/watches.py`. Each topic keeps its end date, status and, for each open notice, the key, a hash of the compared fields, match and unread flags. After failed checks it also keeps how many there were and when the next one may start. A student can stop a watch. The next check deletes expired watches. Signing in moves watches with the chats. Deleting everything removes both.
 - `spending` holds the estimated cost of the current day in Korea. The rows of an earlier day go when the next cost is written.
 - `misuse` counts [refused requests](../features/chat.md#after-three-refusals). `ends_at` is 24 hours after the first one. With the third it moves to 24 hours after that one, and the student is blocked until then. A row whose time is over counts for nothing. The next refusal for misuse of anybody removes it, and so does the next start of the server.
@@ -235,7 +237,7 @@ The folder holds the chats and profiles of students. Treat a copy like the origi
 
 ## Change a table
 
-There is no migration tool. The server compares the table with the code at each start and adds what is missing. `goal`, `notice`, `usage`, `plan_progress` and `retry` came into `turns` in this way.
+There is no migration tool. The server compares the table with the code at each start and adds what is missing. `goal`, `notice`, `usage`, `plan_progress`, `plan_dates` and `retry` came into `turns` in this way.
 
 1. Add the column to the `CREATE TABLE` statement, for new databases.
 2. In the same `__init__`, add it to the check that reads `PRAGMA table_info(turns)` and runs `ALTER TABLE`. The column must allow no value.

@@ -8,6 +8,9 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
+- A [tracked plan can propose a new deadline](docs/features/chat.md#when-a-deadline-moves) when the same public notice changes. Students approve each update and keep their progress.
+- The [My tasks dashboard](docs/features/chat.md#my-tasks-dashboard) brings together upcoming deadlines, unfinished applications, saved notice changes and unread topic matches.
+- Students can [download selected deadlines](docs/features/academic-calendar.md#calendar-export) for their calendar.
 - For an ambiguous public question, students can [answer one short question or skip it](docs/features/chat.md#before-a-search) before research begins.
 - Students can [track an application plan](docs/features/chat.md#application-plans) from a public answer, check steps and return to the next deadline under **My tasks**.
 - [Saved notices](docs/features/notices.md#saved-notice-changes) show previous titles, deadlines and follow-up dates beside their replacements.
