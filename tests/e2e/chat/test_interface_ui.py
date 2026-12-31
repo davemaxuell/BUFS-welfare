@@ -223,7 +223,9 @@ def test_switching_phone_sections_never_paints_two_panels_or_dips_between_their_
 		]) {
 			const frames = [sample()];
 			panel.querySelector(target).click();
-			await new Promise(requestAnimationFrame);
+			// ResizeObserver runs after animation-frame callbacks, before the browser paints.
+			await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+			frames.push(sample());
 			// Seek to the same points even when Chrome is busy running the rest of the tests.
 			const slide = panel.getAnimations().find(a => a.effect.getKeyframes().some(f => f.height));
 			if (slide) {
