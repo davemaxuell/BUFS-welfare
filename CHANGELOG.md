@@ -8,6 +8,11 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
+- Students can [track an application plan](docs/features/chat.md#application-plans) from a public answer, check steps and return to the next deadline under **My tasks**.
+- [Saved notices](docs/features/notices.md#saved-notice-changes) show previous titles, deadlines and follow-up dates beside their replacements.
+- [Topic watches](docs/features/notices.md#topic-watches) flag matching open notices in the app for 7, 30 or 90 days. Active checks can use the student's daily AI allowance.
+- [View evidence](docs/features/answers.md#view-evidence) opens the source passages behind a checked answer.
+
 - **Students can sign in to e-Class and the library in their own Chrome.** The server then needs no Docker for these two cards. A small window with the real sign-in page opens and closes by itself, and no password reaches the server. It needs our Chrome extension and a computer, and it is off without the new option `--own-chrome`. See [Let students sign in with their own Chrome](docs/how-to/sign-in-with-own-chrome.md).
 
 ### Changed

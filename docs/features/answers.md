@@ -10,6 +10,12 @@ These tests cover it. [Checks](#checks) says how to run them.
 
 The chat formats the server's `answer` and shows its `completion` in a small line at the bottom of the card. Live and reopened chats use the same renderer. Detailed evidence stays in the owner's research view. Rendering costs no model tokens.
 
+## View evidence
+
+Open **View evidence** under a public answer to see the passages the research team checked. Each entry links to the public source and names the page or part when available. A visual finding links to the original without presenting an AI description as a quote. A text finding without a verbatim match also shows only the link and location. A source button on an [application step](chat.md#application-plans) opens the list at that entry.
+
+The page uses `app/frontend/features/chat/application-plans.js` and `application-plans.css`. It treats quotes as plain text, checks destinations with `AnswerView.safeHref` and opens the original in a separate tab. Earlier answers without the new fields still open as before.
+
 ## Visual answers
 
 [Desktop](../archive/answer-presentation/visual-desktop.png) · [Mobile](../archive/answer-presentation/visual-mobile.png) · [Enlarged view](../archive/answer-presentation/visual-mobile-viewer.png) · [Single poster](../archive/answer-presentation/visual-single.png)

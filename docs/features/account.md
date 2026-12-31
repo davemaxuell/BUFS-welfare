@@ -17,7 +17,7 @@ A student signs in with Google, reads what the app saves about them, and can del
 
 ## Signing in with Google
 
-Only what belongs to one student needs the sign-in. These are the questions, the chats, the profile and the private cards. The notices, the calendar and the privacy page stay open to everybody.
+Only what belongs to one student needs the sign-in. These are the questions, the chats and their plans, topic watches, the profile and the private cards. The notices, the calendar and the privacy page stay open to everybody.
 
 1. A student sends a question without being signed in. The server answers 401 with `reason` `sign_in`, and nothing has started. The page opens a window with the button of Google.
 2. The button leads to `GET /account/google`. The server puts two random values and the page to return to into the cookie `bufs_google`, and sends the browser on to Google. The page keeps the question in the tab.
@@ -30,7 +30,7 @@ Only what belongs to one student needs the sign-in. These are the questions, the
 
 | What happens | What the server does |
 | --- | --- |
-| The first sign-in in a browser that has chats from a time without accounts | The chats and the profile move into the account. If the account has a profile already, that one stays and the other one goes. |
+| The first sign-in in a browser that has chats from a time without accounts | The chats, plan progress, topic watches and profile move into the account. If the account has a profile already, that one stays and the other one goes. |
 | The student signs out | This browser loses its cookie and its open private card. The chats stay in the account. Every open tab starts again. Display settings and saved notices stay in the browser. |
 | Another account signs in in the same browser | The private card that is open there ends. A tab that still shows the other student starts again and saves nothing on its way out. |
 | A second tab was open and signed out | It starts again too, and the words in its field stay. |
@@ -72,7 +72,7 @@ With accounts the student must be signed in. Otherwise the server could not tell
 
 1. The page sends `DELETE /api/me`.
 2. `forget` in `app/main.py` first marks this browser as unknown, and with it every other browser where the account is signed in. From then on `browser` and `owner` answer 401 for their cookies. So nothing is saved afterwards for a question from another tab, or for one that still waits for the page of a notice.
-3. It ends the private sign-ins in all these browsers, deletes the profile and the chats, waits for a running question to stop, and signs the account out in all of them.
+3. It ends the private sign-ins in all these browsers, deletes the profile, topic watches and chats, waits for a running question to stop, and signs the account out in all of them.
 4. The database writes the change into its file at once. The text is then neither in the file nor in [the log beside it](../architecture/data-and-storage.md#deleted-text).
 5. The server deletes the cookie. The page removes every saved name that begins with `playground.`, and tells the other open tabs. Each of them does the same, because a slow tab can have saved something a moment later. Then it starts again.
 

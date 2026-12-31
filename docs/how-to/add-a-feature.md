@@ -186,7 +186,7 @@ def test_the_page_can_ask_for_them(tmp_path):
 		assert set(client.get('/api/shuttle').json()) == {'departures'}
 ```
 
-`app.state.keepers = ()` switches the background tasks off. Without it they start with the app. All of them use the network, and two of them make paid requests.
+`app.state.keepers = ()` switches the background tasks off. Without it they start with the app. The notices, academic dates and active topic watches can make paid requests.
 
 To test the page itself in a hidden Chrome, write `tests/e2e/shuttle/test_shuttle_ui.py`. `local_chat` starts the app without the background tasks. The mark keeps the file out of the [quick tests](check-a-change.md#choose-the-quick-ones).
 

@@ -6,7 +6,7 @@ Everything that the server keeps is in the folder `data/` of the project. It hol
 
 | File | What it holds | Owner | If it is missing |
 | --- | --- | --- | --- |
-| `data/conversations.sqlite3` | Chats, pictures of answers, profiles, who is signed in in which browser, what each student has cost today, and how often a student was refused, in SQLite | `app/core/database.py` opens it. `app/features/chat/conversations.py`, `app/features/profile/store.py`, `app/features/account/accounts.py`, `app/core/spending.py` and `app/core/misuse.py` own the tables. | The server makes an empty one. All chats and profiles are gone, and everybody has to sign in again. |
+| `data/conversations.sqlite3` | Chats and their plans, pictures of answers, topic watches, profiles, who is signed in in which browser, what each student has cost today, and how often a student was refused, in SQLite | `app/core/database.py` opens it. `app/features/chat/conversations.py`, `app/features/notices/watches.py`, `app/features/profile/store.py`, `app/features/account/accounts.py`, `app/core/spending.py` and `app/core/misuse.py` own the tables. | The server makes an empty one. All chats, watches and profiles are gone, and everybody has to sign in again. |
 | `data/conversations.sqlite3-wal` | The latest changes to the database, while the server runs | SQLite | Normal after a clean stop. After a crash it holds changes that are nowhere else. |
 | `data/notices/state.json` | The notices on the panel, those that wait, every post seen in the last 30 days, and the money spent | `app/features/notices/_state.py` | The state is empty. The next round reads all boards and **pays** again to judge the posts of the last 30 days. |
 | `data/notices/state.tmp` | A draft of that file | `app/features/notices/_state.py` | Normal |
@@ -49,6 +49,7 @@ erDiagram
         TEXT goal "JSON"
         TEXT notice "JSON"
         TEXT usage "JSON"
+        TEXT plan_progress "JSON checked step numbers or null"
         TEXT result "JSON"
         INTEGER retry
         INTEGER public_only
@@ -93,6 +94,14 @@ erDiagram
         TEXT title
         REAL pinned_at
     }
+    notice_watches {
+        TEXT id PK
+        TEXT owner
+        TEXT topic
+        TEXT until
+        TEXT reviewed "JSON"
+        TEXT status
+    }
     profiles {
         TEXT owner PK
         TEXT profile "JSON"
@@ -131,6 +140,8 @@ erDiagram
 - `owner` is the student. With [accounts](../features/account.md#signing-in-with-google) it is `google:` and the SHA-256 hash of the number of the Google account. Without them it is the SHA-256 hash of the cookie. Neither the number nor the cookie is saved.
 - `sign_ins` has one row for each browser that is signed in. `browser` is the hash of its cookie. `until` is 90 days after the sign-in. A row whose time is over counts for nothing. The next sign-in of anybody removes it, and so does the next start of the server.
 - `parent_id` can be used once for each owner, so a chat never branches.
+- `result` can include selected source passages and a proposed plan. `plan_progress` stays empty until the student starts tracking. Clearing it keeps the answer. Deleting a chat removes both.
+- `notice_watches` belongs to `app/features/notices/watches.py`. Each topic keeps its end date, status and, for each open notice, the key, a hash of the compared fields, match and unread flags. A student can stop a watch. The next check deletes expired watches. Signing in moves watches with the chats. Deleting everything removes both.
 - `spending` holds the estimated cost of the current day in Korea. The rows of an earlier day go when the next cost is written.
 - `misuse` counts [refused requests](../features/chat.md#after-three-refusals). `ends_at` is 24 hours after the first one. With the third it moves to 24 hours after that one, and the student is blocked until then. A row whose time is over counts for nothing. The next refusal for misuse of anybody removes it, and so does the next start of the server.
 
@@ -196,7 +207,7 @@ A research run uses a temporary folder whose name starts with `bufs-`. It is rem
 | localStorage | `playground.hintSeen` | Whether the hint was opened |
 | localStorage | `playground.examples`, `playground.hero`, `playground.scene` | What the home screen showed last, so the next visit shows something else |
 | localStorage | `playground.menu.<section>`, `playground.menu.panel` | Which parts of the menu are open |
-| localStorage | `playground.saved` | Notices that the student saved. They are only here. |
+| localStorage | `playground.saved` | Saved notices and up to five earlier versions of their titles, deadlines and later steps. They stay in this browser. |
 | localStorage | `playground.seen` | Which notices are no longer new |
 | localStorage | `playground.calendar` | The last calendar, to draw it at once |
 | localStorage | `playground.closingDismissed` | Which closing dates were put away today |
@@ -221,7 +232,7 @@ The folder holds the chats and profiles of students. Treat a copy like the origi
 
 ## Change a table
 
-There is no migration tool. The server compares the table with the code at each start and adds what is missing. `goal`, `notice`, `usage` and `retry` came into `turns` in this way.
+There is no migration tool. The server compares the table with the code at each start and adds what is missing. `goal`, `notice`, `usage`, `plan_progress` and `retry` came into `turns` in this way.
 
 1. Add the column to the `CREATE TABLE` statement, for new databases.
 2. In the same `__init__`, add it to the check that reads `PRAGMA table_info(turns)` and runs `ALTER TABLE`. The column must allow no value.

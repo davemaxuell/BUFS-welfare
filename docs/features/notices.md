@@ -8,8 +8,8 @@ The 공지 panel in the side menu shows the notices that matter most to BUFS stu
 | --- | --- |
 | Purpose | Find the notices that students need, keep them current and show them in order of importance. |
 | Entry points | `GET /api/notices` calls `notices` and `GET /api/notices/mine` calls `fitting_notices`, both in `app/features/notices/routes.py`.<br>The server runs `keep` in the background.<br>`uv run python -m app.features.notices` runs `app/features/notices/__main__.py`. |
-| Source files | `app/features/notices/__init__.py` holds `view` and the public names.<br>`_keeper.py` holds the schedule (`due`) and the triggers.<br>`_sources.py` holds the boards, their readers and the requests to the sites.<br>`_judge.py` asks the public model to screen, judge and rank.<br>`_state.py` holds the data, every legal change and the writer.<br>`_match.py` finds the notices that fit one student.<br>`routes.py` answers the page. |
-| Frontend files | `app/frontend/features/notices/notices.js` draws the panel and its filter.<br>`app/frontend/features/notices/stored.js` keeps saved notices in the browser, 100 at most.<br>`app/frontend/features/home/closing-soon.js` and `closing-soon.css` draw the 곧 마감 strip.<br>`app/frontend/features/home/dates.js` notices when a day or an hour has passed. |
+| Source files | `app/features/notices/__init__.py` holds `view` and the public names.<br>`_keeper.py` holds the schedule (`due`) and the triggers.<br>`_sources.py` holds the boards, their readers and the requests to the sites.<br>`_judge.py` asks the public model to screen, judge and rank.<br>`_state.py` holds the data, every legal change and the writer.<br>`_match.py` finds the notices that fit one student.<br>`watches.py` checks saved topics and records matches.<br>`routes.py` answers the page. |
+| Frontend files | `app/frontend/features/notices/notices.js` draws the panel, the filter and change history.<br>`watches.js` and `watches.css` show topic watches under My tasks.<br>`app/frontend/features/notices/stored.js` keeps saved notices in the browser, 100 at most.<br>`app/frontend/features/home/closing-soon.js` and `closing-soon.css` draw the 곧 마감 strip.<br>`app/frontend/features/home/dates.js` notices when a day or an hour has passed. |
 | Dependencies | `app/core/ai/model.py`, `app/core/clock.py` and `app/core/web_policy.py`.<br>The labels for one student use the saved [profile](profile.md), which `app/main.py` connects.<br>Outside services are www.bufs.ac.kr, library.bufs.ac.kr, Gemini and optionally DeepSeek. |
 | Configuration | `NOTICES_HOME` names the folder of `state.json` and `writer.lock`. Without it they are in `data/notices`.<br>`GOOGLE_API_KEY` or `GEMINI_API_KEY` and optionally `DEEPSEEK_API_KEY`.<br>Times, counts and the daily budget are at the top of `_keeper.py`, `_judge.py` and `_state.py`. [Settings and limits](../architecture/settings-and-limits.md) lists them. |
 | Tests | `tests/features/notices/`.<br>`tests/e2e/notices/` needs Chrome. |
@@ -23,6 +23,20 @@ The 공지 panel in the side menu shows the notices that matter most to BUFS stu
 - **나에게 해당** marks a notice for a group the student is in. **관심 분야** marks one that offers something the student said they want. The list and its order are the same for everyone.
 - A filter button beside the tabs narrows both lists to **나에게 맞는 공지** (either label), **곧 마감** (seven days or less) or one board. It only hides cards. The choice lasts until the browser tab closes, and a notice it hides is not counted as seen.
 - A student can save a notice and attach up to five to a question.
+
+### Saved notice changes
+
+When a saved notice is on the panel or standing by, each refresh compares its title, closing date and hour, and later steps with the last version in this browser. A dot on **Saved** marks changes. Open **What changed** on a notice to compare the old and new values and clear its dot. The date is when this browser saw the change. It can miss intervening edits.
+
+Up to five earlier versions stay with each bookmark. Removing the bookmark removes its history. If a notice leaves the lineup, its saved details stay as last seen.
+
+### Topic watches
+
+In **My tasks**, describe an opportunity in your own words. Leave out personal information. Choose 7, 30 or 90 days including today in Korea and press **Start watch**. Up to five topics can run at a time. **New** counts unread matches in the app. Open the original notice, bookmark a match, mark the matches as read or stop the watch. Bookmarks stay when you stop a watch. There is no email or push delivery.
+
+`app/features/notices/watches.py` checks the current public lineup, including notices standing by. Coverage depends on which notices the notice service keeps. It uses the interest judgment in `_match.py` with the topic alone. Gemini sees the topic and each notice's key, audience and title. A match suggests relevance. Check eligibility and deadlines in the original.
+
+The server checks when a watch starts and every ten minutes, even with the page closed. It asks Gemini only about new titles or audiences for that watch. Successful comparisons survive a restart. A failure is retried later. The student's and the server's daily limits apply. Stopping a watch or deleting everything removes the topic and results. Expired watches disappear at midnight in Korea and are deleted on the next check.
 
 ### The 곧 마감 strip
 

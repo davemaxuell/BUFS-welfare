@@ -9,7 +9,7 @@ A student asks, gets an answer, and finds the conversation again later.
 | Purpose | Take a question, run it, show its progress and keep the conversation. |
 | Entry points | `app/main.py` maps the addresses to functions in `app/features/chat/routes.py`.<br>`POST /api/messages` sends a question to `submit`. `GET /api/messages/{id}` gives its state.<br>`/api/conversations` and `/api/conversations/{id}` list, rename, pin and delete chats.<br>`/api/runs/{id}/…` gives the events, the research record and the pictures of one run, and stops it.<br>[Server addresses](../architecture/http-api.md) lists them all. |
 | Source files | `app/features/chat/routes.py` checks what the page sends and answers it.<br>`app/features/chat/runs.py` starts, stops and streams runs.<br>`app/features/chat/conversations.py` owns the saved chats and decides what a later question may know. |
-| Frontend files | In `app/frontend/features/chat/`:<br>`state.js` holds the state of the page.<br>`send.js` sends, tries again and follows a run.<br>`composer.js` is the input with its attached notices.<br>`turns.js` builds the cards of questions and answers.<br>`recent-chats.js` is the list in the side menu.<br>`answer-view.js` and `answer-view.css` draw an [answer](answers.md).<br>`wait-progress.js` and `wait-progress.css` say what happens while a student waits.<br>`app/frontend/components/render.js` draws the whole page. |
+| Frontend files | In `app/frontend/features/chat/`:<br>`state.js` holds the state of the page.<br>`send.js` sends, tries again and follows a run.<br>`composer.js` is the input with its attached notices.<br>`turns.js` builds the cards of questions and answers.<br>`recent-chats.js` is the list in the side menu.<br>`application-plans.js` and `application-plans.css` draw checklists, their progress and the source passages.<br>`answer-view.js` and `answer-view.css` draw an [answer](answers.md).<br>`wait-progress.js` and `wait-progress.css` say what happens while a student waits.<br>`app/frontend/components/render.js` draws the whole page. |
 | Dependencies | `app/core/queue.py` for the order of the runs, `app/core/spending.py` for the amount of the day, `app/core/misuse.py` for the block after three refusals, `app/core/web_policy.py` for the cookie and the request checks, and `app/core/database.py`, which opens the database.<br>`app/research/` finds the answer.<br>`app/features/profile/` and `app/features/notices/` supply the student's details and the attached notices. |
 | Configuration | `--workers`, `--queue-size`, `--daily-usd-per-student` and `--daily-usd` of `app/main.py`.<br>Lengths and counts of a request in `app/features/chat/routes.py`.<br>`CHATS_SHOWN` and `IMAGE_STORE_BYTES` in `app/features/chat/conversations.py`.<br>[Settings and limits](../architecture/settings-and-limits.md) lists the values. |
 | Tests | `tests/features/chat/`. `test_answer_images.py` and `test_answer_view.py` there also use Chrome, and the second needs Node.<br>`tests/e2e/chat/` needs Chrome.<br>`tests/core/test_misuse.py` is about the block after three refusals. |
@@ -37,6 +37,12 @@ The server keeps questions, step logs and results in `data/conversations.sqlite3
 - **다시 찾아보기** under the latest answer repeats the latest question as a new search, with the notices it had.
 - The copy button under an answer copies it as plain text. Its links stand below the text.
 - A student can attach up to five notices to a question.
+
+## Application plans
+
+Ask how to apply for something. If the [research lead](research.md#application-plans-and-source-passages) can give a checklist, the answer shows each action, a link to its source and any verified deadline in Korean time. The checklist reflects the sources at the time of the answer. Check the latest notice before applying.
+
+Choose **Track plan** to add it to **My tasks**. The link there reopens the answer and shows the number of completed steps and the earliest dated step still unchecked. Only the student marks steps. Nothing is submitted to the university. **Stop tracking** clears the ticks. Deleting the chat removes its plans and progress too.
 
 ## The queue
 

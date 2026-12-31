@@ -68,6 +68,8 @@ The result of a refusal for misuse has `refusals`, from 1 to 3. That is how many
 
 A result keeps `queue_seconds` apart from the active `seconds`. A run that met a limit can return `completion: partial` with a `limit_reason`. With `usage_incomplete`, the totals hold only the usage that was reported. `model_usage`, when present, groups request counts, tokens and estimated `cost_usd` by job and price band.
 
+A checked answer may include `sources`. Each gives a public URL, title, location, kind and excerpt. The excerpt is empty for an image or when the wording could not be verified. An optional `application` has a title and ordered steps. Each has an action and a zero-based index into `sources`. A verified deadline adds `due` and sometimes `time`, in Korean time.
+
 ## Chats
 
 These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py) too.
@@ -75,6 +77,8 @@ These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py) 
 | Address | What it does |
 | --- | --- |
 | `GET /api/conversations` | The chats of this student: every pinned one, newest pin first, then the 50 that changed last |
+| `GET /api/plans` | This student's tracked applications, each with `message_id`, `run_id`, `application` and the zero-based step numbers in `done` |
+| `PATCH /api/plans/{run_id}` | Send `{"tracking": true}` to start or false to remove progress. Send `{"step": 0, "done": true}` to set one tick. Returns the updated list. An unavailable plan or step gives 404. |
 | `GET /api/conversations?q=…` | Up to 50 chats with this text in their title or in a question. The text can have up to 100 characters. |
 | `PATCH /api/conversations/{conversation_id}` | Change `title` (1 to 80 characters, or `null` for the first question) or `pinned`. It answers with the chat. |
 | `DELETE /api/conversations/{conversation_id}` | Delete one chat and stop its search. It answers 204, also when there was none. |
@@ -86,6 +90,10 @@ These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py) 
 | --- | --- | --- |
 | `GET /api/notices` | `items`, the notices on the panel, and `standby`, the notices that the server still checks. `checked_at` and `checking` tell the state of the last look. | `app/features/notices/routes.py` |
 | `GET /api/notices/mine` | `labels`, which open notices fit the saved profile and why. New ones cost a **paid** request, as long as the amount of the day lasts. | `app/features/notices/routes.py` |
+| `GET /api/notices/watches` | This student's active topics, end dates, status and open matches with their key, version and unread flag | `app/features/notices/routes.py` |
+| `POST /api/notices/watches` | Start a watch with `topic` and `days` (7, 30 or 90). Returns the list. A repeat or a sixth topic gives 409. Background checks can cost money. | `app/features/notices/routes.py` |
+| `PATCH /api/notices/watches/{watch_id}` | Mark only the listed `versions` as read. Returns the list. | `app/features/notices/routes.py` |
+| `DELETE /api/notices/watches/{watch_id}` | Stop and delete the watch and return the remaining list | `app/features/notices/routes.py` |
 | `GET /api/calendar` | `years` with the academic dates, `holidays` and `checked_at` | `app/features/academic_calendar/routes.py` |
 | `GET /api/profile` | The saved profile | `app/features/profile/routes.py` |
 | `PATCH /api/profile` | Change only the named fields. A wrong value gets 400. | `app/features/profile/routes.py` |

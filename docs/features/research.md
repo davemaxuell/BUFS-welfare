@@ -135,6 +135,14 @@ The model judges meaning and authority. `app/research/evidence/checks.py` checks
 - An invalid assessment gets one chance to be corrected within the step limit. If it stays invalid, the server keeps the supported summaries and any question to the student.
 - The chat still receives `check_states` and `complete`, `partial` or `clarify`. A question to the student comes first.
 
+## Application plans and source passages
+
+The lead can include an optional application plan in its existing reply. It sees numbered findings and decides by meaning when a checklist would help. Each step cites one finding. A malformed suggestion drops out without asking the model again.
+
+`app/research/evidence/answer_sources.py` uses the final evidence review. Only a usable read for the same supported check can supply an entry. It verifies the words of a quoted passage in the order in which they occur, allowing whitespace changes and marking gaps. Images have no text quote. The page receives selected passages and locations, never the lead's working notes in the answer.
+
+Only a complete public reply without assumptions can carry a plan. A missing citation, missing text passage or unsupported figure in an action drops the whole plan. Dates and hours are optional and checked against that step's passage. The model still judges what an action means. Students can check the source themselves.
+
 ## Limits
 
 [Settings and limits](../architecture/settings-and-limits.md) lists every number with its owner. [Reliable student searches](research-reliability.md) explains what happens when a limit is reached. Turn on **Developer mode** in the page to see live steps, tokens and estimated cost. Open **Trace** for goal, research and image usage.

@@ -6,6 +6,7 @@ A decision record says why the project is built the way it is. Read the record b
 
 | Record | Date | What was decided |
 | --- | --- | --- |
+| [Following public answers and notices](following-public-answers.md) | 31 Dec 2026 | Keep checklists with answers, revisions with bookmarks and opt-in watches with the student |
 | [Signing in with the student's own Chrome](own-chrome-extension.md) | 30 Dec 2026 | Our own extension reads e-Class and the library where the server has no Docker |
 | [A day without new questions after three refusals](misuse-block.md) | 30 Dec 2026 | Three requests that are misuse block a student for 24 hours, after two warnings and a measurement of the check |
 | [Students sign in with Google](google-accounts.md) | 30 Dec 2026 | Google says who a student is, only the number of the account is kept, and two settings switch it on |
