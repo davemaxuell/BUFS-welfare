@@ -89,6 +89,7 @@ const NoticeWatches = (() => {
     const count = $('#watch-count');
     count.hidden = !total;
     count.replaceChildren(h('span', {}, ko ? '새 소식 ' : 'New '), String(total));
+    TaskDashboard.paint();
   }
 
   async function request(method = 'GET', id = '', body) {
@@ -144,5 +145,11 @@ const NoticeWatches = (() => {
     request();
   }
 
-  return { start, paint, lineup, load: () => request() };
+  function unread() {
+    return watches.flatMap(({ topic, matches }) => matches
+      .filter((match) => match.unread && notices?.has(match.key))
+      .map(({ key }) => ({ topic, notice: notices.get(key) })));
+  }
+
+  return { start, paint, lineup, load: () => request(), unread, failed: () => error === 'failed' };
 })();

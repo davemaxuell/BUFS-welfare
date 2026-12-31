@@ -6,6 +6,7 @@ A decision record says why the project is built the way it is. Read the record b
 
 | Record | Date | What was decided |
 | --- | --- | --- |
+| [Keeping a student's deadlines current](student-deadlines.md) | 31 Dec 2026 | Ask once before an ambiguous search, propose date changes and export selected dates on the device |
 | [The permission card](permission-card.md) | 31 Dec 2026 | Build the one React component locally and ship its assets with the page |
 | [A window of the student's own Chrome for the student portal](lent-chrome-window.md) | 31 Dec 2026 | Our extension lends the server one window, and the reader of the container works in it |
 | [A second look before the answer goes out](second-look.md) | 31 Dec 2026 | Open pages still count, another agent names what a finished reply leaves out, and a switch allows a thorough search |

@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/static/styles/student-page.css">
 <link rel="stylesheet" href="/static/features/chat/answer-view.css">
 <link rel="stylesheet" href="/static/features/chat/application-plans.css">
+<link rel="stylesheet" href="/static/features/home/task-dashboard.css">
 <link rel="stylesheet" href="/static/features/notices/watches.css">
 <link rel="stylesheet" href="/static/features/research/trace.css">
 <link rel="stylesheet" href="/static/features/chat/wait-progress.css">
@@ -1173,6 +1174,7 @@
 </div></details>
 <details id="tasks-disclosure" hidden><summary class="notice-heading"><span class="notice-symbol"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><h2 id="tasks-title"></h2><span class="menu-caption" aria-hidden="true" data-t="tasksCompact"></span><span id="watch-count" hidden></span></summary>
 <div class="notice-body">
+<button type="button" id="open-dashboard" aria-haspopup="dialog" aria-controls="task-dashboard"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
 <section id="plan-list"></section>
 <section id="watch-panel">
 <h3 id="watch-title"></h3>
@@ -1209,6 +1211,11 @@
 <div class="menu-foot"><button type="button" class="menu-profile" id="menu-profile" aria-haspopup="dialog"><span class="menu-face" aria-hidden="true"><svg class="icon"><use href="#i-person"/></svg><span class="profile-badge" hidden></span><span class="profile-flag pick-flag" hidden></span></span><span class="menu-name" id="menu-name"></span></button></div></aside>
 </div>
 <section id="portal-session" aria-labelledby="my-title" hidden></section>
+<dialog id="task-dashboard" aria-labelledby="dashboard-title" closedby="any">
+<header><div><h2 id="dashboard-title"></h2><p id="dashboard-day"></p></div><button type="button" id="close-dashboard" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+<div id="dashboard-body"></div>
+<footer hidden><p id="calendar-help"></p><button type="button" id="download-deadlines" aria-describedby="calendar-help"></button><p id="download-result" role="status"></p></footer>
+</dialog>
 <script src="/static/features/chat/answer-view.js"></script>
 <script src="/static/features/research/trace.js"></script>
 <script src="/static/features/chat/wait-progress.js"></script>
@@ -1241,6 +1248,8 @@
 <script src="/static/features/notices/notices.js"></script>
 <script src="/static/features/notices/watches.js"></script>
 <script src="/static/features/chat/application-plans.js"></script>
+<script src="/static/features/home/deadline-calendar.js"></script>
+<script src="/static/features/home/task-dashboard.js"></script>
 <script src="/static/features/chat/composer.js"></script>
 <script src="/static/features/chat/turns.js"></script>
 <script src="/static/features/profile/profile.js"></script>

@@ -19,6 +19,8 @@ A student gets an answer from public pages, with links to its sources. Several a
 
 ## Understand the goal
 
+Intake can [ask one question](chat.md#before-a-search) when an unknown changes which sources to search. It uses the same call. The driver pauses before opening a source only for a public goal with an unknown and a usable question. Mixed scope, private records, missing profile fields, a reply to this question and retries bypass the pause. The question and suggestions stay out of the research assignment.
+
 `app/research/agents/goals.py` asks Gemini Helium what the student wants to know. The answer holds an objective, numbered `checks`, constraints, missing context and a plan. Only requested answers become checks. Suggested extras stay in `optional_context`, and a follow-up can ask for them. Expand **Search goal** in the page to see all of it.
 
 The same request picks the first links to open and the first searches to run. It can also say that the answer stands in the student's own records. Then a sign-in card opens instead of a web search. When `DEEPSEEK_API_KEY` is configured and the sanitized checks contain no personal identifiers, free-text profile note or student-pasted links, scouts and readers run on DeepSeek Flash while the lead stays on Gemini Helium.

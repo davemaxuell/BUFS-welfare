@@ -95,6 +95,9 @@ class _Result(_Record):
 	offer: Text | None = None
 	portal_only: StrictBool | None = None
 	wish: Text | None = None
+	clarification: dict[str, JsonValue] | None = None
+	sources: tuple[dict[str, JsonValue], ...] | None = None
+	application: dict[str, JsonValue] | None = None
 
 	@model_validator(mode='after')
 	def terminal_state(self) -> Self:

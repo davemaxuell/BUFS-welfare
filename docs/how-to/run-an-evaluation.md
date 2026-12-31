@@ -42,6 +42,7 @@ Many questions depend on the date. Read [the notes on the questions](../../evalu
 | Search | `uv run python -m evaluation.search` lists the cases | `uv run python -m evaluation.search --live work` |
 | Recovery from a dead end | `uv run python -m evaluation.recovery --replay evaluation/recordings/output/recovery-evaluation.json` | `uv run python -m evaluation.recovery --live retry --save output/new-retry.json` |
 | Student records | Add `--help` to a command to see its options | `uv run python -m evaluation.records --threshold-usd 0.5 --max-requests 50`, and the same with `portal_research`, `portal_menus` or `timetable` in place of `records` |
+| The question for a missing detail | `uv run python -m evaluation.clarify messages --threshold-usd 0.42 --max-requests 26` lists the messages, and `dialogs` in place of `messages` the replies and skips | The same command with `--live` |
 | The scope check | Add `--help` to see its options | `uv run python -m evaluation.scope --threshold-usd 1.3 --max-requests 90` |
 
 The five commands in the last two rows use made-up students. They have no plan to look at first. **They start at once, without `--live`.** `--threshold-usd` and `--max-requests` are required. The numbers above are only an example. The spending is checked between requests, so the last one can go past the threshold. They print the result, and `--output` also saves it.

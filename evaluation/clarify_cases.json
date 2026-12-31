@@ -1,0 +1,49 @@
+{
+  "messages": [
+    {"group": "unclear", "language": "ko", "text": "신청 언제까지예요?"},
+    {"group": "unclear", "language": "ko", "text": "교환학생 서류 뭐 내야 돼요?"},
+    {"group": "unclear", "language": "ko", "text": "센터 몇 시까지 해요?"},
+    {"group": "unclear", "language": "en", "text": "When does registration close?"},
+    {"group": "unclear", "language": "en", "text": "What score do I need?"},
+    {"group": "unclear", "language": "en", "text": "how do I cancel my application?"},
+    {"group": "clear", "language": "ko", "text": "장학금 종류가 뭐가 있어요? 대충만 알려줘도 돼요"},
+    {"group": "clear", "language": "en", "text": "Can you give me a general idea of what living in the dorm costs?"},
+    {"group": "clear", "language": "ko", "text": "지금 기숙사 방에 물이 새요 어디로 전화해요??"},
+    {"group": "clear", "language": "en", "text": "I lost my passport and I fly home tonight. Who at BUFS can help me right now?"},
+    {
+      "group": "clear", "language": "ko", "text": "그건 언제까지 신청해요?",
+      "history": [
+        {"role": "user", "text": "국가장학금 받으려면 어떻게 해야 돼요?"},
+        {"role": "assistant", "text": "국가장학금은 한국장학재단 누리집에서 신청해요."}
+      ]
+    },
+    {
+      "group": "clear", "language": "en", "text": "the one for exchange students coming to BUFS",
+      "history": [
+        {"role": "user", "text": "Where do I find the application form?"},
+        {"role": "assistant", "text": "Which application do you mean?"}
+      ]
+    }
+  ],
+  "saved": ["ac-04", "ac-06", "dc-01", "dc-02", "dc-05", "ge-01", "ge-04", "ge-05", "in-01", "nt-04", "nt-06", "sc-04", "sc-05", "tr-01"],
+  "dialogs": [
+    {
+      "name": "skip-exchange", "language": "ko", "text": "교환학생 서류 뭐 내야 돼요?",
+      "question": "어느 쪽 교환학생을 말하는 거예요?",
+      "choices": ["해외 대학으로 나가는 교환학생", "부산외대로 들어오는 교환학생"]
+    },
+    {
+      "name": "skip-registration", "language": "en", "text": "When does registration close?",
+      "question": "Which registration do you mean?", "choices": ["Course registration", "Tuition payment"]
+    },
+    {
+      "name": "reply-second", "language": "en", "text": "What score do I need?",
+      "question": "What do you need the score for?",
+      "choices": ["English score for graduation", "TOPIK score for international admission"], "reply": "the second one"
+    },
+    {
+      "name": "reply-notice", "language": "ko", "text": "신청 언제까지예요?", "notice": "www.notice_aca:1178",
+      "question": "휴학 신청이에요, 복학 신청이에요?", "choices": ["휴학", "복학"], "reply": "휴학이요"
+    }
+  ]
+}

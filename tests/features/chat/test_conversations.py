@@ -1211,3 +1211,61 @@ def test_a_retry_waits_for_a_turn_that_is_still_being_researched(tmp_path):
 		assert reply.status_code == 201
 		events = [json.loads(line) for line in client.get('/api/runs/' + reply.json()['run_id'] + '/events').text.splitlines()]
 		assert events[-1]['answer'] == 'again'
+
+
+ASKS = {
+	'type': 'done',
+	'decision': 'answer',
+	'completion': 'clarify',
+	'answer': 'Which route?',
+	'clarification': {'choices': ['Campus', 'Station']},
+}
+ANSWERED = {'type': 'done', 'decision': 'answer', 'answer': 'Every ten minutes.'}
+
+
+@pytest.fixture
+def paused(tmp_path):
+	"""A chat that waits for a detail about an attached notice, and a way to go on with it."""
+	store = Conversations(connect(tmp_path / 'paused.sqlite'))
+	last = store.submit('o', 'm0', None, 'Shuttle?', 10, [NOTICE])
+	store.finish(last.run_id, ASKS)
+
+	def send(text, result=None, **options):
+		nonlocal last
+		last = store.submit('o', str(uuid4()), last.message_id, text, 10, **options)
+		question = store.question('o', last, text, 'en')
+		if result:
+			store.finish(last.run_id, result)
+		return question
+
+	yield send
+	store.close()
+
+
+def test_a_reply_can_point_at_one_of_the_suggested_choices(paused):
+	question = paused('the second one')
+	asked = {'role': 'assistant', 'text': 'Which route?', 'suggested_replies': ['Campus', 'Station']}
+	assert question.history[-1] == question.approved_history[-1] == asked
+
+
+def test_a_reply_to_our_question_is_still_about_the_attached_notice(paused):
+	assert [n['key'] for n in paused('Campus', ANSWERED).notices] == [NOTICE['key']]
+	assert [n['key'] for n in paused('Campus', ANSWERED, retry=True).notices] == [NOTICE['key']]
+	assert paused('And the library?').notices == ()
+
+
+@pytest.mark.parametrize('ending', ['superseded', 'stopped', 'error', 'interrupted'])
+def test_a_reply_without_an_answer_does_not_let_the_app_ask_again(paused, ending):
+	paused('Campus', {'type': ending})
+	question = paused('Campus, today please', ANSWERED)
+	assert question.after_clarification and [n['key'] for n in question.notices] == [NOTICE['key']]
+	assert not paused('And the library?').after_clarification
+
+
+def test_only_repeating_the_paused_question_counts_as_going_on_without_the_detail(paused):
+	stopped = {'type': 'stopped'}
+	assert not paused('Campus', stopped).skipped
+	assert not paused('Campus', stopped, retry=True).skipped
+	assert paused('Shuttle?', stopped, retry=True, notices=[NOTICE]).skipped
+	assert paused('Shuttle?', ANSWERED, retry=True, notices=[NOTICE]).skipped
+	assert not paused('Shuttle?', retry=True, notices=[NOTICE]).skipped

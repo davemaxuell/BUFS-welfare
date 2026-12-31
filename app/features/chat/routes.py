@@ -219,7 +219,12 @@ class CheckStep(BaseModel, extra='forbid', strict=True):
 	done: bool
 
 
-plan_change = TypeAdapter(TrackPlan | CheckStep)
+class AcceptDate(BaseModel, extra='forbid', strict=True):
+	step: int = Field(ge=0)
+	accept: str = Field(min_length=1, max_length=40)
+
+
+plan_change = TypeAdapter(TrackPlan | CheckStep | AcceptDate)
 
 
 async def plans(request: Request) -> Response:
@@ -229,8 +234,11 @@ async def plans(request: Request) -> Response:
 		try:
 			change = plan_change.validate_json(await request.body())
 		except ValueError as error:
-			raise HTTPException(400, 'Send a tracking choice or a step and its completion state.') from error
-		store.change_plan(owner(request), str(request.path_params['run_id']), **change.model_dump())
+			raise HTTPException(400, 'Send a tracking choice, a completed step or a proposed date version.') from error
+		try:
+			store.change_plan(owner(request), str(request.path_params['run_id']), **change.model_dump())
+		except Conflict as error:
+			raise HTTPException(409, str(error)) from error
 	return JSONResponse(store.plans(owner(request)), headers=NO_STORE)
 
 

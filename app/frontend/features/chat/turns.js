@@ -64,6 +64,27 @@ function buildGoal(t, goal, quiet) {
 const TONES = { complete: 'confirmed', partial: 'conflicts', clarify: 'asks' };
 const ICONS = { conflicts: 'warning', asks: 'info' };
 
+function buildClarification(turn) {
+  const choices = h('div', { className: 'clarify-choices' });
+  let draft = '';
+  for (const choice of turn.result.raw.clarification.choices) {
+    const button = h('button', { type: 'button' }, choice);
+    button.addEventListener('click', () => {
+      if (choices.hidden || turn !== lastTurn() || window.Portal.active()) return;
+      // A suggestion can replace another suggestion, never the student's own draft.
+      if (!input.value.trim() || input.value === draft) {
+        draft = input.value = choice;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      input.focus();
+    });
+    choices.append(button);
+  }
+  if (choices.childElementCount) choices.append(h('small', {}, state.lang === 'ko'
+    ? '답변을 골라 수정하거나 아래에 직접 입력하세요.' : 'Choose a reply to edit, or write your own below.'));
+  return h('div', {}, h('p', { className: 'statement answer-text' }, turn.result.answer), choices);
+}
+
 function buildCard(t, turn, quiet) {
   const { result } = turn;
   if (result.kind === 'superseded') return h('p', { className: 'progress update-note' }, t.superseded);
@@ -74,7 +95,8 @@ function buildCard(t, turn, quiet) {
   const card = h('section', { className: 'answer' });
   if (quiet) card.dataset.quiet = '';
   if (result.kind === 'done') {
-    if (!result.answer) card.append(h('p', { className: 'none' }, t.noAnswer));
+    if (result.raw.clarification) card.append(buildClarification(turn));
+    else if (!result.answer) card.append(h('p', { className: 'none' }, t.noAnswer));
     else if (typeof AnswerView === 'undefined') card.append(h('p', { className: 'statement answer-text' }, result.answer));
     else card.append(AnswerView.render(result.answer, {
       labels: t.answerView, icon, runId: turn.runId, images: result.raw.images,
@@ -297,7 +319,10 @@ function paintActions({ row, copy, again, status, copied }, turn, t) {
   setText(status, note);
   again.hidden = turn !== lastTurn();
   again.disabled = state.sending || state.opening || isBlocked();
-  setText(again.lastElementChild, words.again);
+  const choices = row.closest('.answer')?.querySelector('.clarify-choices');
+  if (choices) choices.hidden = turn !== lastTurn() || again.disabled || window.Portal.active();
+  setText(again.lastElementChild, turn.result.raw.clarification
+    ? (state.lang === 'ko' ? '추가 정보 없이 검색' : 'Search without this detail') : words.again);
   row.hidden = copy.hidden && again.hidden;
 }
 

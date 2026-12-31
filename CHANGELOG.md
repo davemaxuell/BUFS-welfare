@@ -8,6 +8,11 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
+- `python -m evaluation.clarify` measures [when the assistant asks for a missing detail](docs/how-to/run-an-evaluation.md#check-one-part) and what it does after the reply. It is paid only with `--live`.
+- A [tracked plan can propose a new deadline](docs/features/chat.md#when-a-deadline-moves) when the same public notice changes. Students approve each update and keep their progress.
+- The [My tasks dashboard](docs/features/chat.md#my-tasks-dashboard) brings together upcoming deadlines, unfinished applications, saved notice changes and unread topic matches.
+- Students can [download selected deadlines](docs/features/academic-calendar.md#calendar-export) for their calendar.
+- For an ambiguous public question, students can [answer one short question or skip it](docs/features/chat.md#before-a-search) before research begins.
 - A [permission card](docs/how-to/change-the-permission-card.md) shows what the student portal, e-Class and library can read, what stays out of reach and when access ends. Students can decline before sign-in.
 - Students can [track an application plan](docs/features/chat.md#application-plans) from a public answer, check steps and return to the next deadline under **My tasks**.
 - [Saved notices](docs/features/notices.md#saved-notice-changes) show previous titles, deadlines and follow-up dates beside their replacements.
@@ -30,6 +35,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Fixed
 
+- **An evaluation keeps answers that show sources, an application plan or a question for the student.** It saved each of them as an error, so the paid result was lost. See [Run an evaluation](docs/how-to/run-an-evaluation.md).
 - **A finished answer no longer turns into "I couldn't confirm".** It happened when another page confirmed the same point while the app checked the answer for gaps, or when a new search found such a page and no better answer came. See [Research workflow](docs/architecture/research-workflow.md).
 - **Answers use what stands in pictures again.** Since 30 December, Gemini got no picture from the public search, because its client refused a setting that is meant for DeepSeek. The answer then came from the slower browser agent, which did not see the picture. See [How we choose the model](docs/decisions/deepseek-first.md).
 - **The lead agent sees the best results of its latest searches.** It is shown 25 links that nobody has opened. The oldest came first, so the results of a later search often fell off the list. Now the latest round comes first, and every search gets a turn. See [Research workflow](docs/architecture/research-workflow.md).

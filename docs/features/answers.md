@@ -65,6 +65,8 @@ An answer that arrives while the student watches is shown as a fast stream. The 
 
 A wide table scrolls inside the card and never widens the page. On a phone its columns keep their natural width, up to 18em, so a date such as `2026. 10. 30.(금)` stays on one line. The edge with hidden columns fades, and a table that fits has no fade.
 
+An early clarification has a plain question and up to three editable replies. The page hides the choices on earlier turns. See [Before a search](chat.md#before-a-search).
+
 ## Link policy
 
 One table in `answer-view.js` (`SCHEMES`). A destination is linked only when `safeHref` accepts it, and it is written to `href` unchanged, in one place.

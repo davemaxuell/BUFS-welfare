@@ -27,6 +27,8 @@ The 공지 panel in the side menu shows the notices that matter most to BUFS stu
 
 ### Saved notice changes
 
+The [My tasks dashboard](chat.md#my-tasks-dashboard) links directly to each unread change. It also lists new matches for active watches. Opening the dashboard leaves both kinds of alerts unread. A [tracked plan](chat.md#when-a-deadline-moves) can also use a notice's new deadline after review.
+
 When a saved notice is on the panel or standing by, each refresh compares its Korean title, closing date and hour, and the days and hours of later steps with the last version in this browser. A dot on **Saved** marks changes. The other words come from the AI, which can phrase the same facts anew, so a new wording is no change. Neither is an hour or a step that this browser had never stored. Open **What changed** on a notice to compare the old and new values and clear its dot. The date is when this browser saw the change. It can miss intervening edits.
 
 Up to five earlier versions stay with each bookmark. Removing the bookmark removes its history. If a notice leaves the lineup, its saved details stay as last seen.
