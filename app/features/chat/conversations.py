@@ -748,6 +748,8 @@ class Conversations:
 			self._transcripts(owner, receipt.conversation_id),
 			notices=tuple(self._background(asked, background, paused)),
 			retry=bool(asked['retry']),
+			# A retry repeats a message word for word. Repeating the paused one means going on without the detail.
+			skipped=bool(asked['retry'] and paused and paused['task'] == asked['task']),
 			answer_images=AnswerImages(),
 			profile=self.profiles.get(owner),
 			after_clarification=paused is not None,

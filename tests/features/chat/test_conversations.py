@@ -1260,3 +1260,12 @@ def test_a_reply_without_an_answer_does_not_let_the_app_ask_again(paused, ending
 	question = paused('Campus, today please', ANSWERED)
 	assert question.after_clarification and [n['key'] for n in question.notices] == [NOTICE['key']]
 	assert not paused('And the library?').after_clarification
+
+
+def test_only_repeating_the_paused_question_counts_as_going_on_without_the_detail(paused):
+	stopped = {'type': 'stopped'}
+	assert not paused('Campus', stopped).skipped
+	assert not paused('Campus', stopped, retry=True).skipped
+	assert paused('Shuttle?', stopped, retry=True, notices=[NOTICE]).skipped
+	assert paused('Shuttle?', ANSWERED, retry=True, notices=[NOTICE]).skipped
+	assert not paused('Shuttle?', retry=True, notices=[NOTICE]).skipped

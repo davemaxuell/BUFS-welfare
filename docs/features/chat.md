@@ -43,7 +43,7 @@ While a student waits, the card names the page that is being read and counts the
 
 ## Before a search
 
-When two meanings would lead to different searches, the assistant can ask one short question. Pick a suggested reply to edit it in the chat box or type your own. Nothing goes out until you send it. **Search without this detail** repeats the original question with its attachments. Both choices let research proceed without another pause, also when a reply was stopped or replaced before its answer came. A reply is still about the notices attached to the original question, and the assistant knows the choices it offered. Reopening the chat keeps this choice available on the latest turn.
+When two meanings would lead to different searches, the assistant can ask one short question. Pick a suggested reply to edit it in the chat box or type your own. Nothing goes out until you send it. **Search without this detail** repeats the original question with its attachments. Both choices let research proceed without another pause, also when a reply was stopped or replaced before its answer came. A reply is still about the notices attached to the original question, and the assistant knows the choices it offered. A skipped detail is not asked for again. Reopening the chat keeps this choice available on the latest turn.
 
 ## Application plans
 

@@ -25,6 +25,8 @@ class Question:
 	notices: tuple[dict, ...] = ()
 	# The student asked this question again because the earlier answer did not help.
 	retry: bool = False
+	# This retry is the student's choice to search without the detail that the last turn asked for.
+	skipped: bool = False
 	# The student chose to wait longer for a fuller answer. Only the research team reads it, so it is in no prompt of this file.
 	thorough: bool = False
 	# Present for a live chat only. Never serialized in a prompt or an evaluation trace.
@@ -39,7 +41,9 @@ class Question:
 		prompt: dict[str, object] = {'history': history}
 		if self.notices:
 			prompt['background_notices'] = self.notices
-		if self.retry:
+		if self.skipped:
+			prompt['detail_skipped'] = True
+		elif self.retry:
 			prompt['retry'] = True
 		prompt['latest_user_message'] = self.text
 		return json.dumps(prompt, ensure_ascii=False)

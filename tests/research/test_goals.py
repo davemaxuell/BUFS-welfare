@@ -580,6 +580,15 @@ def test_a_retry_reaches_the_prompt_and_every_browser_task_once():
 		assert 'retry' not in goals.browser_task(plain, assessment).lower()
 
 
+def test_going_on_without_the_detail_is_never_described_as_an_answer_that_did_not_help():
+	skipped = Question('Shuttle?', retry=True, skipped=True)
+	for for_browser in (False, True):
+		assert list(json.loads(skipped.prompt(for_browser=for_browser))) == ['history', 'detail_skipped', 'latest_user_message']
+	for task in (goals.browser_task(skipped, SHUTTLE), goals.reader_task(skipped, SHUTTLE)):
+		assert task.endswith(goals.SKIP_NOTE) and goals.RETRY_NOTE not in task
+	assert 'When the message has detail_skipped' in goals.GOAL_INSTRUCTIONS
+
+
 def test_the_instructions_tell_both_models_what_a_retry_means():
 	assert 'When the message has retry, the student asked latest_user_message again' in ' '.join(goals.GOAL_INSTRUCTIONS.split())
 	assert 'Plan the checks afresh.' in goals.GOAL_INSTRUCTIONS
