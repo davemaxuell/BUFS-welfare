@@ -33,7 +33,7 @@ The scripts at the top of the list wrap themselves and give out one name, such a
 | `app/frontend/components/page.js` | `store` for localStorage, `$` to find an element, `h` to make one, `icon`, and how dates are written |
 | `app/frontend/components/words.js` | The words of the page in Korean and English |
 | `app/frontend/components/render.js` | Draws the page from `state`, and connects the language, theme, mode, and menu |
-| `app/frontend/components/gestures.js` | The links to the official sites that grow under the pointer, and the bounce at the ends of the recent chats |
+| `app/frontend/components/gestures.js` | The site icons that grow under the pointer in a conversation, and the bounce at the ends of the recent chats |
 | `app/frontend/components/picker.js`, `app/frontend/components/picker.css` | A field with a list that can be searched |
 | `app/frontend/components/sign_in/portal.js`, `app/frontend/components/sign_in/portal.css` | The window around every private card, with its session and its end, and the styles that several cards use |
 | `app/frontend/components/sign_in/private-card.js`, `app/frontend/components/sign_in/private-card.css` | What the cards of e-Class and the library share: consent, sign-in, and steps |

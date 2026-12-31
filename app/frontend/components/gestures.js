@@ -11,7 +11,7 @@ function magnifySites() {
   const STIFFNESS = 990, DAMPING = 54; // a 0.2 s spring just short of critical: it settles without a bounce
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const mouse = matchMedia('(hover: hover) and (pointer: fine)');
-  const rows = [...document.querySelectorAll('.home-sites .sites, .dock .sites')].map((list) => {
+  const rows = [...document.querySelectorAll('.dock .sites')].map((list) => {
     const links = [...list.querySelectorAll('a')];
     return { list, links, zoom: links.map(() => 1), speed: links.map(() => 0) };
   });

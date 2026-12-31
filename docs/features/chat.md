@@ -17,6 +17,12 @@ A student asks, gets an answer, and finds the conversation again later.
 
 [Request lifecycle](../architecture/request-lifecycle.md) follows one question from the click to the answer.
 
+## Home screen
+
+The question box comes before the three examples on phones and computers. Choosing an example fills the box. The student can edit it before sending. The eight campus links below the examples show their names in the current language.
+
+On a short phone with [upcoming dates](notices.md), the greeting takes less space. The dates stay above the question box and scroll with the page.
+
 ## Numbers that belong to a question
 
 | ID | Created by | Purpose |

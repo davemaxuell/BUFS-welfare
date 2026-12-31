@@ -305,6 +305,10 @@ svg.campus[hidden] { display: none; }
  * rewrap while the box widens. 8.5em leaves room for the toggle in either language while keeping the note on one line on desktop. */
 #ask-hint { container-type: inline-size; flex-direction: row; justify-content: center; align-items: center; gap: 0; margin-top: var(--s-2); text-align: start; --hint-width: calc(100cqi - 8.5em); }
 #hint-toggle { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 var(--s-2); border: 0; border-radius: var(--r-m); background: none; box-shadow: none; color: var(--ink-2); font: inherit; font-size: var(--t-mini); white-space: nowrap; cursor: pointer; }
+@media (max-width: 599px) {
+  #hint-toggle { min-height: 44px; font-size: var(--t-small); }
+  #ask-hint { margin-top: 0; }
+}
 #hint-toggle .icon { display: block; width: 14px; height: 14px; margin: 0; }
 #hint-toggle[aria-expanded="true"], #hint-toggle:hover { color: var(--ink); }
 .hint-unread { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.625rem; font-weight: var(--w-semibold); line-height: 1.4; letter-spacing: 0; }
@@ -326,17 +330,16 @@ svg.campus[hidden] { display: none; }
 .question, .answer, .sheet { border-radius: 10px; }
 
 /*
- * The official sites are one row of icons. Each name shows centred above its icon on keyboard focus, and on hover
+ * In a conversation the official sites are one row of icons. Each name shows centred above its icon on keyboard focus, and on hover
  * only where the device really hovers. A phone turns a tap into a hover that outlasts the tap, which would leave the
  * name stuck over the page. The label exists only while shown, so a hidden one never widens the page. Under a mouse
  * or keyboard focus the icons magnify. components/gestures.js (magnifySites) sets each link's --zoom, which widens its slot and
  * grows its icon inside the row's height.
  */
-.home-sites .sites, .dock .sites { --site: 40px; flex-wrap: nowrap; justify-content: center; gap: var(--s-1); line-height: 1; }
-.home-sites .sites a, .dock .sites a { position: relative; display: inline-flex; align-items: center; justify-content: center; width: calc(var(--site) * var(--zoom, 1)); min-width: 0; min-height: 40px; padding: 0; border-radius: var(--r-m); color: var(--ink-2); text-decoration: none; }
-.home-sites .sites a .icon, .dock .sites a .icon { width: calc(18px * var(--zoom, 1)); height: calc(18px * var(--zoom, 1)); }
-.home-sites .sites a[target="_blank"]::after { content: none; }
-.home-sites .sites a::before, .dock .sites a::before {
+.dock .sites { --site: 40px; flex-wrap: nowrap; justify-content: center; gap: var(--s-1); line-height: 1; }
+.dock .sites a { position: relative; display: inline-flex; align-items: center; justify-content: center; width: calc(var(--site) * var(--zoom, 1)); min-width: 0; min-height: 40px; padding: 0; border-radius: var(--r-m); color: var(--ink-2); text-decoration: none; }
+.dock .sites a .icon { width: calc(18px * var(--zoom, 1)); height: calc(18px * var(--zoom, 1)); }
+.dock .sites a::before {
   position: absolute;
   bottom: calc(100% + 2px);
   left: 50%;
@@ -350,21 +353,21 @@ svg.campus[hidden] { display: none; }
   white-space: nowrap;
   pointer-events: none;
 }
-.home-sites .sites a:focus-visible::before, .dock .sites a:focus-visible::before { content: attr(aria-label); }
+.dock .sites a:focus-visible::before { content: attr(aria-label); }
 @media (hover: hover) {
-  .home-sites .sites a:hover::before, .dock .sites a:hover::before { content: attr(aria-label); }
-  .home-sites .sites a:hover, .dock .sites a:hover { color: var(--ink); background: var(--panel); text-decoration: none; }
+  .dock .sites a:hover::before { content: attr(aria-label); }
+  .dock .sites a:hover { color: var(--ink); background: var(--panel); text-decoration: none; }
 }
 /* The name rises into place as it appears, in step with the icons' glide. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .home-sites .sites a::before, .dock .sites a::before { animation: site-name-in 0.14s var(--ease-enter) backwards; }
+  .dock .sites a::before { animation: site-name-in 0.14s var(--ease-enter) backwards; }
 }
 @keyframes site-name-in { from { opacity: 0; translate: -50% 3px; } }
 /* Where the icons magnify, growth is the hover cue: a box stretched to the widened slot would read as a pill. Same query as magnifySites. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .home-sites .sites a:hover, .dock .sites a:hover { background: none; } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .dock .sites a:hover { background: none; } }
 /* Eight icons stay on one row down to 320px screens. */
 @media (max-width: 379px) {
-  .home-sites .sites, .dock .sites { --site: 34px; gap: 2px; }
+  .dock .sites { --site: 34px; gap: 2px; }
 }
 
 /*
@@ -486,7 +489,7 @@ main[data-task=""] .composer button[type="submit"] .icon { width: 15px; height: 
 }
 
 /*
- * The notices: each one is a card like the answer card, all the same size. A title runs to two lines at most, and the whole
+ * The notices: each one is a card like the answer card, sized to its contents. A title runs to two lines at most, and the whole
  * card opens the notice. The closing date is in the warning colour when near.
  */
 .notice-change.soon { color: var(--warn); }
@@ -494,17 +497,16 @@ main[data-task=""] .composer button[type="submit"] .icon { width: 15px; height: 
 .notice-link > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .notice-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .notice-link:focus-visible { outline: none; }
-.notice-list { display: grid; grid-auto-rows: 1fr; gap: var(--s-2); }
+.notice-list { display: grid; gap: var(--s-2); }
 .notice-list li, .notice-list li:first-child { position: relative; padding: var(--s-3) var(--s-4); background: var(--surface); border: 0; border-radius: 10px; }
 
 /* The notice card stacks its parts so the ask button can sit at its bottom left, whatever the title's length. */
 .notice-list li, .notice-list li:first-child { display: flex; flex-direction: column; }
 .notice-list li h3 { margin-bottom: var(--s-3); }
-/* A later date for those who applied: one quiet line under the title. Cards are then as tall as their own lines, not all as tall as the tallest. */
+/* A later date for those who applied: one quiet line under the title. */
 .notice-list li h3:has(+ .notice-step) { margin-bottom: var(--s-1); }
 .notice-step { margin: 0 0 var(--s-1); color: var(--ink-2); font-size: var(--t-small); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
 .notice-step:last-of-type { margin-bottom: var(--s-3); }
-.notice-list:has(.notice-step) { grid-auto-rows: auto; }
 /* The card's last row: the ask button at the bottom left, the deadline at the bottom right. */
 .notice-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); margin-top: auto; }
 .notice-foot .notice-change { display: inline-flex; flex: none; align-items: center; gap: 4px; margin-inline-start: auto; font-size: var(--t-small); }
@@ -519,7 +521,6 @@ main[data-task=""] .composer button[type="submit"] .icon { width: 15px; height: 
 /* Full: still a button, so a tap says why nothing was added. */
 .notice-ask[aria-disabled="true"] { opacity: 0.45; }
 @media (hover: hover) { .notice-ask[aria-disabled="true"]:hover:not(:disabled) { background: var(--bubble); } }
-.notice-link > span { min-height: 2lh; }
 .notice-change.closed { color: var(--ink-2); }
 #saved-tab[data-changed]::after, .notice-history[data-new] summary::before {
   content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-start: 5px; border-radius: 50%; background: var(--warn); vertical-align: middle;
@@ -572,6 +573,10 @@ main[data-task=""] .composer button[type="submit"] .icon { width: 15px; height: 
 :root[data-theme="dark"] .notice-seg::before { background: color-mix(in srgb, var(--ink) 20%, var(--ground)); }
 .notice-tab { min-width: 0; min-height: 28px; padding: 0 var(--s-2); border: 0; border-radius: 7px; background: none; box-shadow: none; color: var(--ink-2); font-size: var(--t-small); font-weight: var(--w-semibold); letter-spacing: 0; }
 .notice-tab[aria-pressed="true"] { color: var(--ink); }
+@media (max-width: 599px) {
+  .notice-tab { min-height: 44px; }
+  .notice-filter { width: 44px; height: 44px; }
+}
 @media (hover: hover) { .notice-tab:hover:not(:disabled) { background: none; color: var(--ink); } }
 
 /* A card's top row: the dot for a notice the student has not seen, the board, and the bookmark at the right, above the card's link like the ask button. */
