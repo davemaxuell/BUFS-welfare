@@ -6,12 +6,12 @@
 .answer-body[data-plain] { white-space: pre-wrap; }
 .answer-body > :first-child { margin-top: 0; }
 .answer-body > :last-child { margin-bottom: 0; }
-.answer-body p { margin: 0 0 var(--s-3); }
+.answer-body p { margin: 0 0 var(--s-4); text-wrap: pretty; }
 /* A one-paragraph answer (a greeting, a refusal, a single link, most clarifying questions) keeps the look .statement gave it. */
 .answer-body > p:only-child { font-size: var(--t-large); font-weight: var(--w-semibold); line-height: 1.5; letter-spacing: -0.012em; }
 
 .answer-body :is(h3, h4, h5, h6) { margin: var(--s-5) 0 var(--s-2); color: var(--ink); font-weight: var(--w-semibold); line-height: 1.4; letter-spacing: 0; }
-.answer-body h3 { font-size: var(--t-large); }
+.answer-body h3 { font-size: 1.1875rem; text-wrap: balance; }
 .answer-body h4 { font-size: var(--t-body); }
 .answer-body :is(h5, h6) { font-size: var(--t-regular); color: var(--ink-2); }
 
@@ -20,6 +20,7 @@
 .answer-body li > :is(ul, ol) { margin: var(--s-1) 0 0; }
 .answer-body li > p { margin: 0 0 var(--s-1); }
 .answer-body strong { font-weight: var(--w-semibold); }
+.answer-body li::marker { color: var(--ink-2); font-weight: var(--w-semibold); }
 .answer-body code { padding: 0.1em 0.35em; border-radius: var(--r-s); background: var(--panel); }
 .answer-body pre { margin: 0 0 var(--s-3); padding: var(--s-3); border-radius: var(--r-m); background: var(--panel); overflow-x: auto; word-break: normal; }
 .answer-body pre code { padding: 0; background: none; overflow-wrap: normal; }
@@ -29,7 +30,12 @@
 
 .answer-body a { text-decoration: underline; }
 .answer-body a .icon { width: 0.8em; height: 0.8em; margin-inline-start: 0.15em; vertical-align: -0.05em; color: var(--ink-2); }
-.answer-body a.cite { white-space: nowrap; }
+.answer-body a.cite {
+  white-space: nowrap; padding: 1px 4px; border-radius: var(--r-s);
+  color: var(--link); background: color-mix(in srgb, var(--link) 9%, transparent);
+  font-size: 0.875em; font-weight: var(--w-semibold); font-variant-numeric: tabular-nums; text-decoration: none;
+}
+.answer-body a.cite:is(:hover, :focus-visible) { text-decoration: underline; }
 /* A citation like [1] is a marker; its new-tab cue stays in the spoken label only. */
 .answer-body a.cite .icon { display: none; }
 /* student-page.css clears every focus outline; the answer's links and table scrollers get the keyboard ring back. */
@@ -37,9 +43,10 @@
 
 /* Keep the absolutely positioned screen-reader labels of offscreen links inside the table scroller. */
 .answer-table { position: relative; max-width: 100%; margin: 0 0 var(--s-3); overflow-x: auto; border-radius: var(--r-m); }
+.answer-table { border: 1px solid var(--line-strong); }
 .answer-table table { min-width: 100%; border-collapse: collapse; font-size: var(--t-regular); line-height: 1.55; }
 .answer-table :is(th, td) { min-width: 6em; padding: var(--s-2) var(--s-3); text-align: start; vertical-align: top; overflow-wrap: normal; }
-.answer-table th { background: var(--panel); font-weight: var(--w-semibold); }
+.answer-table th { border-bottom: 1px solid var(--line-strong); background: var(--panel); font-weight: var(--w-semibold); }
 .answer-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--panel) 45%, transparent); }
 .answer-table [data-align="right"] { text-align: end; }
 .answer-table [data-align="center"] { text-align: center; }

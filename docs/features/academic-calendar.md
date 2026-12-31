@@ -19,6 +19,8 @@ This calendar is not the one that the [timetable](timetable.md) uses. The timeta
 
 The section is open at first on a wide screen, and the browser remembers when a student folds it. The menu scrolls as a whole, so an open section is never squeezed. Only the recent chats scroll inside themselves.
 
+The event name has its own line below the date. When a student selects today, a gold ring stays around the selected day.
+
 ## Academic dates
 
 - **Schedule.** The server looks every ten minutes. An update is due when none has succeeded since 00:00 on the 1st of the month in Korea, so a server that was off on the 1st catches up when it starts. After a failure it tries again in ten minutes, then waits twice as long each time, up to a day. The saved dates stay on screen.

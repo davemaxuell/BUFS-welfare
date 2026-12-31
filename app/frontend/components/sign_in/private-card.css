@@ -9,11 +9,11 @@
 .private-head h3 { flex: 1 1 auto; }
 #portal-session .private-taken { color: var(--ink-2); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
 #portal-session .private-head .private-again {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 var(--s-1); border: 0; background: none; box-shadow: none;
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 var(--s-1); border: 0; background: none; box-shadow: none;
   color: var(--link); font-size: var(--t-small); font-weight: var(--w-medium);
 }
 .private-again .icon { width: 14px; height: 14px; }
 
-.private-count { color: var(--ink-2); font-weight: var(--w-medium); font-variant-numeric: tabular-nums; }
+.private-count { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--panel); color: var(--ink); font-weight: var(--w-medium); font-variant-numeric: tabular-nums; }
 .private-open { color: var(--link); font-size: var(--t-small); font-weight: var(--w-medium); text-decoration: none; }
 @media (hover: hover) { .private-open:hover { text-decoration: underline; } }

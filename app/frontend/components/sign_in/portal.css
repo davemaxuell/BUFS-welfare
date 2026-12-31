@@ -156,3 +156,20 @@ body:has(#portal-session:not([hidden])) .portal-reopen { display: none; }
   #portal-session .record-live .record-actions { justify-self: stretch; }
   #portal-session:has(.record-pane):not(.portal-finding) { padding: var(--s-2); }
 }
+
+/* Keep controls usable in a narrow card, including the close action when text wraps. */
+#portal-session .my-head { flex-wrap: wrap; row-gap: var(--s-1); }
+#portal-session .my-head #my-close { min-height: 44px; min-width: 44px; padding-inline: var(--s-2); border-radius: var(--r-m); }
+@media (hover: hover) {
+  #portal-session .my-head #my-close:hover { background: var(--panel); }
+}
+:root:not([data-pointer]) #portal-session :is(button, summary, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+#portal-session #my-privacy:not(:empty) {
+  border-top: 1px solid var(--line-strong);
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  line-height: 1.55;
+}

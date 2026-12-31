@@ -142,7 +142,7 @@ function backToHeading(section) {
 }
 
 // The menu's sections fold. On a wide screen each opens as the student last left it, the notices and the calendar open and
-// the recent chats folded at first; on a narrow one all fold into bars above the conversation.
+// the recent chats folded at first; on a narrow one the shortcuts share a single open panel.
 const wide = matchMedia('(min-width: 960px)');
 const MENU = {
   recent: { section: $('#recent-disclosure'), first: 'closed' },
@@ -152,6 +152,9 @@ const MENU = {
 };
 function foldMenu() {
   for (const [key, { section, first }] of Object.entries(MENU)) {
+    // Native disclosure groups also apply when a deadline opens the calendar from the home screen.
+    if (wide.matches) section.removeAttribute('name');
+    else section.name = 'campus-menu';
     section.open = wide.matches && (store.read(`menu.${key}`, ['open', 'closed']) ?? first) === 'open';
   }
 }

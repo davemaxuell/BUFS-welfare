@@ -16,13 +16,16 @@
 .application-plan button { flex-shrink: 0; border: none; background: none; color: var(--link); padding: var(--s-2); border-radius: var(--r-m); font-size: var(--t-small); font-weight: var(--w-medium); cursor: pointer; }
 .application-plan .plan-track { background: var(--panel); color: var(--ink); padding-inline: var(--s-3); }
 .application-plan button:hover { background: var(--accent-soft); }
-.answer-sources summary { cursor: pointer; color: var(--link); font-weight: var(--w-medium); width: fit-content; padding-block: var(--s-2); }
+.answer-sources { padding-inline: var(--s-3); border-radius: 10px; background: var(--panel); }
+.answer-sources[open] { padding-bottom: var(--s-1); }
+.answer-sources summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--link); font-weight: var(--w-medium); padding-block: var(--s-2); }
 .answer-sources ol { margin: var(--s-2) 0; padding-inline-start: var(--s-5); }
-.answer-sources li { padding: var(--s-2); scroll-margin-top: var(--s-8); border-radius: var(--r-s); }
-.answer-sources li:focus { background: var(--panel); outline: 2px solid var(--focus); }
-.answer-sources a { color: var(--link); text-underline-offset: 3px; }
+.answer-sources li { margin-block: var(--s-2); padding: var(--s-3); background: var(--surface); scroll-margin-top: var(--s-8); border-radius: var(--r-s); }
+.answer-sources li:focus { background: var(--surface); outline: 2px solid var(--focus); }
+.answer-sources a { overflow-wrap: anywhere; color: var(--link); text-underline-offset: 3px; }
 .answer-sources .icon { width: 1em; height: 1em; vertical-align: middle; margin-left: var(--s-1); }
-.answer-sources blockquote { margin: var(--s-2) 0; padding-inline-start: var(--s-3); border-inline-start: 2px solid var(--line-strong); }
+.answer-sources blockquote { margin: var(--s-2) 0 0; color: var(--ink-2); font-size: var(--t-regular); line-height: 1.6; background: none; border-radius: 0; padding: 0 0 0 var(--s-3); border-inline-start: 2px solid var(--line-strong); }
+:root:not([data-pointer]) :is(.application-plan, .answer-sources) :is(summary, button, a, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 #plan-list { margin-block-end: var(--s-4); }
 .plan-link { display: grid; padding-block: var(--s-2); border-top: 1px solid var(--line-strong); text-decoration: none; }
 .plan-link strong { color: var(--link); font-size: var(--t-regular); font-weight: var(--w-medium); }

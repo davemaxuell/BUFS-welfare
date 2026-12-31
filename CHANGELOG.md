@@ -19,6 +19,9 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Changed
 
+- The [phone menu](docs/features/chat.md#home-screen) fits on one row. [Notices](docs/features/notices.md#what-the-student-sees) show more of each title and [calendar events](docs/features/academic-calendar.md) have a separate line for the name.
+- [Chat](docs/features/chat.md) shows longer progress messages and attached titles. [Answers](docs/features/answers.md#view-evidence) separate evidence from the main text.
+- Settings puts language first. The [profile](docs/features/profile.md) groups study details and languages. Private cards give keyboard focus a visible outline and common controls more room.
 - On the [home screen](docs/features/chat.md#home-screen), the question box comes before examples on phones, campus links show their names and short notices take less space.
 - **The trial on Railway shows real records.** Testers sign in to the student portal, e-Class and the library with their own Chrome and our extension. Without the extension, the three cards ask for it and no longer show made-up records. See [Use it on Railway](docs/how-to/sign-in-with-own-chrome.md#use-it-on-railway).
 - **The app checks each answer for gaps before it goes out.** It waits up to 8 seconds, not 3, for pages that are already open. Then another agent looks at the finished reply once. If something is missing, the app searches for it or says that it could not confirm it. Each answer takes some seconds longer and needs one more request to Gemini. See [the decision](docs/decisions/second-look.md).

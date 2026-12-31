@@ -23,7 +23,7 @@ The 공지 panel in the side menu shows the notices that matter most to BUFS stu
 - **나에게 해당** marks a notice for a group the student is in. **관심 분야** marks one that offers something the student said they want. The list and its order are the same for everyone.
 - A filter button beside the tabs narrows both lists to **나에게 맞는 공지** (either label), **곧 마감** (seven days or less) or one board. It only hides cards. The choice lasts until the browser tab closes, and a notice it hides is not counted as seen.
 - A student can save a notice and attach up to five to a question.
-- A short title takes one line. Longer titles get up to two lines. Each card grows to fit its own dates and actions.
+- A short title takes one line. Longer titles get up to three lines. Each card grows to fit its own dates and actions. A near deadline has a tinted label. A gold outline marks a notice attached to the question. The question box shows up to two lines of each attached title.
 
 ### Saved notice changes
 

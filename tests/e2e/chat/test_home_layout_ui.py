@@ -1,9 +1,12 @@
 """The first question, campus links and notices on a phone and on a laptop."""
 
+import asyncio
+import threading
+
 import pytest
 
 from app.features.notices import routes
-from tests.support.chat_page import idle_driver, local_chat, tap, wait_for
+from tests.support.chat_page import answers, idle_driver, local_chat, submit, tap, wait_for
 from tests.support.notices import notice
 
 pytestmark = pytest.mark.browser
@@ -62,5 +65,55 @@ def test_short_notices_leave_more_room_for_other_notices(chrome, tmp_path, monke
 			wait_for(tab, 'document.querySelector("#notice-list li").checkVisibility()')
 			assert tab.js("""[...document.querySelectorAll('.notice-tab, .notice-filter')]
 				.every(button => button.offsetHeight >= 44 && button.offsetWidth >= 44)""")
+		finally:
+			tab.send('Emulation.clearDeviceMetricsOverride')
+
+
+def test_a_narrow_chat_keeps_one_new_question_action_and_shows_the_whole_wait_message(chrome, tmp_path):
+	release = threading.Event()
+
+	async def driver(question, steps, emit):
+		await asyncio.to_thread(release.wait, 20)
+		return {'type': 'done', 'answer': 'Open the calendar.'}
+
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', driver) as base:
+		try:
+			tab.send('Emulation.setDeviceMetricsOverride', width=320, height=568, deviceScaleFactor=1, mobile=True)
+			tab.goto(base, '!!document.querySelector("#ask-text")')
+			tab.js('document.querySelector("[data-lang=en]").click()')
+			wait_for(tab, "document.documentElement.lang === 'en'")
+			submit(tab, 'Where are the dates?')
+			wait_for(tab, "document.querySelector('#work-label').innerText.includes('Reading')")
+			assert tab.js("""(() => {
+				const line = document.querySelector('#work-label');
+				const stop = document.querySelector('#stop').getBoundingClientRect();
+				return line.scrollWidth <= line.clientWidth && stop.right <= innerWidth && stop.bottom <= innerHeight;
+			})()""")
+			release.set()
+			answers(tab, 1)
+			assert tab.js("document.querySelector('#new-question').innerText.trim()") == 'New question'
+			assert not tab.js("document.querySelector('#new-chat').checkVisibility()")
+			assert tab.js('document.documentElement.scrollWidth <= innerWidth')
+		finally:
+			release.set()
+			tab.send('Emulation.clearDeviceMetricsOverride')
+
+
+def test_settings_fit_a_short_window_and_keep_language_first(chrome, tmp_path):
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
+		try:
+			tab.send('Emulation.setDeviceMetricsOverride', width=640, height=320, deviceScaleFactor=1, mobile=True)
+			tab.goto(base, '!!document.querySelector("#ask-text")')
+			tap(tab, '#settings-toggle')
+			wait_for(tab, "document.querySelector('#settings').matches(':popover-open')")
+			assert tab.js("""(() => {
+				const menu = document.querySelector('#settings');
+				const first = menu.querySelector('button');
+				menu.scrollTop = menu.scrollHeight;
+				return first.hasAttribute('data-lang') && menu.getBoundingClientRect().bottom <= innerHeight
+					&& menu.querySelector('#delete-all').getBoundingClientRect().bottom <= innerHeight;
+			})()""")
 		finally:
 			tab.send('Emulation.clearDeviceMetricsOverride')

@@ -4,10 +4,11 @@
 .eclass-reply, .eclass-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
 .eclass-reply:not(:empty) { padding-bottom: var(--s-4); border-bottom: 1px solid var(--line-strong); }
 .eclass-part { min-width: 0; }
+.eclass-board > .eclass-part + .eclass-part { padding-top: var(--s-3); border-top: 1px solid var(--line-strong); }
 .eclass-list { display: grid; gap: 2px; margin: var(--s-1) calc(-1 * var(--s-2)) 0; padding: 0; list-style: none; }
 .eclass-row, .eclass-notice > summary {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--s-2); box-sizing: border-box; width: 100%;
-  padding: 7px var(--s-2); border-radius: 8px; color: var(--ink); font-size: var(--t-regular); line-height: 1.4; text-decoration: none;
+  min-height: 44px; padding: var(--s-2); border-radius: 8px; color: var(--ink); font-size: var(--t-regular); line-height: 1.4; text-decoration: none;
 }
 .eclass-left {
   min-width: 3.9em; padding: 1px 7px; border-radius: 999px; background: var(--panel); color: var(--ink-2);
@@ -19,7 +20,7 @@
 .eclass-left.soon { background: var(--warn-bg); color: var(--warn); }
 .eclass-what { display: grid; min-width: 0; gap: 1px; }
 .eclass-what:first-child { grid-column: 1 / -1; }
-.eclass-what strong { font-weight: var(--w-medium); }
+.eclass-what strong { font-weight: var(--w-semibold); text-wrap: pretty; }
 .eclass-row strong::after { content: ' ↗'; content: ' ↗' / ''; color: var(--link); font-size: var(--t-small); }
 .eclass-what small, .eclass-when { color: var(--ink-2); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
 .eclass-when { max-width: 19em; text-align: end; }

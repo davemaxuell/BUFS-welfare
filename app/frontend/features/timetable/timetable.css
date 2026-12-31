@@ -3,7 +3,7 @@
 #portal-session:has(.my-manual) form > h3 { display: none; }
 #portal-session:has(.my-manual) .my-tabs { margin-top: 0; }
 .my-tabs { background: var(--panel); border-radius: 13px; padding: 4px; gap: 4px; margin: 20px 0 15px; }
-.my-tabs button { flex: 1; padding-inline: 6px; min-height: 40px; font-size: .9375rem; background: transparent; border: 1px solid transparent; box-shadow: none; color: var(--ink-2); }
+.my-tabs button { flex: 1; padding-inline: 6px; min-height: 44px; font-size: .9375rem; background: transparent; border: 1px solid transparent; box-shadow: none; color: var(--ink-2); }
 .my-tabs button[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: var(--line-strong); font-weight: 700; }
 .my-follow { display: flex; gap: 8px; align-items: end; margin-top: 12px; }
 .my-follow button { min-height: 44px; white-space: nowrap; }
@@ -14,7 +14,7 @@
 .my-online input { width: 17px; height: 17px; margin: 0; }
 #my-confirm { width: 100%; margin-top: 20px; font-weight: 700; min-height: 46px; }
 .my-context { justify-content: space-between; font-size: .9rem; color: var(--good); margin-top: -8px; }
-.my-log { display: grid; gap: 12px; max-height: 46dvh; overflow: auto; overscroll-behavior: contain; padding: 8px 2px 12px; }
+.my-log { scroll-padding-block: var(--s-3); display: grid; gap: 12px; max-height: 46dvh; overflow: auto; overscroll-behavior: contain; padding: 8px 2px 12px; }
 @media (min-height: 610px) {
   .my-frame:has(.my-log) { display: flex; flex-direction: column; }
   .my-frame:has(.my-log) { min-height: 0; }
@@ -37,7 +37,7 @@
   .my-row > label:first-child, .my-row > label:nth-child(4) { grid-column: span 2; }
   .my-card { padding: 14px; }
   .my-class { grid-template-columns: minmax(124px, .9fr) minmax(0, 1fr); gap: 9px; }
-  .my-controls button, .my-controls select { font-size: .8125rem; padding: 6px 10px; min-height: 40px; }
+  .my-controls button, .my-controls select { font-size: .8125rem; padding: 6px 10px; min-height: 44px; }
   .my-tabs button { min-width: 0; white-space: normal; }
 }
 @media (max-height: 570px) {
