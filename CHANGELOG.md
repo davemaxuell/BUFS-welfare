@@ -21,7 +21,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 ### Fixed
 
 - **Answers use what stands in pictures again.** Since 30 December, Gemini got no picture from the public search, because its client refused a setting that is meant for DeepSeek. The answer then came from the slower browser agent, which did not see the picture. See [How we choose the model](docs/decisions/deepseek-first.md).
-- **The lead agent sees what its own search found.** It is shown 25 links that nobody has opened. The oldest came first, so the results of a later search often fell off the list. Now the newest come first. See [Research workflow](docs/architecture/research-workflow.md).
+- **The lead agent sees the best results of its latest searches.** It is shown 25 links that nobody has opened. The oldest came first, so the results of a later search often fell off the list. Now the latest round comes first, and every search gets a turn. See [Research workflow](docs/architecture/research-workflow.md).
 
 ## 2026-12-30
 

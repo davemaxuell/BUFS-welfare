@@ -375,7 +375,7 @@ class Team:
 		self.may_settle = True
 		self.paused = False
 		self.opened: set[int] = set()
-		self.unopened: dict[int, bool] = {}  # whether an agent chose it, in the order the lead sees them
+		self.unopened: dict[int, tuple[bool, int, int]] = {}  # each link's place in the list of the lead
 		self.asked: set[tuple[str, str]] = set()
 		self.seen: set[str] = set()
 		self.settled: set[int] = set()  # checks a reader called answered. Enough to stop looking, not to tell the student
@@ -524,26 +524,25 @@ class Team:
 			self.opened.add(number)
 			self.unopened.pop(number, None)
 			self.work[asyncio.create_task(self.open(number, hops))] = number
-		self.leave(held, chosen=True)
+		self.unopened.update(dict.fromkeys(held, self.place()))
 		orders = [o for o in moves.searches if (o.query, o.source) not in self.asked][:4]
 		if orders and hops > 0 and not closing:
 			self.asked.update((o.query, o.source) for o in orders)
 			self.work[asyncio.create_task(self.search(orders, hops))] = None
 
-	def leave(self, numbers: Collection[int], *, chosen: bool) -> None:
-		"""Links that wait for the lead, which sees only the start of the list.
+	def place(self, rank: int = 0) -> tuple[bool, int, int]:
+		"""Where a link stands in the list of the lead, which sees only the first ones. The smallest place comes first.
 
-		What an agent chose comes before what a search merely found, and the newest before the older. Otherwise the lead would not
-		see what a search found that it asked for itself.
+		A link that an agent chose has rank 0, and -1 if it was opened and nobody could read it. Both come before what a search merely
+		found. The latest round comes first, and in it the best result of every search before the second best of any. So no search
+		can push out all that another one found.
 		"""
-		new = {number: chosen or self.unopened.get(number, False) for number in numbers}
-		links = new | {number: was for number, was in self.unopened.items() if number not in new}
-		self.unopened = dict(sorted(links.items(), key=lambda link: not link[1]))
+		return rank > 0, -self.steps, rank
 
 	def put_back(self, number: int) -> None:
 		"""Nobody read it, so the lead may ask for it again."""
 		self.opened.discard(number)
-		self.leave([number], chosen=True)
+		self.unopened[number] = self.place(-1)
 
 	async def search(self, orders: Sequence[Any], hops: int) -> None:
 		results = await asyncio.gather(*(public_search.search(o.query, o.source) for o in orders))
@@ -562,15 +561,16 @@ class Team:
 			)
 			self.memory.save_search(attempt, self.on_step)
 			self.on_step(f'Search {order.source}: {order.query} ({len(hits)} results)')
-			for hit in hits[:10]:
+			for rank, hit in enumerate(hits[:10], 1):
 				number = self.book.add(hit.url, hit.title)
 				if number not in self.opened:
+					place = self.place(rank)
+					self.unopened[number] = min(place, self.unopened.get(number, place))
 					found.setdefault(
 						number, {'link': number, 'title': hit.title[:160], 'url': hit.url, 'text': hit.snippet[:160]}
 					)
 					if len(hits) == 1 and number not in alone:
 						alone.append(number)
-		self.leave(found, chosen=False)
 		if 0 < len(found) <= 3:
 			return self.follow(Moves(open=list(found), searches=[]), hops)
 		if alone:
@@ -763,13 +763,14 @@ class Team:
 		]
 		rest = dict.fromkeys(read.title or str(read.source_url) for read in memory.reads if read.id in self.considered - used)
 		searches = [{'query': s.query, 'source': s.source, 'outcome': s.outcome} for s in memory.searches]
-		unopened = [{'link': n, 'title': self.book.links[n - 1].label, 'url': self.book.links[n - 1].url} for n in self.unopened]
+		listed = sorted(self.unopened, key=self.unopened.__getitem__)[:25]
+		unopened = [{'link': n, 'title': self.book.links[n - 1].label, 'url': self.book.links[n - 1].url} for n in listed]
 		reading = [{'link': n, 'title': self.book.links[n - 1].label} for n in self.being_read()]
 		return (
 			f'Checks (JSON)\n{_json(checks)}\n\nFindings (JSON)\n{_json(findings)}\n\nTheir sources (JSON)\n{_json(sources)}'
 			f'\n\nRead without findings\n{_json(list(rest))}\n\nNot seen\n{_json(list(dict.fromkeys(self.gaps))[-20:])}'
 			f'\n\nSearches done\n{_json(searches)}\n\nStill being read\n{_json(reading)}'
-			f'\n\nLinks found but not opened\n{_json(unopened[:25])}'
+			f'\n\nLinks found but not opened\n{_json(unopened)}'
 		)
 
 	def returned(self) -> str:
