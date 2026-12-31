@@ -562,7 +562,7 @@ async function checkSettings() {
 
   await click('#settings-toggle');
   let menu = await evaluate(`(${seenInMenu})()`);
-  want('menu', 'open, rows, roles and states', [menu.open, menu.rows], [true, [['developer-switch', 'switch', 'false'], ['theme-switch', 'switch', 'false'], ['lang-ko', null, null], ['lang-en', null, null], ['delete-all', null, null]]]);
+  want('menu', 'open, rows, roles and states', [menu.open, menu.rows], [true, [['lang-ko', null, null], ['lang-en', null, null], ['theme-switch', 'switch', 'false'], ['developer-switch', 'switch', 'false'], ['delete-all', null, null]]]);
   want('menu', 'every row has an accessible name', menu.labelled, true);
   if (menu.box.top < menu.bar - 8 || menu.box.right > menu.viewport || menu.box.left < 0) fail('settings menu', `the menu is out of place: ${JSON.stringify(menu)}`);
   await sleep(250);
