@@ -92,6 +92,9 @@ class _Result(_Record):
 	decision: Literal['answer', 'answer_part', 'greeting', 'refuse'] | None = None
 	reason: Reason | None = None
 	dropped: tuple[Reason, ...] | None = None
+	offer: Text | None = None
+	portal_only: StrictBool | None = None
+	wish: Text | None = None
 
 	@model_validator(mode='after')
 	def terminal_state(self) -> Self:
