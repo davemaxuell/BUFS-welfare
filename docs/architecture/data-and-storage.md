@@ -193,6 +193,7 @@ A research run uses a temporary folder whose name starts with `bufs-`. It is rem
 | Cookie | `bufs_browser` | A random secret for one year. A sign-in with Google puts a new one in its place. Scripts cannot read it. |
 | Cookie | `bufs_google` | Two random values and the page to return to, while the student is at Google. It lasts 10 minutes and goes when they are back. Scripts cannot read it. |
 | localStorage | `playground.lang`, `playground.theme`, `playground.mode` | Language, light or dark, student or developer view |
+| localStorage | `playground.thorough` | Whether [the thorough search](../features/research.md#a-thorough-search) is switched on |
 | localStorage | `playground.hintSeen` | Whether the hint was opened |
 | localStorage | `playground.examples`, `playground.hero`, `playground.scene` | What the home screen showed last, so the next visit shows something else |
 | localStorage | `playground.menu.<section>`, `playground.menu.panel` | Which parts of the menu are open |

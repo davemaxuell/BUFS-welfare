@@ -11,6 +11,8 @@ Each limit stands in the module that uses it. A few have a copy in the page. [Se
    | --- | --- |
    | `max_seconds` in `app/research/limits.py` | `BROWSER_SECONDS` and `DELIVERY_SECONDS` in `app/research/agents/team.py`, and `GOAL_TIMEOUT` in `app/research/agents/goals.py`. They are parts of the same time. |
    | `STEPS_LIMIT` or `DEFAULT_STEPS` in `app/research/limits.py` | `MAX_STEPS` in `app/frontend/features/chat/send.js`. The page sends it with every question. |
+   | `USUAL` or `THOROUGH` in `app/research/agents/team.py` | The cost of a question, and the table in [A thorough search](../features/research.md#a-thorough-search), which names the numbers. |
+   | `SETTLED_GRACE` or `LOOK_SECONDS` in `app/research/agents/team.py` | How long a student waits. Both come on top of the search, and [Before the answer goes out](../features/research.md#before-the-answer-goes-out) names them. |
    | `SHARE_TILES` in `app/tools/public_sites/sources.py` | The price. One tile of a picture costs about 1,154 input tokens. |
    | `MAX_NOTICES` in `app/features/chat/routes.py` | `MAX_ATTACHED` in `app/frontend/features/chat/send.js` |
    | `MAX_BYTES` in `app/tools/document_reader/__init__.py` | `MAX_FILE_BYTES` in `app/tools/public_sites/sources.py`, which stops a download earlier |

@@ -33,10 +33,13 @@ The server keeps questions, step logs and results in `data/conversations.sqlite3
 
 - **Recent chats** opens an earlier conversation. A chat can be renamed, pinned, searched and deleted. The settings menu deletes all chats at once.
 - **Stop** ends a search.
+- **꼼꼼하게 찾기** at the chat box, in English **Thorough search**, lets the next questions take longer so that less is left out. [A thorough search](research.md#a-thorough-search) says what changes. It is off at first, and the browser remembers the choice. While it is on, a line below the box says what it costs. A private card that uses the box has no such switch.
 - A follow-up continues the conversation. It starts a new run with the earlier messages and answers.
 - **다시 찾아보기** under the latest answer repeats the latest question as a new search, with the notices it had.
 - The copy button under an answer copies it as plain text. Its links stand below the text.
 - A student can attach up to five notices to a question.
+
+While a student waits, the card names the page that is being read and counts the parts of the question that have an answer. When all of them have one and the search goes on, the card says that it is looking for anything missing.
 
 ## The queue
 

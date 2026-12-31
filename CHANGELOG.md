@@ -9,9 +9,13 @@ Write one line for each change under the day, in one of the groups Added, Change
 ### Added
 
 - **Students can sign in to e-Class and the library in their own Chrome.** The server then needs no Docker for these two cards. A small window with the real sign-in page opens and closes by itself, and no password reaches the server. It needs our Chrome extension and a computer, and it is off without the new option `--own-chrome`. See [Let students sign in with their own Chrome](docs/how-to/sign-in-with-own-chrome.md).
+- **A switch for a thorough search.** With **꼼꼼하게 찾기** at the chat box a question takes longer and leaves less out. The app opens up to 16 pages in one round instead of 8, and it goes on while something is missing. The switch is off at first. A thorough search uses more of a student's amount for the day. See [A thorough search](docs/features/research.md#a-thorough-search).
+- **The assistant reads the dormitory's notices and weekly menu.** Until now it saw only a heading and a sign-in link on these pages. See [Reading sources](docs/features/research.md#reading-sources).
 
 ### Changed
 
+- **Answers leave less out.** The app waits up to 8 seconds, not 3, for pages that are already open. Then another agent looks at the finished reply once. If something is missing, the app searches for it or says that it could not confirm it. Each answer takes some seconds longer and needs one more request to Gemini. See [the decision](docs/decisions/second-look.md).
+- **The card that a student sees while waiting says when the app is looking for anything missing.** It used to say that everything was found, even when pages were still being read. See [Chat](docs/features/chat.md#what-a-student-can-do).
 - **The trial on Railway shows real e-Class and library records.** Testers sign in with their own Chrome and our extension. Without the extension, these two cards ask for it and no longer show a made-up student. The student portal still offers sample rows there. See [Use it on Railway](docs/how-to/sign-in-with-own-chrome.md#use-it-on-railway).
 
 ## 2026-12-30

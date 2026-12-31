@@ -50,6 +50,7 @@ These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py).
 | `retry_of` | Ask the latest answer again. It has the same value as `parent_id`. The server repeats the question and the notices, so `task` and `notice_keys` can be left out. |
 | `max_steps` | 1 to 100. The default is 30. |
 | `from_card` | Optional boolean. A private card sends `true` with a question that the server has worded. A refusal of it does not count toward [a block](../features/chat.md#after-three-refusals). |
+| `thorough` | Optional boolean. `true` asks for [a thorough search](../features/research.md#a-thorough-search). It holds for this message only, also when an answer is asked again. |
 
 The language of the page travels in `Accept-Language`. The answer holds the three IDs and the address of the question.
 

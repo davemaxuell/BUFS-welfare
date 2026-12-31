@@ -23,7 +23,9 @@ flowchart TB
   record --> lead["Team.lead()"]
   lead -->|NextMoves| wave
   lead -->|one page needs a click| browse["_browse() in run.py<br>browser agent in Chrome"]
-  lead -->|Reply| delivery["ResearchAnswer.delivery()<br>agents/progress.py"]
+  lead -->|Reply| look["Team.second_look()<br>is something missing?"]
+  look -->|yes| lead
+  look -->|no| delivery["ResearchAnswer.delivery()<br>agents/progress.py"]
   browse --> delivery
   delivery --> review["review()<br>evidence/checks.py"]
   review --> finish["finish()<br>the result"]
@@ -35,32 +37,35 @@ flowchart TB
 
 Paths in the picture start in `app/research/`, except `public_sites/sources.py`, which is in `app/tools/`.
 
-`Team.wave` starts searches and readers at the same time. A round ends when nothing is left to read, when readers have settled every check, or when the time kept for the reply begins. Then the lead sees all findings together. One **step** is one turn of the lead, whatever its team did in between.
+`Team.wave` starts searches and readers at the same time. A round ends when nothing is left to read, when readers have settled every check and the pages that are already open have had 8 more seconds, or when the time kept for the reply begins. In a [thorough search](../features/research.md#a-thorough-search) a settled check does not end the round. Then the lead sees all findings together. One **step** is one turn of the lead, whatever its team did in between.
 
 ## The agents and their prompts
 
 | Agent | Started by | It may | It may not |
 | --- | --- | --- | --- |
 | Intake | `understand_goal` | Decide the scope, write the checks, name the first links and searches, say that a private card is needed | Research or answer |
-| Scout | `Team.search` | Choose up to five search results, or ask for one or two better searches | Read a page |
+| Scout | `Team.search` | Choose up to five search results, ten in a thorough search, or ask for one or two better searches | Read a page |
 | Reader | `Team.read` | Report facts with quotes from one whole source, and name up to three links to follow | See other sources or the findings of others |
 | Lead | `Team.lead` | Answer, send the team out again, or hand one page to the browser agent | Open anything itself |
+| Second look | `Team.second_look` | Name what this student would still need and a finished reply leaves out | Search, or change the reply |
 | Browser agent | `_browse` | Use Chrome and Python in a folder of its own, search, read pictures, take notes, answer | Sign in or send a form. The instructions forbid it. Code only keeps it away from the sites in `NOT_FOR_BROWSER`. |
 | Image reader | The tool `read_image` of the browser agent | Transcribe a picture | Decide what it means |
 
-All of them use the model named in `app/core/ai/model.py`. The scout, the readers and the lead each make one request without tools. `Team.ask` tries once more after a failure.
+All of them use the model named in `app/core/ai/model.py`. The scout, the readers, the lead and the second look each make one request without tools. `Team.ask` tries once more after a failure, except for the second look.
 
 | Prompt | File |
 | --- | --- |
 | `SCOPE_INSTRUCTIONS`, `GOAL_ONLY_INSTRUCTIONS`, `GOAL_INSTRUCTIONS` for the intake | `app/research/agents/goals.py` |
-| `SCOUT_INSTRUCTIONS`, `READER_INSTRUCTIONS`, `LEAD_INSTRUCTIONS`, `MAY_ASK`, `MUST_REPLY` | `app/research/agents/team.py` |
+| `SCOUT_INSTRUCTIONS`, `READER_INSTRUCTIONS`, `LEAD_INSTRUCTIONS` with `MAY_ASK` or `MUST_REPLY` | `app/research/agents/team.py` |
+| `REPLY_SOON` and `REPLY_LATER`, when the lead replies in a usual and in a thorough search | `app/research/agents/team.py` |
+| `LOOK_INSTRUCTIONS` for the second look, `SENT_BACK` and `LOOK_FOR_IT` for the lead after it | `app/research/agents/team.py` |
 | `BROWSER_INSTRUCTIONS` | `app/research/agents/goals.py` |
 | `ANSWER_INSTRUCTIONS`, the tone and form of an answer, for the lead and the browser agent | `app/research/agents/goals.py` |
 | `next_step`, the short advice before each turn of the browser agent | `app/research/agents/progress.py` |
 | `AGENT_GUIDE`, how the browser agent reads pages and documents | `app/tools/web_tools/__init__.py`, `app/tools/document_reader/__init__.py` |
 | `INSTRUCTIONS` of the image reader | `app/tools/vision_reader/_reader.py` |
 
-**The descriptions of the fields are prompts too.** Gemini gets the schema of `Goal`, `Moves`, `Reading`, `Reply` and `NextMoves` with every `description` in it. Changing one changes the behavior.
+**The descriptions of the fields are prompts too.** Gemini gets the schema of `Goal`, `Moves`, `Reading`, `Reply`, `NextMoves` and `SecondLook` with every `description` in it. Changing one changes the behavior.
 
 `GOAL_INSTRUCTIONS` also lists the pages and forms of the student portal. It takes them from `app/features/student_portal/container/catalog.py`, so a new portal page reaches the intake without a change here.
 
@@ -97,11 +102,12 @@ With `also`, the agents get the goal and not the student's own words, so the pri
 
 1. `problem`, inside `Team.lead`, looks for wrong references, for addresses that are not listed, and for facts that the lead took for granted. The lead gets one chance to correct them.
 2. `Team.credit` drops every read without a checked finding. `_without` removes addresses that are still not listed.
-3. `review` in `app/research/evidence/checks.py` makes one row for each check. A `supported` check needs a usable read that nobody disputed.
-4. `ResearchAnswer.delivery` in `app/research/agents/progress.py` decides the outcome. If a row still has an issue, it does not send the free text. The student gets the short facts of the supported checks and a sentence that the rest could not be confirmed.
-5. `AnswerImages.select` in `app/research/evidence/answer_images.py` keeps pictures only from reads that support the answer.
+3. `Team.second_look` asks another agent what the reply leaves out. If it names something, the lead gets the reply and the list, and may send the team out before it writes again. The new reply passes steps 1 and 2 too.
+4. `review` in `app/research/evidence/checks.py` makes one row for each check. A `supported` check needs a usable read that nobody disputed.
+5. `ResearchAnswer.delivery` in `app/research/agents/progress.py` decides the outcome. If a row still has an issue, it does not send the free text. The student gets the short facts of the supported checks and a sentence that the rest could not be confirmed.
+6. `AnswerImages.select` in `app/research/evidence/answer_images.py` keeps pictures only from reads that support the answer.
 
-The browser agent sends its reply through the same steps 3 to 5. `ResearchModel.answer_schema` returns a wrong reference to it once.
+The browser agent sends its reply through the same steps 4 to 6. `ResearchModel.answer_schema` returns a wrong reference to it once.
 
 | `completion` | When |
 | --- | --- |
@@ -137,13 +143,14 @@ The notes and reads of an earlier run are not passed on. A follow-up reads its s
 
 If a limit ends the run without a checked reply, `limited_delivery` writes one without Gemini. It lists the confirmed facts with their addresses, and then the facts that were found but not fully checked, marked as such. The result is `partial` and has a `limit_reason`. [Reliable student searches](../features/research-reliability.md) has the tests of this.
 
-If the lead gives no usable output twice, the browser agent takes over with the findings so far.
+If the lead gives no usable output twice, the browser agent takes over with the findings so far. After a second look there is a finished reply already. `Team.run` then sends that one, whatever fails.
 
 ## Where to change what
 
 | Change | Place | Tests |
 | --- | --- | --- |
 | Which questions are in scope, what goes to a private card | `app/research/agents/goals.py` | `tests/research/test_goals.py`, `tests/research/test_private_offer.py` |
+| How far a usual and a thorough search go | `USUAL` and `THOROUGH` in `app/research/agents/team.py` | `tests/research/test_research_team.py` |
 | How the team works, what a quote must match | `app/research/agents/team.py` | `tests/research/test_research_team.py` |
 | The tone of an answer | `ANSWER_INSTRUCTIONS` in `app/research/agents/goals.py` | Read some answers |
 | A website in the list | `app/research/search/university-websites.json` | `tests/research/test_source_directory.py` |
