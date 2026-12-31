@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import threading
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -103,6 +104,7 @@ class Library:
 	def __init__(self):
 		self.shelf, self.unread, self.refused, self.status = usual(), False, None, 200
 		self.live, self.asked, self.connected = False, [], False
+		self.disconnected = threading.Event()
 		# What the rooms tab gets, by the number of days from today, and the tab the server last read.
 		self.rooms, self.tab, self.bodies = {0: study()}, 'loans', []
 		# The action whose reply is kept waiting, and the progress the server reports meanwhile.
@@ -114,6 +116,8 @@ class Library:
 	def answer(self, body):
 		op = body['op']
 		self.asked.append(body.get('action', op))
+		if op == 'disconnect':
+			self.disconnected.set()
 		if op == 'start_library':
 			self.tab = body.get('first', 'loans')
 			self.bodies.append(body)
@@ -253,6 +257,8 @@ def test_after_consent_and_sign_in_the_loans_appear_and_closing_forgets_them(car
 	click(tab, '#my-close')
 	wait_for(tab, '!!document.querySelector(".portal-reopen") && !document.querySelector(".lib-board")')
 	wait_for(tab, f'document.querySelector(".portal-reopen").textContent === {json.dumps(reopen)}')
+	# The card disappears immediately. Its keepalive request reaches this server on another thread.
+	assert library.disconnected.wait(timeout=10)
 	assert library.asked[-1] == 'disconnect'
 	assert '늦은 책' not in tab.js('document.body.innerText')
 
