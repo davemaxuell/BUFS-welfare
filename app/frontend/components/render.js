@@ -64,6 +64,9 @@ function render() {
   paintWords(t);
   paintExamples();
   paintNotices(t);
+  $('#tasks-disclosure').hidden = signedOut();
+  ApplicationPlans.paint();
+  NoticeWatches.paint();
   paintDates();
   paintFrame(view);
   paintProfile(t);
@@ -137,7 +140,12 @@ function backToHeading(section) {
 // The menu's sections fold. On a wide screen each opens as the student last left it, the notices and the calendar open and
 // the recent chats folded at first; on a narrow one all fold into bars above the conversation.
 const wide = matchMedia('(min-width: 960px)');
-const MENU = { recent: { section: $('#recent-disclosure'), first: 'closed' }, notices: { section: $('#notice-disclosure'), first: 'open' }, calendar: { section: $('#calendar-disclosure'), first: 'open' } };
+const MENU = {
+  recent: { section: $('#recent-disclosure'), first: 'closed' },
+  tasks: { section: $('#tasks-disclosure'), first: 'closed' },
+  notices: { section: $('#notice-disclosure'), first: 'open' },
+  calendar: { section: $('#calendar-disclosure'), first: 'open' },
+};
 function foldMenu() {
   for (const [key, { section, first }] of Object.entries(MENU)) {
     section.open = wide.matches && (store.read(`menu.${key}`, ['open', 'closed']) ?? first) === 'open';
@@ -154,6 +162,10 @@ function wireSideMenu() {
     section.addEventListener('toggle', () => {
       if (wide.matches) store.write(`menu.${key}`, section.open ? 'open' : 'closed');
       if (key === 'recent' && section.open) loadRecent();
+      if (key === 'tasks' && section.open) {
+        ApplicationPlans.load();
+        NoticeWatches.load();
+      }
       if (!section.open) backToHeading(section); // or the heading just tapped would leave at the top with the content
     });
   }

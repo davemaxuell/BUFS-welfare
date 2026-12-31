@@ -2,6 +2,30 @@
 
 // A filter by board carries the board's Korean label, which is the same in either language.
 const BOARD = 'board:';
+const MAX_NOTICE_CHANGES = 5;
+
+// Keep only the public fields that can change a student's decision. Never nest earlier revisions.
+function noticeVersion({ title, deadline, closes_at, next_steps }) {
+  return {
+    title: { ko: title.ko, en: title.en },
+    deadline: deadline ?? null,
+    closes_at: deadline ? closes_at ?? null : null,
+    next_steps: (next_steps ?? []).map(({ day, closes_at, what }) => ({
+      day, closes_at: closes_at ?? null, what: { ko: what.ko, en: what.en },
+    })),
+  };
+}
+
+function updatedNotice(kept, live) {
+  const before = noticeVersion(kept);
+  const current = noticeVersion(live);
+  const fresh = { ...kept, url: live.url, board: live.board, posted: live.posted, ...current };
+  if (JSON.stringify(current) !== JSON.stringify(before)) {
+    fresh.changes = [{ on: AcademicCalendar.today(), before }, ...(kept.changes ?? [])].slice(0, MAX_NOTICE_CHANGES);
+    fresh.unreadChange = true;
+  }
+  return fresh;
+}
 
 /** What is stored is not trusted: an entry that is not a whole notice is dropped, so one bad value cannot break the panel. */
 function readSaved() {
@@ -12,13 +36,22 @@ function readSaved() {
     && (n.deadline === null || day(n.deadline)) && Number.isFinite(n.saved_at);
   const hour = (value) => value === null || /^(([01]\d|2[0-3]):[0-5]\d|24:00)$/.test(value);
   // The hour and the later dates came after the first saved notices. A wrong one costs only itself, never the entry.
-  const sound = ({ closes_at, next_steps, ...notice }) => {
+  const sound = ({ closes_at, next_steps, changes, unreadChange, ...notice }) => {
     if (hour(closes_at)) notice.closes_at = closes_at;
     if (Array.isArray(next_steps)) {
       notice.next_steps = next_steps
         .filter((step) => day(step?.day) && both(step.what))
         .slice(0, 3)
         .map((step) => ({ ...step, closes_at: hour(step.closes_at) ? step.closes_at : null }));
+    }
+    if (Array.isArray(changes)) {
+      const valid = (v) => both(v?.title) && (v.deadline === null || day(v.deadline)) && hour(v.closes_at)
+        && Array.isArray(v.next_steps) && v.next_steps.length <= 3
+        && v.next_steps.every((step) => day(step?.day) && both(step.what) && hour(step.closes_at));
+      notice.changes = changes.slice(0, MAX_NOTICE_CHANGES)
+        .filter((entry) => day(entry?.on) && valid(entry.before))
+        .map(({ on, before }) => ({ on, before: noticeVersion(before) }));
+      if (unreadChange === true && notice.changes.length) notice.unreadChange = true;
     }
     return notice;
   };

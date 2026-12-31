@@ -1,0 +1,30 @@
+/* A tracked application stays next to the answer and its sources. */
+.application-plan, .answer-sources { margin-block: var(--s-4) var(--s-2); font-size: var(--t-regular); overflow-wrap: anywhere; }
+.application-plan { background: var(--surface); padding: var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r-l); }
+.plan-head, .plan-step { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.plan-head h3 { margin: 0; font-size: var(--t-large); font-weight: var(--w-semibold); }
+.plan-progress, .plan-step time, .application-plan p, .answer-sources p { font-size: var(--t-small); color: var(--ink-2); }
+.application-plan p, .answer-sources p { margin-block: var(--s-1) var(--s-3); }
+.application-plan p[role=status] { color: var(--warn); margin: var(--s-2) 0 0; }
+.application-plan p:empty { display: none; }
+.plan-step { border-top: 1px solid var(--line); padding-block: var(--s-1); }
+.plan-step label { display: flex; align-items: center; gap: var(--s-2); min-height: var(--control); flex: 1; }
+.plan-step input { width: 17px; height: 17px; flex-shrink: 0; accent-color: var(--good); margin: 0; }
+.plan-step input:checked + span { color: var(--ink-2); text-decoration: line-through; }
+.plan-step label:has(:enabled) { cursor: pointer; }
+.plan-step time { display: block; font-variant-numeric: tabular-nums; }
+.application-plan button { flex-shrink: 0; border: none; background: none; color: var(--link); padding: var(--s-2); border-radius: var(--r-m); font-size: var(--t-small); font-weight: var(--w-medium); cursor: pointer; }
+.application-plan .plan-track { background: var(--panel); color: var(--ink); padding-inline: var(--s-3); }
+.application-plan button:hover { background: var(--accent-soft); }
+.answer-sources summary { cursor: pointer; color: var(--link); font-weight: var(--w-medium); width: fit-content; padding-block: var(--s-2); }
+.answer-sources ol { margin: var(--s-2) 0; padding-inline-start: var(--s-5); }
+.answer-sources li { padding: var(--s-2); scroll-margin-top: var(--s-8); border-radius: var(--r-s); }
+.answer-sources li:focus { background: var(--panel); outline: 2px solid var(--focus); }
+.answer-sources a { color: var(--link); text-underline-offset: 3px; }
+.answer-sources .icon { width: 1em; height: 1em; vertical-align: middle; margin-left: var(--s-1); }
+.answer-sources blockquote { margin: var(--s-2) 0; padding-inline-start: var(--s-3); border-inline-start: 2px solid var(--line-strong); }
+#plan-list { margin-block-end: var(--s-4); }
+.plan-link { display: grid; padding-block: var(--s-2); border-top: 1px solid var(--line-strong); text-decoration: none; }
+.plan-link strong { color: var(--link); font-size: var(--t-regular); font-weight: var(--w-medium); }
+.plan-link:hover strong { text-decoration: underline; }
+.plan-link span { color: var(--ink-2); font-variant-numeric: tabular-nums; }

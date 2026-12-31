@@ -57,6 +57,7 @@ function paintNotices(t) {
   for (const button of section.querySelectorAll('[data-notice-tab]')) button.setAttribute('aria-pressed', String(button.dataset.noticeTab === tab));
   const count = state.saved.length;
   setText($('#saved-tab'), count ? t.tabSavedCount.replace('{n}', count) : t.tabSaved);
+  paintChangedBadge();
   setText($('#saved-status'), t.savedEmpty);
   $('#saved-status').hidden = tab !== 'saved' || count > 0;
   // Attaching, bookmarking and the new dots only update the cards in place, so the cards never replay their arrival.
@@ -81,16 +82,69 @@ function paintNotices(t) {
     ask.setAttribute('aria-disabled', String(!attached && state.attached.length >= MAX_ATTACHED));
     ask.querySelector('use').setAttribute('href', attached ? '#i-check' : '#i-plus');
     setText(ask.querySelector('.notice-ask-label'), attached ? t.noticeAttached : t.askNotice);
-    const keep = card.querySelector('.notice-save');
-    const marked = saved.has(key);
-    const label = marked ? t.unsaveNotice : t.saveNotice;
-    keep.setAttribute('aria-pressed', String(marked));
-    keep.querySelector('use').setAttribute('href', marked ? '#i-bookmark-fill' : '#i-bookmark');
-    if (keep.title !== label) {
-      keep.title = label;
-      keep.setAttribute('aria-label', label);
-    }
+    paintBookmark(card.querySelector('.notice-save'), saved.has(key), t);
   }
+  for (const keep of document.querySelectorAll('#watch-list .watch-save')) paintBookmark(keep, saved.has(keep.dataset.saveKey), t);
+}
+
+function paintBookmark(keep, marked, t) {
+  const label = marked ? t.unsaveNotice : t.saveNotice;
+  keep.setAttribute('aria-pressed', String(marked));
+  keep.querySelector('use').setAttribute('href', marked ? '#i-bookmark-fill' : '#i-bookmark');
+  if (keep.title === label) return;
+  keep.title = label;
+  keep.setAttribute('aria-label', label);
+}
+
+function paintChangedBadge() {
+  const tab = $('#saved-tab');
+  const changed = state.saved.some((notice) => notice.unreadChange);
+  tab.toggleAttribute('data-changed', changed);
+  if (changed) tab.parentElement.setAttribute('aria-label', tab.textContent + (state.lang === 'ko' ? ' · 변경된 공지' : ' · Updated notices'));
+  else tab.parentElement.removeAttribute('aria-label');
+}
+
+function noticeHistory(item) {
+  if (!item.changes?.length) return null;
+  const lang = state.lang;
+  const ko = lang === 'ko';
+  const date = (day, hour) => day ? [day, hour].filter(Boolean).join(' ') : ko ? '마감일 미정' : 'No deadline listed';
+  const deadline = (v) => date(v.deadline, v.closes_at);
+  const later = (v, language) => v.next_steps.map((s) => s.what[language] + ' · ' + date(s.day, s.closes_at)).join('\n');
+  const details = h('details', { className: 'notice-evidence notice-history' },
+    h('summary', {}, ko ? '변경 내역' : 'What changed'));
+  let after = noticeVersion(item);
+  for (const { on, before } of item.changes) {
+    const row = h('div', { className: 'notice-revision' });
+    for (const [name, get] of [
+      [ko ? '제목' : 'Title', (v, language) => v.title[language]],
+      [ko ? '마감' : 'Deadline', deadline],
+      [ko ? '신청 후 일정' : 'After applying', later],
+    ]) {
+      const language = get(before, lang) !== get(after, lang) ? lang : ko ? 'en' : 'ko';
+      if (get(before, language) === get(after, language)) continue;
+      row.append(h('span', {}, name), h('del', {}, get(before, language) || '—'), h('strong', {}, get(after, language) || '—'));
+    }
+    if (row.childElementCount) {
+      row.prepend(h('small', {}, (ko ? '확인일 ' : 'Seen ') + on + ' · KST'));
+      details.append(row);
+    }
+    after = before;
+  }
+  if (details.childElementCount === 1) return null;
+  details.addEventListener('toggle', () => {
+    if (!details.open || !item.unreadChange) return;
+    const saved = readSaved();
+    const current = saved.find((entry) => entry.key === item.key);
+    if (!current || JSON.stringify(current.changes) !== JSON.stringify(item.changes)) return;
+    delete current.unreadChange;
+    state.saved = saved;
+    writeSaved();
+    details.removeAttribute('data-new');
+    paintChangedBadge();
+  });
+  details.toggleAttribute('data-new', Boolean(item.unreadChange));
+  return details;
 }
 
 function buildNotice(item, t) {
@@ -111,6 +165,7 @@ function buildNotice(item, t) {
     h('p', { className: 'notice-meta' }, dot, h('span', { className: 'notice-category', textContent: item.board[lang] }), h('span', { className: 'notice-mine', hidden: true }), keep),
     h('h3', {}, link),
     ...(item.next_steps ?? []).filter((step) => !AcademicCalendar.passed(step.day, step.closes_at)).map((step) => stepLine(step, t)),
+    noticeHistory(item),
     h(
       'div',
       { className: 'notice-foot' },
@@ -132,7 +187,7 @@ function paintSaved(t) {
   const day = AcademicCalendar.today();
   const standing = new Map([...list.children].filter((card) => !card.hasAttribute('data-leaving')).map((card) => [card.dataset.noticeCard, card]));
   state.saved.forEach((item, i) => {
-    const look = JSON.stringify([state.lang, day, item, datesOver([item])]);
+    const look = JSON.stringify([state.lang, day, { ...item, unreadChange: undefined }, datesOver([item])]);
     let card = standing.get(item.key);
     standing.delete(item.key);
     if (card?.dataset.look !== look) {
@@ -141,6 +196,7 @@ function paintSaved(t) {
       card?.replaceWith(fresh);
       card = fresh;
     }
+    card.querySelector('.notice-history')?.toggleAttribute('data-new', Boolean(item.unreadChange));
     const here = [...list.children].filter((other) => !other.hasAttribute('data-leaving'))[i];
     if (here !== card) list.insertBefore(card, here ?? null);
   });
@@ -159,10 +215,10 @@ function foldNotice(card) {
 }
 
 /** Bookmarks, or removes the bookmark of, a notice. The list is read again first, so a second tab's change is not overwritten. */
-function toggleSaved(button) {
+function toggleSaved(button, match) {
   const key = button.dataset.saveKey;
   state.saved = readSaved();
-  const item = state.notices.items.find((notice) => notice.key === key);
+  const item = match ?? state.notices.items.find((notice) => notice.key === key);
   const kept = state.saved.some((notice) => notice.key === key);
   if (kept) state.saved = state.saved.filter((notice) => notice.key !== key);
   else if (item) state.saved = [{ ...structuredClone(item), deadline: item.deadline ?? null, saved_at: Date.now() }, ...state.saved].slice(0, 100);
@@ -179,7 +235,7 @@ function refreshSaved(followed) {
   state.saved = state.saved.map((kept) => {
     const live = followed.find((notice) => notice.key === kept.key);
     if (!live) return kept;
-    const fresh = { ...kept, url: live.url, title: live.title, board: live.board, posted: live.posted, deadline: live.deadline ?? null, closes_at: live.closes_at, next_steps: live.next_steps };
+    const fresh = updatedNotice(kept, live);
     changed ||= JSON.stringify(fresh) !== JSON.stringify(kept);
     return fresh;
   });
@@ -351,6 +407,7 @@ async function loadNotices() {
     noteUnseen();
     const followed = [...data.items, ...(data.standby ?? [])];
     state.followed = new Set(followed.map((notice) => notice.key));
+    NoticeWatches.lineup(followed);
     refreshSaved(followed);
   } catch {
     state.notices = { ...state.notices, status: 'error' };

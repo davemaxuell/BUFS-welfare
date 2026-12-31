@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="/static/styles/app.css">
 <link rel="stylesheet" href="/static/styles/student-page.css">
 <link rel="stylesheet" href="/static/features/chat/answer-view.css">
+<link rel="stylesheet" href="/static/features/chat/application-plans.css">
+<link rel="stylesheet" href="/static/features/notices/watches.css">
 <link rel="stylesheet" href="/static/features/research/trace.css">
 <link rel="stylesheet" href="/static/features/chat/wait-progress.css">
 <link rel="stylesheet" href="/static/components/sign_in/portal.css">
@@ -1164,6 +1166,22 @@
 <nav id="recent-list" data-t-label="recent"></nav>
 <p class="recent-status" id="recent-status" role="status"></p>
 </div></details>
+<details id="tasks-disclosure" hidden><summary class="notice-heading"><span class="notice-symbol"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><h2 id="tasks-title"></h2><span id="watch-count" hidden></span></summary>
+<div class="notice-body">
+<section id="plan-list"></section>
+<section id="watch-panel">
+<h3 id="watch-title"></h3>
+<form id="watch-form">
+<label for="watch-topic" id="watch-label"></label>
+<input id="watch-topic" required maxlength="240" autocomplete="off" aria-describedby="watch-info">
+<p id="watch-info"></p>
+<div><select id="watch-days"><option value="7"></option><option value="30" selected></option><option value="90"></option></select>
+<button type="submit" id="watch-start"></button></div>
+</form>
+<div id="watch-list"></div>
+<p id="watch-feedback" role="status"></p>
+</section>
+</div></details>
 <details id="notice-disclosure"><summary class="notice-heading"><span class="notice-symbol"><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg></span><h2 id="notice-heading" data-t="noticesTitle"></h2></summary>
 <div class="notice-body">
 <div class="notice-tabs"><div class="notice-seg" role="group" data-t-label="noticeTabs"><button type="button" class="notice-tab" data-notice-tab="top" aria-pressed="true"><span data-t="tabTop"></span></button><button type="button" class="notice-tab" data-notice-tab="saved" aria-pressed="false"><span id="saved-tab"></span></button></div><button type="button" class="notice-filter" id="notice-filter" popovertarget="notice-filter-menu" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg></button>
@@ -1211,6 +1229,8 @@
 <script src="/static/features/chat/send.js"></script>
 <script src="/static/features/chat/recent-chats.js"></script>
 <script src="/static/features/notices/notices.js"></script>
+<script src="/static/features/notices/watches.js"></script>
+<script src="/static/features/chat/application-plans.js"></script>
 <script src="/static/features/chat/composer.js"></script>
 <script src="/static/features/chat/turns.js"></script>
 <script src="/static/features/profile/profile.js"></script>

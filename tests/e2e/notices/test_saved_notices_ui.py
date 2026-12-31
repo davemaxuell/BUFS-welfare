@@ -27,6 +27,38 @@ def bookmark(position, tab_name='notice'):
 	return f'#{tab_name}-list > li:nth-child({position}) .notice-save'
 
 
+def test_saved_changes_show_the_previous_deadline_and_later_steps_even_after_leaving_the_panel(chrome, tmp_path, monkeypatch):
+	listed = [{**notice(7, 'Scholarship', deadline='2027-03-12'), 'closes_at': '17:00'}]
+	standby = []
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': listed, 'standby': standby, 'checking': False})
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
+		open_panel(tab, base, 1)
+		tap(tab, bookmark(1))
+		step = {'what': {'ko': '등록', 'en': 'Register'}, 'day': '2027-04-14', 'closes_at': None}
+		standby.append({**listed.pop(), 'deadline': '2027-04-01', 'closes_at': '12:00', 'next_steps': [step]})
+		tab.js('loadNotices(); true')
+		wait_for(tab, "document.querySelector('#saved-tab').hasAttribute('data-changed')")
+		tap(tab, '[data-notice-tab="saved"]')
+		tap(tab, '.notice-history summary')
+		wait_for(tab, "!document.querySelector('#saved-tab').hasAttribute('data-changed')")
+		assert tab.js(find('.notice-history del') + '.textContent') == '2027-03-12 17:00'
+		assert tab.js(find('.notice-history strong') + '.textContent') == '2027-04-01 12:00'
+		assert 'Register' in tab.js(find('.notice-history') + '.textContent')
+		standby[0]['closes_at'] = '11:00'
+		tab.js('loadNotices(); true')
+		wait_for(tab, "document.querySelectorAll('.notice-revision').length === 2")
+		tab.js('loadNotices(); true')
+		wait_for(tab, "document.querySelector('.notice-history strong').textContent === '2027-04-01 11:00'")
+		standby.clear()
+		tab.goto(base)
+		wait_for(tab, "document.querySelectorAll('.notice-revision').length === 2")
+		tab.js("document.querySelector('[data-lang=ko]').click()")
+		wait_for(tab, "document.querySelector('.notice-history').textContent.includes('등록')")
+		tab.js("document.querySelector('#saved-list .notice-save').click()")
+		assert stored(tab, 'saved') == []
+
+
 def test_bookmarking_updates_in_place_and_switching_lists_never_replays_the_cards_arrival(chrome, tmp_path, monkeypatch):
 	listed = [notice(7, 'Scholarship applications'), notice(9, 'Dormitory applications'), notice(11, 'Library hours')]
 	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': listed, 'checking': False})

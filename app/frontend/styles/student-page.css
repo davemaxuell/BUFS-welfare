@@ -160,7 +160,7 @@ body { font-family: NanumSquareRound, "Pretendard Variable", Pretendard, -apple-
 .recent-group[data-leaving] h3 { opacity: 0; }
 .recent-status { margin: var(--s-2) 0 0; padding-inline: var(--s-2); color: var(--warn); font-size: var(--t-small); line-height: 1.5; }
 .recent-status:empty { display: none; }
-:is(#recent-disclosure, #calendar-disclosure)[open] > summary::after { transform: rotate(225deg); }
+:is(#recent-disclosure, #calendar-disclosure, #tasks-disclosure)[open] > summary::after { transform: rotate(225deg); }
 /* A new chat starts at the top of the menu. It looks like the section rows below but is an action, so it has no chevron. */
 .new-chat { flex: none; margin: 0 -4px var(--s-1); padding-inline: 4px; border-radius: var(--r-m); color: var(--ink); font-size: var(--t-body); font-weight: var(--w-semibold); text-decoration: none; }
 .new-chat::after { content: none; }
@@ -169,7 +169,7 @@ body { font-family: NanumSquareRound, "Pretendard Variable", Pretendard, -apple-
 @media (hover: hover) { .new-chat:hover { background: var(--surface); } }
 .notice-panel > details + details { margin-top: var(--s-2); padding-top: var(--s-2); }
 @media (max-width: 599px) {
-  .chat-layout:has(:is(#recent-disclosure, #calendar-disclosure)[open]) .campus { display: none; }
+  .chat-layout:has(:is(#recent-disclosure, #calendar-disclosure, #tasks-disclosure)[open]) .campus { display: none; }
 }
 .recent-running { height: 8px; width: 8px; flex: none; background: var(--accent); border-radius: 50%; }
 @media (max-width: 519px) { .dock:has(.wait:not([hidden])) .composer textarea { min-height: 2lh; } }
@@ -516,6 +516,16 @@ main[data-task=""] .composer button[type="submit"] .icon { width: 15px; height: 
 @media (hover: hover) { .notice-ask[aria-disabled="true"]:hover:not(:disabled) { background: var(--bubble); } }
 .notice-link > span { min-height: 2lh; }
 .notice-change.closed { color: var(--ink-2); }
+#saved-tab[data-changed]::after, .notice-history[data-new] summary::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-start: 5px; border-radius: 50%; background: var(--warn); vertical-align: middle;
+}
+.notice-history { position: relative; z-index: 1; margin: -6px 0 var(--s-2); }
+.notice-history summary { min-height: 32px; font-weight: var(--w-semibold); color: var(--link); }
+.notice-history[data-new] summary::before { margin: 0; }
+.notice-revision { display: grid; gap: 2px; border-inline-start: 2px solid var(--accent); margin: 0 0 var(--s-2); padding-inline-start: var(--s-3); font-size: var(--t-small); line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
+.notice-revision :is(small, del, span) { color: var(--ink-2); }
+.notice-revision span { margin-top: 4px; font-size: var(--t-mini); }
+.notice-revision small { font-size: var(--t-mini); font-variant-numeric: tabular-nums; }
 
 /* Saved notices. Both lists stay in the panel and the one not chosen collapses, so switching never rebuilds a card or replays its arrival. */
 .notice-panel { --ground: var(--canvas-top); }
@@ -657,15 +667,16 @@ main:not([data-task=""]) .ask-notices[data-empty] { margin-top: 0; }
     .notice-panel { display: flex; flex-direction: column; }
     .notice-panel > details { flex: none; }
     /* It has a cap and never shrinks. A flexible section would vanish for a moment while another one slides shut. */
-    #recent-disclosure { --others: 160px; /* the two folded headings and the profile below */ display: flex; flex-direction: column; max-height: calc(100% - var(--others)); }
+    #recent-disclosure { --others: 160px; display: flex; flex-direction: column; max-height: calc(100% - var(--others) - var(--tasks, 0px)); }
+    .notice-panel:has(#tasks-disclosure:not([hidden])) { --tasks: calc(44px + 2 * var(--s-2)); }
     #new-chat:not([hidden]) ~ #recent-disclosure { --others: 208px; }
     #recent-disclosure::details-content { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
     /* The section reaches out to the scrollbar, not the list inside it, which the section would cut. */
     #recent-disclosure { margin-inline-end: calc(10px - var(--s-4)); }
     .notice-panel > #recent-disclosure > summary { margin-inline-end: calc(var(--s-4) - 14px); }
     #recent-disclosure .notice-body { flex: 1; min-height: 0; margin-inline-end: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-    .notice-panel:has(:is(#notice-disclosure, #calendar-disclosure)[open]) #recent-disclosure { max-height: 40%; }
-    .notice-panel:has(:is(#notice-disclosure, #calendar-disclosure)[open]) #recent-disclosure .notice-body { overscroll-behavior: auto; }
+    .notice-panel:has(:is(#notice-disclosure, #calendar-disclosure, #tasks-disclosure)[open]) #recent-disclosure { max-height: 40%; }
+    .notice-panel:has(:is(#notice-disclosure, #calendar-disclosure, #tasks-disclosure)[open]) #recent-disclosure .notice-body { overscroll-behavior: auto; }
   }
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     .notice-panel { transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.34s; }

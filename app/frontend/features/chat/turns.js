@@ -87,6 +87,7 @@ function buildCard(t, turn, quiet) {
       card.replaceChildren();
       return card;
     }
+    if (result.raw.sources?.length) ApplicationPlans.append(card, turn);
   } else {
     const note = limitNote(result.raw) ?? (result.kind === 'error' ? t.failed(result.message)
       : result.kind === 'interrupted' ? t.interrupted : t.stopped(turn.steps.length));

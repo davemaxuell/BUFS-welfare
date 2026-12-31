@@ -367,6 +367,7 @@ async function deleteChat(li) {
     return;
   }
   recentChats = recentChats.filter((chat) => chat.conversation_id !== id);
+  ApplicationPlans.load();
   if (open) {
     rememberPending(null);
     location.assign('/');
@@ -406,6 +407,7 @@ async function deleteAllChats() {
     location.assign('/');
     return;
   }
+  ApplicationPlans.load();
   paintRecent();
 }
 

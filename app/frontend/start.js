@@ -1,6 +1,7 @@
 'use strict';
 
 wireNotices();
+NoticeWatches.start();
 wireComposer();
 wireControls();
 wireRecent();
@@ -54,5 +55,6 @@ window.addEventListener('portal-closed', () => {
 render();
 restore().then(backFromGoogle);
 loadNotices();
+ApplicationPlans.load();
 AcademicCalendar.start(render);
 loadProfile().then(loadLabels);
