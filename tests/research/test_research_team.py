@@ -173,6 +173,11 @@ def lacking(*missing):
 	return {'needs': [], 'unconfirmed': [], 'missing': list(missing)}
 
 
+def with_plan(reply, *actions, title='Exchange'):
+	"""The same reply with a checklist whose steps all rest on the first finding."""
+	return reply | {'application': {'title': title, 'steps': [{'action': action, 'finding_id': 1} for action in actions]}}
+
+
 def look_for(query='deadline', source='BUFS'):
 	return {'check_id': 1, 'query': query, 'source': source}
 
@@ -640,6 +645,38 @@ def test_a_gap_that_the_findings_fill_needs_no_new_search(monkeypatch, searching
 	world.lead = lambda text, may_ask: next(replies)
 	result = world.drive()
 	assert result['answer'] == '19 June, off campus 26 June.' and result['steps'] == 1 and len(world.agents('SecondLook')) == 1
+
+
+@pytest.mark.parametrize('moment', ['during the look', 'in the next round'])
+def test_a_page_that_confirms_a_finished_reply_later_does_not_take_it_back(monkeypatch, searching, moment):
+	"""The reply could not cite a page that nobody had read yet. That is no reason to call the reply unconfirmed."""
+	monkeypatch.setattr(team, 'SETTLED_GRACE', 0.05)
+	pages = {'fast': page('fast', 'until 19 June'), 'late': page('late', 'Everybody applies until 19 June')}
+	at_once = moment == 'during the look'
+	world = World(monkeypatch, pages, start=searching, hits=['fast', 'late'] if at_once else ['fast'])
+	world.delays = {'late': 0.3} if at_once else {}
+	respond = world.respond
+
+	async def slow_look(messages, info):
+		if at_once and info.model_request_parameters.output_object.name == 'SecondLook':
+			await asyncio.sleep(0.8)
+		return await respond(messages, info)
+
+	monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(slow_look))
+	world.look = lambda text: lacking() if at_once else lacking('Off campus.')
+
+	def lead(text, may_ask):
+		if 'Off campus.' not in text:
+			return with_plan(answer(read_ids=[1]), 'Send the form')
+		if 'late' in world.opened:
+			return 'not json'
+		world.hits = ['late']
+		return more(searches=[look_for('off campus')])
+
+	world.lead = lead
+	result = world.drive()
+	assert world.opened == ['fast', 'late'] and len(world.agents('Reading')) == 2
+	assert result['answer'] == 'It closes on 19 June.' and result['completion'] == 'complete' and 'application' in result
 
 
 def test_a_rewritten_reply_keeps_the_links_of_the_first_one_and_gets_none_from_the_look(monkeypatch, searching):

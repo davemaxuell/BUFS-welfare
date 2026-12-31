@@ -892,14 +892,13 @@ class Team:
 		return missing
 
 	def credit(self, evidence: Sequence[CheckAssessment]) -> list[CheckAssessment]:
-		"""Only a read with a checked finding counts. Parallel readers may confirm a check more often than the reply needs."""
-		saved = {row['id']: set(row.get('supporting_read_ids', ())) for row in self.memory.progress()}
+		"""Only a read with a checked finding counts. Parallel readers may confirm a check more often than the reply needs, and also
+		after it was written. So the lead's own choice always has its reason, and a later page cannot take the reply back."""
 		credited = []
 		for item in evidence:
 			if item.verdict == 'supported':
 				ids = [i for i in item.read_ids if i in self.proven]
-				chosen = bool(ids) and not saved.get(item.check_id, set()) <= set(ids)
-				reason = 'Chosen by the lead from several sources read in parallel.' if chosen else None
+				reason = 'Chosen by the lead from several sources read in parallel.' if ids else None
 				item = item.model_copy(update={'read_ids': ids, 'replacement_reason': reason})
 			credited.append(item)
 		return credited
