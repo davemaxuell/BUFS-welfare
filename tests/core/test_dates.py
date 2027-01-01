@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from app.features.eclass.dates import days_of, hours_of, loose
+from app.core.dates import days_of, hours_of, loose
 
 
 @pytest.mark.parametrize(
@@ -32,6 +32,7 @@ from app.features.eclass.dates import days_of, hours_of, loose
 		# The end is an hour, or a date of its own.
 		('10/20 ~ 22:00, 10/27 ~ 28시', {(10, 20), (10, 27)}),
 		('10/20~11/2', {(10, 20), (11, 2)}),
+		('応募は4月10日(土)まで、研修は3日間', {(4, 10)}),
 	],
 )
 def test_the_days_that_a_text_writes(text, days):
@@ -41,6 +42,21 @@ def test_the_days_that_a_text_writes(text, days):
 def test_a_year_belongs_to_the_days_that_it_stands_with():
 	found = days_of('작년 시험은 2025년 4월 20일~22일, 올해는 26.4.27, 보강은 5월 4일, exam on June 12, 2026, 9:30 - 7/3')
 	assert found == {(4, 20): {2025}, (4, 22): {2025}, (4, 27): {2026}, (5, 4): {None}, (6, 12): {2026}, (7, 3): {None}}
+
+
+@pytest.mark.parametrize(
+	'text, years',
+	[
+		('접수: 2027. 3. 2.(화) 10:00 ~ 3. 15.(월) 17:00', {None, 2027}),
+		('2027년 3월 2일부터 3월 15일까지', {None, 2027}),
+		('2026-12-20 ~ 03-15', {None, 2027}),
+		('2027年3月2日から3月15日まで', {None, 2027}),
+		('締切は2027年3月15日', {2027}),
+		('2026. 3. 2. 공고, 접수는 3. 15.까지', {None}),
+	],
+)
+def test_the_last_day_of_a_span_can_have_the_year_of_the_first(text, years):
+	assert days_of(text)[3, 15] == years
 
 
 def test_the_hours_that_a_text_writes_stand_on_a_clock():
@@ -79,6 +95,8 @@ def test_a_reply_may_write_a_day_another_way_but_not_make_a_new_one(said, missin
 		('- Quiz 2, October 20', '퀴즈 2: 10월 20일', []),
 		('9월 7일, 14일, 21일은 휴강이에요', '9.7, 9.14, 9.21 휴강', []),
 		('10월 20일과 22일이에요', '시험: 10.20, 10.22', []),
+		('6월 12일까지예요', '締切は6月12日(金)です', []),
+		('6월 13일까지예요', '作业：6月12日之前', ['6월 13일']),
 		('10월 5일 17:30까지', '10/4 15:30 - 10/5 17:30', []),
 		('12:00까지', '정오까지', []),
 		('2:00 PM - 4:00 PM', '2-4 PM', []),

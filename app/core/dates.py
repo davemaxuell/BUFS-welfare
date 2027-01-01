@@ -13,16 +13,18 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from app.core import figures
+from . import figures
 
 MONTHS = 'January February March April May June July August September October November December'.split()
 MONTH = '|'.join(f'{name[:3]}(?:t|{name[3:]})?|{name[:3].upper()}(?:T|{name[3:].upper()})?' for name in MONTHS)
 DAY = r'(3[01]|[12]\d|0?[1-9])'
 TH = '(?:st|nd|rd|th)?'
 WEEKDAY = r'\.?\s?\([월화수목금토일]\)'
-# Every number that can be a month before a day: 11월 14일, 11/14, 2026-11-14, and 11.14, which can be a score as well.
-DATED = re.compile(rf'(?<!\d)(?=(?P<whole>(1[0-2]|0?[1-9])\s?([./-]|월)\s?{DAY}(?!\d)(?P<sure>\s?일(?!간)|(?={WEEKDAY}))?))')
-YEAR_BEFORE = re.compile(r'(?<![\d:])(?:(20\d\d)\s?[-./년]|([23]\d)(?:[-./]|년))\s?$')
+# Every number that can be a month before a day: 11월 14일, 11月14日, 11/14, 2026-11-14, and 11.14, which can be a score as well.
+DATED = re.compile(
+	rf'(?<!\d)(?=(?P<whole>(1[0-2]|0?[1-9])\s?([./-]|[월月])\s?{DAY}(?!\d)(?P<sure>\s?(?:일(?!간)|日(?!間))|(?={WEEKDAY}))?))'
+)
+YEAR_BEFORE = re.compile(r'(?<![\d:])(?:(20\d\d)\s?[-./년年]|([23]\d)(?:[-./]|[년年]))\s?$')
 # June 12 and 12 June are the same date as 6월 12일. Capitals matter, because "quiz 2 may be late" names no month.
 NAMED = (
 	re.compile(rf'\b(?P<month>{MONTH})\b[\s.,-]*(?P<day>{DAY})(?!\d)'),
@@ -35,6 +37,10 @@ MONTH_BESIDE = re.compile(rf'\b({MONTH})\b[\s.,-]*\d|\d{TH}[\s,-]+(?:of\s+)?({MO
 AND = '(?:[~∼〜–—,·&/-]|부터|에서|과|와|및|to|and)'
 ON = re.compile(
 	rf'(?:{TH}|\s?일)\.?\s?(?:\([^()\d]{{1,10}}\))?\s?{AND}\s?{DAY}(?!\d|[:시월%]|[./]\d|\s?[ap]\.?m)(?P<sure>\s?일(?!간)|(?={WEEKDAY}))?'
+)
+# The last day of a span often stands there without the year of the first one: 2027. 3. 2.(화) 10:00 ~ 3. 15.(월)
+TO = re.compile(
+	rf'(?:{TH}|\s?[일日])\.?\s?(?:\([^()\d]{{1,10}}\))?\s?(?:\d{{1,2}}(?::\d\d|\s?시))?\s?(?:[~∼〜～–—-]|부터|から|to)\s?'
 )
 # In "October 20-22" the 22 can be nothing but a day, in "October 20, 22 students" it can.
 UNTIL = re.compile(rf'{TH}(?:[~∼〜–-]|\s?to\s)')
@@ -107,9 +113,14 @@ def days_of(text: str) -> Days:
 	"""Every month and day that the text can name, with the years it stands with. None is a date without a year."""
 	found, readings = defaultdict(set), sorted(_readings(text), key=lambda one: one.start)
 	beside = bytearray(len(text))
+	first = None  # the latest day with a year
 	for one in readings:
 		found[one.month, one.day].add(one.year)
 		beside[one.start : one.end] = bytes([1]) * (one.end - one.start)
+		if one.year:
+			first = one
+		elif first and TO.fullmatch(text, first.end, one.start):
+			found[one.month, one.day].add(first.year + (one.month < first.month))
 	alone = [int(one[1]) for one in ALONE_MONTH.finditer(text)], [one.start() for one in ALONE_MONTH.finditer(text)]
 	dated = [one.month for one in readings], [one.start for one in readings]
 	for match in ALONE.finditer(text):

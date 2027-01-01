@@ -46,7 +46,9 @@ flowchart TB
 | `app/core/queue.py` | Which job works now and which one waits |
 | `app/core/spending.py` | What each student and everybody together has cost today, and when new questions end |
 | `app/core/misuse.py` | How often a student was refused, and who can ask nothing new for a day |
-| `app/core/clock.py`, `app/core/figures.py`, `app/core/personal_data.py` | The time in Korea, the comparison of numbers and dates, the search for personal data in a text |
+| `app/core/clock.py` | The time in Korea |
+| `app/core/figures.py`, `app/core/dates.py` | The comparison of numbers, and of the days and hours that a text can name in several languages |
+| `app/core/personal_data.py` | The search for personal data in a text |
 | `app/core/ai/` | [Model selection and pricing](../decisions/deepseek-first.md) and private requests to Gemini |
 | `app/core/sessions/` | Who is signed in to a university site, and the one address for all private commands |
 | `app/core/browser/` | The container of a sign-in and its picture on the page, and the line to a student's own Chrome |

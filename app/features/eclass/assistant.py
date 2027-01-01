@@ -14,10 +14,10 @@ from typing import Literal, TypedDict
 
 from app.core.ai.private_gemini import Choice
 from app.core.ai.private_gemini import infer as infer_once
+from app.core.dates import days_of, hours_of, loose, names
 from app.features.eclass.container.shapes import Course, Notice
 
 from .board import CANVAS, clock
-from .dates import days_of, hours_of, loose, names
 from .papers import Reader
 from .rooms import LINE, Lead, Library, Place, Row, fitted
 

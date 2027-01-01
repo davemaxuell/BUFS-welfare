@@ -51,7 +51,7 @@ A feature has its tests in `tests/features/<feature>` and the tests of its part 
 | `app/core/queue.py` | `tests/features/chat` |
 | `app/core/spending.py`, `app/core/misuse.py` | `tests/core tests/features tests/research tests/e2e/chat/test_daily_limit_ui.py tests/e2e/chat/test_misuse_block_ui.py` |
 | `app/core/ai/` | `tests/research tests/features tests/tools tests/evaluation tests/scripts` |
-| `app/core/clock.py`, `app/core/figures.py` | `tests/features tests/research` |
+| `app/core/clock.py`, `app/core/figures.py`, `app/core/dates.py` | `tests/core/test_dates.py tests/features tests/research` |
 | `app/core/personal_data.py` | `tests/features/student_portal tests/tools`. It is also in an image. See [below](#images). |
 
 ### The research and the readers

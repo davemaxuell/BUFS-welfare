@@ -21,6 +21,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Fixed
 
+- The [e-Class card](docs/features/eclass.md#dates) reads days in Japanese and Chinese notices, such as `6月12日`. An answer that names such a day is no longer refused.
 - Opening a long list behind `@` on the [home screen](docs/features/chat.md#skills) of a computer no longer makes the whole page jump up.
 - Opening and closing the list of [skills](docs/features/chat.md#skills) with its button no longer removes the skill that stands in the message.
 - On phones, switching between [Chats, Tasks, Notices and Calendar](docs/features/chat.md#home-screen) keeps the previous panel from covering the next one. Keyboard users can see focus on the top bar and example questions again.
