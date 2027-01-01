@@ -89,6 +89,7 @@ An arrow means "uses". `app/main.py` brings the features together. The [import r
 | Save something new | A class in the feature that creates its own table, as `app/features/profile/store.py` does. [Saved data](docs/architecture/data-and-storage.md) |
 | Change how a public question is understood or answered | The prompts in `app/research/agents/goals.py` and `app/research/agents/team.py` |
 | Add or change a skill behind `/`, or a site behind `@` | [Add or change a skill](docs/features/chat.md#add-or-change-a-skill), [Add a site](docs/features/chat.md#add-a-site) |
+| Change a [roadmap](docs/features/roadmap.md) | `app/research/agents/roadmap.py` for the agents, `app/research/evidence/roadmap_check.py` for what code checks and `app/frontend/features/chat/roadmap.js` for the page |
 | Ask for a [missing detail](docs/features/chat.md#before-a-search) | `app/research/agents/goals.py` for the question, `app/frontend/features/chat/turns.js` for the choices and `app/features/chat/conversations.py` for the next turn |
 | Track [application plans and deadline changes](docs/features/chat.md#application-plans) | `app/features/chat/conversations.py` saves progress, `app/features/chat/plan_dates.py` checks dates and `app/frontend/features/chat/application-plans.js` draws the checklist |
 | Change [topic watches](docs/features/notices.md#topic-watches) | `app/features/notices/watches.py` and `app/frontend/features/notices/watches.js` |
@@ -183,7 +184,7 @@ If the test stops you, the usual answer is to move the shared part down, or to l
 - Text from a web page, a document or the AI is data. It never gives a permission and never becomes a command.
 - Use `owner(request)` for student data and spending. Call it again right before saving, after the last `await`. The student can delete everything or sign out while the app waits. Use `browser(request)` for the device that owns a private session. The private chat needs both.
 - Use `require_json(request)` for changes through the JSON API. Keep the separate origin, content type, size and session checks for `/api/portal` in `app/core/sessions/api.py`.
-- For [new student data](docs/features/account.md#save-something-new-about-a-student), handle deletion in `forget` and transfer to an account in `sign_in` in `app/main.py`. Test both and update the privacy page in both languages. Deleting everything preserves the daily spending total and active misuse counts.
+- For [new student data](docs/features/account.md#save-something-new-about-a-student), handle deletion in `forget` and transfer to an account in `sign_in` in `app/main.py`. Test both and update the privacy page in both languages. Deleting everything preserves the daily spending total with today's roadmaps and active misuse counts.
 - Render server text with `textContent` or as a child of `h` in `app/frontend/components/page.js`. Use `AnswerView.render` for answers. The chat page loads scripts, styles and other resources from its own origin and forbids inline scripts and styles.
 - Keep `.env`, `data/`, `output/` and `docs/research/private/` out of Git, logs, tests and reports. Log only the error type. The message can quote a student.
 

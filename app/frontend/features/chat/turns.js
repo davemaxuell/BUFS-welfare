@@ -98,6 +98,7 @@ function buildCard(t, turn, quiet) {
     if (result.raw.clarification) card.append(buildClarification(turn));
     else if (!result.answer) card.append(h('p', { className: 'none' }, t.noAnswer));
     else if (typeof AnswerView === 'undefined') card.append(h('p', { className: 'statement answer-text' }, result.answer));
+    else if (result.raw.roadmap) card.append(Roadmap.render(result.raw));
     else card.append(AnswerView.render(result.answer, {
       labels: t.answerView, icon, runId: turn.runId, images: result.raw.images,
     }));
@@ -319,8 +320,13 @@ function paintActions({ row, copy, again, status, copied }, turn, t) {
   setText(status, note);
   again.hidden = turn !== lastTurn();
   again.disabled = state.sending || state.opening || isBlocked();
-  const choices = row.closest('.answer')?.querySelector('.clarify-choices');
-  if (choices) choices.hidden = turn !== lastTurn() || again.disabled || window.Portal.active();
+  const card = row.closest('.answer');
+  const free = !again.disabled && !isRunning() && !window.Portal.active();
+  const choices = card?.querySelector('.clarify-choices');
+  if (choices) choices.hidden = !free || turn !== lastTurn();
+  // A change works on the newest roadmap of the chat, also after other questions.
+  const road = card?.querySelector('.roadmap');
+  if (road) Roadmap.paint(road, free && turn === state.turns.findLast(({ result }) => result?.raw.roadmap));
   setText(again.lastElementChild, turn.result.raw.clarification
     ? (state.lang === 'ko' ? '추가 정보 없이 검색' : 'Search without this detail') : words.again);
   row.hidden = copy.hidden && again.hidden;

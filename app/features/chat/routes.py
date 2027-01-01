@@ -174,7 +174,7 @@ async def snapshot(request: Request) -> Response:
 	data = runs.store.snapshot(who, str(request.path_params['message_id']))
 	for turn in data['turns']:
 		if turn['status'] == 'queued':
-			turn['queue_position'] = runs.queue.position(turn['run_id'])
+			turn['queue_position'] = runs.position(turn['run_id'])
 		if turn['result']:
 			misuse.warned(who, turn['result'])
 	return JSONResponse(data | {'blocked_until': misuse.until(who)}, headers=NO_STORE)

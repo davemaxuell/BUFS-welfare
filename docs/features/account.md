@@ -82,7 +82,7 @@ If the server fails, the page says so and keeps what is in the browser. The serv
 
 The marks are in memory only. The last 1000 are enough, because a mark has to outlive only the requests that are already on their way.
 
-Four things stay. The amount that the student has cost today stays beside the hash of the account or of the cookie, because it also counts for everybody together. So nobody gets a new amount by deleting and signing in again. The number of refused requests stays for its 24 hours, or an account could lift [a block](chat.md#after-three-refusals) by deleting everything. Without accounts it does, because the browser gets a new cookie. What Gemini received cannot be taken back. A backup of `data/` keeps the text until the owner deletes the backup. Google also keeps a note that the account was used here. The privacy page says where a student can remove it.
+Four things stay. The amount that the student has cost today stays beside the hash of the account or of the cookie, because it also counts for everybody together. With it stays what was noted about a [roadmap](roadmap.md#limits) of today. So nobody gets a new amount or a second roadmap by deleting and signing in again. The number of refused requests stays for its 24 hours, or an account could lift [a block](chat.md#after-three-refusals) by deleting everything. Without accounts it does, because the browser gets a new cookie. What Gemini received cannot be taken back. A backup of `data/` keeps the text until the owner deletes the backup. Google also keeps a note that the account was used here. The privacy page says where a student can remove it.
 
 ## What the log holds
 

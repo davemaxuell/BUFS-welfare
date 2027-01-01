@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import time
+from functools import partial
 from hashlib import sha256
 from urllib.parse import parse_qs, urlsplit
 
@@ -13,6 +14,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from app import main
+from app.core.clock import seoul_now
 from app.core.misuse import DAY
 from app.core.spending import DailyLimits
 from app.core.web_policy import COOKIE
@@ -369,6 +371,7 @@ def test_what_a_browser_had_before_there_were_accounts_moves_into_the_account(se
 	block(without)
 	cookie = without.cookies[COOKIE]
 	browser = sha256(cookie.encode()).hexdigest()
+	without.portal.call(partial(without.app.state.spending.large, browser, 0.5, began=seoul_now().date(), done=True))
 	assert tables(without, browser) == tables(without), 'a table is empty, so this test proves nothing about it'
 
 	client = serve()
@@ -380,7 +383,7 @@ def test_what_a_browser_had_before_there_were_accounts_moves_into_the_account(se
 	assert client.get(f'/api/messages/{chat["message_id"]}').json()['turns'][0]['task'] == 'from before'
 	assert client.get('/api/profile').json()['note'] == 'from before'
 	assert client.get('/api/notices/watches').json()[0]['topic'] == 'Exchange'
-	ends_by_itself = {'spending'}  # within a day
+	ends_by_itself = {'spending', 'large_jobs'}  # within a day
 	assert tables(client, browser) == ends_by_itself, 'something stayed behind. Hand it over in `sign_in` in app/main.py'
 	more = question('and more') | {'parent_id': chat['message_id']}
 	assert client.post('/api/messages', json=more).status_code == 429, 'the block has moved too'

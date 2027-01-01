@@ -1,10 +1,11 @@
 'use strict';
 
 /**
- * The list at the chat box. "/" in front of a message offers skills, which say what to do. "@" anywhere in it offers what to use: a
- * university site, whose private card then opens at once, or a notice, which is attached to the question. Skills and sites have the
- * same names in app/research/skills.py. A name is part of the message, so a question with one is written, sent, saved and asked again
- * like any other. This script only helps to find it. The list opens with the sign in the box, or with the button that puts it there.
+ * The list at the chat box. "/" in front of a message offers skills, which say what to do. "@" anywhere in it offers the roadmap and
+ * what to use: a university site, whose private card then opens at once, or a notice, which is attached to the question. Skills, sites
+ * and the roadmap have the same names in app/research/skills.py. A name is part of the message, so a question with one is written, sent,
+ * saved and asked again like any other. This script only helps to find it. The list opens with the sign in the box, or with the button
+ * that puts it there.
  */
 const Skills = (() => {
   /** `ko` and `en` are the names. Both work in either language of the page. `does` is what the list says about it. */
@@ -22,6 +23,9 @@ const Skills = (() => {
     { ko: '@도서관', en: '@library', icon: 'site-library', does: { ko: '로그인해 빌린 책과 반납일을 봐요', en: 'Sign in to see your loans' }, once: ['/도서관', '/library'] },
     { ko: '@스터디룸', en: '@study-rooms', icon: 'people', does: { ko: '도서관에 로그인해 빈 방을 봐요', en: 'Sign in to the library to see free rooms' } },
   ];
+  /** A skill with agents of its own. It needs the search of the wider web, so the server says whether there is one. */
+  const ROADMAP = { ko: '@로드맵', en: '@roadmap', icon: 'route', does: { ko: '꿈꾸는 직업이나 진학까지 학기별 계획을 그려요', en: 'Plan the way to a job or further study, by semester' } };
+  const TOOLS = root.dataset.roadmap === undefined ? SITES : [ROADMAP, ...SITES];
   /** The last row behind "/". A chat on a phone has no room for the button of "@". */
   const MORE = { ko: '@', en: '@', icon: 'mention', does: { ko: '사이트나 공지를 골라요', en: 'Choose a site or a notice' }, open: () => show('@') };
   const buttons = { '/': $('#skill-button'), '@': $('#mention-button') };
@@ -45,7 +49,7 @@ const Skills = (() => {
 
   function find(text) {
     const word = text.trim().split(/\s/, 1)[0].toLowerCase();
-    return [...SKILLS, ...SITES].find(({ ko, en, once = [] }) => [ko, en, ...once].some((name) => name.toLowerCase() === word));
+    return [...SKILLS, ...TOOLS].find(({ ko, en, once = [] }) => [ko, en, ...once].some((name) => name.toLowerCase() === word));
   }
 
   /** The student's own words, without the name in front. A private card gets only these. */
@@ -69,7 +73,7 @@ const Skills = (() => {
     if (sign === '/') return [...SKILLS, MORE];
     const notices = new Map([...state.saved, ...state.notices.items].map((notice) => [notice.key, notice]));
     for (const { key } of state.attached) notices.delete(key);
-    return [...SITES, ...[...notices.values()].map(({ key, title, board }) => (
+    return [...TOOLS, ...[...notices.values()].map(({ key, title, board }) => (
       { ...title, key, icon: 'notices', does: board, group: [board.ko, board.en], open: () => ask(key) }
     ))];
   }
@@ -225,5 +229,5 @@ const Skills = (() => {
     named.open();
   }, true);
 
-  return { paint, key, question };
+  return { paint, key, question, ROADMAP };
 })();

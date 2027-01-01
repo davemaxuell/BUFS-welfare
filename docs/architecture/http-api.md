@@ -60,7 +60,7 @@ The language of the page travels in `Accept-Language`. The answer holds the thre
 | 200 | This message was accepted before. The IDs are the first ones. |
 | 400 | Something in the request is wrong. With `reason` `gone`, `notice_keys` names every attached notice that was removed from its site. |
 | 409 | The same `message_id` with another content, a parent that is not the latest message, or a turn to repeat that is still running |
-| 429 | The queue is full. `Retry-After` is 5 seconds. With `limit`, it is something else. The amount of the day is used up for this `student` or for `everyone`, or the student is blocked for `misuse`. Then `until` is the end of the block, in seconds since 1970. |
+| 429 | The queue is full. `Retry-After` is 5 seconds. With `limit`, it is something else. The amount of the day is used up for this `student` or for `everyone`, or the student is blocked for `misuse`. Then `until` is the end of the block, in seconds since 1970. For a new [roadmap](../features/roadmap.md#limits) it can also be `large_student` or `large_everyone`. |
 | 503 | With `reason` `unreachable`, the site of an attached notice did not answer. |
 
 A question can wait in the queue until the amount of the day is used up or the student is blocked. It then ends as `error` with the same `limit` and `until`, and nobody was asked.
@@ -70,6 +70,8 @@ The result of a refusal for misuse has `refusals`, from 1 to 3. That is how many
 A result keeps `queue_seconds` apart from the active `seconds`. A run that met a limit can return `completion: partial` with a `limit_reason`. With `usage_incomplete`, the totals hold only the usage that was reported. `model_usage`, when present, groups request counts, tokens and estimated `cost_usd` by job and price band.
 
 A checked answer may include `sources`. Each gives a public URL, title, location, kind and excerpt. The excerpt is empty for an image or when the wording could not be verified. An optional `application` has a title and ordered steps. Each has an action and a zero-based index into `sources`. A verified deadline adds `due` and sometimes `time`, in Korean time.
+
+A [roadmap](../features/roadmap.md) adds `roadmap`, and `answer` holds the same as text. Its `periods` are semesters and vacations with their `items`. An item names its `lane`, its `sources` as indexes into `sources`, and the `needs` that it covers, counted from 1. `due` is a day that a source names, and `usual` is the month and the day of an earlier year. Its `application` holds the first steps, and a step without a source has no `source`.
 
 When intake pauses for a detail, the result has `completion: clarify`. The question is in `answer`. The optional `clarification` object has a list of editable replies in `choices`. Send a normal follow-up to reply or use `retry_of` to proceed without the detail.
 

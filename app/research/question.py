@@ -2,14 +2,24 @@
 
 import json
 from collections import OrderedDict
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Literal
 
 from app.features.profile.profiles import Profile
 from app.research.evidence.answer_images import AnswerImages
-from app.research.skills import Skill, called
+from app.research.skills import ROADMAP, Skill, called
 
 Language = Literal['ko', 'en']
+
+
+def skill_of(messages: Iterable[str]) -> Skill | None:
+	"""The skill that the first of these messages to call one calls."""
+	return next(filter(None, map(called, messages)), None)
+
+
+def wants_roadmap(messages: Iterable[str]) -> bool:
+	return skill_of(messages) is ROADMAP
 
 
 @dataclass(frozen=True)
@@ -39,11 +49,17 @@ class Question:
 	after_clarification: bool = False
 	# Earlier messages that this one replies for or repeats, the newest first. They can hold the name of the skill.
 	goes_on_with: tuple[str, ...] = ()
+	# The latest roadmap of this chat with its sources. Kept out of prompt(): only the agent that changes it gets it.
+	roadmap: dict | None = field(default=None, compare=False, repr=False)
 
 	@property
 	def skill(self) -> Skill | None:
 		"""The skill that the student called, with this message or with the one that it goes on with."""
-		return next(filter(None, map(called, (self.text, *self.goes_on_with))), None)
+		return skill_of((self.text, *self.goes_on_with))
+
+	@property
+	def wants_roadmap(self) -> bool:
+		return self.skill is ROADMAP
 
 	def prompt(self, *, for_browser: bool = False) -> str:
 		history = self.approved_history if for_browser else self.history

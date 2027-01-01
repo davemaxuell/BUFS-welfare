@@ -22,7 +22,9 @@ A limit stands once in the server code, in the file named here. A few have a cop
 | `--max-usd` | None | Estimated cost of one question, with the prices in `app/core/ai/model.py` |
 | `--daily-usd-per-student` | `BUFS_DAILY_USD_PER_STUDENT`, or 1 with a public origin, else none | Estimated cost of one student in one day in Korea |
 | `--daily-usd` | `BUFS_DAILY_USD`, or 5 with a public origin, else none | The same for all students together. 0 stops every new question. |
-| `--workers` | 2 | Questions at the same time |
+| `--daily-roadmaps-per-student` | `BUFS_DAILY_ROADMAPS_PER_STUDENT`, or 1 with a public origin, else none | New [roadmaps](../features/roadmap.md) of one student in one day |
+| `--daily-usd-roadmaps` | `BUFS_DAILY_USD_ROADMAPS`, or 2.5 with a public origin, else none | Estimated cost of all new roadmaps together in one day. 0 stops every new one. |
+| `--workers` | 2 | Questions at the same time. A [roadmap](#roadmaps) does not count here. |
 | `--queue-size` | 8 | Questions that may wait. The next one gets 429. |
 
 The limits for tokens and dollars are checked **between model requests**, so one request can go past them. With either limit set, the readers work one after another, and replies take longer. The notice service and the evaluations have limits of their own.
@@ -43,7 +45,7 @@ They can stand in the environment or in `.env` in the project folder. The enviro
 | `BRAVE_SEARCH_API_KEY` | `app/tools/web_tools/search.py` | Optional. Switches the [search of the wider web](../decisions/web-search.md) on. Each answered search counts half a cent toward the amount of the day. |
 | `NOTICES_HOME` | `app/features/notices/_state.py` | Another folder for the notices. The default is `data/notices`. |
 | `CALENDAR_HOME` | `app/features/academic_calendar/academic.py` | Another folder for the dates. The default is `data/calendar`. |
-| `PORT`, `BUFS_PUBLIC_ORIGIN`, `BUFS_PORTAL_DEMO`, `BUFS_DAILY_USD_PER_STUDENT`, `BUFS_DAILY_USD` | `app/main.py` | See the options above. |
+| `PORT`, `BUFS_PUBLIC_ORIGIN`, `BUFS_PORTAL_DEMO`, `BUFS_DAILY_USD_PER_STUDENT`, `BUFS_DAILY_USD`, `BUFS_DAILY_ROADMAPS_PER_STUDENT`, `BUFS_DAILY_USD_ROADMAPS` | `app/main.py` | See the options above. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `app/main.py` | Both together switch the accounts on. Students then [sign in with Google](../how-to/sign-in-with-google.md) before they ask. With only one of them the server does not start. |
 | `BUFS_CONTACT` | `app/main.py` | Whom a student can ask, as the privacy page shows it. Without it the page says that there is no contact yet. |
 | `ANONYMIZED_TELEMETRY` | `app/core/ai/model.py`, `app/features/account/routes.py`, and the package browser-use | `true` lets the package send its usage data to its makers. Without a value the app sets it to `false`. The privacy page names the package only if the data is sent. |
@@ -93,7 +95,7 @@ The package browser-use reads more names of its own, which start with `BROWSER_U
 
 | Limit | Value | Owner |
 | --- | --- | --- |
-| `HOSTED_LIMITS` | $1.00 a day for one student and $5.00 for all, on a server with a public origin | `app/core/spending.py` |
+| `HOSTED_LIMITS` | $1.00 a day for one student and $5.00 for all, on a server with a public origin. One new roadmap for each student and $2.50 for all roadmaps. | `app/core/spending.py` |
 | `UNKNOWN_USD` | A new question or a request for notice labels counts $0.01 at once, and so does a request that is cut off | `app/core/spending.py` |
 | `OPEN_CARD_TIMES` | An open private card ends at twice the amount | `app/core/spending.py` |
 | `REFUSALS`, `DAY` | 3 [refusals](../features/chat.md#after-three-refusals) within 24 hours block new questions for 24 hours. The page has both numbers in its texts, `refused` and `limitMisuse`. | `app/core/misuse.py`, and `app/frontend/components/words.js` |
@@ -133,6 +135,21 @@ These hold only on a server with [accounts](../features/account.md#signing-in-wi
 | `BROWSER_SECONDS` | 60 seconds. With less time left, no browser agent starts. | `app/research/agents/team.py` |
 | `DELIVERY_SECONDS` | 3 seconds to check and save the reply | `app/research/agents/team.py` |
 | `MAX_IMAGES` | 6 pictures in an answer | `app/research/evidence/answer_images.py` |
+
+## Roadmaps
+
+[Roadmap](../features/roadmap.md) says what these numbers mean for a student.
+
+| Limit | Value | Owner |
+| --- | --- | --- |
+| `ROADMAP_SECONDS` | 360 seconds, if `--max-seconds` is lower | `app/research/limits.py` |
+| `ROADMAPS_WAITING` | 1 roadmap at a time and 4 that wait, beside the queue for questions | `app/features/chat/runs.py` |
+| `PLANNING_SECONDS` | 110 of the seconds are kept for the plan, the look at it and one correction | `app/research/agents/roadmap.py` |
+| `REPORT_SECONDS`, `DRAFT_SECONDS` | 30 seconds are kept for the report of a team, and one draft of the plan has 60 | `app/research/agents/roadmap.py` |
+| `ROUNDS`, `DEPTH` | 3 turns of the agent that leads a team, with 6 sources between two of them | `app/research/agents/roadmap.py` |
+| `MOST_NEEDS`, `MOST_OFFERS` | 10 needs of a goal, and 12 offers from each of the two BUFS teams | `app/research/agents/roadmap.py` |
+| `PERIODS` | 24 semesters and vacations, which are six years | `app/research/evidence/roadmap_check.py` |
+| `SOURCES_EACH`, `STEPS` | 2 sources for an entry, and 12 first steps for My tasks | `app/research/evidence/roadmap_check.py` |
 
 ## Reading public pages
 

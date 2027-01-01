@@ -65,6 +65,7 @@ The [trial image](../how-to/railway.md) uses its own startup script. It checks t
 | `--max-seconds` | 210 |
 | `--max-tokens`, `--max-usd` | No limit |
 | `--daily-usd-per-student`, `--daily-usd` | `BUFS_DAILY_USD_PER_STUDENT` and `BUFS_DAILY_USD`, or 1 and 5 with a public origin, else no limit |
+| `--daily-roadmaps-per-student`, `--daily-usd-roadmaps` | `BUFS_DAILY_ROADMAPS_PER_STUDENT` and `BUFS_DAILY_USD_ROADMAPS`, or 1 and 2.5 with a public origin, else no limit |
 | `--workers` | 2 |
 | `--queue-size` | 8 |
 
@@ -101,6 +102,7 @@ The commands of the private cards are joined in `PRIVATE_COMMANDS` while the mod
 | `portal_factory`, `eclass_factory`, `library_factory` | What opens a private browser. With `--portal-demo` it is a made-up one. | `build_app` |
 | `sample_records` | With this on, the portal has no browser and only offers sample rows, and e-Class and the library use their demo readers. `own_chrome` takes precedence. | `build_app` |
 | `own_chrome` | Whether students sign in in their own Chrome | `build_app` |
+| `offers` | What the page offers only if this server has the key for it. Today this is the [roadmap](../features/roadmap.md). | `build_app` |
 | `private_commands` | The commands of `POST /api/portal` | `build_app` |
 | `private_interpreter` | Private requests to Gemini | `build_app` |
 | `keepers` | The background tasks | `build_app` |

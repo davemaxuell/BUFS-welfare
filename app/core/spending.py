@@ -1,7 +1,8 @@
 """What questions to Gemini cost today, for each student and for everybody together, and the amounts where new ones end.
 
 Something new starts only while both amounts last. What has started is finished, so a day can end a little above them. A question
-also needs a student who is not blocked for misuse, so this is where every new question asks.
+also needs a student who is not blocked for misuse, so this is where every new question asks. A large job costs several times as much
+as a question. It counts toward the same amounts and has limits of its own, so that a few of them cannot use up the day.
 """
 
 import logging
@@ -10,9 +11,10 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
+from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, NonNegativeFloat
+from pydantic import BaseModel, ConfigDict, NonNegativeFloat, NonNegativeInt
 
 from .clock import seoul_now
 from .misuse import Misuse
@@ -23,7 +25,7 @@ UNKNOWN_USD = 0.01
 # A private card can go on for an hour after its question. It stops when this many times the amount is spent.
 OPEN_CARD_TIMES = 2
 
-Whose = Literal['student', 'everyone']
+Whose = Literal['student', 'everyone', 'large_student', 'large_everyone']
 
 
 class DailyLimits(BaseModel):
@@ -32,10 +34,12 @@ class DailyLimits(BaseModel):
 	model_config = ConfigDict(frozen=True, strict=True, extra='forbid', allow_inf_nan=False)
 	student: NonNegativeFloat | None = None
 	everyone: NonNegativeFloat | None = None
+	large_each: NonNegativeInt | None = None  # how many large jobs one student can have
+	large_usd: NonNegativeFloat | None = None  # for the large jobs of everybody together
 
 
 # When others can reach the app and the owner has not chosen. A public question costs about 0.16 dollars on average.
-HOSTED_LIMITS = DailyLimits(student=1, everyone=5)
+HOSTED_LIMITS = DailyLimits(student=1, everyone=5, large_each=1, large_usd=2.5)
 
 
 class NothingNew(Exception):
@@ -81,6 +85,14 @@ class Spending:
 				PRIMARY KEY (day, owner)
 			)
 		""")
+		self.db.execute("""
+			CREATE TABLE IF NOT EXISTS large_jobs (
+				day TEXT NOT NULL,
+				owner TEXT NOT NULL,
+				done INTEGER NOT NULL,
+				usd REAL NOT NULL
+			)
+		""")
 
 	def today(self, owner: str) -> tuple[float, float]:
 		"""What this student has spent, and what everybody has together."""
@@ -118,10 +130,28 @@ class Spending:
 		self.may_ask(owner)
 		self.add(owner, UNKNOWN_USD)
 
+	def may_begin_large(self, owner: str):
+		"""Ask this before a large job, besides what a question has to ask."""
+		row = self.db.execute(
+			'SELECT TOTAL(done) FILTER (WHERE owner = ?) AS own, TOTAL(usd) AS usd FROM large_jobs WHERE day = ?',
+			(owner, str(seoul_now().date())),
+		).fetchone()
+		if self.limits.large_each is not None and row['own'] >= self.limits.large_each:
+			raise DailyLimitReached('large_student')
+		if self.limits.large_usd is not None and row['usd'] >= self.limits.large_usd:
+			raise DailyLimitReached('large_everyone')
+
+	def large(self, owner: str, usd: float, *, began: date, done: bool):
+		"""What a large job has cost, which `add` has counted too. One that led to nothing does not use up the student's own, and one
+		that ends after midnight does not use up that of the next day."""
+		with self.db:
+			self.db.execute('INSERT INTO large_jobs VALUES (?, ?, ?, ?)', (str(began), owner, done, usd))
+
 	def add(self, owner: str, usd: float):
 		day = str(seoul_now().date())
 		with self.db:
 			self.db.execute('DELETE FROM spending WHERE day <> ?', (day,))
+			self.db.execute('DELETE FROM large_jobs WHERE day <> ?', (day,))
 			self.db.execute(
 				'INSERT INTO spending VALUES (?, ?, ?) ON CONFLICT(day, owner) DO UPDATE SET usd = usd + excluded.usd',
 				(day, owner, usd),
@@ -152,6 +182,12 @@ class Payer:
 
 	def ask(self):
 		self.spending.ask(self.owner)
+
+	def may_begin_large(self):
+		self.spending.may_begin_large(self.owner)
+
+	def large(self, usd: float, *, began: date, done: bool):
+		self.spending.large(self.owner, usd, began=began, done=done)
 
 	def pay(self, usd: float):
 		self.spending.add(self.owner, usd)

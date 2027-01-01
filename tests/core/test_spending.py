@@ -3,6 +3,7 @@
 import asyncio
 import contextvars
 import json
+import os
 import sys
 from datetime import datetime, timedelta
 from uuid import uuid4
@@ -18,13 +19,14 @@ from app import main
 from app.core import spending
 from app.core.ai import private_gemini
 from app.core.ai.model import estimate_cost
-from app.core.clock import KST
+from app.core.clock import KST, seoul_now
 from app.core.database import connect
-from app.core.spending import UNKNOWN_USD, DailyLimitReached, DailyLimits, Spending
+from app.core.spending import UNKNOWN_USD, DailyLimitReached, DailyLimits, Spending, payer
 from app.features.notices import Matcher
 from app.features.notices._match import Chosen
 from app.features.timetable.language import GeminiInterpreter
 from app.research.limits import MeteredModel, RunLimits, RunMeter
+from app.research.search import public_search
 from tests.support import eclass, notices, portal
 from tests.support.private import Decisions, refused, request_private, use_up
 from tests.support.research import question, reply
@@ -91,23 +93,25 @@ def test_an_amount_is_zero_or_more(bad):
 @pytest.mark.parametrize(
 	('options', 'names', 'limits'),
 	[
-		([], {}, (None, None)),
-		([], {'BUFS_DAILY_USD': '3'}, (None, 3)),
-		(['--public-origin', 'https://chat.test'], {'BUFS_DAILY_USD': ''}, (1, 5)),
-		(['--public-origin', 'https://chat.test'], {'BUFS_DAILY_USD_PER_STUDENT': '0.5'}, (0.5, 5)),
-		(['--public-origin', 'https://chat.test', '--daily-usd', '0'], {'BUFS_DAILY_USD': '3'}, (1, 0)),
+		([], {}, (None, None, None, None)),
+		([], {'BUFS_DAILY_USD': '3', 'BUFS_DAILY_USD_ROADMAPS': '1.5'}, (None, 3, None, 1.5)),
+		(['--public-origin', 'https://chat.test'], {'BUFS_DAILY_USD': ''}, (1, 5, 1, 2.5)),
+		(['--public-origin', 'https://chat.test'], {'BUFS_DAILY_USD_PER_STUDENT': '0.5'}, (0.5, 5, 1, 2.5)),
+		(['--public-origin', 'https://chat.test'], {'BUFS_DAILY_ROADMAPS_PER_STUDENT': '2'}, (1, 5, 2, 2.5)),
+		(['--public-origin', 'https://chat.test', '--daily-usd', '0'], {'BUFS_DAILY_USD': '3'}, (1, 0, 1, 2.5)),
+		(['--public-origin', 'https://chat.test', '--daily-usd-roadmaps', '0'], {}, (1, 5, 1, 0)),
 	],
 )
 def test_an_app_that_others_can_reach_never_starts_without_amounts(monkeypatch, options, names, limits):
 	started = []
 	monkeypatch.setattr(main.uvicorn, 'run', lambda app, **_: started.append(app.state.daily_limits))
 	monkeypatch.setattr(sys, 'argv', ['app', *options])
-	for name in ('BUFS_DAILY_USD', 'BUFS_DAILY_USD_PER_STUDENT', 'BUFS_PUBLIC_ORIGIN'):
-		monkeypatch.delenv(name, raising=False)
+	for name in [name for name in os.environ if name.startswith('BUFS_')]:
+		monkeypatch.delenv(name)
 	for name, value in names.items():
 		monkeypatch.setenv(name, value)
 	main.main()
-	assert started == [DailyLimits(student=limits[0], everyone=limits[1])]
+	assert started == [DailyLimits(**dict(zip(('student', 'everyone', 'large_each', 'large_usd'), limits, strict=True)))]
 
 
 @pytest.mark.asyncio
@@ -256,6 +260,68 @@ def test_a_question_that_had_to_wait_is_not_asked_when_the_amount_is_used_up_by_
 		client.get('/')
 		app.state.spending.limits = DailyLimits(student=UNKNOWN_USD / 2)
 		assert end(ask('Third'))['answer'] == 'A made-up answer.'
+
+
+def test_large_jobs_have_their_own_limits_and_nothing_of_them_outlasts_the_first_question_of_the_next_day(tmp_path, monkeypatch):
+	now = [datetime(2027, 3, 2, 23, 59, tzinfo=KST)]
+	monkeypatch.setattr(spending, 'seoul_now', lambda: now[0])
+	day = ledger(tmp_path, large_each=1, large_usd=1)
+	began = now[0].date()
+	day.large('A', 0.4, began=began, done=True)
+	with pytest.raises(DailyLimitReached, match='large_student'):
+		day.may_begin_large('A')
+	day.large('B', 0.5, began=began, done=False)
+	day.may_begin_large('B')
+	day.large('B', 0.1, began=began, done=False)
+	with pytest.raises(DailyLimitReached, match='large_everyone'):
+		day.may_begin_large('B')
+
+	now[0] += timedelta(minutes=1)
+	day.large('A', 0.4, began=began, done=True)  # it ends after midnight
+	day.may_begin_large('A')
+	day.add('C', 0.01)
+	assert not day.db.execute('SELECT * FROM large_jobs').fetchall()
+
+
+def test_a_second_large_job_is_refused_before_it_waits_unless_it_may_change_the_first(tmp_path, monkeypatch):
+	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up-key')
+
+	async def drive(question, steps, emit):
+		if not question.wants_roadmap:
+			return {'type': 'done', 'answer': 'A made-up answer.'}
+		payer().large(0.5, began=seoul_now().date(), done=True)
+		return {'type': 'done', 'answer': 'A made-up plan.', 'roadmap': {'goal': 'Marketer'}, 'sources': []}
+
+	limits = DailyLimits(large_each=1, large_usd=1)
+	app = main.build_app(database=tmp_path / 'test.db', driver=drive, daily_limits=limits)
+	app.state.keepers = ()
+	with TestClient(app, base_url='http://127.0.0.1') as client:
+
+		def ask(text, parent=None):
+			message = question(text, parent)
+			response = client.post('/api/messages', json=message)
+			if response.status_code == 201:
+				events = client.get('/api/runs/' + response.json()['run_id'] + '/events').text.splitlines()
+				assert json.loads(events[-1])['type'] == 'done'
+			return message['message_id'], (response.status_code, response.json().get('limit'))
+
+		client.get('/')
+		first, accepted = ask('@roadmap Marketer in Japan')
+		assert accepted == (201, None)
+		assert ask('@로드맵 한국에서 마케터')[1] == (429, 'large_student')
+		assert ask('When does the semester start?')[1] == (201, None), 'an ordinary question goes on'
+		deleted = client.request('DELETE', '/api/conversations', headers={'content-type': 'application/json'})
+		assert deleted.status_code == 204
+		assert ask('@roadmap Marketer in Korea')[1] == (429, 'large_student'), 'deleting the chats gives no second one'
+
+		client.cookies.clear()
+		client.get('/')
+		own, accepted = ask('@roadmap Nurse in Germany')
+		assert accepted == (201, None)
+		assert ask('@roadmap I have passed B1', own)[1] == (201, None), 'only the intake can tell that it is a change'
+		client.cookies.clear()
+		client.get('/')
+		assert ask('@roadmap Pilot')[1] == (429, 'large_everyone')
 
 
 def test_the_portal_card_finishes_what_was_asked_and_starts_nothing_new(client):

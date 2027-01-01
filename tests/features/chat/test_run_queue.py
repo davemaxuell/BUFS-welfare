@@ -12,9 +12,10 @@ from app.core.database import connect
 from app.core.queue import QueueFull
 from app.features.chat import conversations
 from app.features.chat.conversations import Conflict, Conversations, NotFound
-from app.features.chat.runs import Runs
+from app.features.chat.runs import ROADMAPS_WAITING, Runs
 from app.main import build_app
 from app.research.limits import RunLimits, RunMeter
+from app.research.search import public_search
 from tests.support.research import question, reply
 
 
@@ -125,6 +126,52 @@ async def test_capacity_is_atomic_and_replacing_a_waiting_turn_reuses_its_place(
 	finally:
 		await runs.close()
 		runs.store.close()
+
+
+@pytest.mark.asyncio
+async def test_nobody_waits_for_a_roadmap_except_another_roadmap(tmp_path, monkeypatch):
+	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up-key')
+	started = asyncio.Queue()
+
+	async def drive(question, steps, emit):
+		emit('Roadmap: the plan')
+		await started.put(question.text)
+		if question.text == '@roadmap':
+			return {'type': 'done', 'answer': 'Which job?', 'clarification': {'choices': []}}
+		await asyncio.Event().wait()
+
+	store = Conversations(connect(tmp_path / 'roadmaps.db'))
+	runs = Runs(store, drive, workers=1, queue_size=1)
+	try:
+		async with asyncio.timeout(5):
+			asked = runs.submit('A', 'bare', None, '@roadmap', 6)
+			assert await started.get() == '@roadmap'
+			await runs.roadmaps.jobs[asked.run_id]
+			# The reply to our question is a roadmap too, although it does not name it.
+			first = runs.submit('A', 'goal', 'bare', 'Marketer in Japan', 6)
+			assert await started.get() == 'Marketer in Japan'
+			assert [row['text'] for row in store.steps(first.run_id)] == ['Roadmap: the plan']
+			second = runs.submit('B', 'm', None, '@로드맵 간호사 in Germany', 6)
+			assert (runs.position(first.run_id), runs.position(second.run_id)) == (None, 1)
+			assert json.loads(await anext(runs.events('B', second.run_id, 0)))['queue_position'] == 1
+			# The same student can ask something else meanwhile.
+			runs.submit('A', 'other', None, 'When does the semester start?', 6)
+			assert await started.get() == 'When does the semester start?'
+			runs.stop('A', first.run_id)
+			assert await started.get() == '@로드맵 간호사 in Germany'
+			# Another message in the chat ends the roadmap, and is an ordinary question unless it says otherwise.
+			working = runs.roadmaps.jobs[second.run_id]
+			instead = runs.submit('B', 'n', 'm', 'Never mind. When is the library open?', 6)
+			await asyncio.wait([working])
+			assert store.run('B', second.run_id)['status'] == 'superseded' and runs.position(instead.run_id) == 1
+			for n in range(1 + ROADMAPS_WAITING):
+				runs.submit(f'student {n}', 'm', None, '@roadmap Pilot', 6)
+			with pytest.raises(QueueFull):
+				runs.submit('one more', 'm', None, '@roadmap Pilot', 6)
+	finally:
+		await runs.close()
+		runs.store.close()
+	assert not runs.roadmaps.active and not runs.roadmaps.waiting and not runs.roadmaps.jobs
 
 
 @pytest.mark.asyncio

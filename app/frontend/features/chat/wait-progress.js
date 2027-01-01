@@ -43,6 +43,10 @@ const WaitProgress = (() => {
       complete: '찾던 내용을 모두 찾았어요',
       writing: '답변을 정리하고 한 번 더 확인하고 있어요',
       slow: '꼼꼼히 확인하느라 조금 걸리고 있어요',
+      needs: '이 목표에 무엇이 필요한지 알아보고 있어요',
+      offers: '도움이 될 수업과 학교 프로그램을 찾고 있어요',
+      plan: '로드맵을 그리고 한 번 더 확인하고 있어요',
+      minutes: '로드맵은 몇 분 걸려요. 창을 닫아도 계속 만들어요',
       quote: (text) => `‘${text}’`,
     },
     en: {
@@ -58,6 +62,10 @@ const WaitProgress = (() => {
       complete: 'Found what you asked about',
       writing: 'Writing and checking your answer',
       slow: 'Taking a little longer to double-check',
+      needs: 'Finding out what this goal asks for',
+      offers: 'Looking for courses and programmes that help',
+      plan: 'Drawing your roadmap and checking it once more',
+      minutes: 'A roadmap takes a few minutes. It goes on if you close this page',
       quote: (text) => `‘${text}’`,
     },
   };
@@ -74,6 +82,13 @@ const WaitProgress = (() => {
     '취업·현장실습': { ko: '취업·현장실습', en: 'Jobs & internships' },
     '학생회 행사': { ko: '학생회 행사', en: 'Student council' },
     장애대학생지원: { ko: '장애대학생지원', en: 'Disability support' },
+  };
+
+  /** The steps with which app/research/agents/roadmap.py begins its parts, which take minutes together. */
+  const ROADMAP = {
+    'Roadmap: what the goal asks for': 'needs',
+    'Roadmap: what BUFS offers for it': 'offers',
+    'Roadmap: the plan': 'plan',
   };
 
   /** Collapses whitespace and control characters, then keeps about CLIP characters. */
@@ -128,10 +143,10 @@ const WaitProgress = (() => {
 
   /**
    * @param {unknown} wire The research payload, or null before the first one arrives.
-   * @param {{elapsedMs: number, lang: 'ko' | 'en'}} when
+   * @param {{elapsedMs: number, lang: 'ko' | 'en', steps?: string[]}} when
    * @returns {View}
    */
-  function describe(wire, { elapsedMs, lang }) {
+  function describe(wire, { elapsedMs, lang, steps = [] }) {
     const text = TEXT[lang === 'ko' ? 'ko' : 'en'];
     const { checks, supported, settledAt, latest } = parse(wire);
     const slow = elapsedMs >= SLOW_MS ? text.slow : '';
@@ -139,6 +154,9 @@ const WaitProgress = (() => {
 
     if (!wire?.goal) return view('understanding', text.reading, slow);
     const doing = latest && action(latest, text, lang);
+    const part = ROADMAP[steps.findLast((step) => Object.hasOwn(ROADMAP, step))];
+    if (part === 'plan') return view('writing', text.plan, text.minutes);
+    if (part) return view(doing?.stage ?? 'searching', text[part], doing?.detail, text.minutes);
     if (checks > 0 && supported === checks) {
       // What was opened after that is there to find what the answer would lack.
       return doing && settledAt && latest.at > settledAt
@@ -267,7 +285,7 @@ const WaitProgress = (() => {
     function view(turn, lang) {
       follow(turn.runId, turn.steps.length);
       const known = { ...wire, goal: wire?.goal ?? turn.goal };
-      return pace(describe(known, { elapsedMs: Math.max(0, now() - turn.startedAt), lang }));
+      return pace(describe(known, { elapsedMs: Math.max(0, now() - turn.startedAt), lang, steps: turn.steps }));
     }
 
     return { view, stop };

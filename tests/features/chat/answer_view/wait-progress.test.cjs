@@ -110,6 +110,19 @@ test('a single check never shows a count, and open or mismatched checks do not c
   assert.equal(none.stage, 'searching');
 });
 
+test('a roadmap says which of its parts is under way, and that it takes minutes', () => {
+  const part = (steps, extra = {}, lang = 'ko') => describe(wire(extra), { elapsedMs: 5000, lang, steps });
+  const needs = ['Search the web', 'Roadmap: what the goal asks for'];
+  assert.deepEqual(part(needs), { stage: 'searching', line: '이 목표에 무엇이 필요한지 알아보고 있어요', detail: '로드맵은 몇 분 걸려요. 창을 닫아도 계속 만들어요' });
+  const offers = [...needs, 'Roadmap: what BUFS offers for it', 'Read a page'];
+  const seen = part(offers, { reads: [read(5, 'page')] }, 'en');
+  assert.deepEqual([seen.stage, seen.line], ['reading', 'Looking for courses and programmes that help']);
+  assert.match(seen.detail, /^‘성적 이의신청 안내’ · A roadmap takes a few minutes/, 'what is read right now stays visible');
+  const plan = part([...offers, 'Roadmap: the plan'], { searches: [search(1, '질문')], progress: rows('supported', 'supported', 'supported') });
+  assert.deepEqual([plan.stage, plan.line], ['writing', '로드맵을 그리고 한 번 더 확인하고 있어요'], 'neither old searches nor settled checks hide it');
+  assert.equal(part(['constructor', 'toString']).line, '질문을 정리했어요', 'a step of any other name changes nothing');
+});
+
 test('when every check is supported the card says the answer is being put together', () => {
   const all = say(wire({ progress: rows('supported', 'supported', 'supported'), searches: [search(1, '질문')] }));
   assert.deepEqual(all, { stage: 'writing', line: '찾던 내용을 모두 찾았어요', detail: '답변을 정리하고 한 번 더 확인하고 있어요' });

@@ -13,7 +13,8 @@ from app.research.agents import goals
 from app.research.agents.team import Reply
 from app.research.limits import RunLimits
 from app.research.question import Question
-from app.research.skills import NAMES, SITE_NAMES, SITES, SKILLS, called, card_of, for_intake
+from app.research.search import public_search
+from app.research.skills import NAMES, ROADMAP, SITE_NAMES, SITES, SKILLS, called, card_of, for_intake
 from tests.support.research import (
 	SHUTTLE,
 	approved,
@@ -49,16 +50,25 @@ def test_every_other_message_is_an_ordinary_question(message):
 	assert called(message) is None
 
 
+def test_a_roadmap_needs_the_search_of_the_wider_web(monkeypatch):
+	assert called('@roadmap Marketer in Japan') is None, 'without it the message is an ordinary question'
+	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up-key')
+	assert called('@roadmap Marketer in Japan') is called('@로드맵') is ROADMAP
+	assert called('/roadmap') is None and card_of('@roadmap') is None
+	assert Question('3rd year', goes_on_with=('@roadmap Marketer in Japan',)).wants_roadmap
+	assert not Question('/summary the roadmap').wants_roadmap
+
+
 def test_the_page_offers_every_skill_and_site_under_the_same_names():
 	page = (config.FRONTEND / 'features' / 'chat' / 'skills.js').read_text(encoding='utf-8')
 	offered = re.findall(r"{ ko: '([^']+)', en: '([^']+)', icon", page)
 	skills = [tuple(f'/{name}' for name in skill.names) for skill in SKILLS]
-	sites = [tuple(f'@{name}' for name in site.names) for site in SITES]
+	tools = [tuple(f'@{name}' for name in tool.names) for tool in (*SITES, ROADMAP)]
 	# Only the page knows the deadlines and the row that leads from one list to the other.
-	assert offered == [*skills, ('/마감', '/deadlines'), *sites, ('@', '@')]
+	assert offered == [*skills, ('/마감', '/deadlines'), *tools, ('@', '@')]
 	earlier = re.findall(r"'(/[^']+)'", ' '.join(re.findall(r'once: \[(.+?)\]', page)))
 	assert earlier == [f'/{name}' for site in SITES for name in site.once]
-	assert len(NAMES) == 2 * len(SKILLS) and not NAMES.keys() & SITE_NAMES.keys(), 'two of them share a name'
+	assert len(NAMES) == 2 * len((*SKILLS, ROADMAP)) and not NAMES.keys() & SITE_NAMES.keys(), 'two of them share a name'
 	assert len(SITE_NAMES) == sum(len({*site.names}) + len(site.once) for site in SITES), 'two sites share a name'
 
 
@@ -66,8 +76,9 @@ def test_the_page_offers_every_skill_and_site_under_the_same_names():
 @pytest.mark.parametrize('scope_check', [True, False])
 async def test_a_skill_only_adds_to_the_end_and_a_reader_never_hears_of_it(monkeypatch, scope_check):
 	monkeypatch.setattr(goals, '_now', lambda: 'Now')
-	for skill in SKILLS:
-		name = f'/{skill.names[0]}'
+	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up-key')
+	for skill in (*SKILLS, ROADMAP):
+		name = f'{skill.sign}{skill.names[0]}'
 		usual, question = (Question(f'{word} 셔틀', 'ko', profile=SAVED) for word in ('/뭐든', name))
 		plain = await intake(usual, scope_check)
 		assert plain.endswith('Now')
@@ -117,8 +128,8 @@ async def test_words_that_a_card_cannot_be_asked_make_an_ordinary_question(monke
 
 
 def test_the_wording_speaks_of_fields_that_the_agents_have():
-	intake = ' '.join(for_intake(skill) for skill in SKILLS)
-	for field in ('start', 'records', 'profile_used', 'unknowns', 'clarification', 'profile_missing'):
+	intake = ' '.join(for_intake(skill) for skill in (*SKILLS, ROADMAP))
+	for field in ('start', 'records', 'profile_used', 'unknowns', 'clarification', 'profile_missing', 'constraints'):
 		assert re.search(rf'\b{field}\b', intake) and field in goals.Goal.model_fields
 	assert 'the field application' in NAMES['/checklist'].reply and 'application' in Reply.model_fields
 

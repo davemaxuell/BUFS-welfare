@@ -5,10 +5,10 @@ import logging
 import sqlite3
 import time
 from collections import OrderedDict
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import TypedDict
+from typing import Any, TypedDict
 from uuid import uuid4
 
 from app.features.profile.store import Profiles
@@ -20,6 +20,7 @@ from app.research.question import Language, Question
 from . import plan_dates
 
 IMAGE_STORE_BYTES = 128 * 1024 * 1024
+LATEST = 2**63 - 1  # the position of a turn that is not saved yet, after all others
 CHATS_SHOWN = 50
 
 
@@ -253,8 +254,9 @@ class Conversations:
 		notices: list[dict] | tuple[dict, ...] = (),
 		*,
 		retry: bool = False,
-		admit: Callable[[str | None], None] | None = None,
+		admit: Callable[[str | None, list[str]], None] | None = None,
 	) -> Receipt:
+		"""`admit` can refuse the message. It gets the run that this one replaces, and the message with those that it goes on with."""
 		with self.db:
 			self.db.execute('BEGIN IMMEDIATE')
 			old = self.db.execute('SELECT * FROM turns WHERE owner = ? AND message_id = ?', (owner, message_id)).fetchone()
@@ -288,7 +290,9 @@ class Conversations:
 
 			# A retry always gets its receipt. A rejected follow-up must leave the original search intact.
 			if admit:
-				admit(replaced)
+				asked = {'owner': owner, 'task': task, 'notice': None, 'retry': retry}
+				asked |= {'conversation_id': conversation_id, 'position': LATEST}
+				admit(replaced, self._context(asked)[2])
 			if replaced:
 				self._finish(replaced, {'type': 'superseded'})
 
@@ -694,7 +698,7 @@ class Conversations:
 		]
 		return {'conversation_id': conversation_id, 'message_id': message_id, 'turns': turns}
 
-	def _context(self, turn: sqlite3.Row) -> tuple[list[dict], sqlite3.Row | None, list[str]]:
+	def _context(self, turn: Mapping[str, Any] | sqlite3.Row) -> tuple[list[dict], sqlite3.Row | None, list[str]]:
 		"""The notices a turn is about, our question that it replies to, and its message with those that it goes on with.
 
 		A reply to our question and a retry go on with the turn before, and are still about its notices."""
@@ -714,7 +718,7 @@ class Conversations:
 			messages = [row['task'], *(messages if goes_on else [])]
 			if row is turn:
 				break
-			result = json.loads(row['result'])
+			result = json.loads(row['result'] or '{}')  # a message that comes now can replace one that still waits for its answer
 			if result.get('type') == 'done':
 				paused = row if 'clarification' in result else None
 		return list(about.values()), paused, messages
@@ -729,9 +733,11 @@ class Conversations:
 		)
 		asked = self.run(owner, receipt.run_id)
 		about, paused, messages = self._context(asked)
-		history, approved = [], []
+		history, approved, roadmap = [], [], None
 		for row in rows:
 			result = json.loads(row['result'])
+			if 'roadmap' in result:
+				roadmap = {name: result[name] for name in ('roadmap', 'sources')}
 			goal = json.loads(row['goal']) if row['goal'] else {}
 			personal = goal.get('records') or goal.get('timetable')
 			if personal == 'also' and goal.get('objective'):
@@ -763,4 +769,14 @@ class Conversations:
 			profile=self.profiles.get(owner),
 			after_clarification=paused is not None,
 			goes_on_with=tuple(messages[1:]),
+			roadmap=roadmap,
 		)
+
+	def has_roadmap(self, owner: str, message_id: str) -> bool:
+		"""Whether the chat of this message holds a roadmap that the next message can change."""
+		found = self.db.execute(
+			"""SELECT 1 FROM turns WHERE owner = ? AND json_type(result, '$.roadmap') = 'object'
+			AND conversation_id = (SELECT conversation_id FROM turns WHERE owner = ? AND message_id = ?)""",
+			(owner, owner, message_id),
+		)
+		return found.fetchone() is not None

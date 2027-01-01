@@ -138,7 +138,7 @@ const TaskDashboard = (() => {
     section(ko() ? '확인할 변경 사항' : 'Changes to review', reviews, 'dashboard-changes');
     section(ko() ? '다가오는 마감일' : 'Upcoming deadlines', dates.map(deadline), 'dashboard-dates');
     const open = plans.filter(({ application, done }) => done.length < application.steps.length);
-    section(ko() ? '진행 중인 신청' : 'Applications in progress', open.map((plan) => {
+    section(ko() ? '진행 중인 계획' : 'Plans in progress', open.map((plan) => {
       const { application, done } = plan;
       const next = application.steps.find((step, i) => !done.includes(i));
       const count = ko() ? application.steps.length + '개 중 ' + done.length + '개 완료' :

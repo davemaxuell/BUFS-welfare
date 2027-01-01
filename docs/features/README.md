@@ -13,6 +13,7 @@ Each row is one part of the service. Start with its page, then open its folder.
 | Student portal | Their own records from the university's portal, and help with its application forms | `app/features/student_portal/` | [Student portal](student-portal.md) |
 | e-Class | Their coursework, deadlines and class announcements, and answers about them | `app/features/eclass/` | [e-Class helper](eclass.md) |
 | Library | Their own loans, and answers about books and the library | `app/features/library/` | [Library](library.md) |
+| Roadmap | The way to a job or another goal, by semester, behind `@로드맵` | `app/research/`, `app/frontend/features/chat/` | [Roadmap](roadmap.md) |
 | Research | A checked answer from public pages, with its sources | `app/research/` | [Research](research.md), [Reliable student searches](research-reliability.md) |
 | Readers | Answers that also use attachments, tables, scans and posters | `app/tools/` | [Web pages](../../app/tools/web_tools/README.md), [documents](../../app/tools/document_reader/README.md), [pictures](../../app/tools/vision_reader/README.md) |
 

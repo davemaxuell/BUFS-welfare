@@ -9,9 +9,9 @@ A student asks, gets an answer, and finds the conversation again later.
 | Purpose | Take a question, run it, show its progress and keep the conversation. |
 | Entry points | `app/main.py` maps the addresses to functions in `app/features/chat/routes.py`.<br>`POST /api/messages` sends a question to `submit`. `GET /api/messages/{id}` gives its state.<br>`/api/conversations` and `/api/conversations/{id}` list, rename, pin and delete chats.<br>`/api/runs/{id}/…` gives the events, the research record and the pictures of one run, and stops it.<br>[Server addresses](../architecture/http-api.md) lists them all. |
 | Source files | `app/features/chat/routes.py` checks what the page sends and answers it.<br>`app/features/chat/runs.py` starts, stops and streams runs.<br>`app/features/chat/conversations.py` owns the saved chats and decides what a later question may know.<br>`app/features/chat/plan_dates.py` compares tracked steps with published deadlines. |
-| Frontend files | In `app/frontend/features/chat/`:<br>`state.js` holds the state of the page.<br>`send.js` sends, tries again and follows a run.<br>`composer.js` is the input with its attached notices.<br>`skills.js` and `skills.css` are the list of [skills](#skills), [sites and notices](#sites-and-notices), and its two buttons.<br>`turns.js` builds the cards of questions and answers.<br>`recent-chats.js` is the list in the side menu.<br>`application-plans.js` and `application-plans.css` draw checklists, their progress and the source passages.<br>`answer-view.js` and `answer-view.css` draw an [answer](answers.md).<br>`wait-progress.js` and `wait-progress.css` say what happens while a student waits.<br>`app/frontend/components/render.js` draws the whole page. |
+| Frontend files | In `app/frontend/features/chat/`:<br>`state.js` holds the state of the page.<br>`send.js` sends, tries again and follows a run.<br>`composer.js` is the input with its attached notices.<br>`skills.js` and `skills.css` are the list of [skills](#skills), [sites and notices](#sites-and-notices), and its two buttons.<br>`turns.js` builds the cards of questions and answers.<br>`recent-chats.js` is the list in the side menu.<br>`application-plans.js` and `application-plans.css` draw checklists, their progress and the source passages.<br>`roadmap.js` and `roadmap.css` draw a [roadmap](roadmap.md).<br>`answer-view.js` and `answer-view.css` draw an [answer](answers.md).<br>`wait-progress.js` and `wait-progress.css` say what happens while a student waits.<br>`app/frontend/components/render.js` draws the whole page. |
 | Dependencies | `app/core/queue.py` for the order of the runs, `app/core/spending.py` for the amount of the day, `app/core/misuse.py` for the block after three refusals, `app/core/web_policy.py` for the cookie and the request checks, and `app/core/database.py`, which opens the database.<br>`app/research/` finds the answer.<br>`app/features/profile/` and `app/features/notices/` supply the student's details and the attached notices. |
-| Configuration | `--workers`, `--queue-size`, `--daily-usd-per-student` and `--daily-usd` of `app/main.py`.<br>Lengths and counts of a request in `app/features/chat/routes.py`.<br>`CHATS_SHOWN` and `IMAGE_STORE_BYTES` in `app/features/chat/conversations.py`.<br>[Settings and limits](../architecture/settings-and-limits.md) lists the values. |
+| Configuration | `--workers`, `--queue-size`, `--daily-usd-per-student`, `--daily-usd`, `--daily-roadmaps-per-student` and `--daily-usd-roadmaps` of `app/main.py`.<br>Lengths and counts of a request in `app/features/chat/routes.py`.<br>`CHATS_SHOWN` and `IMAGE_STORE_BYTES` in `app/features/chat/conversations.py`.<br>[Settings and limits](../architecture/settings-and-limits.md) lists the values. |
 | Tests | `tests/features/chat/`. `test_answer_images.py` and `test_answer_view.py` there also use Chrome, and the second needs Node.<br>`tests/e2e/chat/` needs Chrome.<br>`tests/core/test_misuse.py` is about the block after three refusals. |
 | Extension points | A new address needs a function in `app/features/chat/routes.py` and a line in `app/main.py`.<br>A new part of an answer card belongs in `buildCard` in `app/frontend/features/chat/turns.js`.<br>[Add or change a skill](#add-or-change-a-skill), or [add a site](#add-a-site).<br>What a later question may know is decided in `Conversations.question`.<br>To change a number, see [Change a limit](../how-to/change-a-limit.md). |
 
@@ -88,7 +88,7 @@ A name never changes once it is in use, because saved chats hold it.
 
 ## Sites and notices
 
-`/` says what the assistant should do, and `@` says what it should use. The list opens with `@` anywhere in a message, or with the button **@** beside **스킬**. In a chat on a phone and on very narrow screens that button has no room. There the last row behind `/` opens the same list.
+`/` says what the assistant should do, and `@` says what it should use. `@로드맵` is the one name behind `@` that starts something new. The list opens with `@` anywhere in a message, or with the button **@** beside **스킬**. In a chat on a phone and on very narrow screens that button has no room. There the last row behind `/` opens the same list.
 
 | Behind `@` | What happens |
 | --- | --- |
@@ -96,6 +96,7 @@ A name never changes once it is in use, because saved chats hold it.
 | `@e-Class` | The [e-Class card](eclass.md) opens at once |
 | `@도서관`, `@library` | The [library card](library.md) opens with the loans |
 | `@스터디룸`, `@study-rooms` | The library card opens with the free study rooms |
+| `@로드맵`, `@roadmap` | The words behind it are a goal, and the answer is [the way there by semester](roadmap.md). Only on a server that can [search the web](../decisions/web-search.md) |
 | A notice on the panel or a saved one | It is attached to the question, as with **이 공지로 질문하기** |
 
 - **A site stands in front of the message.** A picked site goes there by itself and replaces a skill or another site. Nothing goes out until the student sends the message. Then the card opens, and no model has to find out what is meant. The card of the student portal or e-Class is asked the words behind the name. The library card cannot be asked anything, so words behind `@도서관` or `@스터디룸` make an ordinary question. No card learns of a notice that is attached to the question.
@@ -120,7 +121,7 @@ When two meanings would lead to different searches, the assistant can ask one sh
 
 Ask how to apply for something. If the [research lead](research.md#application-plans-and-source-passages) can give a checklist, the answer shows each action, a link to its source and any verified deadline in Korean time. The checklist reflects the sources at the time of the answer. Check the latest notice before applying.
 
-Choose **Track plan** to add it to **My tasks**. The link there reopens the answer and shows the number of completed steps and the earliest deadline still unchecked. Only the student marks steps. Nothing is submitted to the university. **Stop tracking** clears the ticks and accepted date changes. Deleting the chat removes its plans and progress too.
+Choose **Track plan** to add it to **My tasks**. The link there reopens the answer and shows the number of completed steps and the earliest deadline still unchecked. Only the student marks steps. Nothing is submitted to the university. **Stop tracking** clears the ticks and accepted date changes. Deleting the chat removes its plans and progress too. The first steps of a [roadmap](roadmap.md) can be tracked in the same way. A suggestion among them has no link to a source.
 
 ### When a deadline moves
 
@@ -138,7 +139,7 @@ Select deadlines and choose **Download .ics** to [take them to a calendar](acade
 
 ## The queue
 
-`app/features/chat/runs.py` runs two questions at a time and lets eight wait. A question that finds no place gets 429, and the page keeps the text so that the student can send it again. The same happens when [the amount for one day](research-reliability.md#the-amount-for-one-day) is used up, and to a student who is [blocked](#after-three-refusals).
+`app/features/chat/runs.py` runs two questions at a time and lets eight wait. [Roadmaps](roadmap.md#limits) take minutes, so they have a second queue in the same file, with one at a time and four that wait. A question that finds no place gets 429, and the page keeps the text so that the student can send it again. The same happens when [the amount for one day](research-reliability.md#the-amount-for-one-day) is used up, and to a student who is [blocked](#after-three-refusals).
 
 `app/core/queue.py` decides the order. Each browser has one active question. When a place opens, the oldest question that may start does so. A follow-up replaces a question that is still running. The place becomes free only after the earlier run has cleaned up.
 

@@ -119,6 +119,12 @@ erDiagram
         TEXT owner PK
         REAL usd
     }
+    large_jobs {
+        TEXT day
+        TEXT owner
+        INTEGER done "1 if it led to a roadmap"
+        REAL usd
+    }
     misuse {
         TEXT owner PK
         INTEGER refusals "1 to 3"
@@ -133,6 +139,7 @@ erDiagram
     chats |o..|{ turns : "same chat, no foreign key"
     profiles |o..o{ turns : "same owner, no foreign key"
     spending |o..o{ turns : "same owner, no foreign key"
+    large_jobs }o..o{ turns : "same owner, no foreign key"
     misuse |o..o{ turns : "same owner, no foreign key"
     sign_ins }o..o{ turns : "account is the owner, no foreign key"
 ```
@@ -143,10 +150,12 @@ erDiagram
 - `owner` is the student. With [accounts](../features/account.md#signing-in-with-google) it is `google:` and the SHA-256 hash of the number of the Google account. Without them it is the SHA-256 hash of the cookie. Neither the number nor the cookie is saved.
 - `sign_ins` has one row for each browser that is signed in. `browser` is the hash of its cookie. `until` is 90 days after the sign-in. A row whose time is over counts for nothing. The next sign-in of anybody removes it, and so does the next start of the server.
 - `parent_id` can be used once for each owner, so a chat never branches.
-- `result` can include selected source passages and a proposed plan. Tracking saves checked steps in `plan_progress`. For a step tied to a public notice, `plan_dates` keeps the notice key and the last deadline the student accepted, starting with the date in the answer and the hour in the notice. Stopping clears both columns and keeps the answer. Signing in moves them with the chat. Deleting the chat removes all three.
+- `result` can include selected source passages, a proposed plan and a [roadmap](../features/roadmap.md) with its sources. The next message of the chat can change that roadmap. Tracking saves checked steps in `plan_progress`. For a step tied to a public notice, `plan_dates` keeps the notice key and the last deadline the student accepted, starting with the date in the answer and the hour in the notice. Stopping clears both columns and keeps the answer. Signing in moves them with the chat. Deleting the chat removes all three.
 - The [dashboard](../features/chat.md#my-tasks-dashboard) joins the current views in memory. The browser makes a calendar file only on request. The student controls downloaded copies and calendar imports.
 - `notice_watches` belongs to `app/features/notices/watches.py`. Each topic keeps its end date, status and, for each open notice, the key, a hash of the compared fields, match and unread flags. After failed checks it also keeps how many there were and when the next one may start. A student can stop a watch. The next check deletes expired watches. Signing in moves watches with the chats. Deleting everything removes both.
 - `spending` holds the estimated cost of the current day in Korea. The rows of an earlier day go when the next cost is written.
+- `large_jobs` has one row for each new [roadmap](../features/roadmap.md#limits), with the day on which it began, its cost and whether it was finished. The rows of an earlier day go together with those of `spending`. A change of a roadmap leaves no row.
+- Neither `spending` nor `large_jobs` moves into the account when a student signs in for the first time. Both end with the day.
 - `misuse` counts [refused requests](../features/chat.md#after-three-refusals). `ends_at` is 24 hours after the first one. With the third it moves to 24 hours after that one, and the student is blocked until then. A row whose time is over counts for nothing. The next refusal for misuse of anybody removes it, and so does the next start of the server.
 
 Chats stay until the student deletes them. Deleting a chat removes its rows from every table. A profile stays until the student clears it. Pictures share 128 MiB, and the oldest galleries go first.

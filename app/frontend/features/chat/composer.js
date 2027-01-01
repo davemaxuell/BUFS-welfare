@@ -200,7 +200,7 @@ function wireComposer() {
       return;
     }
     state.draft = input.value;
-    if (['sendFailed', 'queueFull', 'changed', 'noticeUnreachable'].includes(state.issue)) state.issue = '';
+    if (['sendFailed', 'queueFull', 'changed', 'noticeUnreachable', 'limitRoadmap', 'limitRoadmapEveryone'].includes(state.issue)) state.issue = '';
     render();
   });
 

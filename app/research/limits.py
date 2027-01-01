@@ -6,7 +6,7 @@ import time
 from collections.abc import Callable
 from contextlib import nullcontext
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, PositiveFloat, PositiveInt
 from pydantic_ai.messages import ModelMessage, ModelResponse
@@ -20,6 +20,7 @@ from app.core.ai.model import FLASH, Band, price_band
 from app.core.ai.usage import Charges
 from app.core.spending import payer
 
+ROADMAP_SECONDS = 360  # three teams and a plan take longer than an answer
 DEFAULT_STEPS = 30
 STEPS_LIMIT = 100
 
@@ -35,6 +36,10 @@ class RunLimits(BaseModel):
 	max_seconds: PositiveFloat | None = 210
 	max_tokens: PositiveInt | None = None
 	max_usd: PositiveFloat | None = None
+
+	def with_time_for(self, seconds: float) -> Self:
+		"""At least this long. Without a time limit there is none afterwards either."""
+		return self.model_copy(update={'max_seconds': self.max_seconds and max(self.max_seconds, seconds)})
 
 
 @dataclass(frozen=True)

@@ -1,8 +1,8 @@
 """Names that a message can begin with: a skill, as in "/요약 <title or link>", or a university site, as in "@e-Class".
 
 A skill says what to do. It is a few plain sentences for the agents, added to what they get for every question. A site says where to
-look, and its private card opens at once. Code looks up the name, and only as the first word. What the message is about, what matters
-in it and whether something is missing stays for the model to judge.
+look, and its private card opens at once. "@로드맵 <goal>" is a skill with agents of its own. Code looks up the name, and only as the
+first word. What the message is about, what matters in it and whether something is missing stays for the model to judge.
 app/frontend/features/chat/skills.js offers the same names on the page.
 """
 
@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from app.features.profile.profiles import Profile
+from app.research.search.public_search import WEB, sources
 
 Card = Literal['student_records', 'eclass', 'library', 'study_rooms']
 
@@ -21,6 +22,8 @@ class Skill:
 	goal: str  # for the intake: what they want to know
 	reply: str  # for the agents that write the reply or look at it: what helps them most
 	compares: bool = False  # whether the reply needs what the student saved about themselves
+	sign: str = '/'
+	scope: str = 'A skill does not change what is in scope.'
 
 
 @dataclass(frozen=True)
@@ -59,13 +62,30 @@ prepare and where to do each, and the dates and hours that go with them.""",
 If your output has the field application, it is for exactly this.""",
 	),
 )
+# It starts agents of its own, which app/research/agents/roadmap.py describes. So it stands beside the others and not among them.
+ROADMAP = Skill(
+	('로드맵', 'roadmap'),
+	goal=f"""They want the way from where they stand now to a goal, such as a job, a career or further study, with what BUFS offers
+for it. One check asks what this goal needs in that country today, one which BUFS courses teach it, and one which BUFS programmes
+help with it. Put in constraints what they bring along for it, such as their year, major, languages and tests. This is never a lookup
+of records. Leave the name of the skill out of the goal.
+In start, open nothing and give two to four searches of the source {WEB} for what employers or schools there ask for, at least one in
+the language of that country. Leave start empty only if the conversation holds a roadmap for this goal already and the message
+changes it.
+Without their year or graduation date the plan has no end. If neither student_profile nor the messages give one of them, ask for it
+in clarification, together with anything else that is missing, and name it in unknowns too.""",
+	reply='They want the way from today to this goal, by semester and vacation.',
+	compares=True,
+	sign='@',
+	scope='Here the way to a job, a career or further study is in scope, in any field and any country. Nothing else changes.',
+)
 SITES = (
 	Site('student_records', ('학생포털', 'portal'), answers=True),
 	Site('eclass', ('e-Class', 'e-Class'), answers=True, once=('과제', 'eclass')),
 	Site('library', ('도서관', 'library'), once=('도서관', 'library')),
 	Site('study_rooms', ('스터디룸', 'study-rooms')),
 )
-NAMES = {f'/{name}': skill for skill in SKILLS for name in skill.names}
+NAMES = {f'{skill.sign}{name}': skill for skill in (*SKILLS, ROADMAP) for name in skill.names}
 SITE_NAMES = {f'@{name.lower()}': site for site in SITES for name in site.names} | {
 	f'/{name}': site for site in SITES for name in site.once
 }
@@ -77,7 +97,13 @@ def _first_word(message: str) -> str:
 
 def called(message: str) -> Skill | None:
 	"""The skill that a message begins with. Every other message is an ordinary question, or opens a card."""
-	return NAMES.get(_first_word(message))
+	skill = NAMES.get(_first_word(message))
+	return None if skill is ROADMAP and not offers_roadmap() else skill
+
+
+def offers_roadmap() -> bool:
+	"""BUFS pages do not say what a job asks for, so a roadmap needs the search of the wider web."""
+	return WEB in sources()
 
 
 def card_of(message: str) -> Card | None:
@@ -86,16 +112,20 @@ def card_of(message: str) -> Card | None:
 	return site.card if site and (site.answers or len(message.split()) == 1) else None
 
 
+def _names(skill: Skill) -> str:
+	korean, english = (f'{skill.sign}{name}' for name in skill.names)
+	return f'{korean} ({english})'
+
+
 def for_intake(skill: Skill | None) -> str:
 	"""Follows the usual instructions of the intake. Nothing for an ordinary question."""
 	if not skill:
 		return ''
 	# A detail in profile_missing would skip the question in clarification, and the search would not know what it is about.
 	return (
-		f'\n\nThe student called the skill /{skill.names[0]} (/{skill.names[1]}), which settles what they want. {skill.goal}\n'
+		f'\n\nThe student called the skill {_names(skill)}, which settles what they want. {skill.goal}\n'
 		'The words after the name, an attached notice or the conversation say what it is about. If nothing does, ask for that '
-		'first: name it in unknowns, ask for it in clarification and leave profile_missing empty. A skill does not change what '
-		'is in scope.'
+		f'first: name it in unknowns, ask for it in clarification and leave profile_missing empty. {skill.scope}'
 	)
 
 
@@ -103,7 +133,7 @@ def for_reply(skill: Skill | None, profile: Profile) -> str:
 	"""Follows the usual task of the agents that write the reply or look at it, all of them on Gemini. A reader never gets it."""
 	if not skill:
 		return ''
-	note = f'\n\nThe student called the skill /{skill.names[0]} (/{skill.names[1]}). {skill.reply}'
+	note = f'\n\nThe student called the skill {_names(skill)}. {skill.reply}'
 	if not skill.compares:
 		return note
 	# The free note can hold something private. The intake has already put what matters of it into the goal.

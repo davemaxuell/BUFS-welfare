@@ -55,7 +55,7 @@ sequenceDiagram
 
 1. `send` in `app/frontend/features/chat/send.js` makes a new `message_id` and keeps the whole message in the tab's session storage until the server has accepted it.
 2. `submit` in `app/features/chat/routes.py` reads the question. For each attached notice it opens the notice's page, so this can take a moment.
-3. `Conversations.submit` saves the turn. In the same database transaction it asks whether the student may ask something new today, and the queue for a place. A [block](../features/chat.md#after-three-refusals) and the amount of the day can forbid it. A question that is refused leaves nothing behind.
+3. `Conversations.submit` saves the turn. In the same database transaction it asks whether the student may ask something new today, and the queue for a place. A [block](../features/chat.md#after-three-refusals) and the amount of the day can forbid it. A [roadmap](../features/roadmap.md#limits) has a second queue and limits of its own. A question that is refused leaves nothing behind.
 4. The page goes to `/t/{message_id}`, loads the conversation and calls `follow`, which opens the stream.
 5. `Runs._execute` waits for a free place, makes a `Question` from the saved conversation and calls `drive`. [The research](research-workflow.md) explains what happens there.
 6. `app/frontend/features/chat/turns.js` draws the answer as a card. `AnswerView` in `app/frontend/features/chat/answer-view.js` turns the Markdown into elements of the page. If the result has an `offer`, `window.Portal.mount` adds a private card or a button for one below the answer.
@@ -96,7 +96,7 @@ A run belongs to the server and not to the request. It goes on when the student 
 | Send a follow-up | `POST /api/messages` with `parent_id` | It starts a new run with the earlier turns. If the earlier run still works, it ends as `superseded`. |
 | Delete a chat | `DELETE /api/conversations/{conversation_id}` | The saved rows go first, then the run is cancelled. The request waits up to 5 seconds for the run to clean up. |
 
-One browser has at most one running question. `Queue._available` in `app/core/queue.py` holds this rule. A follow-up starts only after the replaced run has cleaned up. [What later questions may know](../features/chat.md#what-later-questions-may-know) says which earlier turns the research sees.
+One browser has at most one running question, and beside it one roadmap. `Queue._available` in `app/core/queue.py` holds this rule for each of the two queues. A follow-up in the same queue starts only after the replaced run has cleaned up. [What later questions may know](../features/chat.md#what-later-questions-may-know) says which earlier turns the research sees.
 
 ## A private command
 

@@ -67,7 +67,7 @@ ROW = re.compile(r'\s*([-*+]\s|\d+[.)]\s|\|)')  # a list item or a table row
 NUMBER = re.compile(r'\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+:\d{2}|(?<![\d.])\d+\.\d+(?!\.?\d)|\d+')
 # No further address character follows, apart from marks that end a sentence or close Markdown.
 ADDRESS_END = r'(?![*_`~.,;:!?]*[^\s<>"\'()\[\]{}|\\*_`~.,;:!?\x80-\U0010ffff])'
-Thinking = Literal['minimal', 'low']
+Thinking = Literal['minimal', 'low', 'medium']
 log = logging.getLogger(__name__)
 
 
@@ -421,6 +421,9 @@ class Team:
 		self.seen: set[str] = set()
 		self.settled: set[int] = set()  # checks a reader called answered. Enough to stop looking, not to tell the student
 		self.considered: set[int] = set()  # reads a reader reported on
+		# Several teams can share one memory. Each one works with what it found itself.
+		self.saved = 0  # its searches and reads
+		self.noted: set[int] = set()  # its notes
 		self.proven: set[int] = set()  # reads with a finding whose quote was checked, or that a picture shows
 		self.tiles: dict[int, tuple[tuple[bytes, str], ...]] = {}
 		self.displayable: set[int] = set()
@@ -437,9 +440,13 @@ class Team:
 			log.warning('The search for what a reply lacked ended early (%s)', type(error).__name__)
 			return self.outcome(self.sent_back[-1].reply), {}
 		finally:
-			for task in self.work:
-				task.cancel()
-			await asyncio.gather(*self.work, return_exceptions=True)
+			await self.close()
+
+	async def close(self) -> None:
+		"""Nobody waits any more for what is still being searched or read."""
+		for task in self.work:
+			task.cancel()
+		await asyncio.gather(*self.work, return_exceptions=True)
 
 	async def research(self, browse: Browse) -> tuple[Outcome, dict]:
 		start = self.goal.start if self.goal else None
@@ -547,7 +554,10 @@ class Team:
 		return self.done() > self.shown
 
 	def done(self) -> int:
-		return len(self.memory.reads) + len(self.memory.searches) + len(self.considered)
+		return self.saved + len(self.considered)
+
+	def findings(self) -> list[tuple[int, Note]]:
+		return [(i, note) for i, note in enumerate(self.memory.notes, 1) if note.kind == 'finding' and i in self.noted]
 
 	def being_read(self) -> list[int]:
 		return sorted({number for task, number in self.work.items() if number and not task.done()})
@@ -604,6 +614,7 @@ class Team:
 				hit_count=len(hits) if outcome in ('results', 'empty') else None,
 			)
 			self.memory.save_search(attempt, self.on_step)
+			self.saved += 1
 			self.on_step(f'Search {order.source}: {order.query} ({len(hits)} results)')
 			for rank, hit in enumerate(hits[:10], 1):
 				number = self.book.add(hit.url, hit.title, lent=order.source == public_search.WEB)
@@ -711,6 +722,7 @@ class Team:
 		except ValidationError:
 			return None
 		self.memory.save_read(event, self.on_step)
+		self.saved += 1
 		return event.id
 
 	def save_part(self, part: Part, title: str) -> int | None:
@@ -761,6 +773,7 @@ class Team:
 				self.proven.add(read_id)
 		if notes:
 			ids_saved = self.memory.record(notes, self.on_step)['ids']
+			self.noted.update(ids_saved)
 			self.memory.public_facts.update(i for i, note in zip(ids_saved, notes) if note.kind == 'finding')
 			for i, (finding, part, _, proven) in zip(ids_saved, checked, strict=True):
 				if proven:
@@ -802,10 +815,9 @@ class Team:
 				'fact': note.content,
 				'quote': note.quote,
 			}
-			for i, note in enumerate(memory.notes, 1)
-			if note.kind == 'finding'
+			for i, note in self.findings()
 		]
-		used = {note.read_id for note in memory.notes if note.kind == 'finding'}
+		used = {note.read_id for _, note in self.findings()}
 		sources = [
 			{
 				'read_id': read.id,
@@ -839,7 +851,7 @@ class Team:
 		pictures: list[UserContent] = []
 		attached: set[int] = set()
 		room = LEAD_TILES
-		for read_id in dict.fromkeys(n.read_id for n in self.memory.notes if n.kind == 'finding' and n.read_id in self.tiles):
+		for read_id in dict.fromkeys(note.read_id for _, note in self.findings() if note.read_id in self.tiles):
 			tiles = self.tiles[read_id]
 			if len(tiles) <= room:
 				room -= len(tiles)
@@ -935,8 +947,11 @@ class Team:
 		seconds: float,
 		problem: Callable[[Any], str | None] = lambda _: None,
 		tries: int = 2,
+		by: float = math.inf,
+		job: str = '',
 	) -> Any:
-		"""One structured request without tools. A transient failure or a named problem gets one more try."""
+		"""One structured request without tools. A transient failure or a named problem gets one more try. `by` ends all tries, by the
+		clock of time.monotonic."""
 		adapter = TypeAdapter(output)
 		name = output.__name__ if isinstance(output, type) else 'Step'
 		params = ModelRequestParameters(
@@ -947,7 +962,7 @@ class Team:
 		value = None
 		helper = output in (Reading, Moves)
 		model = self.reader_model if helper else self.model
-		job = {Reading: 'reader', Moves: 'scout', SecondLook: 'look'}.get(output, 'lead')
+		job = job or {Reading: 'reader', Moves: 'scout', SecondLook: 'look'}.get(output, 'lead')
 		client = MeteredModel(model, self.meter, 'research', job)
 		settings: ModelSettings = {'thinking': thinking}
 		if model.model_name == FLASH:
@@ -961,8 +976,9 @@ class Team:
 			for attempt in range(1, tries + 1):
 				if value is not None or self.sent_back:  # what is already finished must still go out in time
 					seconds = min(seconds, self.time_left() - DELIVERY_SECONDS)
-					if seconds <= 0:
-						break
+				seconds = min(seconds, by - time.monotonic())
+				if seconds <= 0:
+					break
 				try:
 					async with asyncio.timeout(seconds):
 						response = await model_request(client, messages, model_settings=settings, model_request_parameters=params)

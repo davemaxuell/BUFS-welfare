@@ -47,11 +47,35 @@ def _personal(value: str) -> bool:
 	return any(pattern.search(value) for pattern, _ in PRIVATE)
 
 
-def _hidden(value: str) -> str:
+def hidden(value: str) -> str:
 	"""Notices often name a contact beside the deadline. The original still shows it."""
 	for pattern, name in PRIVATE:
 		value = pattern.sub(name, value)
 	return value
+
+
+def card_of(memory: ResearchMemory, finding_id: int) -> dict | None:
+	"""What a student sees of a finding: where it stands and the page's own words. None if it has no source to show."""
+	note = memory.notes[finding_id - 1]
+	if finding_id not in memory.excerpts or not memory.usable(note.read_id):
+		return None
+	passage, read = memory.excerpts[finding_id], memory.reads[note.read_id - 1]
+	url = memory.pages.get(read.id) or str(read.source_url)
+	try:
+		address = urlsplit(url)
+	except ValueError:
+		return None
+	if address.scheme not in {'http', 'https'} or not address.hostname or address.username or address.password:
+		return None
+	title = hidden(note.title or read.title or '')
+	location = hidden(note.location or '')
+	return {
+		'url': url,
+		'title': title,
+		'location': location if location != title else '',
+		'kind': 'visual' if passage is None else read.kind,
+		'excerpt': hidden(passage or ''),
+	}
 
 
 def for_student(memory: ResearchMemory, fields: dict, application: 'Application | None' = None) -> dict:
@@ -66,27 +90,10 @@ def for_student(memory: ResearchMemory, fields: dict, application: 'Application 
 	slots = {}
 	needed = {step.finding_id for step in application.steps} if application else set()
 	# The passages of a checklist come first, because one step without its passage costs the whole list.
-	for i, passage in sorted(memory.excerpts.items(), key=lambda entry: entry[0] not in needed):
+	for i in sorted(memory.excerpts, key=lambda finding_id: finding_id not in needed):
 		note = memory.notes[i - 1]
-		if (note.check_id, note.read_id) not in cited or not memory.usable(note.read_id):
+		if (note.check_id, note.read_id) not in cited or not (card := card_of(memory, i)):
 			continue
-		read = memory.reads[note.read_id - 1]
-		url = memory.pages.get(read.id) or str(read.source_url)
-		try:
-			address = urlsplit(url)
-		except ValueError:
-			continue
-		if address.scheme not in {'http', 'https'} or not address.hostname or address.username or address.password:
-			continue
-		title = _hidden(note.title or read.title or '')
-		location = _hidden(note.location or '')
-		card = {
-			'url': url,
-			'title': title,
-			'location': location if location != title else '',
-			'kind': 'visual' if passage is None else read.kind,
-			'excerpt': _hidden(passage or ''),
-		}
 		if card not in sources:
 			if len(sources) == MAX_SOURCES:
 				continue

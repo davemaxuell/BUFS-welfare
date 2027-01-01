@@ -38,7 +38,7 @@
 <dl>
 <dt>대화</dt>
 <dd>질문과 답변, 답변에 쓴 출처와 사진, 답을 찾은 과정이에요. 나중에 다시 보고 이어서 물어볼 수 있게 저장해요. 직접 지울 때까지 남아요.</dd>
-<dt>신청 계획</dt>
+<dt>계획</dt>
 <dd>답변의 체크리스트와 근거는 대화에 남아요. 내 할 일에 저장하면 체크한 항목, 연결된 공지 번호와 마감일, 직접 적용한 새 마감일을 기록해요. 추적을 중지하면 이 기록이 지워지고 대화를 지우면 계획도 지워져요.</dd>
 <dt>관심 공지 알림</dt>
 <dd>알림을 시작하면 주제와 종료일, 비교한 공지의 식별값, 일치 여부와 읽음 표시를 저장해요. 앱을 닫아도 Gemini에 주제와 공개 공지 제목·대상을 보내 비교해요. 일일 한도에 포함돼요. 알림을 중지하거나 기간이 끝나면 삭제해요.</dd>
@@ -55,7 +55,7 @@
 <dd>로그인한 브라우저마다 임의의 번호를 쿠키로 드려요. 서버에는 그 번호를 되돌릴 수 없게 바꾼 값과 로그인한 시각이 있어요. 로그인은 로그아웃하거나 90일이 지나면 끝나요.</dd>
 <!--end accounts-->
 <dt>오늘 쓴 AI 비용</dt>
-<dd>하루에 쓸 수 있는 양을 지키려고 위의 바꾼 값 옆에 금액만 적어 둬요. 날짜가 바뀐 뒤 누군가 다시 질문하면 지워져요.</dd>
+<dd>하루에 쓸 수 있는 양을 지키려고 위의 바꾼 값 옆에 금액만 적어 둬요.<!--if web-search--> 로드맵을 만들면 그 비용과 완성했는지도 적어요.<!--end web-search--> 날짜가 바뀐 뒤 누군가 다시 질문하면 지워져요.</dd>
 <dt>거절된 요청의 수</dt>
 <dd>도와드릴 수 없는 요청이 24시간 안에 세 번 있으면 24시간 동안 새 질문을 받지 않아요. 그래서 위의 바꾼 값 옆에 횟수와 두 시각만 적어 둬요. 가장 최근 안내를 처음 보여 드린 때와 더 세지 않게 되는 때예요. 그때가 지나면 더 세지 않고, 늦어도 서버가 다시 시작할 때 지워져요. 새 질문을 막을 때는 서버 기록에 마지막 요청의 종류도 남아요. 예를 들면 코드 작성이에요. 누구의 요청인지는 적지 않아요.</dd>
 </dl>
@@ -118,7 +118,7 @@
 <noscript><p>이 단추를 쓰려면 JavaScript를 켜 주세요.</p></noscript>
 <!--end can-delete-->
 <ul>
-<li>오늘 쓴 AI 비용은 금액과 바꾼 값만 남아요. 모두가 함께 쓰는 하루 한도를 지키기 위해서예요.</li>
+<li>오늘 쓴 AI 비용은 금액과 바꾼 값만 남아요.<!--if web-search--> 오늘 만든 로드맵의 비용과 완성 여부도 남아요.<!--end web-search--> 모두가 함께 쓰는 하루 한도를 지키기 위해서예요.</li>
 <li>거절된 요청의 수와 두 시각도 바꾼 값과 함께, 위에 적은 때까지 남아요.<!--if accounts--> 지우는 것으로 24시간의 제한이 풀리지 않게 하기 위해서예요.<!--end accounts--></li>
 <li>이미 Gemini<!--if deepseek--> 또는 DeepSeek<!--end deepseek-->로 보낸 글은 되돌릴 수 없어요.</li>
 <!--if no-accounts-->
@@ -158,7 +158,7 @@
 <dl>
 <dt>Chats</dt>
 <dd>Your questions, the answers with their sources and pictures, and the steps taken to find them. They are saved so that you can read them again and go on asking. They stay until you delete them.</dd>
-<dt>Application plans</dt>
+<dt>Plans</dt>
 <dd>Checklists and evidence stay with the answer. When you track a plan, we save the steps you check, linked notice numbers and deadlines, and any new dates you accept. Stop tracking to clear these records. Delete the chat to remove the plan.</dd>
 <dt>Topic watches</dt>
 <dd>When you start a watch, we save the topic, end date, notice identifiers, versions, matches and read status. Even when the app is closed, Gemini compares the topic with public notice titles and audiences. Checks count toward your daily limit. We remove the watch when you stop it or it expires.</dd>
@@ -175,7 +175,7 @@
 <dd>Each one gets a random number in a cookie. The server keeps a scrambled form that cannot be turned back, and the time when you signed in. A sign-in ends when you sign out, or after 90 days.</dd>
 <!--end accounts-->
 <dt>What the AI has cost today</dt>
-<dd>Only the amount, beside the scrambled form of the number, to keep to a daily limit. It is removed when somebody asks a question on a later day.</dd>
+<dd>Only the amount, beside the scrambled form of the number, to keep to a daily limit.<!--if web-search--> For a roadmap, also what it cost and whether it was finished.<!--end web-search--> It is removed when somebody asks a question on a later day.</dd>
 <dt>How many requests were refused</dt>
 <dd>After three requests within 24 hours that the assistant cannot help with, it takes no new question for 24 hours. For this the server keeps only how many there were and two times, beside the scrambled form of the number. One is when the latest note about them was first shown to you, the other is when they stop counting. After that they no longer count, and they are removed when the server starts again at the latest. When new questions are blocked, the log of the server also notes the kind of the last request, for example programming. It does not note whose it was.</dd>
 </dl>
@@ -238,7 +238,7 @@
 <noscript><p>Turn on JavaScript to use this button.</p></noscript>
 <!--end can-delete-->
 <ul>
-<li>The amount that the AI has cost today stays, beside the scrambled form of the number. It keeps the daily limit that all students share.</li>
+<li>The amount that the AI has cost today stays, beside the scrambled form of the number.<!--if web-search--> So does what was noted about a roadmap of today.<!--end web-search--> It keeps the daily limit that all students share.</li>
 <li>The number of refused requests and the two times stay there too, for as long as said above.<!--if accounts--> That way deleting does not end the 24 hours without new questions.<!--end accounts--></li>
 <li>What Gemini<!--if deepseek--> or DeepSeek<!--end deepseek--> already received cannot be taken back.</li>
 <!--if no-accounts-->

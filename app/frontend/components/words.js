@@ -71,6 +71,8 @@ const WORDS = {
     queueFull: '검색 대기열이 가득 찼어요. 잠시 후 다시 보내 주세요.',
     limitStudent: '오늘 물어볼 수 있는 만큼 모두 물어보셨어요. 자정이 지나면 다시 물어볼 수 있어요.',
     limitEveryone: '오늘은 다른 학생들과 함께 쓰는 질문 한도를 모두 썼어요. 자정이 지나면 다시 물어볼 수 있어요.',
+    limitRoadmap: '오늘 만들 수 있는 새 로드맵은 다 만들었어요. 자정이 지나면 다시 만들 수 있어요. 만든 로드맵은 그 대화에서 계속 바꿀 수 있고, 다른 질문도 할 수 있어요.',
+    limitRoadmapEveryone: '오늘은 다른 학생들과 함께 쓰는 로드맵 한도를 모두 썼어요. 자정이 지나면 다시 만들 수 있어요. 다른 질문은 지금도 할 수 있어요.',
     limitMisuse: (when) => `도와드릴 수 없는 요청이 세 번 있었어요. ${when}부터 다시 물어볼 수 있어요. 공지, 학사일정, 지난 대화는 지금도 볼 수 있어요.`,
     refused: {
       1: '이런 요청이 24시간 안에 세 번 있으면 24시간 동안 새 질문을 할 수 없어요.',
@@ -467,6 +469,8 @@ const WORDS = {
     queueFull: 'The search queue is full. Please try again shortly.',
     limitStudent: 'You’ve asked as much as you can today. You can ask again after midnight, Korean time.',
     limitEveryone: 'Today’s questions for all students together are used up. You can ask again after midnight, Korean time.',
+    limitRoadmap: 'You’ve made all the new roadmaps you can today. You can make another after midnight, Korean time. You can still change one in its chat, and ask other questions.',
+    limitRoadmapEveryone: 'Today’s roadmaps for all students together are used up. You can make one after midnight, Korean time. You can still ask other questions.',
     limitMisuse: (when) => `There were three requests I can’t help with. You can ask again from ${when}. Notices, the calendar and your chats are still open.`,
     refused: {
       1: 'After three requests like this within 24 hours, you can’t ask anything new for 24 hours.',
@@ -826,7 +830,10 @@ const PLAIN = {
 };
 
 /** Which word says why the server takes nothing new, by the name that it sends. */
-const LIMIT_WORDS = { student: 'limitStudent', everyone: 'limitEveryone', misuse: 'limitMisuse' };
+const LIMIT_WORDS = {
+  student: 'limitStudent', everyone: 'limitEveryone', misuse: 'limitMisuse',
+  large_student: 'limitRoadmap', large_everyone: 'limitRoadmapEveryone',
+};
 /**
  * The same as a whole sentence, or undefined when the answer names no limit. Only a block has an `until`, in seconds. A minute that
  * has begun counts as a whole one, so the time never comes before the chat box opens.

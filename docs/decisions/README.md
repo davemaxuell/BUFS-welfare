@@ -6,6 +6,7 @@ A decision record says why the project is built the way it is. Read the record b
 
 | Record | Date | What was decided |
 | --- | --- | --- |
+| [A roadmap behind an at sign](roadmap.md) | 1 Jan 2027 | Three teams, one planner and a check draw the way to a goal. It has its own limits, and a step without a source is called a suggestion |
 | [Brave Search for the wider web](web-search.md) | 1 Jan 2027 | One paid search in place of Naver. Its results are never saved, and it is off without a key |
 | [Sites and notices behind an at sign](at-sign.md) | 1 Jan 2027 | `/` says what to do and `@` says what to use. A name opens a card, a title attaches a notice, and nothing is guessed |
 | [Skills behind a slash](skills.md) | 1 Jan 2027 | A name at the start of a message and a few sentences for the model. No keywords and no rules for topics |

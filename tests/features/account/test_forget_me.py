@@ -8,6 +8,8 @@ import httpx
 import pytest
 from starlette.testclient import TestClient
 
+from app.core.clock import seoul_now
+from app.core.spending import payer
 from app.core.web_policy import COOKIE
 from app.main import build_app
 from app.research.evidence.answer_images import AnswerImage
@@ -29,6 +31,7 @@ async def thorough(asked, steps, emit):
 	emit(SearchAttempt(id=1, check_id=1, origin='browser', query='leftover', source='Site', page=1, outcome='blocked'))
 	emit(READ)
 	asked.answer_images.selected = [AnswerImage('https://www.bufs.ac.kr/p.png', 'leftover', 1, 8, 8, b'leftover', b'leftover')]
+	payer().large(0.5, began=seoul_now().date(), done=True)  # as after a roadmap
 	refused = {'decision': 'refuse', 'reason': 'code'}
 	return {'type': 'done', 'status': 'completed', 'answer': 'leftover answer, 남은 글'} | refused
 
@@ -100,9 +103,9 @@ def test_nothing_of_the_student_is_left_in_any_table_or_in_the_file(client, tmp_
 	assert answer.status_code == 204 and answer.headers['cache-control'] == 'no-store'
 	assert COOKIE not in client.cookies
 
-	# What this student has cost today still counts for everybody, so that deleting does not give the money back. The refusals
-	# stay too, so that an account cannot lift its block. The block itself is tested in tests/core/test_misuse.py.
-	assert rows(client) == dict.fromkeys(before, 0) | {'spending': 1, 'misuse': 1}
+	# What this student has cost today still counts for everybody, so that deleting gives back neither the money nor the roadmap of
+	# the day. The refusals stay too, so that an account cannot lift its block. The block itself is tested in tests/core/test_misuse.py.
+	assert rows(client) == dict.fromkeys(before, 0) | {'spending': 1, 'large_jobs': 1, 'misuse': 1}
 	assert_absent_from_disk(tmp_path, *(mark.encode() for mark in MARKS))
 
 
@@ -111,7 +114,7 @@ def test_other_students_keep_everything(client):
 	before = rows(client)
 	new_student(client)
 	assert client.request('DELETE', '/api/me', headers=JSON).status_code == 204
-	assert rows(client) == before | {'spending': 2, 'misuse': 2}
+	assert rows(client) == before | {'spending': 2, 'large_jobs': 2, 'misuse': 2}
 	client.cookies.set(COOKIE, first)
 	assert client.get('/api/profile').json()['note'] == 'leftover note'
 	assert [chat['title'] for chat in client.get('/api/conversations').json()] == ['leftover title']

@@ -42,6 +42,13 @@ def test_it_names_the_other_companies_only_when_they_get_something(tmp_path, mon
 	assert both.count('<dt>Brave Search</dt>') == 2 and both.count('<dt>browser-use</dt>') == 2
 
 
+def test_it_says_what_is_noted_about_a_roadmap_only_where_one_can_be_made(tmp_path, monkeypatch):
+	for key, times in (('', 0), ('made-up', 2)):
+		monkeypatch.setenv('BRAVE_SEARCH_API_KEY', key)
+		text = page(tmp_path).text
+		assert text.count('로드맵') == text.count('roadmap') == times
+
+
 def test_the_contact_is_shown_as_text_and_a_missing_one_is_admitted(tmp_path):
 	assert '아직 등록된 연락처가 없어요' in page(tmp_path).text
 	text = page(tmp_path, contact='Ms. <b>Kim</b> & co, help@example.edu').text

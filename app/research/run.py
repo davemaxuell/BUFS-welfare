@@ -17,6 +17,7 @@ from pydantic_ai.usage import RequestUsage
 
 from app import config
 from app.core.ai.model import MODEL, chat_model, deepseek_enabled, estimate_cost, price_band, public_model
+from app.core.clock import seoul_now
 from app.research.agents.goals import (
 	BROWSER_INSTRUCTIONS,
 	Assessment,
@@ -27,6 +28,7 @@ from app.research.agents.goals import (
 	understand_goal,
 )
 from app.research.agents.progress import UNCONFIRMED, ResearchAnswer, ResearchModel, limited_delivery
+from app.research.agents.roadmap import make_roadmap, only_changes
 from app.research.agents.scope_replies import PRIVATE_LOOKUP, UNAVAILABLE, scope_message
 from app.research.agents.team import Outcome, Reply, SentBack, Team
 from app.research.evidence.answer_sources import for_student
@@ -40,7 +42,7 @@ from app.tools import vision_reader
 from app.tools.public_sites.sources import NOT_FOR_BROWSER, Library
 
 from .events import Progress
-from .limits import Limit, LimitReached, MeteredModel, RunLimits, RunMeter
+from .limits import ROADMAP_SECONDS, Limit, LimitReached, MeteredModel, RunLimits, RunMeter
 from .question import Question
 
 # The line with which browser-use starts a task holds the words of the student. The log of the server gets only its warnings,
@@ -94,9 +96,11 @@ async def drive(
 	started = time.monotonic()
 	use_flash = public_readers and deepseek_enabled()
 	initial_band = price_band(MODEL)
+	if limits and question.wants_roadmap:
+		limits = limits.with_time_for(ROADMAP_SECONDS)
 	meter = RunMeter(limits, max_steps, on_step) if limits else None
-	if use_flash and meter is None:
-		# Offline replay and unbounded evaluations also need per-request pricing for mixed runs.
+	if meter is None and (use_flash or question.wants_roadmap):
+		# Offline replay and unbounded evaluations also need per-request pricing for mixed runs and for several teams.
 		meter = RunMeter(RunLimits(max_seconds=None), max_steps, lambda _: None)
 	deadline = asyncio.timeout(limits.max_seconds if limits else None)
 	failures: list[GoalFailure] = []
@@ -122,6 +126,8 @@ async def drive(
 
 	def finish(fields: Line, steps: int, data: Line, status: str = 'completed') -> Line:
 		fields['answer'] = '\n\n'.join(filter(None, (fields['answer'], message)))
+		if message and 'roadmap' in fields:
+			fields['roadmap']['note'] = message  # the page draws the roadmap in place of the answer
 		if form_may_help:
 			# Knowing how to apply is half of it. The student decides whether to do the form together now.
 			scope_info.setdefault('offer', 'portal_form')
@@ -177,7 +183,8 @@ async def drive(
 					0,
 					metrics(),
 				)
-			portal_may_help, form_may_help = goal.portal_may_help, goal.form_may_help
+			if not question.wants_roadmap:  # one button below it could not say which of its steps it is for
+				portal_may_help, form_may_help = goal.portal_may_help, goal.form_may_help
 			personal = goal.records
 			if personal:
 				# This result can suggest a lookup. It cannot authorize one.
@@ -193,6 +200,9 @@ async def drive(
 				meter.check()
 			token = _public_readers.set(public_readers)
 			try:
+				if question.wants_roadmap:
+					fields = await _roadmap(question, intake, max_steps, on_step, model, memory, meter)
+					return finish(fields, meter.steps, metrics())
 				result, vision_usage = await _research(question, intake, max_steps, on_step, model, memory, meter, sent_back)
 			finally:
 				_public_readers.reset(token)
@@ -258,12 +268,7 @@ async def _research(
 	async def browse(steps: int, handover: str):
 		return await _browse(question, intake, steps, on_step, model, memory, meter, handover)
 
-	goal = intake if isinstance(intake, Goal) else intake.goal
-	book = LinkBook(question)
-	reader_model = (
-		public_model() if _public_readers.get() and deepseek_enabled() and goal and allows_public_readers(goal, book) else model
-	)
-	return await Team(
+	team = Team(
 		question,
 		intake,
 		max_steps,
@@ -272,10 +277,44 @@ async def _research(
 		memory,
 		meter,
 		Library(),
-		reader_model=reader_model,
-		book=book,
+		**_reading(question, intake, model),
 		sent_back=sent_back,
-	).run(browse)
+	)
+	return await team.run(browse)
+
+
+async def _roadmap(
+	question: Question,
+	intake: Assessment | Goal,
+	max_steps: int,
+	on_step: Progress,
+	model: Model,
+	memory: ResearchMemory,
+	meter: RunMeter,
+) -> Line:
+	"""A new one costs several times as much as an answer, so a student can have only so many a day. A change counts as a question."""
+	goal = intake if isinstance(intake, Goal) else intake.goal
+	payer = None if only_changes(question, goal) else meter.payer
+	if payer:
+		payer.may_begin_large()
+	began = seoul_now().date()
+	fields: Line = {}
+	try:
+		fields = await make_roadmap(
+			question, intake, max_steps, on_step, model, memory, meter, Library(), **_reading(question, intake, model)
+		)
+		return fields
+	finally:
+		if payer:
+			payer.large(meter.charges.usd, began=began, done='roadmap' in fields)
+
+
+def _reading(question: Question, intake: Assessment | Goal, model: Model) -> dict[str, Any]:
+	"""What a team reads with: the links that it knows, and the model of its readers."""
+	goal = intake if isinstance(intake, Goal) else intake.goal
+	book = LinkBook(question)
+	public = _public_readers.get() and deepseek_enabled() and goal and allows_public_readers(goal, book)
+	return {'book': book, 'reader_model': public_model() if public else model}
 
 
 async def _browse(

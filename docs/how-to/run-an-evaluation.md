@@ -49,6 +49,8 @@ Three cases of the search, `summary`, `eligible` and `checklist`, begin with a [
 
 **No evaluation searches the web outside BUFS.** The [terms of Brave Search](../decisions/web-search.md#what-it-costs) forbid using its results to evaluate or improve an AI. So `evaluation/__init__.py` switches it off, also if its key is set.
 
+That leaves no evaluation for a [roadmap](../features/roadmap.md). After a change in `app/research/agents/roadmap.py`, ask for some in the app as a student would. This is paid too. Choose goals that have little in common, for example a marketer in Japan, an AI engineer in Korea, a nurse in Germany and a master's degree in the UK. Read whether the plan can work, and open some of its sources.
+
 The five commands in the last two rows use made-up students. They have no plan to look at first. **They start at once, without `--live`.** `--threshold-usd` and `--max-requests` are required. The numbers above are only an example. The spending is checked between requests, so the last one can go past the threshold. They print the result, and `--output` also saves it.
 
 **The scope check** decides whom the chat refuses. Measure it after every change of its instructions or of the model. It asks 87 messages in seven groups, one after the other. `--group` chooses some of them, and `--provider deepseek` lets you compare DeepSeek against Gemini. This is what a good result looks like:

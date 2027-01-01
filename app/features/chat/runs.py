@@ -14,13 +14,14 @@ from app.research.agents.scope_replies import is_misuse
 from app.research.events import Progress, Update
 from app.research.limits import UsageUpdate
 from app.research.memory.notes import ResearchBatch, SearchAttempt, SourceRead
-from app.research.question import Language, Question
+from app.research.question import Language, Question, wants_roadmap
 
 from .conversations import Conversations, NotFound, Receipt
 
 Driver = Callable[[Question, int, Progress], Awaitable[dict]]
 DEFAULT_WORKERS = 2
 DEFAULT_QUEUE_SIZE = 8
+ROADMAPS_WAITING = 4
 SETTLE_SECONDS = 5.0
 
 
@@ -39,10 +40,20 @@ class Runs:
 		self.spending = spending or Spending(store.db)
 		self.changed = asyncio.Event()
 		self.queue = Queue(workers, queue_size, self._notify)
+		# A roadmap takes minutes. In a queue of their own, no other question waits for one, not even one of the same student.
+		self.roadmaps = Queue(1, ROADMAPS_WAITING, self._notify)
 
 	def _notify(self):
 		self.changed.set()
 		self.changed = asyncio.Event()
+
+	def _cancel(self, run_id: str):
+		for queue in (self.queue, self.roadmaps):
+			queue.cancel(run_id)
+
+	def position(self, run_id: str) -> int | None:
+		"""Its place among those that wait, counted from 1. None if it does not wait."""
+		return self.queue.position(run_id) or self.roadmaps.position(run_id)
 
 	def submit(
 		self,
@@ -60,23 +71,31 @@ class Runs:
 	) -> Receipt:
 		"""`sent_at` is when the student sent what they had just written. Without it a refusal brings them no closer to a block."""
 
-		def admit(replaced: str | None):
+		queue = self.queue
+
+		def admit(replaced: str | None, messages: list[str]):
+			nonlocal queue
 			self.spending.may_ask(owner)
-			self.queue.admit(owner, replaced)
+			if wants_roadmap(messages):
+				queue = self.roadmaps
+				if parent_id is None or not self.store.has_roadmap(owner, parent_id):
+					self.spending.may_begin_large(owner)  # otherwise it may be a change, which only the intake can tell
+			queue.admit(owner, replaced)
 
 		receipt = self.store.submit(owner, message_id, parent_id, task, max_steps, notices=notices, retry=retry, admit=admit)
 		if not receipt.created:
 			return receipt
 		self.spending.add(owner, UNKNOWN_USD)
 		if receipt.replaced_run:
-			self.queue.cancel(receipt.replaced_run)
-		self.queue.put(
-			receipt.run_id, owner, partial(self._execute, owner, receipt, task, max_steps, language, thorough, sent_at)
+			self._cancel(receipt.replaced_run)
+		queue.put(
+			receipt.run_id, owner, partial(self._execute, queue, owner, receipt, task, max_steps, language, thorough, sent_at)
 		)
 		return receipt
 
 	async def _execute(
 		self,
+		queue: Queue,
 		owner: str,
 		receipt: Receipt,
 		task: str,
@@ -92,7 +111,7 @@ class Runs:
 
 		def on_step(update: Update):
 			nonlocal seq
-			if not self.queue.working(run_id):
+			if not queue.working(run_id):
 				return
 			if isinstance(update, SourceRead):
 				self.store.save_read(run_id, update)
@@ -141,7 +160,7 @@ class Runs:
 	def stop(self, owner: str, run_id: str):
 		self.store.run(owner, run_id)
 		if self.store.finish(run_id, {'type': 'stopped'}):
-			self.queue.cancel(run_id)
+			self._cancel(run_id)
 
 	async def delete(self, owner: str, conversation_id: str):
 		"""Remove a whole conversation, stopping any run of it that is still queued or working.
@@ -154,9 +173,9 @@ class Runs:
 		await self._stop_all(self.store.delete_all(owner))
 
 	async def _stop_all(self, run_ids: list[str]):
-		jobs = [job for run_id in run_ids if (job := self.queue.jobs.get(run_id))]
+		jobs = [job for run_id in run_ids for queue in (self.queue, self.roadmaps) if (job := queue.jobs.get(run_id))]
 		for run_id in run_ids:
-			self.queue.cancel(run_id)
+			self._cancel(run_id)
 		if jobs:
 			# Bounded so a browser that will not close cannot hang the request. Its slot frees when it does.
 			await asyncio.wait(jobs, timeout=SETTLE_SECONDS)
@@ -179,7 +198,7 @@ class Runs:
 			opened = True
 			# Snapshot both before yielding. A slow reader may otherwise receive a later step before its goal.
 			steps = self.store.steps(run_id, after)
-			position = self.queue.position(run_id)
+			position = self.position(run_id)
 			if run['result'] is None and (run['status'], position) != last_status:
 				last_status = (run['status'], position)
 				event = {'type': run['status'], 'started_at': run['started_at']}
@@ -204,9 +223,9 @@ class Runs:
 			await changed.wait()
 
 	async def close(self):
-		self.queue.closing = True
-		jobs = list(self.queue.jobs.items())
+		self.queue.closing = self.roadmaps.closing = True
+		jobs = [*self.queue.jobs.items(), *self.roadmaps.jobs.items()]
 		for run_id, _ in jobs:
 			self.store.finish(run_id, {'type': 'interrupted'})
-			self.queue.cancel(run_id)
+			self._cancel(run_id)
 		await asyncio.gather(*(job for _, job in jobs), return_exceptions=True)

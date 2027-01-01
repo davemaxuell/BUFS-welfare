@@ -156,6 +156,8 @@ async def index(request: Request) -> Response:
 	page = marked(request, await run_in_threadpool((config.FRONTEND / 'index.html').read_text, 'utf-8'))
 	if request.app.state.own_chrome:
 		page = page.replace('<html ', '<html data-own-chrome ', 1)
+	for name in request.app.state.offers:
+		page = page.replace('<html ', f'<html data-{name} ', 1)
 	student = account(request) if request.app.state.google else known(request)
 	if student and (until := request.app.state.misuse.until(student)):
 		# The page shows at once that it takes no question, also after it was closed and opened again.

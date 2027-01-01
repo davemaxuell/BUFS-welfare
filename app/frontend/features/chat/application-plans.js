@@ -12,6 +12,8 @@ const ApplicationPlans = (() => {
   const korean = () => state.lang === 'ko';
   const when = (step) => step.due ? [step.due, step.time, 'KST'].filter(Boolean).join(' ') : '';
   const progress = (count, total) => korean() ? total + '개 중 ' + count + '개 완료' : count + ' of ' + total + ' done';
+  /** The first steps of a roadmap can be tracked like an application. */
+  const kindOf = (roadmap) => roadmap ? (korean() ? '로드맵' : 'Roadmap') : (korean() ? '신청 계획' : 'Application plan');
 
   function paint() {
     const ko = korean();
@@ -21,7 +23,7 @@ const ApplicationPlans = (() => {
     TaskDashboard.paint();
     setText($('#tasks-title'), ko ? '내 할 일' : 'My tasks');
     const list = $('#plan-list');
-    list.replaceChildren(h('h3', {}, ko ? '신청 계획' : 'Application plans'));
+    list.replaceChildren(h('h3', {}, ko ? '계획' : 'Plans'));
     if (failed) list.append(h('p', {}, ko ? '계획을 불러오지 못했어요. 다시 열어 주세요.' : 'Could not load plans. Reopen to retry.'));
     else if (!plans.length) list.append(h('p', {}, ko ? '채팅에서 신청 절차와 마감일을 물어보고, 답변에서 계획을 저장하세요.' :
       'Ask about an application and its deadlines in chat, then track the checklist in the answer.'));
@@ -77,7 +79,7 @@ const ApplicationPlans = (() => {
     const checks = box.querySelectorAll('input');
     const ko = korean();
     setText(button, plan ? (ko ? '추적 중지' : 'Stop tracking') : (ko ? '내 할 일에 저장' : 'Track plan'));
-    const label = plan ? progress(plan.done.length, checks.length) : (ko ? '신청 계획' : 'Application plan');
+    const label = plan ? progress(plan.done.length, checks.length) : kindOf('roadmap' in box.dataset);
     setText(box.querySelector('.plan-progress'), label);
     checks.forEach((check, index) => {
       check.checked = plan?.done.includes(index) ?? false;
@@ -131,21 +133,24 @@ const ApplicationPlans = (() => {
     }
   }
 
-  function checklist(runId, application, evidence, sources) {
+  function checklist(runId, application, evidence, sources, roadmap) {
     const ko = korean();
     const track = h('button', { type: 'button', className: 'plan-track' });
     track.addEventListener('click', () => request(runId, { tracking: !plans.some((plan) => plan.run_id === runId) }));
     const box = h('section', { className: 'application-plan' },
-      h('div', { className: 'plan-head' }, h('div', {}, h('span', { className: 'plan-progress' }), h('h3', {}, application.title)), track),
-      h('p', {}, ko ? '원문을 확인하고 직접 신청하세요. 체크 표시는 진행 상황만 저장합니다.' :
-        'Check the original notice and apply yourself. Ticking a step only records progress.'));
+      h('div', { className: 'plan-head' }, h('div', {}, h('span', { className: 'plan-progress' }), h('h3', {}, roadmap ? (ko ? '먼저 할 일' : 'First steps') : application.title)), track),
+      h('p', {}, roadmap
+        ? (ko ? '지금과 바로 다음 시기의 계획이에요. 체크 표시는 진행 상황만 저장합니다.' : 'What is planned for now and for the next period. Ticking a step only records progress.')
+        : (ko ? '원문을 확인하고 직접 신청하세요. 체크 표시는 진행 상황만 저장합니다.' : 'Check the original notice and apply yourself. Ticking a step only records progress.')));
     box.dataset.run = runId;
+    box.toggleAttribute('data-roadmap', Boolean(roadmap));
     application.steps.forEach((step, index) => {
       const check = h('input', { type: 'checkbox' });
       check.addEventListener('click', (event) => writing && event.preventDefault());
       check.addEventListener('change', () => request(runId, { step: index, done: check.checked }));
-      const source = h('button', { type: 'button', className: 'plan-source' }, (ko ? '근거 ' : 'Source ') + (step.source + 1));
-      source.addEventListener('click', () => {
+      // Advice of a roadmap can have no source.
+      const source = step.source === undefined ? null : h('button', { type: 'button', className: 'plan-source' }, (ko ? '근거 ' : 'Source ') + (step.source + 1));
+      source?.addEventListener('click', () => {
         // Open at the final height so keyboard focus can land on any entry, even the last.
         evidence.classList.add('keep');
         evidence.open = true;
@@ -163,7 +168,7 @@ const ApplicationPlans = (() => {
   }
 
   function append(card, turn) {
-    const { sources, application } = turn.result.raw;
+    const { sources, application, roadmap } = turn.result.raw;
     const ko = korean();
     const rows = sources.map(({ url, title, location, kind, excerpt }) => {
       const href = AnswerView.safeHref(url);
@@ -175,7 +180,7 @@ const ApplicationPlans = (() => {
     });
     const evidence = h('details', { className: 'answer-sources' },
       h('summary', {}, (ko ? '답변 근거' : 'View evidence') + ' · ' + rows.length), h('ol', {}, ...rows));
-    if (application) card.append(checklist(turn.runId, application, evidence, rows));
+    if (application) card.append(checklist(turn.runId, application, evidence, rows, roadmap));
     card.append(evidence);
   }
 

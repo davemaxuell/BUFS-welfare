@@ -30,7 +30,7 @@ flowchart LR
 
 ## The queue
 
-`Queue` in `app/core/queue.py` decides who works and who waits, and `Runs` in `app/features/chat/runs.py` uses it for questions. A place counts as taken until the run has cleaned up. A place is one question and not one Chrome. Most questions never start Chrome, because it opens only when the browser agent has to take over from the lead agent. [Chat](chat.md#the-queue) says what a student notices.
+`Queue` in `app/core/queue.py` decides who works and who waits, and `Runs` in `app/features/chat/runs.py` uses it for questions. A place counts as taken until the run has cleaned up. A place is one question and not one Chrome. Most questions never start Chrome, because it opens only when the browser agent has to take over from the lead agent. [Roadmaps](roadmap.md#limits) have a second `Queue` in the same object, because each takes minutes. [Chat](chat.md#the-queue) says what a student notices.
 
 ## Time
 
@@ -63,6 +63,7 @@ The server writes the reply from saved notes and makes no other model call. It c
 | e-Class after the sign-in | All dates appear. The summaries of the notices and the dates from course plans are missing, and the card says so. |
 | The labels of the notices | Those that are known stay. New ones wait. |
 | The checks of [topic watches](notices.md#topic-watches) | They have stopped before, at half of either amount. They go on after midnight. |
+| A new [roadmap](roadmap.md#limits) | It can be refused before, because roadmaps have limits of their own. The page says so, and every other question still works. |
 | Everything without Gemini | Nothing changes. These are the notices, the calendar, saved chats, the library card, the buttons of the timetable and every sign-in. |
 
 - **What counts.** The tokens that Gemini reports, with the prices in `app/core/ai/model.py`. It is an estimate and not the bill.

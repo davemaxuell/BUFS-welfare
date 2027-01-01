@@ -1286,6 +1286,38 @@ def test_a_skill_also_counts_for_a_reply_to_our_question_and_for_asking_again(tm
 		store.close()
 
 
+def test_every_later_message_of_a_chat_can_change_its_latest_roadmap(tmp_path):
+	store = Conversations(connect(tmp_path / 'roadmaps.sqlite'))
+
+	def ask(owner, text, parent=None, **result):
+		turn = store.submit(owner, str(uuid4()), parent, text, 10)
+		question = store.question(owner, turn, text, 'en')
+		store.finish(turn.run_id, ANSWERED | result)
+		return turn.message_id, question
+
+	def drawn(goal):
+		return {'roadmap': {'goal': goal}, 'sources': [{'url': f'https://example.org/{goal}'}], 'application': {'title': goal}}
+
+	try:
+		first, question = ask('o', '@roadmap Marketer', **drawn('Marketer'))
+		assert question.roadmap is None and store.has_roadmap('o', first)
+		second, question = ask('o', 'Which bus goes there?', first)
+		assert question.roadmap == {name: drawn('Marketer')[name] for name in ('roadmap', 'sources')}
+		# The next question of any kind gets the words of the answer, and never the form in which it is kept.
+		assert 'example.org' not in question.prompt() and question.history[-1] == {
+			'role': 'assistant',
+			'text': ANSWERED['answer'],
+		}
+		third, _ = ask('o', '@roadmap I passed N2', second, **drawn('Marketer with N2'))
+		_, question = ask('o', '@roadmap No exchange', third)
+		assert question.roadmap['roadmap'] == {'goal': 'Marketer with N2'}
+		other, question = ask('o', '@roadmap Pilot')
+		assert question.roadmap is None and not store.has_roadmap('o', other)
+		assert not store.has_roadmap('somebody else', first)
+	finally:
+		store.close()
+
+
 def test_only_repeating_the_paused_question_counts_as_going_on_without_the_detail(paused):
 	stopped = {'type': 'stopped'}
 	assert not paused('Campus', stopped).skipped

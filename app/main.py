@@ -70,6 +70,7 @@ from app.features.timetable import commands as timetable_commands
 from app.features.timetable.language import GeminiInterpreter, Interpreter
 from app.research.limits import RunLimits
 from app.research.run import drive
+from app.research.skills import offers_roadmap
 
 PRIVATE_COMMANDS = private_api.Commands(
 	private_api.COMMANDS,
@@ -168,6 +169,8 @@ def build_app(
 	# The client cannot switch transports. Only a server-side test option enables fixtures.
 	app.state.sample_records = sample_records
 	app.state.own_chrome = own_chrome
+	# What the page may offer only if this server has the key for it.
+	app.state.offers = ('roadmap',) if offers_roadmap() else ()
 	real_portal = PortalBridge if portal_demo else LivePortalBridge
 	app.state.portal_factory = OwnChromePortal if own_chrome else None if sample_records else real_portal
 	demo = portal_demo or sample_records
@@ -224,8 +227,8 @@ async def lifespan(app: Starlette):
 			app.state.accounts.sign_in(browser, account)
 
 		async def forget(browser: str, owner: str):
-			"""What each feature has saved about a student. The amount of the day stays, because it also counts for everybody. The
-			refusals stay for their day, or an account could lift its block by deleting everything."""
+			"""What each feature has saved about a student. The amount of the day and its roadmaps stay, because they also count for
+			everybody. The refusals stay for their day, or an account could lift its block by deleting everything."""
 			browsers = {browser, *app.state.accounts.browsers(owner)}
 			# The browsers are unknown from the first moment. Otherwise a question from another tab, or one that still waits for the
 			# page of a notice, could be saved after all, and nobody could reach it any more.
@@ -314,14 +317,31 @@ def main():
 		default=os.getenv('BUFS_DAILY_USD') or None,
 		help='Estimated USD a day for all students together (with a public origin 5, else no limit).',
 	)
+	parser.add_argument(
+		'--daily-roadmaps-per-student',
+		type=int,
+		default=os.getenv('BUFS_DAILY_ROADMAPS_PER_STUDENT') or None,
+		help='New roadmaps a day for one student (with a public origin 1, else no limit).',
+	)
+	parser.add_argument(
+		'--daily-usd-roadmaps',
+		type=float,
+		default=os.getenv('BUFS_DAILY_USD_ROADMAPS') or None,
+		help='Estimated USD a day for all new roadmaps together (with a public origin 2.5, else no limit).',
+	)
 	parser.add_argument('--workers', type=int, default=DEFAULT_WORKERS, help='Concurrent chat browser slots in this process.')
 	parser.add_argument('--queue-size', type=int, default=DEFAULT_QUEUE_SIZE, help='Maximum waiting messages.')
 	args = parser.parse_args()
 	try:
 		limits = RunLimits(max_seconds=args.max_seconds, max_tokens=args.max_tokens, max_usd=args.max_usd)
 		usual = HOSTED_LIMITS if args.public_origin else DailyLimits()
-		chosen = {'student': args.daily_usd_per_student, 'everyone': args.daily_usd}
-		daily_limits = DailyLimits(**usual.model_dump() | {whose: usd for whose, usd in chosen.items() if usd is not None})
+		chosen = {
+			'student': args.daily_usd_per_student,
+			'everyone': args.daily_usd,
+			'large_each': args.daily_roadmaps_per_student,
+			'large_usd': args.daily_usd_roadmaps,
+		}
+		daily_limits = DailyLimits(**usual.model_dump() | {name: limit for name, limit in chosen.items() if limit is not None})
 		app = build_app(
 			public_origin=args.public_origin,
 			staging_username=os.environ.pop('BUFS_STAGING_USERNAME', None),
