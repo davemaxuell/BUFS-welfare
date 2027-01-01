@@ -156,7 +156,8 @@ If the test stops you, the usual answer is to move the shared part down, or to l
 - Begin a Python module with a docstring that says what it owns. Use comments to explain why.
 - Data from outside becomes a typed object where it enters. This is mostly a Pydantic model. The code behind it trusts the type.
 - Time is Korean time. Use `KST` and `seoul_now()` from `app/core/clock.py`.
-- **No keyword lists and no topic rules.** The model decides by meaning. Code checks what can be checked, such as an address, a date or a quote.
+- **No keyword lists and no topic rules.** Let the model decide what a student means. Use explicit code checks for permissions, privacy, input formats and verifiable facts such as dates, addresses and quotes.
+- **Avoid one-off rules in new features and bug fixes.** Do not hardcode answers or pile up conditionals for individual phrases, examples or test cases. Fix the underlying cause. Put the failing example in a regression test and check that the fix also works for a different example of the same problem.
 - **A prompt is behavior.** Keep prompt changes in their own commit. [Choose an evaluation](docs/how-to/run-an-evaluation.md) and run the offline checks first. Get approval before a paid run. For example, `evaluation.clarify` lists cases without `--live` and measures replies with it.
 - A new framework, build step or second server needs a [decision record](docs/decisions/README.md).
 
