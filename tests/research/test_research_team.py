@@ -31,7 +31,7 @@ from app.research.question import Question
 from app.research.search import public_search
 from app.research.search.leads import LinkBook
 from app.tools.public_sites import library
-from app.tools.public_sites.sources import Library, Part, SourceError, SourceLink
+from app.tools.public_sites.sources import Library, Part, SourceError, SourceLink, for_browser
 from tests.support.research_world import (
 	NOTHING,
 	SITE,
@@ -1260,9 +1260,26 @@ def test_the_browser_agent_takes_over_with_what_the_team_knows(monkeypatch, sear
 	monkeypatch.setattr(research_run, '_browse', browse)
 	result = world.drive()
 	steps, handover = seen[0]
+	assert ' may need the browser. Press the schedule tab.' in world.agents('Step')[0].text
 	assert steps == 7 and 'Applications close on 19 June.' in handover and '"read_id":1' in handover
 	assert ('Press the schedule tab.' in handover.split('\n\n')[-1]) is not failed
 	assert result['success'] and result['steps'] == 4 and result['tokens']['input'] == (400 if failed else 300) + 50
+
+
+def test_a_page_that_chrome_may_not_open_goes_to_a_reader_and_then_to_nobody(monkeypatch, searching):
+	"""The student would wait for the browser agent, and Chrome would refuse the address."""
+	closed = next(link for link in LinkBook(Question('?')).links if not for_browser(link.url))
+	pages = {'apply': page('apply', 'until 19 June'), closed.url.removeprefix(SITE): page('library', 'Bring your card.')}
+	world = World(monkeypatch, pages, start=searching, hits=['apply'])
+	errand = more(browser={'link': closed.number, 'need': 'Look there.'})
+	world.reader = lambda text: finding('Bring your card.' if 'Bring' in text else 'until 19 June', settles=())
+	world.lead = lambda text, may_ask: errand if may_ask else answer(read_ids=[1])
+	monkeypatch.setattr(research_run, '_browse', lambda *args, **kwargs: pytest.fail('the browser agent was started'))
+	result = world.drive()
+	assert result['success'] and result['answer'] == 'It closes on 19 June.'
+	first, second = (seen.text for seen in world.agents('Step'))  # the second errand ends the search
+	assert 'Bring your card.' not in first and 'Bring your card.' in second, 'a reader opens it at the first errand'
+	assert len(world.agents('Reading')) == 2
 
 
 def test_stop_cancels_every_agent(monkeypatch, searching):

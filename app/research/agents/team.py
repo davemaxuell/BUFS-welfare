@@ -49,7 +49,7 @@ from app.research.memory.notes import Note, PositiveID, ResearchMemory, SearchAt
 from app.research.question import Question
 from app.research.search import public_search
 from app.research.search.leads import ADDRESS, LinkBook, Moves
-from app.tools.public_sites.sources import SHARE_TILES, Library, Part, Source, SourceError
+from app.tools.public_sites.sources import SHARE_TILES, Library, Part, Source, SourceError, for_browser
 
 from .goals import ANSWER_INSTRUCTIONS, Assessment, Goal, browser_task, reader_task
 from .progress import ResearchAnswer
@@ -476,7 +476,10 @@ class Team:
 				return self.outcome(self.sent_back[-1].reply if self.sent_back and _asks_back(step) else step), {}
 			self.on_step(f'Lead: {step.missing}')
 			if step.browser and not step.open and not step.searches and (link := self.book.get(step.browser.link)):
-				if self.seconds_left() < BROWSER_SECONDS:
+				if not for_browser(link.url) and link.number not in self.opened:
+					moves = Moves(open=[link.number], searches=[])  # a reader may have what Chrome must not open
+					continue
+				if self.seconds_left() < BROWSER_SECONDS or not for_browser(link.url):
 					moves, last = Moves(open=[], searches=[]), True
 					continue
 				self.on_step(f'Browser: {step.browser.need} ({link.url})')
@@ -695,7 +698,7 @@ class Team:
 			self.put_back(number)
 			return
 		self.record(source, ids, reading)
-		if reading.needs_browser:
+		if reading.needs_browser and for_browser(source.url):
 			page = self.book.add(source.url, source.title)
 			self.gaps.append(f'{source.title}: link {page} may need the browser. {reading.needs_browser[:200]}')
 		links = [source.links[i - 1] for i in reading.follow[:3] if 1 <= i <= len(source.links)]

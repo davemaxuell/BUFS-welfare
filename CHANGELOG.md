@@ -10,6 +10,10 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 - **[A two-step tour of the BUFS assistant](docs/features/chat.md#home-screen)** shows what to ask and how to turn an exchange application into a checklist. Open it again from Settings.
 
+### Fixed
+
+- **No wait for a page that the browser agent may not open.** The lead could hand it a page of the library, and Chrome then refused the address. Now a reader opens the page, or the answer comes right away from what was found.
+
 ## 2027-01-01
 
 ### Added

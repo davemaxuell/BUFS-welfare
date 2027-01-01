@@ -48,7 +48,7 @@ Paths in the picture start in `app/research/`, except `public_sites/sources.py`,
 | Reader | `Team.read` | Report facts with quotes from one whole source, and name up to three links to follow | See other sources or the findings of others |
 | Lead | `Team.lead` | Answer, send the team out again, or hand one page to the browser agent | Open anything itself |
 | Second look | `Team.second_look` | Name what this student would still need and a finished reply leaves out | Search, or change the reply |
-| Browser agent | `_browse` | Use Chrome and Python in a folder of its own, search, read pictures, take notes, answer | Sign in or send a form. The instructions forbid it. Code only keeps it away from the sites in `NOT_FOR_BROWSER`. |
+| Browser agent | `_browse` | Use Chrome and Python in a folder of its own, search, read pictures, take notes, answer | Sign in or send a form. The instructions forbid it. Code only keeps it away from the sites in `NOT_FOR_BROWSER`. If the lead hands it a page of them, a reader opens that page instead. |
 | Image reader | The tool `read_image` of the browser agent | Transcribe a picture | Decide what it means |
 | The agents of a roadmap | `make_roadmap` | [Draw the way to a goal](../features/roadmap.md#who-does-the-work). Their teams use the scout and the reader of this table. | Use the browser agent |
 

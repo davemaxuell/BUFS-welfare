@@ -508,6 +508,14 @@ def _add_entries(found: _Found, entries: Sequence[library.Entry], detail: str, f
 			found.links.append(SourceLink(_clip(entry.label, LINK_LABEL), entry.url))
 
 
+def for_browser(url: str) -> bool:
+	"""Whether the browser agent may open this address."""
+	try:
+		return httpx.URL(url).host.rstrip('.') not in NOT_FOR_BROWSER
+	except httpx.InvalidURL:
+		return False  # Chrome could not open it either
+
+
 def _for_the_student(url: str) -> bool:
 	try:
 		target = httpx.URL(url)  # resolves dot segments and percent codes as the request would
