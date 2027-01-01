@@ -146,7 +146,8 @@ def test_the_menu_scrolls_as_one_and_the_calendar_ends_it(chrome, tmp_path, monk
 				for name in folds:
 					tab.js(f"document.querySelector('#{name}-disclosure').open = true")
 				tab.js("document.querySelector('#recent-list').style.minHeight = '2000px'")  # a long history
-				time.sleep(0.5)  # a section slides
+				# The sections slide. Right after a load the browser can take a while to begin with it.
+				tab.js(f'Promise.allSettled({panel}.getAnimations({{ subtree: true }}).map((slide) => slide.finished))')
 				for name in ('notice', 'calendar'):
 					assert tab.js(f"({overflow})(document.querySelector('#{name}-disclosure .notice-body'))") <= 0, (
 						f'{name} is squeezed'

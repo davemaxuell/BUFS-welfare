@@ -204,16 +204,42 @@ def test_a_card_says_it_too_and_the_chat_box_is_closed_once_the_card_is_gone(pag
 	wait_for(tab, f'{BOX} && {SAYS}.startsWith("도와드릴 수 없는 요청이 세 번 있었어요.")')
 
 
+def pages_that_follow(runs):
+	"""Who waits for an answer right now. A warning counts as given once the server sends the answer to one of them."""
+	following, events = [], runs.events
+
+	async def followed(*which):
+		following.append(which)
+		try:
+			async for line in events(*which):
+				yield line
+		finally:
+			following.remove(which)
+
+	runs.events = followed
+	return following
+
+
+def until(truth):
+	deadline = time.monotonic() + 10
+	while not truth():
+		assert time.monotonic() < deadline
+		time.sleep(0.05)
+
+
 def test_a_student_who_goes_on_before_the_answer_is_there_is_not_blocked_unwarned(page):
 	tab, app = page
 	language(tab, 'en')
+	following = pages_that_follow(app.state.runs)
 	for _ in range(REFUSALS + 1):
 		app.state.may_answer.clear()
 		submit(tab, ESSAY)
 		wait_for(tab, 'location.pathname.startsWith("/t/") && !document.querySelector("#wait").hidden')
-		chat = tab.js('window.old = true; location.href')
+		until(lambda: following)
+		chat = tab.js('location.href')
 		click(tab, '#new-question')
-		wait_for(tab, '!window.old && location.pathname === "/" && document.readyState === "complete"')
+		wait_for(tab, 'location.pathname === "/" && document.readyState === "complete"')
+		until(lambda: not following)  # the server knows that the student has gone
 		app.state.may_answer.set()
 		all_ended(tab)
 	load(tab, chat, NOTE)

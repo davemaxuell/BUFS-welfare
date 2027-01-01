@@ -198,6 +198,7 @@ def test_research_again_asks_the_latest_question_with_its_notices_and_leaves_old
 		tab.js(f'(() => {{ {submit_draft} }})()')
 		tap(tab, OPEN_AGAIN)
 		wait_for(tab, "document.querySelectorAll('.turn-again').length === 1 && !!document.querySelector('#wait:not([hidden])')")
+		wait_for(tab, f"location.pathname !== '{first_thread}'")  # the question stands there before the server has answered
 		assert tab.js(bubbles) == ['Am I eligible?', 'Am I eligible?']
 		assert tab.js(asked_again) == [None, 'Asked again']
 		assert tab.js(captions) == [notices, notices]
