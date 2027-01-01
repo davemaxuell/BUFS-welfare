@@ -679,8 +679,8 @@ class Team:
 			return
 		self.seen.add(content.hexdigest())
 		label = self.book.links[number - 1].label
-		if label != source.url and label not in source.title:
-			# Every page of some sites has the site's name as its title.
+		if not label.startswith(('http://', 'https://')) and label not in source.title:
+			# Every page of some sites has the site's name as its title. A link from the conversation has only its address as a label.
 			source = replace(source, title=f'{label} · {source.title}')
 		# No await until every part has its ID, so concurrent readers cannot interleave.
 		# A page part with its own address, such as one book, is named and linked as itself.

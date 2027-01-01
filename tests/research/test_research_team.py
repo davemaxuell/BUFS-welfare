@@ -450,6 +450,15 @@ def test_intake_can_send_a_reader_straight_to_a_link_from_the_conversation(monke
 	assert world.drive(question)['success'] and world.opened == ['earlier']
 
 
+def test_a_long_address_from_the_conversation_does_not_become_the_title_of_its_page(monkeypatch):
+	address = 'notice?' + 'x' * 200
+	history = [{'role': 'assistant', 'text': f'See [the notice]({SITE}{address}).'}]
+	question = Question('And the deadline?', history=history, approved_history=history)
+	pages = {address: page(address, 'until 19 June', title='The notice')}
+	world = World(monkeypatch, pages, start={'open': [LinkBook(question).mentioned[0]], 'searches': []})
+	assert world.drive(question)['success'] and [read.title for read in world.reads()] == ['The notice']
+
+
 def test_a_reader_follows_links_only_so_far_and_never_twice(monkeypatch, searching):
 	pages = {
 		str(i): page(str(i), f'page {i}', links=[SourceLink('back', SITE + '0'), SourceLink('next', f'{SITE}{i + 1}')])

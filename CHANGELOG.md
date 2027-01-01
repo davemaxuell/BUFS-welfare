@@ -13,6 +13,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 ### Fixed
 
 - **No wait for a page that the browser agent may not open.** The lead could hand it a page of the library, and Chrome then refused the address. Now a reader opens the page, or the answer comes right away from what was found.
+- **A long address is no title.** After a follow-up question about a linked page, the source under the answer could begin with its address. Now it has the title of the page.
 
 ## 2027-01-01
 
