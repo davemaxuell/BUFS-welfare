@@ -683,10 +683,8 @@ class Team:
 			# Every page of some sites has the site's name as its title. A link from the conversation has only its address as a label.
 			source = replace(source, title=f'{label} · {source.title}')
 		# No await until every part has its ID, so concurrent readers cannot interleave.
-		# A page part with its own address, such as one book, is named and linked as itself.
-		ids = [self.save_part(part, source.title if part.url == source.url else part.label) for part in source.parts]
-		# A file or picture is linked by the page that offers it.
-		self.memory.pages.update((i, part.url if part.kind == 'page' else source.url) for i, part in zip(ids, source.parts) if i)
+		# A list can have a hundred entries. Only those that its reader picks go into the record, and they do so after the reading.
+		ids = [self.save_part(part, source) for part in (source.parts[:1] if source.is_list else source.parts)]
 		if not any(part.text or part.tiles for part in source.parts):
 			return
 		try:
@@ -697,6 +695,12 @@ class Team:
 			self.seen.discard(content.hexdigest())
 			self.put_back(number)
 			return
+		if source.is_list:
+			reading.settles = []  # the entry that fits best may be in the share of another reader
+			picked = {finding.part for finding in reading.findings}
+			entries = [self.save_part(part, source) if n in picked else None for n, part in enumerate(source.parts[1:], 2)]
+			# With a pick, the list as a whole must not count as read without findings.
+			ids = [ids[0] if 1 in picked or not any(entries) else None, *entries]
 		self.record(source, ids, reading)
 		if reading.needs_browser and for_browser(source.url):
 			page = self.book.add(source.url, source.title)
@@ -726,9 +730,14 @@ class Team:
 		self.saved += 1
 		return event.id
 
-	def save_part(self, part: Part, title: str) -> int | None:
+	def save_part(self, part: Part, source: Source) -> int | None:
 		outcome = 'empty' if not (part.text or part.tiles) else 'partial' if part.partial else 'read'
-		read_id = self.save_read(part.kind, outcome, part.url, title if part.kind == 'page' else part.label, part.detail)
+		# A page part with its own address, such as one book, is named and linked as itself.
+		title = source.title if part.kind == 'page' and part.url == source.url else part.label
+		read_id = self.save_read(part.kind, outcome, part.url, title, part.detail)
+		if read_id:
+			# A file or picture is linked by the page that offers it.
+			self.memory.pages[read_id] = part.url if part.kind == 'page' else source.url
 		if read_id and part.tiles:
 			self.tiles[read_id] = part.tiles
 			if self.images and part.image:

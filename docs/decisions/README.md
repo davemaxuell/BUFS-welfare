@@ -6,6 +6,7 @@ A decision record says why the project is built the way it is. Read the record b
 
 | Record | Date | What was decided |
 | --- | --- | --- |
+| [Scholarships from outside BUFS](outside-scholarships.md) | 2 Jan 2027 | The free monthly file of the Korea Student Aid Foundation is a source of the search. Code leaves out what has closed, and the agents judge the rest |
 | [A roadmap behind an at sign](roadmap.md) | 1 Jan 2027 | Three teams, one planner and a check draw the way to a goal. It has its own limits, and a step without a source is called a suggestion |
 | [Tavily for the wider web](web-search.md) | 1 Jan 2027 | One free search in place of Naver. It is off without a key, and while the searches of the month are used up |
 | [Sites and notices behind an at sign](at-sign.md) | 1 Jan 2027 | `/` says what to do and `@` says what to use. A name opens a card, a title attaches a notice, and nothing is guessed |

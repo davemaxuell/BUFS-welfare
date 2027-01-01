@@ -160,12 +160,21 @@ These are in `app/tools/public_sites/sources.py`.
 | --- | --- |
 | `SHARE_CHARS`, `SHARE_TILES` | 20,000 characters and 12 picture tiles for one reader |
 | `MAX_SHARES` | 3 readers for one long source |
+| `LISTED` | 15 entries of a long list for one reader. If three readers are not enough for that, they share all of them. |
 | `OPEN_SECONDS`, `REQUEST_SECONDS`, `FILE_SECONDS` | 25 seconds for a source, 12 for one request, 150 for one long file |
 | `HOST_REQUESTS` | 4 requests to one site at the same time |
 | `MAX_REDIRECTS` | 5 |
 | `MAX_PAGE_BYTES`, `MAX_FILE_BYTES` | 5 MB for a page, 20 MB for a file |
 | `MAX_FILES`, `MAX_MEMBERS` | 10 attachments of a page, 5 files of a ZIP |
 | `MAX_LINKS` | 80 links of a page |
+
+These are in `app/tools/public_sites/scholarships.py`, for the list of [scholarships from outside BUFS](../features/research.md#reading-sources).
+
+| Limit | Value |
+| --- | --- |
+| `KEPT` | The file stays in memory. After 12 hours the next question asks whether there is a newer one. |
+| `REST` | If that fails, the older file has to do, and the app asks again after one hour. |
+| `SHOWN` | 20 scholarships on the page of one name |
 
 The document reader has [limits of its own](../../app/tools/document_reader/README.md#know-the-limits), and so does the [image reader](../../app/tools/vision_reader/README.md#know-the-limits).
 
