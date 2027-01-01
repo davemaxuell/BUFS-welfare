@@ -75,6 +75,7 @@ async function follow(turn) {
           if (line.type === 'superseded' && !state.sending) return openQuestion();
           turn.result = resultOf(line);
           state.blockedUntil = line.until ?? state.blockedUntil;
+          DailyLimit.load();
           if ($('#recent-disclosure').open) loadRecent();
         }
         render();
@@ -126,6 +127,7 @@ function showThread(thread, sent, again = false) {
     turnNodes[index]?.root.scrollIntoView({ block: 'start' });
   }
   if (isRunning()) follow(lastTurn());
+  else if (sent) DailyLimit.load(); // it ended before this page could follow it
 }
 
 async function openQuestion(sent = false, issue = '', again = false) {
@@ -293,6 +295,7 @@ async function send(again = false) {
       state.blockedUntil = until;
       // A closed box says by itself why it is closed. A device whose clock is ahead leaves it open, so there the words stand here.
       state.issue = isBlocked() ? '' : LIMIT_WORDS[limit] ?? 'queueFull';
+      DailyLimit.load();
     } else if (response.status === 400 || response.status === 503) {
       const { reason, notice_keys } = await response.json().catch(() => ({}));
       if (reason === 'gone') state.goneNotices = notice_keys;

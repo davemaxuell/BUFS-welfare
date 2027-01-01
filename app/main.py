@@ -39,6 +39,7 @@ from app.features.account.routes import FROM_GOOGLE, TO_GOOGLE, forget_me, from_
 from app.features.chat.conversations import Conversations, NotFound
 from app.features.chat.routes import (
 	answer_image,
+	daily_limit,
 	delete_conversation,
 	delete_conversations,
 	edit_conversation,
@@ -141,6 +142,7 @@ def build_app(
 			WebSocketRoute('/api/portal/files', private_files),
 			WebSocketRoute('/api/portal/own-chrome', own_chrome_line),
 			Route('/api/messages/{message_id:uuid}', snapshot),
+			Route('/api/daily-limit', daily_limit),
 			Route('/api/conversations', recent),
 			Route('/api/conversations', delete_conversations, methods=['DELETE']),
 			Route('/api/conversations/{conversation_id:uuid}', edit_conversation, methods=['PATCH']),

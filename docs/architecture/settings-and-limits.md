@@ -97,6 +97,7 @@ The package browser-use reads more names of its own, which start with `BROWSER_U
 | --- | --- | --- |
 | `HOSTED_LIMITS` | $1.00 a day for one student and $5.00 for all, on a server with a public origin. One new roadmap for each student and $2.50 for all roadmaps. | `app/core/spending.py` |
 | `UNKNOWN_USD` | A new question or a request for notice labels counts $0.01 at once, and so does a request that is cut off | `app/core/spending.py` |
+| `USUAL_USD` | $0.16, the average cost of a question. It stops nothing. [The bar at the chat box](../features/chat.md#what-is-left-today) uses it to turn what is left of a day into a number of questions. | `app/core/spending.py` |
 | `OPEN_CARD_TIMES` | An open private card ends at twice the amount | `app/core/spending.py` |
 | `REFUSALS`, `DAY` | 3 [refusals](../features/chat.md#after-three-refusals) within 24 hours block new questions for 24 hours. The page has both numbers in its texts, `refused` and `limitMisuse`. | `app/core/misuse.py`, and `app/frontend/components/words.js` |
 | No constant | One running question for each student, whatever `--workers` says | `Queue._available` in `app/core/queue.py` |

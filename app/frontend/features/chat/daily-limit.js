@@ -1,0 +1,59 @@
+'use strict';
+
+/**
+ * The bar under the chat box. It shows how much a student can still ask today, and the words beside it say the same.
+ *
+ * A server with an amount for the day sends what is left with the page. The bar asks again after every answer, after a question that
+ * the server did not take, and when the day starts again. Without an amount there is no bar.
+ * @typedef {{whose: 'student' | 'everyone', share: number, questions: number, ends_in: number}} Left The amount that ends first: what is
+ *   left of a whole day, from 1 down to 0, about how many questions that is, and the seconds until midnight in Korea.
+ */
+const DailyLimit = (() => {
+  const row = $('#daily-limit');
+  /** @type {Left | null} */
+  let left = JSON.parse(root.dataset.dailyLimit ?? 'null');
+  let asked = 0;
+  let midnight = 0;
+
+  async function load() {
+    if (!left || signedOut()) return;
+    const mine = ++asked;
+    try {
+      const response = await fetch('/api/daily-limit', { cache: 'no-store' });
+      if (!response.ok) return;
+      const answer = await response.json();
+      if (mine !== asked) return; // a later request knows more
+      left = answer.left;
+    } catch {
+      return; // the bar keeps what it knew
+    }
+    waitForMidnight();
+    paint();
+  }
+
+  function waitForMidnight() {
+    clearTimeout(midnight);
+    if (left) midnight = setTimeout(load, left.ends_in * 1000);
+  }
+
+  function paint() {
+    // During a block nobody can ask anything, however much is left. The chat box says so itself.
+    row.hidden = !left || signedOut() || isBlocked() || form.hidden;
+    const { whose, share, questions } = left ?? {};
+    setText($('#daily-left'), row.hidden ? '' : words()[whose === 'everyone' ? 'leftTogether' : 'leftToday'](questions));
+    if (row.hidden) return;
+    row.dataset.left = questions > 2 ? 'enough' : questions ? 'little' : 'nothing';
+    // As long as one more question can start, a little of the bar can be seen.
+    row.style.setProperty('--left', questions ? Math.max(share, 0.05) : 0);
+  }
+
+  function start() {
+    waitForMidnight();
+    // Other tabs and other students ask too, and a computer that slept has missed its midnight.
+    document.addEventListener('visibilitychange', () => document.hidden || load());
+    // What a private card asks counts as well.
+    window.addEventListener('portal-composer', load);
+  }
+
+  return { start, load, paint };
+})();

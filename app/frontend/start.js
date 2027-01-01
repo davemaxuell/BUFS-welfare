@@ -3,6 +3,7 @@
 wireNotices();
 NoticeWatches.start();
 wireComposer();
+DailyLimit.start();
 wireControls();
 wireRecent();
 wireProfile();

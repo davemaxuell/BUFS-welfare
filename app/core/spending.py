@@ -6,12 +6,13 @@ as a question. It counts toward the same amounts and has limits of its own, so t
 """
 
 import logging
+import math
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, NonNegativeFloat, NonNegativeInt
@@ -22,6 +23,9 @@ from .misuse import Misuse
 # What counts where the cost is not known. Everything new counts it at once, so that many questions sent together cannot all
 # start before the first of them has cost something. A request that was cut off counts it, because Gemini never reports its cost.
 UNKNOWN_USD = 0.01
+# What a public question costs on average. Six measured ones cost between 0.10 and 0.24 dollars. It only turns what is left of a day
+# into a number of questions that a student understands. What stops a question is the amount.
+USUAL_USD = 0.16
 # A private card can go on for an hour after its question. It stops when this many times the amount is spent.
 OPEN_CARD_TIMES = 2
 
@@ -38,7 +42,7 @@ class DailyLimits(BaseModel):
 	large_usd: NonNegativeFloat | None = None  # for the large jobs of everybody together
 
 
-# When others can reach the app and the owner has not chosen. A public question costs about 0.16 dollars on average.
+# When others can reach the app and the owner has not chosen.
 HOSTED_LIMITS = DailyLimits(student=1, everyone=5, large_each=1, large_usd=2.5)
 
 
@@ -68,6 +72,16 @@ class Blocked(NothingNew):
 
 	def __init__(self, until: float):
 		super().__init__(limit='misuse', until=until)
+
+
+@dataclass(frozen=True, slots=True)
+class Left:
+	"""What a student can still ask today."""
+
+	whose: Whose  # the amount that ends first, the student's own or the one of everybody together
+	share: float  # of a whole day, from 1 down to 0
+	questions: int  # about so many of the usual cost. It is 0 only when nothing new can start.
+	ends_in: int  # seconds until midnight in Korea, when everything starts again
 
 
 class Spending:
@@ -109,6 +123,27 @@ class Spending:
 		if self.limits.everyone is not None and everyone >= times * self.limits.everyone:
 			return 'everyone'
 		return None
+
+	def left(self, owner: str) -> Left | None:
+		"""What this student can still ask, for the bar at the chat box. None if there is no amount.
+
+		The amount that ends first decides, and its rest is compared with the smaller amount. So the bar is full on a new day, and it
+		does not jump when the other amount becomes the one that ends first."""
+		amounts: dict[Whose, float | None] = {'student': self.limits.student, 'everyone': self.limits.everyone}
+		limits = {whose: limit for whose, limit in amounts.items() if limit is not None}
+		if not limits:
+			return None
+		spent = dict(zip(amounts, self.today(owner), strict=True))
+		rest = {whose: max(0.0, limit - spent[whose]) for whose, limit in limits.items()}
+		whose = min(rest, key=rest.__getitem__)  # the student first if both are used up, as in `reached`
+		usd, now = rest[whose], seoul_now()
+		midnight = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+		return Left(
+			whose=whose,
+			share=round(usd / min(limits.values()), 3) if usd else 0.0,
+			questions=max(1, int(usd / USUAL_USD)) if usd else 0,
+			ends_in=math.ceil((midnight - now).total_seconds()),
+		)
 
 	def check(self, owner: str):
 		if whose := self.reached(owner):

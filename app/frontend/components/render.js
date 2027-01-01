@@ -66,6 +66,7 @@ function render() {
   paintFrame(view);
   paintProfile(t);
   paintComposer(t, view);
+  DailyLimit.paint();
   paintTurns(t);
   paintWait();
   if (!window.Portal.active() && view !== paintedView && view !== 'opening') input.focus({ preventScroll: true });

@@ -17,7 +17,7 @@ All addresses are listed in [`app/main.py`](../../app/main.py). The tables name 
 | Address | What it gives | File |
 | --- | --- | --- |
 | `GET /healthz` | Plain text `ok` after startup. It sets no cookie. A hosted server also accepts the host `healthcheck.railway.app` for this one request. | `app/core/web_policy.py` |
-| `GET /` | The page. For a [blocked](../features/chat.md#after-three-refusals) student `data-blocked-until` in its first tag says when the block ends. | `app/core/web_policy.py` |
+| `GET /` | The page. For a [blocked](../features/chat.md#after-three-refusals) student `data-blocked-until` in its first tag says when the block ends. On a server with an amount for the day `data-daily-limit` there holds the same as `left` of `GET /api/daily-limit`. | `app/core/web_policy.py` |
 | `GET /t/{message_id}` | The same page. It opens the chat of that question. | `app/core/web_policy.py` |
 | `GET /privacy` | What is saved and who receives it, in both languages. It needs no cookie and sets none. | `app/features/account/routes.py` |
 | `GET /static/…` | The files of `app/frontend/` | `app/core/web_policy.py` |
@@ -38,6 +38,7 @@ These are in [`app/features/chat/routes.py`](../../app/features/chat/routes.py).
 | `POST /api/runs/{run_id}/stop` | Stop the search. The body is not read, but the content type must be JSON. It answers 204. |
 | `GET /api/runs/{run_id}/research` | The goal, notes, searches, reads, evidence, open leads, and usage |
 | `GET /api/runs/{run_id}/images/{slot}` | One picture of the answer as JPEG. `?size=preview` gives the small one. |
+| `GET /api/daily-limit` | `left`, [what this student can still ask today](../features/chat.md#what-is-left-today), or null on a server without an amount. `whose` names the amount that ends first, `student` or `everyone`. `share` is what is left of a whole day, from 1 down to 0. `questions` is about how many questions that is, and 0 only when nothing new can start. `ends_in` counts the seconds until midnight in Korea. |
 
 ### `POST /api/messages`
 
