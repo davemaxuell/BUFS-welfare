@@ -562,7 +562,10 @@ async function checkSettings() {
 
   await click('#settings-toggle');
   let menu = await evaluate(`(${seenInMenu})()`);
-  want('menu', 'open, rows, roles and states', [menu.open, menu.rows], [true, [['lang-ko', null, null], ['lang-en', null, null], ['theme-switch', 'switch', 'false'], ['developer-switch', 'switch', 'false'], ['delete-all', null, null]]]);
+  want('menu', 'open, rows, roles and states', [menu.open, menu.rows], [true, [
+    ['lang-ko', null, null], ['lang-en', null, null], ['theme-switch', 'switch', 'false'],
+    ['developer-switch', 'switch', 'false'], ['welcome-replay', null, null], ['delete-all', null, null],
+  ]]);
   want('menu', 'every row has an accessible name', menu.labelled, true);
   if (menu.box.top < menu.bar - 8 || menu.box.right > menu.viewport || menu.box.left < 0) fail('settings menu', `the menu is out of place: ${JSON.stringify(menu)}`);
   await sleep(250);
@@ -724,6 +727,11 @@ try {
   await Promise.all(['Page.enable', 'Runtime.enable', 'Log.enable'].map((method) => page(method)));
   await page('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
   await page('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+
+  // Use the same choice as a student who wants to work through saved answers without the tour taking focus.
+  await page('Page.navigate', { url: `${origin}/` });
+  await until(`!!document.querySelector('#welcome:modal')`, 'the welcome tour');
+  await click('#welcome-today');
 
   for (const [index, item] of ALL.entries()) {
     for (const look of LOOKS) {
