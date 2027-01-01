@@ -106,6 +106,7 @@ def another_tab(tab: Tab, url: str):
 def chrome(fresh_chrome):
 	"""Most tests start after the student has closed the welcome tour."""
 	tab, _ = fresh_chrome
+	tab.send('Page.enable')
 	tab.send(
 		'Page.addScriptToEvaluateOnNewDocument',
 		source="""if (window === top && location.pathname === '/' && location.hostname === '127.0.0.1') {
