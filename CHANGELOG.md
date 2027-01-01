@@ -4,6 +4,12 @@ What changed for students, for the owner and for developers, newest first. The p
 
 Write one line for each change under the day, in one of the groups Added, Changed, Fixed and Removed. Say what is different now, and link the page that explains it. A change that nobody notices belongs into the commit message only.
 
+## 2027-01-02
+
+### Added
+
+- **[A two-step tour of the BUFS assistant](docs/features/chat.md#home-screen)** shows what to ask and how to turn an exchange application into a checklist. Open it again from Settings.
+
 ## 2027-01-01
 
 ### Added

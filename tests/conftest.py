@@ -28,7 +28,7 @@ from app import config
 config.KEYS = config.ROOT / 'tests' / 'no-provider-keys.env'
 
 from app.core.ai.private_gemini import PrivateGemini
-from tests.support.chrome import chrome  # noqa: F401  (a fixture)
+from tests.support.chrome import chrome, fresh_chrome  # noqa: F401  (fixtures)
 
 models.ALLOW_MODEL_REQUESTS = False  # opening the page with a saved profile asks Gemini which notices fit it
 

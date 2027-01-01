@@ -7,6 +7,7 @@ from playwright.sync_api import BrowserContext, Page, sync_playwright
 from app import main
 from app.features.notices import routes as notices_routes
 from app.features.student_portal.reasoning import Reading
+from tests.support.chat_page import visit_chat
 from tests.support.own_chrome import PASSWORD, TESTER, TRIAL, own_chrome
 from tests.support.portal_forms import Helper, entry
 
@@ -57,7 +58,7 @@ class Student:
 	def card(self, model: Helper, chrome: BrowserContext | None = None) -> Page:
 		self.app.state.private_interpreter = model
 		page = (chrome or self.chrome).new_page()
-		page.goto(TRIAL)
+		visit_chat(page, TRIAL)
 		page.locator('[data-lang=ko]').evaluate('el => el.click()')
 		self.say(page, '다음 학기 휴학 신청서 같이 써 줘')
 		page.wait_for_selector('#record-connect')

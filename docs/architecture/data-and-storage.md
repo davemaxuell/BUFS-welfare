@@ -219,6 +219,7 @@ A research run uses a temporary folder whose name starts with `bufs-`. It is rem
 | localStorage | `playground.lang`, `playground.theme`, `playground.mode` | Language, light or dark, student or developer view |
 | localStorage | `playground.thorough` | Whether [the thorough search](../features/research.md#a-thorough-search) is switched on |
 | localStorage | `playground.hintSeen` | Whether the hint was opened |
+| localStorage | `playground.welcomeSeen` | Whether the student closed the [welcome tour](../features/chat.md#home-screen) in this browser |
 | localStorage | `playground.examples`, `playground.hero`, `playground.intro`, `playground.scene` | What the home screen showed last, so the next visit shows something else |
 | localStorage | `playground.menu.<section>`, `playground.menu.panel` | Which parts of the menu are open |
 | localStorage | `playground.saved` | Saved notices and up to five earlier versions of their titles, deadlines and later steps. They stay in this browser. |

@@ -18,7 +18,7 @@ from app.features.library import demo
 from app.features.library.bridge import LiveLibrary
 from app.features.library.container.site import ADDRESSES
 from app.features.notices import routes as notices_routes
-from tests.support.chat_page import assert_absent_from_disk, serve_app
+from tests.support.chat_page import assert_absent_from_disk, serve_app, visit_chat
 from tests.support.library import CHANGES, NEARLY, RISKY, SEND, tries, write_certificate
 from tests.support.practice import library as fiction
 
@@ -103,7 +103,7 @@ def test_a_student_signs_in_and_sees_their_loans(tmp_path, monkeypatch, offline)
 		page = browser.new_page(viewport={'width': 1200, 'height': 1000})
 		page.set_default_timeout(60000)
 		try:
-			page.goto(base)
+			visit_chat(page, base)
 			page.locator('[data-lang=ko]').evaluate('(el)=>el.click()')
 			page.locator('#ask-text').fill('빌린 책 언제까지 반납해야 해?')
 			page.locator('#ask').evaluate('(el)=>el.requestSubmit()')

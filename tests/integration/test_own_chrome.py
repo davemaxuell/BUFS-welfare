@@ -8,6 +8,7 @@ from playwright.sync_api import BrowserContext, Page, sync_playwright
 
 from app import main
 from app.features.notices import routes as notices_routes
+from tests.support.chat_page import visit_chat
 from tests.support.eclass import Model
 from tests.support.own_chrome import PASSWORD, TESTER, TOKEN, TRIAL, Bufs, own_chrome, token
 
@@ -26,7 +27,7 @@ class Student(NamedTuple):
 	def card(self, site: str, chrome: BrowserContext | None = None) -> Page:
 		"""The card as it stands before the sign-in."""
 		page = (chrome or self.chrome).new_page()
-		page.goto(TRIAL)
+		visit_chat(page, TRIAL)
 		page.fill('#ask-text', site)
 		page.keyboard.press('Enter')
 		page.wait_for_selector('#record-connect')

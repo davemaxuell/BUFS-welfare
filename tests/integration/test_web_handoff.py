@@ -9,7 +9,7 @@ import pytest
 from app.features.student_portal.bridge import LivePortalBridge
 from app.features.student_portal.container.catalog import REPORTS
 from app.features.student_portal.reasoning import Reading
-from tests.support.chat_page import serve_app
+from tests.support.chat_page import serve_app, visit_chat
 from tests.support.portal import CREDITS, Planner, press
 from tests.support.portal_forms import GOAL, OPEN_FORM, WORK, Helper, entry
 from tests.support.portal_pages import PAGES, PRACTICE
@@ -120,7 +120,7 @@ def test_interactive_confirmation_automatically_returns_to_the_original_question
 		browser = pw.chromium.launch(channel='chrome', headless=True, chromium_sandbox=True)
 		page = browser.new_page(viewport={'width': 1200, 'height': 980})
 		try:
-			page.goto(base)
+			visit_chat(page, base)
 			page.locator('[data-lang=en]').evaluate('(el)=>el.click()')
 			page.locator('#ask-text').fill(CREDITS)
 			page.locator('#ask').evaluate('(el)=>el.requestSubmit()')
@@ -208,7 +208,7 @@ def test_the_student_sends_the_filled_form_on_the_real_page(web_records):
 		page = browser.new_page(viewport={'width': 1200, 'height': 1100})
 		page.set_default_timeout(15000)
 		try:
-			page.goto(base)
+			visit_chat(page, base)
 			page.locator('[data-lang=en]').evaluate('(el)=>el.click()')
 			page.locator('#ask-text').fill(CREDITS)
 			page.locator('#ask').evaluate('(el)=>el.requestSubmit()')

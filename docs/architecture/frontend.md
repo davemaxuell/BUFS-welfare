@@ -49,7 +49,7 @@ The scripts are classic scripts, not modules. They share one space of names. Two
 | `app/frontend/features/account/` | The window for the sign-in with Google, and the privacy page. The privacy page is not part of `app/frontend/index.html`. |
 | `app/frontend/features/chat/` | `state`, sending a question, the text field, the list of [skills](../features/chat.md#skills), [sites and notices](../features/chat.md#sites-and-notices), the turns, the answers, the [roadmap](../features/roadmap.md), the wait, and the recent chats |
 | `app/frontend/features/eclass/` | The e-Class card |
-| `app/frontend/features/home/` | The home screen: greeting, example questions, campus drawing, and the strip of dates that close soon |
+| `app/frontend/features/home/` | The [welcome tour](../features/chat.md#home-screen), greeting, example questions, campus drawing, upcoming dates and My tasks dashboard |
 | `app/frontend/features/library/` | The library card |
 | `app/frontend/features/notices/` | The notices in the menu, and the saved ones |
 | `app/frontend/features/profile/` | The form for the profile, and its choices |

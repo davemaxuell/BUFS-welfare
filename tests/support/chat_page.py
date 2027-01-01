@@ -35,6 +35,13 @@ def serve_app(app):
 			thread.join(10)
 
 
+def visit_chat(page, base, **options):
+	"""Open the chat in Playwright and dismiss the first-visit tour if this browser is new."""
+	page.goto(base, **options)
+	if page.locator('#welcome').is_visible():
+		page.locator('#welcome-close').click()
+
+
 def submit(tab, text):
 	tab.js(f"""(() => {{
 		const input = document.querySelector('#ask-text');

@@ -8,7 +8,7 @@ import pytest
 
 from app import main
 from app.features.notices import routes as notices_routes
-from tests.support.chat_page import serve_app
+from tests.support.chat_page import serve_app, visit_chat
 from tests.support.portal import Local
 
 pytestmark = pytest.mark.browser
@@ -137,7 +137,7 @@ def card(browser, site):
 		page.route_web_socket('**/api/portal/files', lambda socket: None)
 		page.route('**/api/messages', portal.message)
 		page.route('**/api/runs/*/events', portal.events)
-		page.goto(site)
+		visit_chat(page, site)
 		page.locator('[data-lang=en]').evaluate('el => el.click()')
 		page.locator('#ask-text').fill(wish)
 		page.locator('#ask').evaluate('el => el.requestSubmit()')

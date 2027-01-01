@@ -19,6 +19,12 @@ A student asks, gets an answer, and finds the conversation again later.
 
 ## Home screen
 
+The first time the home screen opens in a browser, a short tour shows example questions and how to use **Skills** to make an application checklist. The example runs on the page. It sends no question and saves no plan. Pause it with the button in the corner. With reduced motion the page shows the finished example.
+
+Close the tour with **Done**, the close button or Escape. The browser remembers this choice. Open **Settings → Tour the AI assistant** to see it again. A saved conversation or a draft coming back from sign-in opens without the tour.
+
+The tour lives in `app/frontend/features/home/welcome.js` and `app/frontend/features/home/welcome.css`. Its browser tests are in `tests/e2e/home/test_welcome_ui.py`.
+
 The question box comes before the three examples on phones and computers. Choosing an example fills the box. The student can edit it before sending. The eight campus links below the examples show their names in the current language.
 
 Clicking in the question box changes the colour of its edge without shifting the text. Pressing Tab moves the focus mark to the next control, including the buttons inside the box.

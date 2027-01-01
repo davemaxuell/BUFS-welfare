@@ -53,7 +53,7 @@ window.addEventListener('portal-closed', () => {
   input.focus({ preventScroll: true });
 });
 render();
-restore().then(backFromGoogle);
+restore().then(backFromGoogle).then(WelcomeTour.start);
 loadNotices();
 ApplicationPlans.load();
 AcademicCalendar.start(render);

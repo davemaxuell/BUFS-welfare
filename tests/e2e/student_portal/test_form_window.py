@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pytest
 
-from tests.support.chat_page import serve_app
+from tests.support.chat_page import serve_app, visit_chat
 
 pytestmark = pytest.mark.browser
 
@@ -94,7 +94,7 @@ def form(web_records):
 		page.route('**/portal/sign-in', lambda route: route.fulfill(body=VIEW, content_type='text/html'))
 		try:
 			# The first page after a start can take a while.
-			page.goto(base, timeout=30000)
+			visit_chat(page, base, timeout=30000)
 			page.locator('[data-lang=en]').evaluate('(el)=>el.click()')
 			page.locator('#ask-text').fill('I want to take a leave')
 			page.locator('#ask').evaluate('(el)=>el.requestSubmit()')

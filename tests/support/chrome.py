@@ -103,7 +103,20 @@ def another_tab(tab: Tab, url: str):
 
 
 @pytest.fixture(scope='module')
-def chrome():
+def chrome(fresh_chrome):
+	"""Most tests start after the student has closed the welcome tour."""
+	tab, _ = fresh_chrome
+	tab.send(
+		'Page.addScriptToEvaluateOnNewDocument',
+		source="""if (window === top && location.pathname === '/' && location.hostname === '127.0.0.1') {
+			localStorage.setItem('playground.welcomeSeen', '1');
+		}""",
+	)
+	return fresh_chrome
+
+
+@pytest.fixture(scope='module')
+def fresh_chrome():
 	from browser_use.browser.local import find_binary
 
 	try:

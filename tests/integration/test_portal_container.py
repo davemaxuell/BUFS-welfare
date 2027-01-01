@@ -17,7 +17,7 @@ from app import main
 from app.features.notices import routes as notices_routes
 from app.features.student_portal.bridge import LivePortalBridge
 from app.features.student_portal.reasoning import Reading
-from tests.support.chat_page import assert_absent_from_disk, serve_app
+from tests.support.chat_page import assert_absent_from_disk, serve_app, visit_chat
 from tests.support.portal_forms import Helper, entry
 from tests.support.practice import portal as practice
 
@@ -134,7 +134,7 @@ def test_only_the_press_of_the_student_sends_the_form(tmp_path, monkeypatch, off
 			page.locator('#ask').evaluate('el => el.requestSubmit()')
 
 		try:
-			page.goto(base)
+			visit_chat(page, base)
 			page.locator('[data-lang=ko]').evaluate('el => el.click()')
 			say('다음 학기 휴학 신청서 같이 써 줘')
 			page.locator('#record-connect').click()
