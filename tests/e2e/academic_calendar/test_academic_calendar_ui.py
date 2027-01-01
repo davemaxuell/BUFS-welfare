@@ -109,6 +109,26 @@ def test_today_is_the_day_in_korea(chrome, tmp_path, monkeypatch):
 				tab.send('Emulation.setTimezoneOverride', timezoneId='')
 
 
+def test_a_day_keeps_its_name_when_the_computer_moves_to_another_time_zone(chrome, tmp_path, monkeypatch):
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	monkeypatch.setattr(academic, 'view', lambda: feed(event('Whole month', FIRST, LAST)))
+	name = f"document.querySelector('{day(FIRST)}').getAttribute('aria-label')"
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
+		open_menu(tab, base)
+		wait_for(tab, f"{name}.includes('Whole month')")
+		names = []
+		try:
+			for zone in ('Asia/Seoul', 'Pacific/Pago_Pago', 'Pacific/Kiritimati'):
+				tab.send('Emulation.setTimezoneOverride', timezoneId=zone)
+				for lang in ('ko', 'en'):  # each draws the calendar again
+					tab.js(f"document.querySelector('[data-lang={lang}]').click()")
+				names.append(tab.js(name))
+		finally:
+			tab.send('Emulation.setTimezoneOverride', timezoneId='')
+		assert names == [f'{FIRST:%A}, {FIRST:%B} {FIRST.day}, Whole month'] * 3
+
+
 def test_the_menu_scrolls_as_one_and_the_calendar_ends_it(chrome, tmp_path, monkeypatch):
 	titles = [f'A notice with a title long enough for two lines of the menu, number {i}' for i in range(10)]
 	notices = [

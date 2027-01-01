@@ -4,7 +4,7 @@
  * The bar under the chat box. It shows how much a student can still ask today, and the words beside it say the same.
  *
  * A server with an amount for the day sends what is left with the page. The bar asks again after every answer, after a question that
- * the server did not take, and when the day starts again. Without an amount there is no bar.
+ * the server did not take, with every other chat, and when the day starts again. Without an amount there is no bar.
  * @typedef {{whose: 'student' | 'everyone', share: number, questions: number, ends_in: number}} Left The amount that ends first: what is
  *   left of a whole day, from 1 down to 0, about how many questions that is, and the seconds until midnight in Korea.
  */

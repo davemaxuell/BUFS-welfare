@@ -60,15 +60,20 @@ function recentSection(key) {
   return section;
 }
 
+/** Marks the row of the open chat. Right after a send the page has its new address before it knows the chat's id. */
+function markRow(li) {
+  const link = li.querySelector('a');
+  if (li.dataset.id === state.conversationId || link.getAttribute('href') === location.pathname) link.setAttribute('aria-current', 'page');
+  else link.removeAttribute('aria-current');
+}
+
 function updateRow(li, chat, t) {
   li.dataset.id = chat.conversation_id;
   const link = li.querySelector('a');
   const href = `/t/${chat.message_id}`;
   if (link.getAttribute('href') !== href) link.setAttribute('href', href);
   setText(link.querySelector('.recent-text'), chat.title);
-  // Right after a send the page has its new address before it knows the chat's id.
-  if (chat.conversation_id === state.conversationId || href === location.pathname) link.setAttribute('aria-current', 'page');
-  else link.removeAttribute('aria-current');
+  markRow(li);
   const pin = link.querySelector('.recent-pin');
   if (chat.pinned && !pin) link.prepend(h('span', { className: 'recent-pin' }, icon('pushpin')));
   else if (!chat.pinned) pin?.remove();
@@ -337,6 +342,7 @@ function menuAct(act, button) {
 /** The row folds away while the request runs and leaves the list only once the server agrees, so a failure can spring it back. */
 async function deleteChat(li) {
   const id = li.dataset.id;
+  const here = chatNo;
   const open = state.conversationId === id || li.querySelector('a[aria-current]') !== null;
   const hadFocus = li.contains(document.activeElement);
   const links = [...$('#recent-list').querySelectorAll('li:not([data-leaving]) a')];
@@ -366,12 +372,12 @@ async function deleteChat(li) {
   }
   recentChats = recentChats.filter((chat) => chat.conversation_id !== id);
   ApplicationPlans.load();
+  paintRecent();
+  if (here !== chatNo) return; // The server can take seconds while it still works on an answer. The student has gone on to another chat.
   if (open) {
     rememberPending(null);
-    location.assign('/');
-    return;
+    return visit('/');
   }
-  paintRecent();
   if (hadFocus) (neighbour?.isConnected ? neighbour : $('#recent-disclosure > summary')).focus();
 }
 
@@ -384,6 +390,7 @@ async function deleteAllChats() {
   const doomed = recentChats.map((chat) => chat.conversation_id);
   const rows = [...document.querySelectorAll('#recent-list li')];
   const sections = [...document.querySelectorAll('#recent-list .recent-group')];
+  const here = chatNo;
   const open = location.pathname.startsWith('/t/');
   for (const id of doomed) deletingChats.add(id);
   const request = fetch('/api/conversations', { method: 'DELETE', headers: { 'content-type': 'application/json' } })
@@ -399,14 +406,15 @@ async function deleteAllChats() {
     noteRecent(words().deleteAllFailed);
     return;
   }
-  recentChats = [];
-  if (open) {
-    rememberPending(null);
-    location.assign('/');
-    return;
-  }
+  // Meanwhile the student may have gone on. A new chat stays. Another one from the list is gone too.
+  recentChats = recentChats.filter((chat) => !doomed.includes(chat.conversation_id));
+  for (const section of sections) delete section.dataset.leaving; // the new chat can stand in one of them
   ApplicationPlans.load();
   paintRecent();
+  if (here === chatNo ? open : doomed.includes(state.conversationId)) {
+    rememberPending(null);
+    visit('/');
+  }
 }
 
 /*
@@ -419,7 +427,7 @@ const SWIPE_OPEN = 0.4;
 const SWIPE_DELETE = 0.6;
 let swipe = null;
 let openRow = null;
-let swipedAt = 0;
+let swipedAt = -Infinity; // the time starts at 0 with the page, and a tap right after that is no swipe
 const rowOf = (li) => li.querySelector('.recent-row');
 const rowShift = (row) => parseFloat(getComputedStyle(row).translate) || 0;
 

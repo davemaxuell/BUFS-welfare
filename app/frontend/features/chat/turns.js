@@ -21,7 +21,7 @@ function formatTurnTime(ms, lang, t) {
   else if (lang === 'ko') day = date.getFullYear() === now.getFullYear()
     ? `${date.getMonth() + 1}월 ${date.getDate()}일`
     : `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
-  else day = date.toLocaleDateString('en-US', date.getFullYear() === now.getFullYear()
+  else day = dayText(lang, date, date.getFullYear() === now.getFullYear()
     ? { month: 'short', day: 'numeric' }
     : { year: 'numeric', month: 'short', day: 'numeric' });
   return lang === 'ko' ? `${day} ${am ? '오전' : '오후'} ${h12}:${mm}` : `${day} at ${h12}:${mm} ${am ? 'AM' : 'PM'}`;
@@ -250,6 +250,7 @@ function paintTurns(t) {
     }
     if (paintTurn(turnNodes[i], turn, t, reset) && !reset) arrival = turnNodes[i].card;
   });
+  paintRoads();
   if (arrival && !suppressArrivalScroll) arrival.scrollIntoView({ block: 'nearest', behavior: uiMotion.scroll });
 }
 
@@ -304,6 +305,19 @@ async function copyAnswer(turn, actions) {
   }, COPY_NOTE_MS[actions.copied]);
 }
 
+/** Whether a message can go out now, so what an answer puts into the chat box is of use. */
+const canAnswer = () => !(state.sending || state.opening || isBlocked() || isRunning() || window.Portal.active());
+
+/** Brings the marks on the roadmaps in line with the chat box. A change works on the newest one of the chat, also after other questions. */
+function paintRoads() {
+  const newest = state.turns.findLast(({ result }) => result?.raw.roadmap);
+  if (!newest) return;
+  state.turns.forEach((turn, i) => {
+    const road = turnNodes[i]?.card?.querySelector('.roadmap');
+    if (road) Roadmap.paint(road, turn === newest && canAnswer());
+  });
+}
+
 /**
  * Copy sits on every finished answer that has words. Research again only on the newest turn, and waits while a send is in
  * flight. Both live in the card, so a card with neither shows no row. Painted again on every render, in place.
@@ -316,17 +330,13 @@ function paintActions({ row, copy, again, status, copied }, turn, t) {
   copy.dataset.state = copied || 'idle';
   copy.dataset.tip = note || words.copy;
   copy.setAttribute('aria-label', note || words.copyLabel);
-  copy.querySelector('use').setAttribute('href', copied === 'copied' ? '#i-check' : '#i-copy');
+  setIcon(copy, copied === 'copied' ? 'i-check' : 'i-copy');
   setText(status, note);
   again.hidden = turn !== lastTurn();
   again.disabled = state.sending || state.opening || isBlocked();
   const card = row.closest('.answer');
-  const free = !again.disabled && !isRunning() && !window.Portal.active();
   const choices = card?.querySelector('.clarify-choices');
-  if (choices) choices.hidden = !free || turn !== lastTurn();
-  // A change works on the newest roadmap of the chat, also after other questions.
-  const road = card?.querySelector('.roadmap');
-  if (road) Roadmap.paint(road, free && turn === state.turns.findLast(({ result }) => result?.raw.roadmap));
+  if (choices) choices.hidden = !canAnswer() || turn !== lastTurn();
   setText(again.lastElementChild, turn.result.raw.clarification
     ? (state.lang === 'ko' ? '추가 정보 없이 검색' : 'Search without this detail') : words.again);
   row.hidden = copy.hidden && again.hidden;

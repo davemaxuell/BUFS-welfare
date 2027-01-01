@@ -91,13 +91,12 @@ async function follow(turn) {
   }
 }
 
-/** `sent` is a question this page just sent; `again` that it was a Research-again tap, which sends no words from the composer. */
-function showThread(thread, sent, again = false) {
+/** `sent` says that this page has just sent the last question. It stands in the chat already, see `showSent`. */
+function showThread(thread, sent) {
   // A thread opened from a link or a reload is history, so its turns paint quietly instead of arriving.
   if (!sent && !turnNodes.length) paintedWords = null;
   state.conversationId = thread.conversation_id;
   state.blockedUntil = thread.blocked_until ?? 0;
-  clearSendingTimer();
   state.opening = state.sending = false;
   state.turns = thread.turns.map((item, i) => {
     // Preserve the object held by an expanded step log or trace.
@@ -120,7 +119,6 @@ function showThread(thread, sent, again = false) {
       retry: Boolean(item.retry),
     });
   });
-  if (sent && !again) state.draft = '';
   render();
   if (!sent) {
     const index = state.turns.findIndex(turn => turn.messageId === thread.message_id);
@@ -130,55 +128,60 @@ function showThread(thread, sent, again = false) {
   else if (sent) DailyLimit.load(); // it ended before this page could follow it
 }
 
-async function openQuestion(sent = false, issue = '', again = false) {
+/** Goes up whenever the page leaves a chat. An answer of the server that comes after that belongs to no chat on the screen. */
+let chatNo = 0;
+
+/** Ends what belongs to the chat that was open. It stays in view until the next `render`, which draws the next chat without motion. */
+function leaveChat() {
+  chatNo++;
+  observer?.abort();
+  clearThoroughHint();
+  pending = null; // the tab still keeps it under the address of its chat
+  paintedWords = null;
+  Object.assign(state, {
+    conversationId: null, opening: Boolean(questionAt()), turns: [], draft: '', attached: [], goneNotices: [], issue: '', hintOpen: false,
+  });
+}
+
+async function openQuestion(sent = false, issue = '') {
+  const here = chatNo;
   observer?.abort();
   state.issue = '';
   try {
     const response = await fetch(`/api/messages/${questionAt()}`, { cache: 'no-store' });
-    if (response.ok) {
-      const thread = await response.json();
+    const thread = response.ok && await response.json();
+    const signIn = await wantsSignIn(response);
+    if (here !== chatNo) return;
+    if (thread) {
       state.issue = issue;
-      const display = () => showThread(thread, sent, again);
-      if (sent && uiMotion.allowed) {
-        await finishHomeExit();
-        flySent(display, again);
-      } else {
-        cancelHomeExit();
-        display();
-      }
-      return;
+      return showThread(thread, sent);
     }
-    if (await wantsSignIn(response)) {
-      state.issue = 'signInToRead';
-      askToSignIn(state.issue);
-    } else {
-      state.issue = [401, 404].includes(response.status) ? 'unavailable' : 'disconnected';
-    }
+    state.issue = signIn ? 'signInToRead' : [401, 404].includes(response.status) ? 'unavailable' : 'disconnected';
+    if (signIn) askToSignIn(state.issue);
   } catch {
+    if (here !== chatNo) return;
     state.issue = 'disconnected';
   }
-  cancelHomeExit();
-  clearSendingTimer();
   state.opening = true;
   state.sending = false;
-  if (sent && !again) state.draft = '';
   render();
 }
 
 async function stop() {
   if (!isRunning()) return;
   const turn = lastTurn();
-  $('#stop').disabled = true;
+  turn.stopping = true;
+  paintWait();
+  if (!turn.runId) return; // the server does not have the question yet. `send` stops it as soon as it does.
   try {
     const response = await post(`/api/runs/${turn.runId}/stop`, {});
     if (!response.ok) throw new Error();
     if (turn === lastTurn() && !turn.result) follow(turn);
   } catch {
-    state.issue = 'stopFailed';
-    render();
-  } finally {
-    $('#stop').disabled = false;
+    if (turn === lastTurn()) state.issue = 'stopFailed';
   }
+  turn.stopping = false;
+  render();
 }
 
 const MAX_STEPS = 30;
@@ -220,20 +223,23 @@ function toggleNotice(key) {
 }
 
 async function restore() {
+  const here = chatNo;
   try { pending = JSON.parse(sessionStorage.getItem(pendingKey())); } catch {}
   if (pending) {
     state.opening = true;
     render();
     try {
       const response = await fetch(`/api/messages/${pending.message_id}`);
-      if (response.ok) {
-        const thread = await response.json();
+      const thread = response.ok && await response.json();
+      if (here !== chatNo) return;
+      if (thread) {
         rememberPending(null);
         history.replaceState(null, '', `/t/${thread.message_id}`);
         showThread(thread, false);
         return;
       }
     } catch {}
+    if (here !== chatNo) return;
     // A reload never submits a new prompt on its own. A Research-again envelope holds no words, so the draft stays as it is.
     state.draft = pending.task ?? state.draft;
     if (pending.notice_keys) {
@@ -251,6 +257,7 @@ async function restore() {
 /**
  * Sends the composer's words as the next question. With `again` it asks the latest question once more for a fresh search:
  * the envelope then holds only `retry_of`, and the server takes the words and the notices from that turn.
+ * The question stands in the chat at once. If the server does not take it, it leaves again and its words are back in the box.
  */
 async function send(again = false) {
   const task = again ? '' : state.draft.trim();
@@ -268,20 +275,24 @@ async function send(again = false) {
   const same = pending && asked(pending) === asked({ parent_id, ...content });
   rememberPending({ message_id: same ? pending.message_id : crypto.randomUUID(), parent_id, max_steps: MAX_STEPS, ...content });
   state.sending = true;
-  state.sendingSlow = false;
   state.issue = '';
   clearThoroughHint();
-  clearSendingTimer();
-  sendingTimer = setTimeout(() => {
-    sendingTimer = 0;
-    if (!state.sending) return;
-    state.sendingSlow = true;
-    render();
-  }, 450);
+  const answer = post('/api/messages', pending);
+  answer.catch(() => {}); // what went wrong is read below, once the question stands in the chat
   if (!again) pressSend();
-  render();
+  const takeBack = await showSent(pending, again);
   try {
-    const response = await post('/api/messages', pending);
+    const response = await answer;
+    if (response.ok) {
+      const receipt = await response.json();
+      rememberPending(null);
+      history.pushState(null, '', receipt.url);
+      lastTurn().runId = receipt.run_id;
+      if (lastTurn().stopping) await stop(); // pressed before the server had the question
+      if ($('#recent-disclosure').open) loadRecent();
+      return openQuestion(true, state.issue);
+    }
+    takeBack();
     if (response.status === 409 && questionAt()) {
       rememberPending(null);
       return openQuestion(false, 'changed');
@@ -300,44 +311,63 @@ async function send(again = false) {
       const { reason, notice_keys } = await response.json().catch(() => ({}));
       if (reason === 'gone') state.goneNotices = notice_keys;
       state.issue = reason === 'gone' ? 'noticeGone' : reason === 'unreachable' ? 'noticeUnreachable' : 'sendFailed';
-    } else if (!response.ok) {
-      state.issue = [401, 404].includes(response.status) ? 'unavailable' : 'sendFailed';
     } else {
-      const receipt = await response.json();
-      rememberPending(null);
-      if (!again) attach([]);
-      if (app.dataset.task === '' && uiMotion.allowed) startHomeExit();
-      history.pushState(null, '', receipt.url);
-      if ($('#recent-disclosure').open) loadRecent();
-      return openQuestion(true, '', again);
+      state.issue = [401, 404].includes(response.status) ? 'unavailable' : 'sendFailed';
     }
   } catch {
+    takeBack();
     state.issue = 'sendFailed';
   }
-  clearSendingTimer();
   state.sending = false;
   render();
 }
 
-let sendingTimer = 0;
-function clearSendingTimer() {
-  if (!sendingTimer) return;
-  clearTimeout(sendingTimer);
-  sendingTimer = 0;
-  state.sendingSlow = false;
+/** Puts a question into the chat before the server has it. Returns what takes it out again and brings its words and notices back. */
+async function showSent({ message_id, task }, again) {
+  const { draft, attached, turns } = state;
+  const now = Date.now();
+  const turn = {
+    ...(again ? { task: lastTurn().task, notices: lastTurn().notices } : { task, notices: attached }),
+    messageId: message_id, runId: null, status: 'sending', retry: again, fresh: true, startedAt: now, createdAt: now,
+    goal: null, steps: [], usage: null, result: null, stepsOpen: false, traceOpen: false,
+  };
+  const display = () => {
+    state.turns = [...turns, turn];
+    if (!again) {
+      state.draft = '';
+      attach([]);
+    }
+    render();
+  };
+  if (uiMotion.allowed) {
+    if (app.dataset.task === '') {
+      paintComposer(words(), 'home'); // the box takes no more letters from here on
+      await dissolveHome();
+    }
+    flySent(display, again);
+  } else {
+    display();
+  }
+  return () => {
+    if (lastTurn() !== turn) return;
+    // Only this question goes. The cards before it stay as they are, with whatever is open in them.
+    if (turnNodes.length > turns.length) turnNodes.pop().root.remove();
+    state.turns = turns;
+    if (!again) {
+      state.draft = draft;
+      attach(attached);
+    }
+  };
 }
 
 let suppressArrivalScroll = false;
-/** @type {Animation[]} */
-let homeExitAnims = [];
 
-/** Dissolves the home welcome & examples upward while the thread snapshot fetches, keeping the sidebar and composer steady. */
-function startHomeExit() {
-  cancelHomeExit();
+/** Dissolves the home welcome & examples upward, keeping the sidebar and composer steady. */
+async function dissolveHome() {
   const nodes = [...document.querySelectorAll('.hero, #closing-soon, .examples, #ask-hint')].filter(
     (node) => !node.hidden && !node.hasAttribute('data-empty') && !node.hasAttribute('data-dismissed'),
   );
-  homeExitAnims = nodes.map((node) =>
+  const exits = nodes.map((node) =>
     node.animate(
       [
         { opacity: 1, transform: 'translate3d(0, 0, 0)' },
@@ -346,16 +376,9 @@ function startHomeExit() {
       { duration: uiMotion.quick, easing: uiMotion.ease, fill: 'forwards' },
     ),
   );
-}
-
-async function finishHomeExit() {
-  if (!homeExitAnims.length) return;
-  await Promise.allSettled(homeExitAnims.map((anim) => anim.finished));
-  cancelHomeExit();
-}
-
-function cancelHomeExit() {
-  for (const anim of homeExitAnims.splice(0)) anim.cancel();
+  // An animation never ends while the browser draws nothing, as in a tab that nobody sees. The question does not wait for that.
+  await Promise.race([Promise.allSettled(exits.map((exit) => exit.finished)), wait(2 * uiMotion.quick)]);
+  for (const exit of exits) exit.cancel();
 }
 
 function pressSend() {
@@ -448,11 +471,13 @@ function flySent(display, again = false) {
     const toForm = form.getBoundingClientRect();
     const formDy = Math.max(-260, Math.min(260, fromForm.bottom - toForm.bottom));
     if (Math.abs(formDy) > 4) {
-      form.animate(
-        [{ transform: `translate3d(0, ${formDy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
-        { duration, easing: uiMotion.glide },
-      );
-      form.animate([{ opacity: 0.72 }, { opacity: 1 }], { duration: uiMotion.state, easing: uiMotion.glide });
+      for (const part of [form, $('#daily-limit')]) {
+        part.animate(
+          [{ transform: `translate3d(0, ${formDy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
+          { duration, easing: uiMotion.glide },
+        );
+        part.animate([{ opacity: 0.72 }, { opacity: 1 }], { duration: uiMotion.state, easing: uiMotion.glide });
+      }
     }
     for (const action of [$('#new-question'), $('#new-chat')]) {
       if (!action || action.hidden) continue;

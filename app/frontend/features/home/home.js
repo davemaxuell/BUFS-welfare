@@ -173,10 +173,16 @@ function paintExamples() {
   state.examples.forEach((id, i) => {
     const example = EXAMPLES[id];
     buttons[i].dataset.example = id;
-    buttons[i].querySelector('use').setAttribute('href', `#${example.icon}`);
+    setIcon(buttons[i], example.icon);
     setText(buttons[i].querySelector('span'), example[state.lang].label);
     buttons[i].disabled = isBlocked();
   });
+}
+
+/** Another greeting, other examples and another scene, as on every visit to the start screen. */
+function changeHome() {
+  Object.assign(state, { examples: pickExamples(), hero: pickHero(), intro: pickIntro() });
+  showScene();
 }
 
 /** A different campus scene on each visit: any but the one shown last time. */

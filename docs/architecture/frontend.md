@@ -47,7 +47,7 @@ The scripts are classic scripts, not modules. They share one space of names. Two
 | --- | --- |
 | `app/frontend/features/academic_calendar/` | The monthly calendar in the menu |
 | `app/frontend/features/account/` | The window for the sign-in with Google, and the privacy page. The privacy page is not part of `app/frontend/index.html`. |
-| `app/frontend/features/chat/` | `state`, sending a question, the text field, the list of [skills](../features/chat.md#skills), [sites and notices](../features/chat.md#sites-and-notices), the turns, the answers, the [roadmap](../features/roadmap.md), the wait, and the recent chats |
+| `app/frontend/features/chat/` | `state`, sending a question, [opening another chat](#another-chat-without-a-load), the text field, the list of [skills](../features/chat.md#skills), [sites and notices](../features/chat.md#sites-and-notices), the turns, the answers, the [roadmap](../features/roadmap.md), the wait, and the recent chats |
 | `app/frontend/features/eclass/` | The e-Class card |
 | `app/frontend/features/home/` | The [welcome tour](../features/chat.md#home-screen), greeting, example questions, campus drawing, upcoming dates and My tasks dashboard |
 | `app/frontend/features/library/` | The library card |
@@ -80,6 +80,26 @@ Some parts keep their own words, because they are separate from the rest.
 
 Always write both languages.
 
+## Another chat without a load
+
+`visit` in `app/frontend/features/chat/navigation.js` opens a chat, a new chat and the way back inside the page. Only the chat comes from the server. The notices, the calendar and the profile stay as they are. `wireNavigation` catches a plain click on a link to `/` or to `/t/{message_id}`, so a new link needs nothing of its own. A click that asks for a tab of its own is left to the browser. Afterwards the cursor stands in the chat box. On a touch screen the keyboard would then cover the chat, so there the focus goes to the question. On the home screen `WelcomeTour.offer` then shows the tour if this browser has not had it yet.
+
+`visit` loads the page after all in these cases:
+
+- **A private card has been open.** What it showed is in the memory of the page, and only a load is sure to remove it.
+- **The student is not signed in any more.** Then the server decides what there is to see. This also holds when the sign-in turns out to have ended while the chat was fetched.
+- **The server does not know this browser.** Only a load brings a new cookie.
+- **A question is on its way.**
+- **The page is open for more than an hour.** Otherwise it would never get a new version of its scripts.
+
+The chat before stays in view for up to 0.4 seconds while the next one is on its way. During this time `#app` is `inert`, so a tap or a key cannot reach it.
+
+`leaveChat` in `app/frontend/features/chat/send.js` forgets everything that belongs to the chat on the screen. Something new that belongs to one chat must be forgotten there too. A load used to end every script that was still waiting for the server. Now such a script goes on in the next chat. If it does something to the chat, it must keep `chatNo` before the wait and stop if the number has changed.
+
+A value that comes along with the page in its first tag gets old, because the next chat brings no new page. `visit` asks for it again. It does this for [what is left today](../features/chat.md#what-is-left-today) with `DailyLimit.load`.
+
+Never fetch a chat that the student has not opened, for example while the pointer is over its row. The server counts a [warning](../features/chat.md#after-three-refusals) as read when it hands out the chat.
+
 ## Styles
 
 The order in `app/frontend/index.html` decides which rule wins. There are no layers and no imports between the files.
@@ -90,6 +110,8 @@ The order in `app/frontend/index.html` decides which rule wins. There are no lay
 4. Each feature and each shared part has its own file. It uses the variables and never a colour of its own for something that has a variable. `portal.css` comes before the files of the private cards, because they build on it.
 
 The class `segments` draws a two-way choice. Its marker follows the button with `aria-pressed="true"` or the link with `aria-current="true"`. Profile choices with more than two options use the same colours and move the marker to the chosen cell.
+
+An animation that never ends, such as the birds and the leaves of the campus drawing, moves parts with a plain `transform` or `opacity` only. Chrome then leaves it to the graphics card. With a path, a dash or `steps()` it draws the part again 60 times a second, and a tap has to wait for that.
 
 The times `--quick`, `--state`, `--regular` and `--enter` in `app.css` are in milliseconds. The scripts read them once through `uiMotion`. `--ease` is the curve for a change of state, `--ease-enter` for an arrival and `--ease-fold` for a panel that folds open and shut. The repeating progress indicators share `--pulse-time`, `--shimmer-time` and `--spin-time`. Check `uiMotion.allowed` before starting an animation and use `uiMotion.scroll` for scrolling. Both follow changes to reduced motion and forced colours while the page is open.
 
@@ -149,5 +171,7 @@ The file is not in `app/frontend/index.html`. `app/core/browser/display/index.ht
 The fingerprint is a short hash of what the file holds. `with_fingerprints` in `app/core/web_policy.py` writes it into every address of the page while it goes out, and `FreshStatic` compares it. The server keeps these files in its memory and reads one again after it has changed. A changed script therefore has another address and shows after a normal reload. In `app/frontend/index.html` the addresses stay without it.
 
 **A file that a style sheet names** is the exception, because the style sheet goes out as it is. `app/frontend/assets/fonts/fonts.css` and `app/frontend/components/picker.css` carry the fingerprints in their text. After a change of a font or of `flags.webp`, `tests/architecture/test_frontend.py` fails and says the new one.
+
+[A page that answers at once](../decisions/fast-page.md) gives the reasons and the measurements.
 
 What the page saves itself is listed in [Saved data](data-and-storage.md#what-the-browser-keeps).

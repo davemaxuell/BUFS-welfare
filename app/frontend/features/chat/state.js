@@ -11,9 +11,9 @@
  * @typedef {{steps: number, max_steps: number, tokens: {input: number, output: number}, cost_usd: number, in_flight: number,
  *   usage_incomplete: boolean, limits: {max_seconds?: number, max_tokens?: number, max_usd?: number}}} Usage
  * @typedef {{task: string, goal: Goal | null, steps: string[], startedAt: number, createdAt: number | null, stepsOpen: boolean, traceOpen: boolean,
- *   usage: Usage | null, queuePosition?: number,
- *   messageId: string, runId: string, status: string, result: Result | null, retry: boolean,
- *   notices: {url: string, title: {ko: string, en: string}, board: {ko: string, en: string}}[]}} Turn
+ *   usage: Usage | null, queuePosition?: number, stopping?: boolean,
+ *   messageId: string, runId: string | null, status: string, result: Result | null, retry: boolean,
+ *   notices: {url: string, title: {ko: string, en: string}, board: {ko: string, en: string}}[]}} Turn `runId` is null until the server has the question.
  * @typedef {'student' | 'developer'} Mode Who the page is drawn for. Student is the product; developer adds the process behind each answer.
  */
 
@@ -50,7 +50,6 @@ const state = {
   conversationId: null,
   opening: location.pathname.startsWith('/t/'),
   sending: false,
-  sendingSlow: false,
   issue: '',
   /**
    * Until when the server takes no new question after three refusals, in seconds. The page brings it along, and so do every chat that

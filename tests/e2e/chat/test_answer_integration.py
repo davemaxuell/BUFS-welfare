@@ -700,7 +700,7 @@ def test_panel_notices_ride_with_the_next_question_and_stay_labelled(chrome, tmp
 def answered_chat(tab, base, text, at_home):
 	if not at_home:
 		tab.js("document.querySelector('#new-question').click()")
-		# New chat loads the page afresh: until its scripts have run, a submit is the browser's own and reloads the page.
+		# After a private card a new chat loads the page: until its scripts have run, a submit is the browser's own and loads it again.
 		wait_for(tab, "location.pathname === '/' && document.readyState === 'complete' && !!document.querySelector('#ask-text')")
 	submit(tab, text)
 	wait_for(

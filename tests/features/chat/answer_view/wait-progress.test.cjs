@@ -321,6 +321,25 @@ test('a message stays 2.5 seconds before the next replaces it, and the repaint i
   assert.deepEqual([second.stage, second.fresh], ['searching', true]);
 });
 
+test('the first sentence of a question on its way keeps its 2.5 seconds when the run begins', async () => {
+  const { fake, turn, calls, watcher } = rig({ status: 200, body: wire() });
+  const sent = { ...turn, runId: null, goal: null };
+  const first = watcher.view(sent, 'ko');
+  assert.deepEqual([first.line, first.fresh], ['질문을 꼼꼼히 읽고 있어요', true]);
+  await fake.advance(5000);
+  assert.equal(calls.length, 0, 'there is no run to ask about yet');
+  watcher.stop();
+  watcher.view(sent, 'ko');
+  await fake.advance(100);
+  const begun = watcher.view(turn, 'ko');
+  assert.deepEqual([begun.line, begun.fresh], ['질문을 꼼꼼히 읽고 있어요', false]);
+  await fake.advance(2400);
+  assert.equal(watcher.view(turn, 'ko').line, '질문을 정리했어요');
+  assert.deepEqual(new Set(calls.map((call) => call.runId)), new Set(['run-1']));
+  const next = watcher.view({ ...turn, runId: 'run-2', goal: null }, 'ko');
+  assert.deepEqual([next.line, next.fresh], ['질문을 꼼꼼히 읽고 있어요', true], 'another run begins at once');
+});
+
 test('a message that was due while another was held is skipped, and the next one shown is the latest', async () => {
   let body = wire({ searches: [search(1, '하나')] });
   const { fake, turn, watcher } = rig(() => ({ status: 200, body }));

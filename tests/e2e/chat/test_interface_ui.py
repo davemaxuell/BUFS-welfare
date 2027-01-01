@@ -117,6 +117,27 @@ def test_the_theme_control_accepts_a_second_tap_while_colours_change(page):
 	assert tab.js("document.documentElement.dataset.theme === 'light'")
 
 
+@pytest.mark.parametrize('docked', [False, True])
+def test_a_letter_changes_nothing_outside_the_chat_box(page, docked):
+	"""When each letter draws the whole page again, a slow phone lags behind the typing."""
+	tab = page
+	if docked:
+		submit(tab, 'An example question')
+		answers(tab, 1)
+	touched = """((text) => {
+		const box = document.querySelector('#ask-text');
+		const seen = new MutationObserver(() => {});
+		seen.observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
+		box.value = text;
+		box.dispatchEvent(new Event('input', { bubbles: true }));
+		const nodes = seen.takeRecords().map(({ target }) => target.nodeType === Node.ELEMENT_NODE ? target : target.parentElement);
+		seen.disconnect();
+		return [...new Set(nodes.filter((node) => !node.closest('#dock')).map((node) => node.id || node.localName))];
+	})"""
+	for text in ('W', 'Wh', ''):
+		assert tab.js(f"{touched}('{text}')") == [], f'after "{text}"'
+
+
 def test_a_closing_settings_menu_no_longer_receives_taps(page):
 	tab = page
 	tap(tab, '#settings-toggle')

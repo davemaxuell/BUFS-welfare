@@ -7,6 +7,7 @@
 (() => {
   const panel = document.getElementById('portal-session');
   let activeTurn = null;
+  let used = false;
   const h = (tag, props, ...children) => {
     const node = Object.assign(document.createElement(tag), props);
     node.append(...children.filter(child => child != null));
@@ -223,6 +224,7 @@
   /** @param {string[]} said What the student had said before a connection was lost. */
   function open(entries = null, recordsQuestion, said = [], draft = '') {
     clear();
+    used = true;
     panel.hidden = false;
     const session = current = { proof: '', busy: false, ready: false, controller: new AbortController() };
     const header = h('div', { className: 'my-head' },
@@ -362,6 +364,8 @@
 
   window.Portal = {
     active: () => activeTurn !== null,
+    /** A card has been open since the page was loaded, so the page may still hold something of it. */
+    used: () => used,
     composer: () => current?.composer,
     /** The card is still loading, or waits for the student to take over from another tab. */
     opening: () => !!current?.opening,

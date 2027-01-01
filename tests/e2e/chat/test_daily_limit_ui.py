@@ -14,7 +14,7 @@ from app.core.clock import KST
 from app.core.misuse import REFUSALS
 from app.core.spending import DailyLimits, payer
 from app.features.notices import routes as notices_routes
-from tests.support.chat_page import answers, click, draft, in_the_chat, language, serve_app, submit, visible, wait_for
+from tests.support.chat_page import answers, click, draft, in_the_chat, language, seed, serve_app, submit, visible, wait_for
 from tests.support.chrome import another_tab
 from tests.support.eclass import Model
 from tests.support.portal import Local
@@ -207,6 +207,27 @@ def test_the_bar_goes_down_with_each_answer_and_warns_before_the_end(counted):
 	assert tab.js('performance.getEntriesByName(location.origin + "/api/daily-limit").length') == 0
 
 
+def test_the_bar_goes_down_together_with_the_box_when_a_question_leaves_the_home_screen(counted):
+	tab, *_ = counted
+	language(tab, 'en')
+	shows(tab, FULL['en'], 100)
+	tab.js("""(() => {
+		const [box, bar] = ['#ask', '#daily-limit'].map((part) => document.querySelector(part));
+		window.seen = [];
+		const look = () => {
+			const end = box.getBoundingClientRect().bottom;
+			window.seen.push([Math.round(end), Math.round(bar.getBoundingClientRect().top - end)]);
+			requestAnimationFrame(look);
+		};
+		look();
+	})()""")
+	submit(tab, 'A question')
+	answers(tab, 1)
+	places = tab.js('window.seen')
+	assert max(place for place, _ in places) - min(place for place, _ in places) > 50, 'the box moves down'
+	assert max(away for _, away in places) - min(away for _, away in places) <= 1, places
+
+
 def test_the_bar_says_when_all_students_share_what_is_left(counted):
 	tab, app, costs = counted
 	app.state.spending.limits = DailyLimits(student=1, everyone=0.5)
@@ -241,6 +262,24 @@ def test_a_student_who_comes_back_to_a_tab_sees_what_another_one_has_spent(count
 		shows(other, HALF['en'], 50)
 		tab.send('Page.bringToFront')
 		shows(tab, HALF['en'], 50)
+
+
+def test_the_next_chat_brings_the_bar_up_to_date_although_the_page_is_not_loaded_again(counted):
+	tab, _, costs = counted
+	language(tab, 'en')
+	shows(tab, FULL['en'], 100)
+	costs += [0.49, 0.25]
+	seed(tab, 'A question on another device')
+	tab.js("window.same = true; document.querySelector('#recent-disclosure').open = true")
+	wait_for(tab, 'document.querySelectorAll("#recent-list a").length === 1')
+	click(tab, '#recent-list a')
+	answers(tab, 1)
+	shows(tab, HALF['en'], 50)
+	seed(tab, 'One more')
+	click(tab, '#new-chat')
+	wait_for(tab, 'location.pathname === "/"')
+	shows(tab, LAST['en'], 24)
+	assert tab.js('window.same'), 'the page is still the same one'
 
 
 def test_a_refused_question_empties_the_bar_when_others_were_faster(counted):

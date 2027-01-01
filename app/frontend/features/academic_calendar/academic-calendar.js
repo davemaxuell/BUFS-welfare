@@ -52,17 +52,20 @@ const AcademicCalendar = (() => {
   };
   const $ = (selector) => document.querySelector(selector);
   const dayOf = (iso) => new Date(`${iso}T00:00:00`);
-  const isoOf = (date) => date.toLocaleDateString('sv-SE');
+  const isoOf = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
   function after(day) {
     const date = dayOf(day);
     date.setDate(date.getDate() + 1);
     return isoOf(date);
   }
-  const inKorea = (time) => time.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+  // Each redraw asks for the day and the hour many times, so these formats are made once (see dayText in page.js).
+  const KOREAN_DAY = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
+  const KOREAN_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const inKorea = (time) => KOREAN_DAY.format(time);
   const today = () => inKorea(new Date());
   /** Whole days from today in Korea to a day, wherever the student is: 0 is today, 1 tomorrow, and a past day is negative. */
   const daysUntil = (day) => Math.round((dayOf(day) - dayOf(today())) / 86_400_000);
-  const timeInKorea = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const timeInKorea = () => KOREAN_TIME.format(new Date());
   /** Whether a day, or its 'HH:MM' hour in Korea when it has one, is over. Without an hour a day lasts to its end. */
   function passed(day, time) {
     const days = daysUntil(day);
@@ -80,8 +83,6 @@ const AcademicCalendar = (() => {
       })),
     ];
   }
-  const format = (lang, date, options) => date.toLocaleDateString(lang === 'ko' ? 'ko-KR' : 'en-US', options);
-
   let lang = 'ko';
   let status = 'loading';
   /** @type {{year: number, source: string, events: CalendarEvent[]}[]} */
@@ -166,7 +167,7 @@ const AcademicCalendar = (() => {
     const names = [...closing.map((event) => TEXT[lang].deadline(event.title[lang])), ...here.map(({ event }) => event.title[lang])];
     const button = el('button', { type: 'button', textContent: date.getDate() });
     button.dataset.calendarDay = day;
-    button.setAttribute('aria-label', [format(lang, date, { month: 'long', day: 'numeric', weekday: 'long' }), ...names].join(', '));
+    button.setAttribute('aria-label', [dayText(lang, date, { month: 'long', day: 'numeric', weekday: 'long' }), ...names].join(', '));
     const cell = el('td', {}, button);
     if (day === today) button.setAttribute('aria-current', 'date');
     cell.toggleAttribute('data-off', date.getDay() === 0 || here.some(({ event }) => event.day_off));
@@ -197,11 +198,11 @@ const AcademicCalendar = (() => {
     return Array.from({ length: cells.length / 7 }, (_, i) => el('tr', {}, ...cells.slice(i * 7, i * 7 + 7)));
   }
 
-  const short = (lang, date) => (lang === 'ko' ? `${date.getMonth() + 1}.${date.getDate()}` : format(lang, date, { month: 'short', day: 'numeric' }));
+  const short = (lang, date) => (lang === 'ko' ? `${date.getMonth() + 1}.${date.getDate()}` : dayText(lang, date, { month: 'short', day: 'numeric' }));
 
   /** '12.23 (수)' or 'Dec 23, Wed'. */
   function dayName(day, lang) {
-    const date = dayOf(day), weekday = format(lang, date, { weekday: 'short' });
+    const date = dayOf(day), weekday = dayText(lang, date, { weekday: 'short' });
     return lang === 'ko' ? `${short(lang, date)} (${weekday})` : `${short(lang, date)}, ${weekday}`;
   }
 
@@ -285,7 +286,7 @@ const AcademicCalendar = (() => {
     $('#calendar-status').textContent = note;
     $('#calendar-status').hidden = !note;
     const first = dayOf(`${month}-01`);
-    const name = format(lang, first, { year: 'numeric', month: 'long' });
+    const name = dayText(lang, first, { year: 'numeric', month: 'long' });
     if ($('#calendar-month').textContent !== name) $('#calendar-month').textContent = name; // a live region: writing it is saying it
     $('#calendar-today').textContent = t.today;
     $('#calendar-today').hidden = month === today.slice(0, 7);
@@ -303,8 +304,8 @@ const AcademicCalendar = (() => {
     $('#calendar-weekdays').replaceChildren(
       ...Array.from({ length: 7 }, (_, i) => {
         const day = new Date(2026, 1, 1 + i); // 1 February 2026 is a Sunday
-        const head = el('th', { scope: 'col', textContent: format(lang, day, { weekday: lang === 'ko' ? 'short' : 'narrow' }) });
-        head.setAttribute('aria-label', format(lang, day, { weekday: 'long' }));
+        const head = el('th', { scope: 'col', textContent: dayText(lang, day, { weekday: lang === 'ko' ? 'short' : 'narrow' }) });
+        head.setAttribute('aria-label', dayText(lang, day, { weekday: 'long' }));
         return head;
       }),
     );
@@ -348,12 +349,17 @@ const AcademicCalendar = (() => {
       ...(shown.length ? shown.map((event) => row(event, today)) : [el('li', { className: 'calendar-none', textContent: chosen ? t.noneOnDay : t.none })]),
     );
     if (focused) [...list.querySelectorAll('a')].find((link) => link.href === focused)?.focus({ preventScroll: true });
-    // In the side menu the calendar never gets shorter, or at the end of the scroll the days would slip away under the pointer.
-    const calendar = $('#calendar');
-    if (!tallest) calendar.style.removeProperty('--tallest');
-    tallest = Math.max(tallest, calendar.offsetHeight);
-    calendar.style.setProperty('--tallest', `${tallest}px`);
+    if (!tallest) $('#calendar').style.removeProperty('--tallest');
+    laidOut.observe($('#calendar'));
   }
+
+  // In the side menu the calendar never gets shorter, or at the end of the scroll the days would slip away under the pointer. Its height is
+  // read once after each list, when the browser has laid the page out anyway. Read in paintList, it would cost a layout of its own.
+  const laidOut = new ResizeObserver(([{ target }]) => {
+    laidOut.disconnect();
+    tallest = Math.max(tallest, target.offsetHeight);
+    target.style.setProperty('--tallest', `${tallest}px`);
+  });
 
   function glide(selector, x, y) {
     if (!uiMotion.allowed) return;

@@ -81,6 +81,12 @@ const WelcomeTour = (() => {
     dialog.showModal();
   }
 
+  /** Opens the tour on the first home screen of this browser. A draft, a sign-in or a conversation goes on without a tour on top of it. */
+  function offer() {
+    if (location.pathname === '/' && viewOf() === 'home' && !state.draft && !state.attached.length && !state.issue &&
+        !state.sending && !isBlocked() && !window.Portal.active() && !$('dialog[open]') && !store.read('welcomeSeen', ['1'])) open();
+  }
+
   function start() {
     next.addEventListener('click', () => demo.hidden ? show(true) : dialog.close());
     back.addEventListener('click', () => show(false));
@@ -93,10 +99,7 @@ const WelcomeTour = (() => {
       $('#settings-toggle').focus({ preventScroll: true });
       open();
     });
-    // Resume a draft, sign-in or conversation without putting a tour on top of it.
-    if (location.pathname === '/' && viewOf() === 'home' && !state.draft && !state.attached.length && !state.issue &&
-        !state.sending && !isBlocked() && !window.Portal.active() && !$('dialog[open]') && !store.read('welcomeSeen', ['1'])) open();
   }
 
-  return { start };
+  return { start, offer };
 })();

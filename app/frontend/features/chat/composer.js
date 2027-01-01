@@ -24,6 +24,9 @@ function fadeOutWait(waitEl) {
   anim.finished.catch(() => {}).finally(() => ghost.remove());
 }
 
+/** After this time without an answer of the server the wait card says that the question is still being sent, in ms. */
+const SLOW_SEND_MS = 3000;
+
 /** Follows the running turn's research for the student's wait card, and paints again when a held message is due. */
 const waitProgress = typeof WaitProgress === 'undefined' ? null : WaitProgress.watch({ onChange: () => paintWait() });
 
@@ -44,20 +47,24 @@ function paintWait() {
   if (!isRunning()) return waitProgress?.stop();
   const t = words();
   const browsing = turn.goal || turn.steps.length;
-  const live = state.mode === 'student' && turn.status !== 'queued' ? waitProgress?.view(turn, state.lang) : null;
+  const elapsedMs = Math.max(0, Date.now() - turn.startedAt);
+  // A question stands here before the server has it, see `send`. The card says so only if that takes unusually long.
+  const slow = !turn.runId && elapsedMs > SLOW_SEND_MS;
+  const live = state.mode !== 'student' || turn.status === 'queued' ? null : waitProgress?.view(turn, state.lang);
   const waiting = turn.queuePosition ? t.queuePlace(turn.queuePosition) : t.queued;
   const detail = state.mode === 'developer' ? liveStats(t, turn.usage) : live?.detail;
-  setText($('#work-label'), turn.status === 'queued' ? waiting : live ? live.line : browsing ? t.working : t.understanding);
-  setText($('#work-detail'), detail ?? '');
-  $('#work-detail').hidden = !detail;
+  const label = $('#work-label'), more = $('#work-detail');
+  setText(label, slow ? t.sending : turn.status === 'queued' ? waiting : live ? live.line : browsing ? t.working : t.understanding);
+  setText(more, detail ?? '');
+  more.hidden = !detail;
   if (live?.fresh) {
-    WaitProgress.fade($('#work-label'));
-    if (!$('#work-detail').hidden) WaitProgress.fade($('#work-detail'));
+    WaitProgress.fade(label);
+    if (detail) WaitProgress.fade(more);
   }
   $('#wait .wait-hint').hidden = !browsing;
-  const elapsed = clock(Math.max(0, Date.now() - turn.startedAt));
   const limit = state.mode === 'developer' && turn.usage?.limits.max_seconds;
-  setText($('#clock'), limit ? `${elapsed} / ${clock(limit * 1000)}` : elapsed);
+  setText($('#clock'), limit ? `${clock(elapsedMs)} / ${clock(limit * 1000)}` : clock(elapsedMs));
+  $('#stop').disabled = Boolean(turn.stopping);
 }
 
 const input = $('#ask-text');
@@ -106,13 +113,14 @@ function buildAttachment(key) {
  */
 function paintAttached(t) {
   const row = $('#ask-notices');
-  const standing = new Map([...row.querySelectorAll('.ask-notice:not([data-leaving])')].map((card) => [card.dataset.cardKey, card]));
+  const standing = new Map([...row.querySelectorAll('.ask-notice')].map((card) => [card.dataset.cardKey, card]));
   let newest = null;
   let firstGone = null;
   for (const { key, board, title } of state.attached) {
     let card = standing.get(key);
     if (card) {
       standing.delete(key);
+      delete card.dataset.leaving; // on its way out it turns around, as when the server refuses the question right away
     } else {
       card = newest = buildAttachment(key);
       row.append(card);
@@ -131,15 +139,19 @@ function paintAttached(t) {
   }
   for (const card of standing.values()) {
     card.dataset.leaving = '';
-    settled(card).then(() => card.remove());
+    settled(card).then(() => 'leaving' in card.dataset && card.remove());
   }
   row.toggleAttribute('data-empty', state.attached.length === 0);
-  // The new card is still narrow when it is appended, so the row scrolls to it once it has its full width.
-  if (newest) settled(newest).then(() => row.scrollWidth > row.clientWidth && row.scrollTo({ left: row.scrollWidth, behavior: uiMotion.scroll }));
-  // The row scrolls sideways, so the first card the student must take off is brought into sight, by its start: the row
-  // snaps to card starts and would pull any other position away.
-  const box = row.getBoundingClientRect(), card = firstGone?.getBoundingClientRect();
-  if (card && (card.left < box.left || card.right > box.right)) firstGone.scrollIntoView({ behavior: uiMotion.scroll, block: 'nearest', inline: 'start' });
+  // The row scrolls sideways to the newest card. The first card that the student must take off comes before it, and by its start: the
+  // row snaps to card starts and would pull any other position away.
+  const bring = () => {
+    if (!firstGone) return row.scrollWidth > row.clientWidth && row.scrollTo({ left: row.scrollWidth, behavior: uiMotion.scroll });
+    const box = row.getBoundingClientRect(), card = firstGone.getBoundingClientRect();
+    if (card.left < box.left || card.right > box.right) firstGone.scrollIntoView({ behavior: uiMotion.scroll, block: 'nearest', inline: 'start' });
+  };
+  // A new card is still narrow when it is appended. Without one or a marked one nothing is measured, because this runs on every redraw.
+  if (newest) settled(newest).then(bring);
+  else if (firstGone) bring();
 }
 
 function paintComposer(t, view) {
@@ -176,7 +188,7 @@ function paintComposer(t, view) {
   form.setAttribute('aria-busy', String(state.sending));
   // A chat that is not there yet says so first. It can be opened during a block.
   const note = closed && !state.opening ? 'limitMisuse'
-    : state.issue || (state.opening ? 'opening' : state.sending && state.sendingSlow ? 'sending' : '');
+    : state.issue || (state.opening ? 'opening' : '');
   $('#message-status').hidden = !note;
   const words = note === 'limitMisuse' ? limitNote({ until: state.blockedUntil })
     : note === 'noticeGone' && state.goneNotices.length > 1 ? t.noticesGone : t[note];
@@ -201,7 +213,9 @@ function wireComposer() {
     }
     state.draft = input.value;
     if (['sendFailed', 'queueFull', 'changed', 'noticeUnreachable', 'limitRoadmap', 'limitRoadmapEveryone'].includes(state.issue)) state.issue = '';
-    render();
+    // Only what follows the words in the box. With the whole page drawn for every key, a slow phone lags behind the typing.
+    paintComposer(words(), viewOf());
+    paintRoads();
   });
 
   input.addEventListener('keydown', (event) => {

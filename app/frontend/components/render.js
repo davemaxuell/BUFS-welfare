@@ -31,7 +31,8 @@ function paintWords(t) {
 }
 
 function paintFrame(view) {
-  root.lang = state.lang;
+  // Written again, even the same language makes the browser work out the styles of the whole page anew.
+  if (root.lang !== state.lang) root.lang = state.lang;
   root.dataset.mode = state.mode;
   root.toggleAttribute('data-blocked', isBlocked());
   $('#developer-switch').setAttribute('aria-checked', String(state.mode === 'developer'));
@@ -69,7 +70,7 @@ function render() {
   DailyLimit.paint();
   paintTurns(t);
   paintWait();
-  if (!window.Portal.active() && view !== paintedView && view !== 'opening') input.focus({ preventScroll: true });
+  if (!visiting && !window.Portal.active() && view !== paintedView && view !== 'opening') input.focus({ preventScroll: true });
   paintedView = view;
 }
 
@@ -129,7 +130,7 @@ function wireControls() {
       }
       render();
     } else if (target.id === 'new-question') {
-      location.assign('/');
+      visit('/');
     } else if (target.id === 'retry') {
       openQuestion();
     } else if (target.id === 'stop') {

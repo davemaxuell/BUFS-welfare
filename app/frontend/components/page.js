@@ -84,6 +84,12 @@ const icon = (name) => {
   return svg;
 };
 
+/** Puts another picture into an icon. Written again, even the same one makes the browser build the icon anew. */
+function setIcon(node, name) {
+  const use = node.querySelector('use'), href = `#${name}`;
+  if (use.getAttribute('href') !== href) use.setAttribute('href', href);
+}
+
 /** Every string goes in as a text node, so what a page or the model said never becomes markup. */
 function h(tag, props, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -114,7 +120,18 @@ const localDay = (iso) => {
   return new Date(y, m - 1, d);
 };
 
-const monthDay = (iso) => localDay(iso).toLocaleDateString(state.lang === 'ko' ? 'ko-KR' : 'en-US', { month: 'short', day: 'numeric' });
+const dayFormats = new Map();
+/**
+ * A day in the words of a language. The browser needs far longer to make a format than to use it, so each is made once. It reads the
+ * day as UTC. In the time zone it was made in, it would be a day off after the student's computer moves to another one.
+ */
+function dayText(lang, date, options) {
+  const key = lang + JSON.stringify(options);
+  if (!dayFormats.has(key)) dayFormats.set(key, new Intl.DateTimeFormat(lang === 'ko' ? 'ko-KR' : 'en-US', { ...options, timeZone: 'UTC' }));
+  return dayFormats.get(key).format(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+}
+
+const monthDay = (iso) => dayText(state.lang, localDay(iso), { month: 'short', day: 'numeric' });
 
 /** Resolves once every transition running on the card has ended or been replaced. With motion off there are none, so it resolves at once. */
 const settled = (card) => Promise.allSettled(card.getAnimations().map((animation) => animation.finished));

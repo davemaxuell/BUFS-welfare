@@ -111,7 +111,7 @@ const Skills = (() => {
       button.disabled = off;
       button.setAttribute('aria-expanded', String(found.length > 0 && sign === word[0]));
     }
-    const look = JSON.stringify([state.lang, found]);
+    const look = found.length ? JSON.stringify([state.lang, found]) : ''; // shut looks the same in both languages
     if (look === painted) return;
     painted = look;
     shown = found;

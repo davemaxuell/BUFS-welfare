@@ -148,6 +148,7 @@
 <h1 class="visually-hidden" data-t="title"></h1>
 <section class="hero" data-home><svg class="visually-hidden" aria-hidden="true" focusable="false"><filter id="campus-glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="500" height="216" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="near"/><feGaussianBlur in="SourceAlpha" stdDeviation="8" result="far"/><feMerge result="spread"><feMergeNode in="far"/><feMergeNode in="near"/></feMerge><feFlood flood-color="#ffd34d" flood-opacity="0.6"/><feComposite in2="spread" operator="in" result="halo"/><feMerge><feMergeNode in="halo"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg><svg class="campus" data-scene="memorial" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
+    <path id="memorial-trail" d="M201 26C244 2 277 52 299 35c13-10-6-18-10-6-7 20 34 18 53-4"/>
     <g id="memorial-wing">
       <path fill="var(--stone)" d="M94 119V67h65l13 18v34Z"/>
       <path fill="var(--shade)" d="M159 67v52h13V85Z"/>
@@ -178,7 +179,11 @@
     <path class="flap" stroke="currentColor" stroke-width="1.6" d="M82 25q3 0 4 3 2-3 5-3"/>
   </g>
   <path class="drift" stroke="currentColor" stroke-width="1.6" d="M330 55h17m6 0h6"/>
-  <path class="trail" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 5" d="M201 26C244 2 277 52 299 35c13-10-6-18-10-6-7 20 34 18 53-4"/>
+  <g stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 21">
+    <use class="trail" href="#memorial-trail"/>
+    <use class="trail" href="#memorial-trail" stroke-dashoffset="-8"/>
+    <use class="trail" href="#memorial-trail" stroke-dashoffset="-16"/>
+  </g>
   <g transform="translate(0 4)">
     <g class="float" stroke="#363832" stroke-width="1.8">
       <path fill="#ffcb05" d="m340 16 36-12-12 28-10-10Z"/>
@@ -226,6 +231,7 @@
 </svg>
 <svg class="campus" data-scene="square" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
+    <path id="square-trail" d="M168 34C146 18 120 42 94 28"/>
     <g id="square-cherry">
       <path fill="var(--blossom, #f6cbd4)" d="M-12-10c-6-1-6-10 0-11 0-7 9-9 12-4 4-4 12-1 11 5 6 2 5 10-1 10Z"/>
       <path d="M0 0v-15m0 5-5-5m5 1 4-4"/>
@@ -252,7 +258,11 @@
     <path class="flap" stroke="currentColor" stroke-width="1.6" d="M358 22q3 0 4 3 2-3 5-3"/>
   </g>
   <path class="flap" stroke="currentColor" stroke-width="1.6" d="M375 12q4 0 6 4 2-4 6-4"/>
-  <path class="trail" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 5" d="M168 34C146 18 120 42 94 28"/>
+  <g stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 21">
+    <use class="trail" href="#square-trail"/>
+    <use class="trail" href="#square-trail" stroke-dashoffset="-8"/>
+    <use class="trail" href="#square-trail" stroke-dashoffset="-16"/>
+  </g>
   <g stroke="var(--outline)" stroke-width="1.4" fill="var(--blossom, #f6cbd4)">
     <g class="fall"><use href="#square-petal" transform="translate(76 20) rotate(-20)"/></g>
     <g class="fall"><use href="#square-petal" transform="translate(62 36) rotate(25)"/></g>
@@ -328,8 +338,8 @@
 
   <!-- Geumjeongsan under the moon -->
   <path class="lit float" fill="var(--accent)" d="M94 16a17 17 0 1 0 14 27 14 14 0 0 1-14-27Z"/>
-  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M404 6 356 48"/>
-  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M14 6 68 30"/>
+  <g transform="translate(404 6) rotate(139)"><path class="shoot lit" stroke="currentColor" stroke-width="1.6" d="M0 0h10"/></g>
+  <g transform="translate(14 6) rotate(24)"><path class="shoot lit" stroke="currentColor" stroke-width="1.6" d="M0 0h10"/></g>
   <path fill="var(--ridge)" d="M10 118Q28 98 48 80Q68 62 88 64Q108 66 122 54Q144 34 170 32Q190 30 210 40Q224 47 240 42Q258 36 274 26Q294 14 316 16Q338 18 356 34Q372 48 388 64Q404 84 412 118Z"/>
   <path fill="var(--slope)" d="M18 118Q40 88 70 82Q96 76 112 64H310Q332 58 352 74Q374 90 404 118Z"/>
   <path class="drift" stroke="currentColor" stroke-width="1.6" d="M52 52h18m6 0h12"/>
@@ -387,6 +397,7 @@
 </svg>
 <svg class="campus" data-scene="chapel" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
+    <path id="chapel-trail" d="M30 48C52 30 70 50 88 38c12-8-2-18-8-8-8 14 26 22 46-5"/>
     <g id="chapel-tree">
       <path d="M0 0v-20"/>
       <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
@@ -417,7 +428,11 @@
   </g>
   <path class="drift" stroke="currentColor" stroke-width="1.6" d="M374 52h10m6 0h18"/>
   <path class="drift" stroke="currentColor" stroke-width="1.6" d="M22 22h8m6 0h18"/>
-  <path class="trail" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 5" d="M30 48C52 30 70 50 88 38c12-8-2-18-8-8-8 14 26 22 46-5"/>
+  <g stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 21">
+    <use class="trail" href="#chapel-trail"/>
+    <use class="trail" href="#chapel-trail" stroke-dashoffset="-8"/>
+    <use class="trail" href="#chapel-trail" stroke-dashoffset="-16"/>
+  </g>
   <g class="float">
     <g stroke="#363832" stroke-width="1.8" transform="translate(-216 4)">
       <path fill="#ffcb05" d="m340 16 36-12-12 28-10-10Z"/>
@@ -491,6 +506,7 @@
 </svg>
 <svg class="campus" data-scene="field" hidden aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
+    <path id="field-trail" d="M286 46c14-10 22 4 34-4 10-7 10-16 22-17"/>
     <g id="field-tree">
       <path d="M0 0v-20"/>
       <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
@@ -521,7 +537,11 @@
   </g>
   <path class="drift" stroke="currentColor" stroke-width="1.6" d="M20 42h12m6 0h22"/>
   <path class="drift" stroke="currentColor" stroke-width="1.6" d="M378 50h10m6 0h14"/>
-  <path class="trail" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 5" d="M286 46c14-10 22 4 34-4 10-7 10-16 22-17"/>
+  <g stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 21">
+    <use class="trail" href="#field-trail"/>
+    <use class="trail" href="#field-trail" stroke-dashoffset="-8"/>
+    <use class="trail" href="#field-trail" stroke-dashoffset="-16"/>
+  </g>
   <g transform="translate(0 4)">
     <g class="float" stroke="#363832" stroke-width="1.8">
       <path fill="#ffcb05" d="m340 16 36-12-12 28-10-10Z"/>
@@ -589,8 +609,8 @@
 
   <!-- Geumjeongsan beyond the city, under the moon, two shooting stars -->
   <path class="lit float" fill="var(--accent)" d="M346 14a17 17 0 1 1-14 27 14 14 0 0 0 14-27Z"/>
-  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M74 6 128 44"/>
-  <path class="shoot lit"pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M324 4 278 52"/>
+  <g transform="translate(74 6) rotate(35)"><path class="shoot lit" stroke="currentColor" stroke-width="1.6" d="M0 0h10"/></g>
+  <g transform="translate(324 4) rotate(134)"><path class="shoot lit" stroke="currentColor" stroke-width="1.6" d="M0 0h10"/></g>
   <path fill="var(--ridge)" d="M8 118C20 100 32 84 52 76S84 62 100 54 124 38 138 38s22 12 40 16 28-2 44-6 24-2 40 4 30 14 54 14 30-2 48 6 30 18 48 46Z"/>
   <path fill="var(--slope)" d="M14 118Q30 96 56 88Q80 82 100 84H340Q366 82 384 92Q398 102 406 118Z"/>
   <path class="drift" stroke="currentColor" stroke-width="1.6" d="M300 52h20m6 0h10"/>
@@ -763,7 +783,7 @@
   </defs>
 
   <!-- Hills at sunset, a shooting star in the darker east -->
-  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M336 2 290 40"/>
+  <g transform="translate(336 2) rotate(140)"><path class="shoot lit" stroke="currentColor" stroke-width="1.6" d="M0 0h10"/></g>
   <circle class="lit glow" cx="70" cy="82" r="18" fill="var(--accent)"/>
   <path fill="var(--ridge)" d="M8 118Q24 100 40 92Q58 84 78 86Q100 88 118 74Q140 56 170 52Q200 48 224 36Q250 22 282 24Q316 26 338 44Q356 58 372 64Q394 74 404 96L412 118Z"/>
   <path fill="var(--slope)" d="M14 118Q34 98 60 96Q86 94 106 86H314Q340 80 362 90Q386 100 406 118Z"/>
@@ -1301,6 +1321,7 @@
 <script fetchpriority="high" src="/static/features/profile/profile.js"></script>
 <script fetchpriority="high" src="/static/features/account/sign-in.js"></script>
 <script fetchpriority="high" src="/static/components/render.js"></script>
+<script fetchpriority="high" src="/static/features/chat/navigation.js"></script>
 <script fetchpriority="high" src="/static/features/home/dates.js"></script>
 <script fetchpriority="high" src="/static/components/gestures.js"></script>
 <script fetchpriority="high" src="/static/start.js"></script>

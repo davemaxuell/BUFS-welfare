@@ -80,7 +80,7 @@ function paintNotices(t) {
     const ask = card.querySelector('.notice-ask');
     ask.setAttribute('aria-pressed', String(attached));
     ask.setAttribute('aria-disabled', String(!attached && state.attached.length >= MAX_ATTACHED));
-    ask.querySelector('use').setAttribute('href', attached ? '#i-check' : '#i-plus');
+    setIcon(ask, attached ? 'i-check' : 'i-plus');
     setText(ask.querySelector('.notice-ask-label'), attached ? t.noticeAttached : t.askNotice);
     paintBookmark(card.querySelector('.notice-save'), saved.has(key), t);
   }
@@ -90,7 +90,7 @@ function paintNotices(t) {
 function paintBookmark(keep, marked, t) {
   const label = marked ? t.unsaveNotice : t.saveNotice;
   keep.setAttribute('aria-pressed', String(marked));
-  keep.querySelector('use').setAttribute('href', marked ? '#i-bookmark-fill' : '#i-bookmark');
+  setIcon(keep, marked ? 'i-bookmark-fill' : 'i-bookmark');
   if (keep.title === label) return;
   keep.title = label;
   keep.setAttribute('aria-label', label);

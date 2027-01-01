@@ -1,5 +1,6 @@
 <svg class="campus" aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
+    <path id="memorial-trail" d="M201 26C244 2 277 52 299 35c13-10-6-18-10-6-7 20 34 18 53-4"/>
     <g id="memorial-wing">
       <path fill="var(--stone)" d="M94 119V67h65l13 18v34Z"/>
       <path fill="var(--shade)" d="M159 67v52h13V85Z"/>
@@ -30,7 +31,11 @@
     <path class="flap" stroke="currentColor" stroke-width="1.6" d="M82 25q3 0 4 3 2-3 5-3"/>
   </g>
   <path class="drift" stroke="currentColor" stroke-width="1.6" d="M330 55h17m6 0h6"/>
-  <path class="trail" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 5" d="M201 26C244 2 277 52 299 35c13-10-6-18-10-6-7 20 34 18 53-4"/>
+  <g stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 21">
+    <use class="trail" href="#memorial-trail"/>
+    <use class="trail" href="#memorial-trail" stroke-dashoffset="-8"/>
+    <use class="trail" href="#memorial-trail" stroke-dashoffset="-16"/>
+  </g>
   <g transform="translate(0 4)">
     <g class="float" stroke="#363832" stroke-width="1.8">
       <path fill="#ffcb05" d="m340 16 36-12-12 28-10-10Z"/>

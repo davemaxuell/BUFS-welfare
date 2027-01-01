@@ -20,8 +20,8 @@
 
   <!-- Geumjeongsan under the moon -->
   <path class="lit float" fill="var(--accent)" d="M94 16a17 17 0 1 0 14 27 14 14 0 0 1-14-27Z"/>
-  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M404 6 356 48"/>
-  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M14 6 68 30"/>
+  <g transform="translate(404 6) rotate(139)"><path class="shoot lit" stroke="currentColor" stroke-width="1.6" d="M0 0h10"/></g>
+  <g transform="translate(14 6) rotate(24)"><path class="shoot lit" stroke="currentColor" stroke-width="1.6" d="M0 0h10"/></g>
   <path fill="var(--ridge)" d="M10 118Q28 98 48 80Q68 62 88 64Q108 66 122 54Q144 34 170 32Q190 30 210 40Q224 47 240 42Q258 36 274 26Q294 14 316 16Q338 18 356 34Q372 48 388 64Q404 84 412 118Z"/>
   <path fill="var(--slope)" d="M18 118Q40 88 70 82Q96 76 112 64H310Q332 58 352 74Q374 90 404 118Z"/>
   <path class="drift" stroke="currentColor" stroke-width="1.6" d="M52 52h18m6 0h12"/>

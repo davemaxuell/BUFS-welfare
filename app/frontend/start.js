@@ -6,6 +6,8 @@ wireComposer();
 DailyLimit.start();
 wireControls();
 wireRecent();
+wireNavigation();
+WelcomeTour.start();
 wireProfile();
 wireSignIn();
 wireNoticeFilter();
@@ -21,7 +23,6 @@ wireDates();
 magnifySites();
 bounceAtEnds();
 
-window.addEventListener('popstate', () => location.reload());
 window.addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
 // The tabs of a browser tell each other when somebody has signed in, has signed out, or has deleted everything on the privacy
 // page. No tab may go on showing what belongs to a student who is not signed in here any more.
@@ -54,7 +55,7 @@ window.addEventListener('portal-closed', () => {
   input.focus({ preventScroll: true });
 });
 render();
-restore().then(backFromGoogle).then(WelcomeTour.start);
+restore().then(backFromGoogle).then(WelcomeTour.offer);
 loadNotices();
 ApplicationPlans.load();
 AcademicCalendar.start(render);

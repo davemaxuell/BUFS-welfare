@@ -249,7 +249,10 @@ const WaitProgress = (() => {
 
     function follow(id, steps) {
       if (id !== runId) {
+        // The question on its way has got its run. It is still the same one, so the sentence on the card keeps its time.
+        const sent = runId === null ? shown : null;
         stop();
+        shown = sent;
         runId = id;
         seenSteps = steps;
         request();
@@ -279,8 +282,8 @@ const WaitProgress = (() => {
     }
 
     /**
-     * The message to show for the turn that is running, and the start of following it.
-     * @param {{runId: string, steps: string[], goal: object | null, startedAt: number}} turn
+     * The message to show for the turn that is running, and the start of following it. A question on its way has no `runId` yet.
+     * @param {{runId: string | null, steps: string[], goal: object | null, startedAt: number}} turn
      * @returns {View & {fresh: boolean}}
      */
     function view(turn, lang) {

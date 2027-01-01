@@ -1,5 +1,6 @@
 <svg class="campus" aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
+    <path id="square-trail" d="M168 34C146 18 120 42 94 28"/>
     <g id="square-cherry">
       <path fill="var(--blossom, #f6cbd4)" d="M-12-10c-6-1-6-10 0-11 0-7 9-9 12-4 4-4 12-1 11 5 6 2 5 10-1 10Z"/>
       <path d="M0 0v-15m0 5-5-5m5 1 4-4"/>
@@ -26,7 +27,11 @@
     <path class="flap" stroke="currentColor" stroke-width="1.6" d="M358 22q3 0 4 3 2-3 5-3"/>
   </g>
   <path class="flap" stroke="currentColor" stroke-width="1.6" d="M375 12q4 0 6 4 2-4 6-4"/>
-  <path class="trail" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 5" d="M168 34C146 18 120 42 94 28"/>
+  <g stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 21">
+    <use class="trail" href="#square-trail"/>
+    <use class="trail" href="#square-trail" stroke-dashoffset="-8"/>
+    <use class="trail" href="#square-trail" stroke-dashoffset="-16"/>
+  </g>
   <g stroke="var(--outline)" stroke-width="1.4" fill="var(--blossom, #f6cbd4)">
     <g class="fall"><use href="#square-petal" transform="translate(76 20) rotate(-20)"/></g>
     <g class="fall"><use href="#square-petal" transform="translate(62 36) rotate(25)"/></g>

@@ -1,5 +1,6 @@
 <svg class="campus" aria-hidden="true" width="420" height="136" viewBox="0 0 420 136" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
+    <path id="chapel-trail" d="M30 48C52 30 70 50 88 38c12-8-2-18-8-8-8 14 26 22 46-5"/>
     <g id="chapel-tree">
       <path d="M0 0v-20"/>
       <path fill="var(--leaf)" d="M0-12C-10-12-11-19-8-24c-3-5 1-11 4-13 0-7 8-7 8 0 4 2 7 9 4 13 4 5 2 12-8 12Z"/>
@@ -30,7 +31,11 @@
   </g>
   <path class="drift" stroke="currentColor" stroke-width="1.6" d="M374 52h10m6 0h18"/>
   <path class="drift" stroke="currentColor" stroke-width="1.6" d="M22 22h8m6 0h18"/>
-  <path class="trail" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 5" d="M30 48C52 30 70 50 88 38c12-8-2-18-8-8-8 14 26 22 46-5"/>
+  <g stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 21">
+    <use class="trail" href="#chapel-trail"/>
+    <use class="trail" href="#chapel-trail" stroke-dashoffset="-8"/>
+    <use class="trail" href="#chapel-trail" stroke-dashoffset="-16"/>
+  </g>
   <g class="float">
     <g stroke="#363832" stroke-width="1.8" transform="translate(-216 4)">
       <path fill="#ffcb05" d="m340 16 36-12-12 28-10-10Z"/>

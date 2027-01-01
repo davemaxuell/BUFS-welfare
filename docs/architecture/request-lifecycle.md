@@ -32,6 +32,7 @@ sequenceDiagram
   participant C as Conversations
   participant D as drive, research/run.py
   P->>R: POST /api/messages
+  P->>P: showSent() draws the question and the wait card
   R->>R: submit() checks it and looks up attached notices
   R->>Q: Runs.submit()
   Q->>C: submit() asks Queue.admit() and saves the turn
@@ -53,10 +54,10 @@ sequenceDiagram
   P->>P: render(), paintTurns(), buildCard()
 ```
 
-1. `send` in `app/frontend/features/chat/send.js` makes a new `message_id` and keeps the whole message in the tab's session storage until the server has accepted it.
+1. `send` in `app/frontend/features/chat/send.js` makes a new `message_id` and keeps the whole message in the tab's session storage until the server has accepted it. `showSent` puts the question into the chat at the same moment. If the server refuses it or does not answer, the question leaves the chat and the words are back in the box.
 2. `submit` in `app/features/chat/routes.py` reads the question. For each attached notice it opens the notice's page, so this can take a moment.
 3. `Conversations.submit` saves the turn. In the same database transaction it asks whether the student may ask something new today, and the queue for a place. A [block](../features/chat.md#after-three-refusals) and the amount of the day can forbid it. A [roadmap](../features/roadmap.md#limits) has a second queue and limits of its own. A question that is refused leaves nothing behind.
-4. The page goes to `/t/{message_id}`, loads the conversation and calls `follow`, which opens the stream.
+4. The page takes the address `/t/{message_id}` without a load, gets the conversation and calls `follow`, which opens the stream.
 5. `Runs._execute` waits for a free place, makes a `Question` from the saved conversation and calls `drive`. [The research](research-workflow.md) explains what happens there.
 6. `app/frontend/features/chat/turns.js` draws the answer as a card. `AnswerView` in `app/frontend/features/chat/answer-view.js` turns the Markdown into elements of the page. If the result has an `offer`, `window.Portal.mount` adds a private card or a button for one below the answer.
 
@@ -84,14 +85,14 @@ A run belongs to the server and not to the request. It goes on when the student 
 ### When the page loses the connection
 
 - **During the stream.** `follow` shows that it reconnects and tries again after half a second. The wait doubles up to 5 seconds. It sends the number of steps it has, so nothing comes twice. After a 401 or a 404 it stops trying.
-- **After a reload.** The page loads the conversation again and follows the run if it still works.
+- **After a reload, or back in the chat.** The page gets the conversation again and follows the run if it still works. [Another chat](frontend.md#another-chat-without-a-load) opens without a load.
 - **Before the server confirmed a question.** Sending the same `message_id` again returns the first run with status 200, so a question never costs twice. After a reload `restore` first asks whether the server has the message. If not, it puts the words back into the composer and leaves the sending to the student.
 
 ### Stop, ask again, follow up
 
 | What the student does | Request | What happens |
 | --- | --- | --- |
-| **Stop** | `POST /api/runs/{run_id}/stop` with `{}` | `Runs.stop` saves the result `stopped` and then cancels the run. A result that comes later cannot replace it. |
+| **Stop** | `POST /api/runs/{run_id}/stop` with `{}` | `Runs.stop` saves the result `stopped` and then cancels the run. A result that comes later cannot replace it. Before the server has confirmed the question there is no `run_id`. The page then remembers the wish and stops the run as soon as it has one. |
 | Ask the latest question again | `POST /api/messages` with `retry_of` | The server takes the question and the notices from the saved turn. The research is told that the earlier answer did not help. |
 | Send a follow-up | `POST /api/messages` with `parent_id` | It starts a new run with the earlier turns. If the earlier run still works, it ends as `superseded`. |
 | Delete a chat | `DELETE /api/conversations/{conversation_id}` | The saved rows go first, then the run is cancelled. The request waits up to 5 seconds for the run to clean up. |

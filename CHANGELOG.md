@@ -12,11 +12,18 @@ Write one line for each change under the day, in one of the groups Added, Change
 - **Scholarships from outside BUFS.** A question such as `지금 신청할 수 있는 교외 장학금 있어?` can now be answered from a list of the Korea Student Aid Foundation. It has what each scholarship pays, who can apply, who must recommend the student, the deadline and a link. The list comes out once a month and misses many newer ones. The source under the answer shows its day, and the link leads to the newest list. See [Reading sources](docs/features/research.md#reading-sources) and [the decision](docs/decisions/outside-scholarships.md).
 - **A bar under the chat box shows how much of today is left.** It says about how many more questions a student can ask, and it gets shorter with each answer. At two or fewer it changes its colour. When nothing is left, it says when it fills up again. It appears only on a server with a limit for the day. See [What is left today](docs/features/chat.md#what-is-left-today).
 
+### Changed
+
+- **The page answers at once.** A sent question stands in the chat right after the tap, and **Stop** works from that moment. Another chat, a new chat and the browser's Back button no longer load the page again. See [Chat](docs/features/chat.md#what-a-student-can-do).
+- **The page loads faster.** The browser keeps scripts, styles and fonts until they change. With a slow connection in a test, the first visit was ready after 0.6 seconds instead of 1.8, and the next one after 0.3 instead of 1.7. See [the decision](docs/decisions/fast-page.md).
+- Typing and a change of the language react faster, most of all on phones. The campus drawing on the [home screen](docs/features/chat.md#home-screen) no longer keeps the processor busy.
+
 ### Fixed
 
 - **No wait for a page that the browser agent may not open.** The lead could hand it a page of the library, and Chrome then refused the address. Now a reader opens the page, or the answer comes right away from what was found.
 - **A long address is no title.** After a follow-up question about a linked page, the source under the answer could begin with its address. Now it has the title of the page.
 - **Every page behind an answer gets its link.** An answer shows up to 24 passages. One long notice could take so many of them that other pages had none. See [Application plans and source passages](docs/features/research.md#application-plans-and-source-passages).
+- A click on a [recent chat](docs/features/chat.md#what-a-student-can-do) in the first moments after a load is no longer ignored.
 
 ## 2027-01-01
 

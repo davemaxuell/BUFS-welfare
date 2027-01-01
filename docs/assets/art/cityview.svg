@@ -18,8 +18,8 @@
 
   <!-- Geumjeongsan beyond the city, under the moon, two shooting stars -->
   <path class="lit float" fill="var(--accent)" d="M346 14a17 17 0 1 1-14 27 14 14 0 0 0 14-27Z"/>
-  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M74 6 128 44"/>
-  <path class="shoot lit"pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M324 4 278 52"/>
+  <g transform="translate(74 6) rotate(35)"><path class="shoot lit" stroke="currentColor" stroke-width="1.6" d="M0 0h10"/></g>
+  <g transform="translate(324 4) rotate(134)"><path class="shoot lit" stroke="currentColor" stroke-width="1.6" d="M0 0h10"/></g>
   <path fill="var(--ridge)" d="M8 118C20 100 32 84 52 76S84 62 100 54 124 38 138 38s22 12 40 16 28-2 44-6 24-2 40 4 30 14 54 14 30-2 48 6 30 18 48 46Z"/>
   <path fill="var(--slope)" d="M14 118Q30 96 56 88Q80 82 100 84H340Q366 82 384 92Q398 102 406 118Z"/>
   <path class="drift" stroke="currentColor" stroke-width="1.6" d="M300 52h20m6 0h10"/>

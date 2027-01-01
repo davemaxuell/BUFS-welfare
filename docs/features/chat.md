@@ -49,7 +49,8 @@ The server keeps questions, step logs and results in `data/conversations.sqlite3
 
 ## What a student can do
 
-- **Recent chats** opens an earlier conversation. A chat can be renamed, pinned, searched and deleted. The settings menu deletes all chats at once.
+- **Recent chats** opens an earlier conversation. Another chat, a new chat and the browser's Back button change the chat [without loading the page](../architecture/frontend.md#another-chat-without-a-load). A chat can be renamed, pinned, searched and deleted. The settings menu deletes all chats at once.
+- A sent question stands in the chat at once, before the server has it. If it gets lost on the way, its words and notices are back in the box.
 - **Stop** ends a search.
 - **꼼꼼하게 찾기** at the chat box, in English **Thorough search**, lets the next questions take longer so that less is left out. [A thorough search](research.md#a-thorough-search) says what changes. It is off at first, and the browser remembers the choice. Switching it on briefly pops up a note saying what it costs. A private card that uses the box has no such switch.
 - A follow-up continues the conversation. It starts a new run with the earlier messages and answers.
@@ -157,7 +158,7 @@ On a server with an [amount for one day](research-reliability.md#the-amount-for-
 
 - **It is an estimate.** `USUAL_USD` in `app/core/spending.py` holds what a question costs on average. A long or [thorough](research.md#a-thorough-search) search costs more, and a [roadmap](roadmap.md#limits) about three times as much, so one answer can take away more than one question. The amount stops a question, never this number. Dollars are not shown.
 - **Whose amount it is.** The bar follows the amount that ends first. If that is the one for everybody, the words say that all students share it.
-- **When it asks again.** The page brings the first values along. Then `app/frontend/features/chat/daily-limit.js` asks `GET /api/daily-limit` after each answer, after a question that was refused, after each step of a private card, when the student comes back to the tab, and at midnight. If that fails, the bar keeps what it knew.
+- **When it asks again.** The page brings the first values along. Then `app/frontend/features/chat/daily-limit.js` asks `GET /api/daily-limit` after each answer, after a question that was refused, with each chat that the student opens, after each step of a private card, when the student comes back to the tab, and at midnight. If that fails, the bar keeps what it knew.
 - **Where there is none.** On a server without an amount, before the sign-in, and during a [block](#after-three-refusals). Your own computer has no amount. Start the app with `--daily-usd-per-student 1` to see the bar there.
 
 The chat box stays open when nothing is left. `/마감` still opens My tasks, and a form in a private card can still be finished.

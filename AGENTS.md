@@ -107,6 +107,7 @@ An arrow means "uses". `app/main.py` brings the features together. The [import r
 | Change what the AI may do in the student portal | `app/features/student_portal/container/catalog.py`, and the decisions in [its access list](docs/features/student-portal-access.md) |
 | Hide a kind of personal data | [Hide personal data](docs/how-to/hide-personal-data.md) |
 | Change the private permission card | `components/ui/permission-grant.tsx` for the component, `components/permission-card.tsx` for the connection to the page and `components/permission-grant.css` for styles. [Rebuild the card](#generated-files). |
+| Change what happens when a student [opens another chat](docs/architecture/frontend.md#another-chat-without-a-load) | `app/frontend/features/chat/navigation.js`, and `leaveChat` in `app/frontend/features/chat/send.js` for what the page forgets |
 | Change how an answer looks | `app/frontend/features/chat/answer-view.js` for the text, with `answer-view.css` beside it, and `app/frontend/features/chat/turns.js` for the card around it |
 | Change a word on the page | `app/frontend/components/words.js`, or the script of the feature. Always in Korean and in English |
 | Change what the privacy page says | `app/frontend/features/account/privacy.html`, in both languages, with the new date at its end. [Account](docs/features/account.md#the-privacy-page) |

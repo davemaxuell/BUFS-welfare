@@ -81,6 +81,48 @@ def test_a_draft_after_sign_in_and_a_conversation_link_take_priority_over_the_to
 	wait_for(tab, "document.activeElement.id === 'ask-text'")
 
 
+def test_the_tour_works_although_the_chat_before_is_still_loading(visit):
+	tab, base = visit
+	tab.goto(base)  # brings the cookie. Nobody closes the tour, so the next home screen still counts as the first.
+	message = seed(tab, 'An earlier question')
+	tab.send('Page.enable')
+	script = tab.send(
+		'Page.addScriptToEvaluateOnNewDocument',
+		source="""const real = window.fetch;
+			window.fetch = (url, options) => String(url).startsWith('/api/messages/') ? new Promise(() => {}) : real(url, options);""",
+	)
+	try:
+		tab.goto(f'{base}t/{message["message_id"]}', '!!document.querySelector("#ask-text")')
+		tab.js("document.querySelector('a.brand').click()")
+		wait_for(tab, OPEN)
+		tap(tab, '#welcome-next')
+		assert tab.js("document.querySelector('#welcome-demo').checkVisibility()")
+		tap(tab, '#welcome-close')
+		assert not tab.js(OPEN)
+	finally:
+		tab.send('Page.removeScriptToEvaluateOnNewDocument', identifier=script['identifier'])
+
+
+def test_the_first_new_chat_after_a_conversation_link_opens_the_tour(visit):
+	"""The page goes to the home screen without a load, so the tour cannot wait for one."""
+	tab, base = visit
+	tab.goto(base)  # brings the cookie. Nobody closes the tour, so the next home screen still counts as the first.
+	message = seed(tab, 'An earlier question')
+	tab.goto(f'{base}t/{message["message_id"]}', '!!document.querySelector(".answer")')
+	assert not tab.js(OPEN)
+	tab.js('window.same = true')
+	tap(tab, '#new-question')
+	wait_for(tab, OPEN)
+	assert tab.js('window.same && location.pathname') == '/'
+	press_escape(tab)
+	wait_for(tab, f"!{OPEN} && document.activeElement.id === 'ask-text'")
+	tab.js('history.back()')
+	wait_for(tab, "location.pathname !== '/' && !!document.querySelector('.answer')")
+	tap(tab, '#new-question')
+	wait_for(tab, "location.pathname === '/' && document.activeElement.id === 'ask-text'")
+	assert not tab.js(OPEN), 'once is enough'
+
+
 @pytest.mark.parametrize(
 	('lang', 'theme', 'width', 'height'), [('ko', 'light', 360, 640), ('en', 'dark', 320, 568), ('en', 'light', 640, 320)]
 )

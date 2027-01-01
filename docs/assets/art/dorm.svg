@@ -17,7 +17,7 @@
   </defs>
 
   <!-- Hills at sunset, a shooting star in the darker east -->
-  <path class="shoot lit" pathLength="100" stroke="currentColor" stroke-width="1.6" stroke-dasharray="16 200" d="M336 2 290 40"/>
+  <g transform="translate(336 2) rotate(140)"><path class="shoot lit" stroke="currentColor" stroke-width="1.6" d="M0 0h10"/></g>
   <circle class="lit glow" cx="70" cy="82" r="18" fill="var(--accent)"/>
   <path fill="var(--ridge)" d="M8 118Q24 100 40 92Q58 84 78 86Q100 88 118 74Q140 56 170 52Q200 48 224 36Q250 22 282 24Q316 26 338 44Q356 58 372 64Q394 74 404 96L412 118Z"/>
   <path fill="var(--slope)" d="M14 118Q34 98 60 96Q86 94 106 86H314Q340 80 362 90Q386 100 406 118Z"/>

@@ -235,6 +235,23 @@ def test_a_tab_whose_sign_in_has_ended_goes_on_when_the_same_student_signs_in_ag
 		says(tab, '#app', 'first question')
 
 
+def test_a_chat_opened_after_the_sign_in_has_ended_takes_the_chats_of_the_student_out_of_the_menu(tab, app):
+	click(tab, '#menu-profile')
+	at_google(tab)
+	wait_for(tab, SIGNED_IN)
+	submit(tab, 'something about me')
+	says(tab, '#app', 'Done.')
+	tab.js("document.querySelector('#recent-disclosure').open = true")
+	wait_for(tab, '!!document.querySelector("#recent-list a")')
+	click(tab, '#new-question')
+	wait_for(tab, 'location.pathname === "/"')
+	app.state.accounts.clock = lambda: time.time() + SIGNED_IN_SECONDS + 60
+	click(tab, '#recent-list a')
+	wait_for(tab, f'{WINDOW} && {SIGNED_OUT} && !document.querySelector("#recent-list a")')
+	says(tab, '#sign-in', 'Sign in to see this conversation')
+	assert 'something about me' not in tab.js('document.documentElement.innerText')
+
+
 @pytest.mark.parametrize('task', ['plan', 'watch'])
 def test_saving_a_task_after_the_sign_in_has_ended_asks_for_a_new_one(tab, monkeypatch, task):
 	async def with_plan(question, steps, emit):
