@@ -12,7 +12,7 @@ For the trial with fictional records, follow [Test on Railway](railway.md). The 
 | Docker with the Linux engine on the same computer | The app starts a container for each private sign-in. Each may use 1 GB of memory. Without Docker only the public questions work. |
 | A host name with an HTTPS certificate, and a proxy that uses it | The app itself speaks only HTTP. |
 | A disk that stays after an update | `data/` holds the chats, the profiles, the notices and the dates. |
-| Access to the internet | The app asks Gemini and reads the university's sites. |
+| Access to the internet, from a country that BUFS answers | The app asks Gemini and reads the university's sites. BUFS does not answer servers in [Singapore or the Netherlands](../decisions/railway-trial.md#decision), for example. |
 
 The students need only a web browser.
 

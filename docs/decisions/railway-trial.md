@@ -20,6 +20,8 @@ Use `--sample-records` in this image. The portal's local demo normally drives a 
 
 **Added later on 31 December 2026: the student portal is real too.** Our extension [lends the server one window](lent-chrome-window.md) of the tester's Chrome. The image now also holds the program of Playwright that works in this window. It needs no browser of its own for that. The sample rows stay in the image. They come back when `--own-chrome` is taken out. The text of the portal pages that a question needs passes through the server in Singapore and goes to Gemini with names and numbers hidden.
 
+**Added on 1 January 2027: the server moves from Singapore to US West.** BUFS does not answer servers in Singapore, so the notices and the term dates stayed empty there. Nothing else showed it, because the site and the public holidays worked. Public test servers of [Globalping](https://globalping.io) asked for a list page of www.bufs.ac.kr or library.bufs.ac.kr. All 16 requests from Singapore and all 4 from the Netherlands failed. All 21 from the US, 3 from Japan and 5 from Korea were answered. The same hosting companies failed in one country and worked in another, so another host in Singapore would not help. Railway has no region in Korea or Japan, and California is the closer one of its two in the US. A request from Korea takes about 0.06 seconds longer than before. The records of a tester now pass through the memory of a server in the US.
+
 ## What it costs
 
 There is a pause during deployment. A restart ends private sessions. The first visitor after a sleep waits, and may see an error once. The trial cannot check the containers of the three cards. A separate database would add a second service while the queue and sessions would still belong to one process.

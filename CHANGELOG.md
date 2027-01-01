@@ -15,6 +15,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 ### Changed
 
 - **Tavily takes the place of Naver** for pages outside BUFS. It needs the new key `TAVILY_API_KEY`, and 1,000 searches a month are free. Without the key, or when they are used up, the app searches BUFS, its boards and the library only. The two Naver keys are no longer read. See [the decision](docs/decisions/web-search.md).
+- **The trial on Railway runs in the US and no longer in Singapore.** BUFS does not answer servers in Singapore, so the trial had no notices and no term dates. See [the decision](docs/decisions/railway-trial.md#decision).
 - The list of tracked plans under **My tasks** is called **Plans**, because it can now hold the first steps of a roadmap as well.
 - The list behind `/` holds only what the assistant should do. `/과제` and `/도서관` moved to [`@e-Class` and `@도서관`](docs/features/chat.md#sites-and-notices). The old names still work when a student types them, and saved chats keep working.
 - The lists behind `/` and `@` [fold smoothly](docs/features/chat.md#skills) out of the chat box and back into it. They used to appear and disappear at once.
