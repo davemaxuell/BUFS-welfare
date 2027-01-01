@@ -1,4 +1,4 @@
-"""What a skill adds to the usual prompts, and that nothing else changes. No paid requests."""
+"""What a skill adds to the usual prompts and which card a site opens, and that nothing else changes. No paid requests."""
 
 import json
 import re
@@ -13,7 +13,7 @@ from app.research.agents import goals
 from app.research.agents.team import Reply
 from app.research.limits import RunLimits
 from app.research.question import Question
-from app.research.skills import NAMES, SKILLS, called, card_of, for_intake
+from app.research.skills import NAMES, SITE_NAMES, SITES, SKILLS, called, card_of, for_intake
 from tests.support.research import (
 	SHUTTLE,
 	approved,
@@ -23,7 +23,6 @@ from tests.support.research import (
 )
 
 SAVED = Profile(name='김하늘', department='영어학부', year_of_study='2', interests=('scholarships',), note='집안 사정이 어려워요')
-ANSWERS = [skill for skill in SKILLS if not skill.card]
 
 
 async def intake(question, scope_check):
@@ -50,18 +49,24 @@ def test_every_other_message_is_an_ordinary_question(message):
 	assert called(message) is None
 
 
-def test_the_page_offers_every_skill_under_the_same_names():
+def test_the_page_offers_every_skill_and_site_under_the_same_names():
 	page = (config.FRONTEND / 'features' / 'chat' / 'skills.js').read_text(encoding='utf-8')
-	offered = set(re.findall(r"{ ko: '([^']+)', en: '([^']+)', icon", page))
-	assert offered == {skill.names for skill in SKILLS} | {('마감', 'deadlines')}, 'only the page knows the deadlines'
-	assert len(NAMES) == 2 * len(SKILLS), 'two skills share a name'
+	offered = re.findall(r"{ ko: '([^']+)', en: '([^']+)', icon", page)
+	skills = [tuple(f'/{name}' for name in skill.names) for skill in SKILLS]
+	sites = [tuple(f'@{name}' for name in site.names) for site in SITES]
+	# Only the page knows the deadlines and the row that leads from one list to the other.
+	assert offered == [*skills, ('/마감', '/deadlines'), *sites, ('@', '@')]
+	earlier = re.findall(r"'(/[^']+)'", ' '.join(re.findall(r'once: \[(.+?)\]', page)))
+	assert earlier == [f'/{name}' for site in SITES for name in site.once]
+	assert len(NAMES) == 2 * len(SKILLS) and not NAMES.keys() & SITE_NAMES.keys(), 'two of them share a name'
+	assert len(SITE_NAMES) == sum(len({*site.names}) + len(site.once) for site in SITES), 'two sites share a name'
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize('scope_check', [True, False])
 async def test_a_skill_only_adds_to_the_end_and_a_reader_never_hears_of_it(monkeypatch, scope_check):
 	monkeypatch.setattr(goals, '_now', lambda: 'Now')
-	for skill in ANSWERS:
+	for skill in SKILLS:
 		name = f'/{skill.names[0]}'
 		usual, question = (Question(f'{word} 셔틀', 'ko', profile=SAVED) for word in ('/뭐든', name))
 		plain = await intake(usual, scope_check)
@@ -76,18 +81,43 @@ async def test_a_skill_only_adds_to_the_end_and_a_reader_never_hears_of_it(monke
 		assert goals.reader_task(question, SHUTTLE) == goals.reader_task(usual, SHUTTLE)
 
 
+@pytest.mark.parametrize(
+	('message', 'card'),
+	[
+		('@학생포털', 'student_records'),
+		('@Portal how many credits are left?', 'student_records'),
+		('@e-class\n이번 주에 뭐 있어?', 'eclass'),
+		('@도서관', 'library'),
+		(' @study-rooms ', 'study_rooms'),
+		# Saved chats hold the names from before "@".
+		('/과제 이번 주에 뭐 있어?', 'eclass'),
+		('/eclass', 'eclass'),
+		('/library', 'library'),
+	],
+)
+def test_a_message_opens_the_card_of_the_site_it_begins_with(message, card):
+	assert card_of(message) == card and Question(message).skill is None
+
+
+@pytest.mark.parametrize(
+	'message', ['', '@', '@없는이름', '@학생포털에서 학점 확인', '남은 학점 @학생포털', '@summary', '/portal', '/summary']
+)
+def test_every_other_message_opens_no_card(message):
+	assert card_of(message) is None
+
+
 @pytest.mark.asyncio
-async def test_words_that_a_card_cannot_be_asked_make_an_ordinary_question(monkeypatch):
+@pytest.mark.parametrize('name', ['/library', '@library', '@study-rooms'])
+async def test_words_that_a_card_cannot_be_asked_make_an_ordinary_question(monkeypatch, name):
 	monkeypatch.setattr(goals, '_now', lambda: 'Now')
-	assert card_of('/library') == 'library' and card_of('/과제 이번 주에 뭐 있어?') == 'eclass'
-	book = Question('/library is "Kafka on the Shore" there?')
-	assert card_of(book.text) is None and card_of('/summary') is None
+	book = Question(f'{name} is "Kafka on the Shore" there?')
+	assert card_of(book.text) is None
 	assert (await intake(book, True)).endswith('Now')
-	assert '/library' not in goals.browser_task(book, SHUTTLE).replace(book.text.replace('"', '\\"'), '')
+	assert name not in goals.browser_task(book, SHUTTLE).replace(book.text.replace('"', '\\"'), '')
 
 
 def test_the_wording_speaks_of_fields_that_the_agents_have():
-	intake = ' '.join(for_intake(skill) for skill in ANSWERS)
+	intake = ' '.join(for_intake(skill) for skill in SKILLS)
 	for field in ('start', 'records', 'profile_used', 'unknowns', 'clarification', 'profile_missing'):
 		assert re.search(rf'\b{field}\b', intake) and field in goals.Goal.model_fields
 	assert 'the field application' in NAMES['/checklist'].reply and 'application' in Reply.model_fields
@@ -102,7 +132,12 @@ def test_a_retry_still_ends_with_why_it_comes_again():
 @pytest.mark.parametrize('scope_check', [True, False])
 @pytest.mark.parametrize(
 	('message', 'language', 'card', 'said'),
-	[('/과제 이번 주 뭐 있어?', 'ko', 'eclass', '내 e-Class'), ('/library', 'en', 'library', 'your library account')],
+	[
+		('@학생포털 남은 학점', 'ko', 'student_records', '학생포털에서'),
+		('@e-Class 이번 주 뭐 있어?', 'ko', 'eclass', '내 e-Class'),
+		('/library', 'en', 'library', 'your library account'),
+		('@study-rooms', 'en', 'study_rooms', 'Free study rooms'),
+	],
 )
 async def test_a_card_opens_without_asking_a_model(monkeypatch, message, language, card, said, scope_check):
 	fake_browser(monkeypatch, lambda *_: pytest.fail('A model was asked'), allow_chrome=False)

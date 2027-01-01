@@ -97,7 +97,8 @@ Prompts are behavior. Change only what the new card needs.
 2. Add the card to `CARDS` in `app/frontend/components/sign_in/portal.js`.
 3. In `app/frontend/features/chat/turns.js`, find the list of offers that holds `study_rooms`. Add `clinic` to the list and give the button its words in the line below.
 4. Add those words to `app/frontend/components/words.js`, in Korean and in English.
-5. Link the script and the stylesheet in `app/frontend/index.html`. The script comes before `/static/components/sign_in/portal.js`.
+5. [Give the card a name behind `@`](../features/chat.md#add-a-site), so that a student can open it without asking a model first.
+6. Link the script and the stylesheet in `app/frontend/index.html`. The script comes before `/static/components/sign_in/portal.js`.
 
 ## 8. Build the image
 

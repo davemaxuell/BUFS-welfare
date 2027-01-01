@@ -6,6 +6,7 @@ A decision record says why the project is built the way it is. Read the record b
 
 | Record | Date | What was decided |
 | --- | --- | --- |
+| [Sites and notices behind an at sign](at-sign.md) | 1 Jan 2027 | `/` says what to do and `@` says what to use. A name opens a card, a title attaches a notice, and nothing is guessed |
 | [Skills behind a slash](skills.md) | 1 Jan 2027 | A name at the start of a message and a few sentences for the model. No keywords and no rules for topics |
 | [Keeping a student's deadlines current](student-deadlines.md) | 31 Dec 2026 | Ask once before an ambiguous search, propose date changes and export selected dates on the device |
 | [The permission card](permission-card.md) | 31 Dec 2026 | Build the one React component locally and ship its assets with the page |

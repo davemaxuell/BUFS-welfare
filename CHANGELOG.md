@@ -8,16 +8,19 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
+- **Sites and notices behind `@`.** `@` anywhere in a message, or the new button **@** beside **스킬**, lists the university sites with a sign-in and the notices. `@학생포털`, `@e-Class`, `@도서관` and `@스터디룸` open their card at once. A notice is attached to the question. See [Sites and notices](docs/features/chat.md#sites-and-notices).
 - **Six skills behind a slash.** A message can begin with `/요약`, `/자격`, `/준비`, `/과제`, `/도서관` or `/마감`, in English `/summary`, `/eligible`, `/checklist`, `/eclass`, `/library` or `/deadlines`. `/` or the new button **스킬** at the chat box shows the list. The first three help with a notice, the next two open their card at once, and the last one opens My tasks. See [Skills](docs/features/chat.md#skills).
 
 ### Changed
 
+- The list behind `/` holds only what the assistant should do. `/과제` and `/도서관` moved to [`@e-Class` and `@도서관`](docs/features/chat.md#sites-and-notices). The old names still work when a student types them, and saved chats keep working.
 - The [home screen](docs/features/chat.md#home-screen) rotates through 30 greeting subtitles in Korean and English, showing a different one on each visit.
 - The [question box](docs/features/chat.md#home-screen) uses a single warm outline when typing. Tabs, forms, permission prompts and dialogs share the same [colours and motion](docs/architecture/frontend.md#styles).
 - Changing the theme updates other open chat and [privacy tabs](docs/features/account.md#the-privacy-page) on the same browser.
 
 ### Fixed
 
+- Opening and closing the list of [skills](docs/features/chat.md#skills) with its button no longer removes the skill that stands in the message.
 - On phones, switching between [Chats, Tasks, Notices and Calendar](docs/features/chat.md#home-screen) keeps the previous panel from covering the next one. Keyboard users can see focus on the top bar and example questions again.
 
 ## 2026-12-31

@@ -1,6 +1,6 @@
 # Skills behind a slash
 
-1 January 2027. In force. Nobody has measured the three instructions with a real model yet.
+1 January 2027. In force, except that e-Class and the library [moved behind `@`](at-sign.md) on the same day. Nobody has measured the three instructions with a real model yet.
 
 ## Situation
 

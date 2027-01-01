@@ -6,7 +6,7 @@ Without an account you can [try it with a made-up student](run-locally.md#try-th
 
 **"How many credits do I still need to graduate?"**
 
-1. Ask the question in the chat. A card for the student portal opens below the answer.
+1. Ask the question in the chat. A card for the student portal opens below the answer. With `@학생포털` in front of the question it opens at once.
 2. Check the report that Gemini suggests, usually **졸업 → 학업성적사정표**.
 3. Choose **로그인하고 내 기록 확인하기**. Sign in to the university in the temporary browser inside the chat. Never put your password in a message.
 4. When BUFS confirms the sign-in, the display closes. The agent follows the [selected report guide](../features/student-portal-menus.md#reading-a-graduation-audit). Open **확인한 기록** below the answer to check the cited rows.

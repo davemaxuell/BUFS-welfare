@@ -209,6 +209,14 @@ function attach(notices) {
   if (state.issue === 'tooManyNotices' && notices.length < MAX_ATTACHED) state.issue = '';
 }
 
+/** Puts a notice of the panel or a saved one on the next question, or takes it off again. */
+function toggleNotice(key) {
+  const item = state.notices.items.find((notice) => notice.key === key) ?? state.saved.find((notice) => notice.key === key);
+  if (state.attached.some((notice) => notice.key === key)) attach(state.attached.filter((notice) => notice.key !== key));
+  else if (state.attached.length >= MAX_ATTACHED) state.issue = 'tooManyNotices';
+  else if (item) attach([...state.attached, structuredClone(item)]);
+}
+
 async function restore() {
   try { pending = JSON.parse(sessionStorage.getItem(pendingKey())); } catch {}
   if (pending) {

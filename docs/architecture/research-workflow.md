@@ -158,6 +158,7 @@ After a second look there is a finished reply already. The student gets that one
 | How the team works, what a quote must match | `app/research/agents/team.py` | `tests/research/test_research_team.py` |
 | The tone of an answer | `ANSWER_INSTRUCTIONS` in `app/research/agents/goals.py` | Read some answers |
 | What a skill asks for | `app/research/skills.py` | `tests/research/test_skills.py`, and read some answers |
+| Which site a name opens | `SITES` in `app/research/skills.py` | `tests/research/test_skills.py` |
 | A website in the list | `app/research/search/university-websites.json` | `tests/research/test_source_directory.py` |
 | A search source | `app/research/search/public_search.py` | `tests/research/test_public_search.py` |
 | How an address is opened | `app/tools/public_sites/sources.py` | `tests/tools/test_sources.py` |

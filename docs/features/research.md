@@ -95,7 +95,7 @@ A message can begin with [a skill](chat.md#skills). `Question.skill` in `app/res
 | Lead agent, second look and browser agent | What helps the student most. With `/자격` also the saved details, without the name and the free note. |
 | Scouts and readers | Nothing |
 
-For `/과제` and `/도서관`, `drive` offers the card at once and asks no model. With words behind `/도서관` it is an ordinary question, because the library card cannot be asked anything.
+A message that begins with [a site](chat.md#sites-and-notices), such as `@e-Class`, is no question for the research. `card_of` in the same file finds the site, and `drive` offers its card at once and asks no model. With words behind `@도서관` or `@스터디룸` it is an ordinary question, because the library card cannot be asked anything.
 
 ## Reading sources
 

@@ -9,11 +9,11 @@ A student asks, gets an answer, and finds the conversation again later.
 | Purpose | Take a question, run it, show its progress and keep the conversation. |
 | Entry points | `app/main.py` maps the addresses to functions in `app/features/chat/routes.py`.<br>`POST /api/messages` sends a question to `submit`. `GET /api/messages/{id}` gives its state.<br>`/api/conversations` and `/api/conversations/{id}` list, rename, pin and delete chats.<br>`/api/runs/{id}/…` gives the events, the research record and the pictures of one run, and stops it.<br>[Server addresses](../architecture/http-api.md) lists them all. |
 | Source files | `app/features/chat/routes.py` checks what the page sends and answers it.<br>`app/features/chat/runs.py` starts, stops and streams runs.<br>`app/features/chat/conversations.py` owns the saved chats and decides what a later question may know.<br>`app/features/chat/plan_dates.py` compares tracked steps with published deadlines. |
-| Frontend files | In `app/frontend/features/chat/`:<br>`state.js` holds the state of the page.<br>`send.js` sends, tries again and follows a run.<br>`composer.js` is the input with its attached notices.<br>`skills.js` and `skills.css` are the list of [skills](#skills) and its button.<br>`turns.js` builds the cards of questions and answers.<br>`recent-chats.js` is the list in the side menu.<br>`application-plans.js` and `application-plans.css` draw checklists, their progress and the source passages.<br>`answer-view.js` and `answer-view.css` draw an [answer](answers.md).<br>`wait-progress.js` and `wait-progress.css` say what happens while a student waits.<br>`app/frontend/components/render.js` draws the whole page. |
+| Frontend files | In `app/frontend/features/chat/`:<br>`state.js` holds the state of the page.<br>`send.js` sends, tries again and follows a run.<br>`composer.js` is the input with its attached notices.<br>`skills.js` and `skills.css` are the list of [skills](#skills), [sites and notices](#sites-and-notices), and its two buttons.<br>`turns.js` builds the cards of questions and answers.<br>`recent-chats.js` is the list in the side menu.<br>`application-plans.js` and `application-plans.css` draw checklists, their progress and the source passages.<br>`answer-view.js` and `answer-view.css` draw an [answer](answers.md).<br>`wait-progress.js` and `wait-progress.css` say what happens while a student waits.<br>`app/frontend/components/render.js` draws the whole page. |
 | Dependencies | `app/core/queue.py` for the order of the runs, `app/core/spending.py` for the amount of the day, `app/core/misuse.py` for the block after three refusals, `app/core/web_policy.py` for the cookie and the request checks, and `app/core/database.py`, which opens the database.<br>`app/research/` finds the answer.<br>`app/features/profile/` and `app/features/notices/` supply the student's details and the attached notices. |
 | Configuration | `--workers`, `--queue-size`, `--daily-usd-per-student` and `--daily-usd` of `app/main.py`.<br>Lengths and counts of a request in `app/features/chat/routes.py`.<br>`CHATS_SHOWN` and `IMAGE_STORE_BYTES` in `app/features/chat/conversations.py`.<br>[Settings and limits](../architecture/settings-and-limits.md) lists the values. |
 | Tests | `tests/features/chat/`. `test_answer_images.py` and `test_answer_view.py` there also use Chrome, and the second needs Node.<br>`tests/e2e/chat/` needs Chrome.<br>`tests/core/test_misuse.py` is about the block after three refusals. |
-| Extension points | A new address needs a function in `app/features/chat/routes.py` and a line in `app/main.py`.<br>A new part of an answer card belongs in `buildCard` in `app/frontend/features/chat/turns.js`.<br>[Add or change a skill](#add-or-change-a-skill).<br>What a later question may know is decided in `Conversations.question`.<br>To change a number, see [Change a limit](../how-to/change-a-limit.md). |
+| Extension points | A new address needs a function in `app/features/chat/routes.py` and a line in `app/main.py`.<br>A new part of an answer card belongs in `buildCard` in `app/frontend/features/chat/turns.js`.<br>[Add or change a skill](#add-or-change-a-skill), or [add a site](#add-a-site).<br>What a later question may know is decided in `Conversations.question`.<br>To change a number, see [Change a limit](../how-to/change-a-limit.md). |
 
 [Request lifecycle](../architecture/request-lifecycle.md) follows one question from the click to the answer.
 
@@ -51,6 +51,7 @@ The server keeps questions, step logs and results in `data/conversations.sqlite3
 - The copy button under an answer copies it as plain text. Its links stand below the text.
 - A student can attach up to five notices to a question.
 - **스킬** at the chat box, in English **Skills**, lists prepared ways to get help. So does `/` as the first character. See [Skills](#skills).
+- **@** at the chat box lists the university sites with a sign-in and the notices. So does `@` anywhere in a message. See [Sites and notices](#sites-and-notices).
 
 While a student waits, the card names the page that is being read and counts the parts of the question that have an answer. When all of them have one and the search goes on, the card says that it is checking for anything missing.
 
@@ -63,27 +64,51 @@ A message can begin with the name of a skill, for example `/요약 교환학생 
 | `/요약`, `/summary` | One notice, page or file in short |
 | `/자격`, `/eligible` | The conditions beside their [saved details](profile.md#how-an-answer-uses-it): what they meet, and what they have to check themselves |
 | `/준비`, `/checklist` | The steps of an application, as an [application plan](#application-plans) |
-| `/과제`, `/eclass` | The [e-Class card](eclass.md) at once, without a search |
-| `/도서관`, `/library` | The [library card](library.md) at once, without a search |
 | `/마감`, `/deadlines` | The [My tasks dashboard](#my-tasks-dashboard) |
 
-Picking a name from the list only writes it into the box, and nothing goes out until the student sends it. Only `/마감` opens the dashboard at once.
+Picking a name from the list only writes it into the box, and nothing goes out until the student sends it. Only `/마감` opens the dashboard at once. The last row of the list leads to the [sites and notices](#sites-and-notices) behind `@`.
 
 - **The model decides what the message is about.** The words behind the name say it, an attached notice or the chat so far. If nothing does, the assistant [asks one short question](#before-a-search). The reply to it and **다시 찾아보기** keep the skill.
 - **Code only looks up the name**, and only as the first word. A name that no skill has is an ordinary question.
 - **Everything else is as usual**: the scope check, the checks of the sources, the limits and the amount of the day. The message is saved as the student wrote it.
-- **`/과제`, `/도서관` and `/마감` need no model to find out what is meant.** Words behind `/과제` are asked in the card after the sign-in. The library card and the dashboard cannot be asked anything, so words behind `/도서관` or `/마감` make an ordinary question.
+- **`/마감` needs no model to find out what is meant.** The dashboard cannot be asked anything, so words behind `/마감` make an ordinary question.
 
 [What a skill adds to the prompts](research.md#a-question-with-a-skill) stands with the research. [The decision](../decisions/skills.md) says why there are no keywords and no rules for topics.
 
 ### Add or change a skill
 
 1. Add an entry to `SKILLS` in `app/research/skills.py`. `goal` tells the intake what the student wants, and `reply` tells the agents that write what helps most. A few plain sentences are enough. A list of words or a rule for one topic does not belong there.
-2. Add the same names to `ALL` in `app/frontend/features/chat/skills.js`, with a short text in Korean and in English. A test compares the two files.
+2. Add the same names to `SKILLS` in `app/frontend/features/chat/skills.js`, with a short text in Korean and in English. A test compares the two files.
 3. Add a case to `CASES` in `evaluation/search.py`. A test asks for it. Then [measure the skill](../how-to/run-an-evaluation.md#check-one-part). That is **paid**.
 4. Add it to the table above.
 
 A name never changes once it is in use, because saved chats hold it.
+
+## Sites and notices
+
+`/` says what the assistant should do, and `@` says what it should use. The list opens with `@` anywhere in a message, or with the button **@** beside **스킬**. In a chat on a phone and on very narrow screens that button has no room. There the last row behind `/` opens the same list.
+
+| Behind `@` | What happens |
+| --- | --- |
+| `@학생포털`, `@portal` | The [student portal card](student-portal.md) opens at once, without a search |
+| `@e-Class` | The [e-Class card](eclass.md) opens at once |
+| `@도서관`, `@library` | The [library card](library.md) opens with the loans |
+| `@스터디룸`, `@study-rooms` | The library card opens with the free study rooms |
+| A notice on the panel or a saved one | It is attached to the question, as with **이 공지로 질문하기** |
+
+- **A site stands in front of the message.** A picked site goes there by itself and replaces a skill or another site. Nothing goes out until the student sends the message. Then the card opens, and no model has to find out what is meant. The card of the student portal or e-Class is asked the words behind the name. The library card cannot be asked anything, so words behind `@도서관` or `@스터디룸` make an ordinary question. No card learns of a notice that is attached to the question.
+- **A notice is found by its title in either language, or by its board.** The letters behind `@` then leave the message, and the student writes on where they were. This works with a skill too: `/요약`, then `@` and a notice.
+- **The search compares letters**, like the lists in the [profile](profile.md). It knows no other words for the same thing. A space ends it. A word that finds nothing stays in the message, which is then an ordinary question.
+- **Two sites were skills at first.** `/과제`, `/eclass`, `/도서관` and `/library` are in no list any more. They still open their card, because saved chats hold them.
+
+[The decision](../decisions/at-sign.md) says what else could stand behind `@` and why it does not.
+
+### Add a site
+
+1. Build [its sign-in card](../how-to/add-a-sign-in-card.md) first.
+2. Add an entry to `SITES` in `app/research/skills.py`. `answers` says whether the card can be asked the words behind the name.
+3. Add the same names to `SITES` in `app/frontend/features/chat/skills.js`, with a short text in Korean and in English. A test compares the two files.
+4. Add it to the table above.
 
 ## Before a search
 

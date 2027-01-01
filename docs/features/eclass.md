@@ -19,7 +19,7 @@ The sign-in itself works as in [the private browser](../architecture/private-bro
 
 ## What the student gets
 
-The [permission card](../how-to/change-the-permission-card.md) explains what Gemini reads, when it reads it and the limits of hiding personal details. **Deny** closes the card before e-Class opens. **Sign in to e-Class** starts the usual sign-in. The [skill](chat.md#skills) `/과제` opens the card at once.
+The [permission card](../how-to/change-the-permission-card.md) explains what Gemini reads, when it reads it and the limits of hiding personal details. **Deny** closes the card before e-Class opens. **Sign in to e-Class** starts the usual sign-in. [`@e-Class`](chat.md#sites-and-notices) in front of a message opens the card at once.
 
 | Part | Source | Who decides |
 | --- | --- | --- |

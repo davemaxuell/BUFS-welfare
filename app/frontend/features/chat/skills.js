@@ -1,48 +1,79 @@
 'use strict';
 
 /**
- * Skills: a message that begins with "/" and one of these names gets the help that app/research/skills.py has prepared for it.
- * The name is part of the message, so a question with a skill is written, sent, saved and asked again like any other. This script
- * only helps to find a name. Its list opens with "/" in the box, or with the button that puts the "/" there.
+ * The list at the chat box. "/" in front of a message offers skills, which say what to do. "@" anywhere in it offers what to use: a
+ * university site, whose private card then opens at once, or a notice, which is attached to the question. Skills and sites have the
+ * same names in app/research/skills.py. A name is part of the message, so a question with one is written, sent, saved and asked again
+ * like any other. This script only helps to find it. The list opens with the sign in the box, or with the button that puts it there.
  */
 const Skills = (() => {
   /** `ko` and `en` are the names. Both work in either language of the page. `does` is what the list says about it. */
-  const ALL = [
-    { ko: '요약', en: 'summary', icon: 'notices', does: { ko: '공지 하나를 짧게 정리해요', en: 'Sum up one notice' } },
-    { ko: '자격', en: 'eligible', icon: 'id-card', does: { ko: '신청 조건에 내가 맞는지 확인해요', en: 'Check whether you meet the conditions' } },
-    { ko: '준비', en: 'checklist', icon: 'check', does: { ko: '신청 순서를 체크리스트로 만들어요', en: 'Make a checklist for an application' } },
-    { ko: '과제', en: 'eclass', icon: 'site-eclass', does: { ko: 'e-Class에 로그인해 과제와 마감을 봐요', en: 'Sign in to e-Class to see your assignments' } },
-    { ko: '도서관', en: 'library', icon: 'site-library', does: { ko: '도서관에 로그인해 빌린 책과 반납일을 봐요', en: 'Sign in to the library to see your loans' } },
+  const SKILLS = [
+    { ko: '/요약', en: '/summary', icon: 'notices', does: { ko: '공지 하나를 짧게 정리해요', en: 'Sum up one notice' } },
+    { ko: '/자격', en: '/eligible', icon: 'id-card', does: { ko: '신청 조건에 내가 맞는지 확인해요', en: 'Check whether you meet the conditions' } },
+    { ko: '/준비', en: '/checklist', icon: 'check', does: { ko: '신청 순서를 체크리스트로 만들어요', en: 'Make a checklist for an application' } },
     // The server does not know this one. It opens what the page keeps anyway, so there is nothing to ask.
-    { ko: '마감', en: 'deadlines', icon: 'calendar', does: { ko: '내 할 일에 모아 둔 마감을 봐요', en: 'See the deadlines you keep in My tasks' }, open: openTasks },
+    { ko: '/마감', en: '/deadlines', icon: 'calendar', does: { ko: '내 할 일에 모아 둔 마감을 봐요', en: 'See the deadlines you keep in My tasks' }, open: openTasks },
   ];
+  /** `once` are names from the time when a site was a skill. The list leaves them out, and saved chats hold them. */
+  const SITES = [
+    { ko: '@학생포털', en: '@portal', icon: 'site-portal', does: { ko: '로그인해 내 기록을 찾거나 신청서를 함께 써요', en: 'Sign in to check your records or fill in a form' } },
+    { ko: '@e-Class', en: '@e-Class', icon: 'site-eclass', does: { ko: '로그인해 과제와 마감을 봐요', en: 'Sign in to see your assignments' }, once: ['/과제', '/eclass'] },
+    { ko: '@도서관', en: '@library', icon: 'site-library', does: { ko: '로그인해 빌린 책과 반납일을 봐요', en: 'Sign in to see your loans' }, once: ['/도서관', '/library'] },
+    { ko: '@스터디룸', en: '@study-rooms', icon: 'people', does: { ko: '도서관에 로그인해 빈 방을 봐요', en: 'Sign in to the library to see free rooms' } },
+  ];
+  /** The last row behind "/". A chat on a phone has no room for the button of "@". */
+  const MORE = { ko: '@', en: '@', icon: 'mention', does: { ko: '사이트나 공지를 골라요', en: 'Choose a site or a notice' }, open: () => show('@') };
+  const buttons = { '/': $('#skill-button'), '@': $('#mention-button') };
   const menu = $('#skill-menu');
-  const button = $('#skill-button');
-  /** @type {typeof ALL} */
+  /** @type {{ko: string, en: string, key?: string, icon: string, does: Both, open?: () => void}[]} */
   let shown = [];
   let active = 0;
   let painted = '';
-  /** Whether the list may show. Writing and the button allow it. A text that could not be sent and comes back does not. */
-  let open = false;
+  /** The signs that the list may show for. Writing allows both and a button its own. A text that could not be sent and comes back allows none. */
+  let open = '';
 
   function openTasks() {
     if (signedOut()) askToSignIn();
     else $('#open-dashboard').click();
   }
 
-  const find = (text) => ALL.find(({ ko, en }) => [`/${ko}`, `/${en}`].includes(text.trim().split(/\s/, 1)[0].toLowerCase()));
-
-  /** The part of a name that is being typed. Null if the text begins with something else, or goes on behind a name. */
-  function typed(text) {
-    const match = /^\s*\/(?:(\S*)$|\s)/.exec(text);
-    return match && (match[1] ?? '');
+  function find(text) {
+    const word = text.trim().split(/\s/, 1)[0].toLowerCase();
+    return [...SKILLS, ...SITES].find(({ ko, en, once = [] }) => [ko, en, ...once].some((name) => name.toLowerCase() === word));
   }
 
-  const behind = (text) => text.replace(/^\s*\/\S*\s*/, '');
-  /** The student's own words, without the name of a skill in front. A private card gets only these. */
-  const question = (text) => (find(text) ? behind(text) : text);
-  /** The same, also without a part of a name that they are still typing. */
-  const rest = (text) => (typed(text) === null ? question(text) : behind(text));
+  /** The student's own words, without the name in front. A private card gets only these. */
+  const question = (text) => (find(text) ? text.replace(/^\s*\S+\s*/, '') : text);
+
+  /**
+   * The word that the list is for, and the text on both sides of it: an "@" in the word at the cursor, or a "/" in front of
+   * everything. Nothing may stand directly before the "@", so an email address opens no list.
+   */
+  function typed(signs = open) {
+    const text = state.draft;
+    const cursor = input.selectionEnd;
+    const at = signs.includes('@') && /(?:^|\s)(@\S*)$/.exec(text.slice(0, cursor));
+    if (at) return { word: at[1], before: text.slice(0, cursor - at[1].length), after: text.slice(cursor).replace(/^ /, '') };
+    const slash = signs.includes('/') && /^\s*(\/(?:\S*$|(?=\s)))\s*/.exec(text);
+    return slash ? { word: slash[1], before: '', after: text.slice(slash[0].length) } : { word: '', before: text, after: '' };
+  }
+
+  /** What a sign offers. A notice that the question carries already is left out. */
+  function choices(sign) {
+    if (sign === '/') return [...SKILLS, MORE];
+    const notices = new Map([...state.saved, ...state.notices.items].map((notice) => [notice.key, notice]));
+    for (const { key } of state.attached) notices.delete(key);
+    return [...SITES, ...[...notices.values()].map(({ key, title, board }) => (
+      { ...title, key, icon: 'notices', does: board, group: [board.ko, board.en], open: () => ask(key) }
+    ))];
+  }
+
+  function ask(key) {
+    toggleNotice(key);
+    render();
+    input.focus({ preventScroll: true });
+  }
 
   function mark(index) {
     active = index;
@@ -51,56 +82,77 @@ const Skills = (() => {
     else input.setAttribute('aria-activedescendant', menu.children[index].id);
   }
 
-  function option(skill, index) {
-    const row = h('div', { id: `skill-${skill.en}`, className: 'skill-option' }, icon(skill.icon),
-      h('span', { className: 'skill-name' }, `/${skill[state.lang]}`), ' ', h('span', { className: 'skill-does' }, skill.does[state.lang]));
+  function option(choice, index) {
+    const row = h('div', { id: `skill-${choice.key ?? choice.en.slice(1)}`, className: choice.key ? 'skill-option skill-notice' : 'skill-option' },
+      icon(choice.icon), h('span', { className: 'skill-name' }, choice[state.lang]), ' ', h('span', { className: 'skill-does' }, choice.does[state.lang]));
     row.setAttribute('role', 'option');
     row.addEventListener('pointermove', (event) => event.pointerType === 'mouse' && active !== index && mark(index));
-    row.addEventListener('click', () => pick(skill));
+    row.addEventListener('click', () => pick(choice));
     return row;
   }
 
-  /** Brings the button and the list in line with the box. The chat box calls it whenever it is painted itself. */
+  /** Brings the buttons and the list in line with the box. The chat box calls it whenever it is painted itself. */
   function paint() {
-    const name = state.lang === 'en' ? 'Skills' : '스킬';
-    setText(button.lastElementChild, name);
-    menu.setAttribute('aria-label', name);
-    button.disabled = input.readOnly || window.Portal.active();
-    const wanted = open && !button.disabled ? typed(state.draft) : null;
-    const found = wanted === null ? [] : Picker.search(ALL, wanted, state.lang);
-    const look = JSON.stringify([state.lang, found.map(({ en }) => en)]);
+    const off = input.readOnly || window.Portal.active();
+    const { word } = typed();
+    const found = word && !off ? Picker.search(choices(word[0]), word, state.lang) : [];
+    for (const [sign, button] of Object.entries(buttons)) {
+      button.disabled = off;
+      button.setAttribute('aria-expanded', String(found.length > 0 && sign === word[0]));
+    }
+    const look = JSON.stringify([state.lang, found]);
     if (look === painted) return;
     painted = look;
     shown = found;
     menu.replaceChildren(...found.map(option));
     menu.hidden = !found.length;
-    button.setAttribute('aria-expanded', String(!menu.hidden));
+    menu.scrollTop = 0;
     mark(0);
-    if (!menu.hidden) menu.scrollIntoView({ block: 'nearest' });
+    if (menu.hidden) return;
+    menu.setAttribute('aria-labelledby', buttons[word[0]].id);
+    menu.scrollIntoView({ block: 'nearest' });
   }
 
   /** Changes what stands in the box. Only the box is painted, so a press on something else on the page is not disturbed. */
-  function write(text) {
+  function write(text, cursor = text.length) {
     state.draft = text;
     paintComposer(words(), viewOf());
+    // In a box without the focus this would open the keyboard of an iPhone. The cursor is at the end of a new text anyway.
+    if (document.activeElement === input) input.setSelectionRange(cursor, cursor);
   }
 
-  /** Closes the list. A "/" without a name goes with it, because it was there only to open it. */
+  /** Closes the list. A sign without a name goes with it, because it was there only to open it. */
   function dismiss() {
-    open = false;
-    write(typed(state.draft) === '' ? behind(state.draft) : state.draft);
+    const { word, before, after } = typed();
+    open = '';
+    if (word.length === 1) write(before + after, before.length);
+    else paint();
   }
 
-  /** Puts the name in front of what the student wrote. They can go on writing or send it as it is. */
-  function pick(skill) {
+  /** What a button does: it puts its sign where a student would type it. The second press takes the sign away again. */
+  function show(sign) {
+    const again = buttons[sign].getAttribute('aria-expanded') === 'true';
+    dismiss();
+    if (again) return;
+    // A name that is only begun found nothing, or not the right thing. The list starts anew without it.
+    const { word, before, after } = typed(sign);
+    const text = find(word) ? state.draft : before + after;
+    open = sign;
+    // On a phone the keyboard would cover what the list is for.
+    if (!matchMedia('(pointer: coarse)').matches) input.focus({ preventScroll: true });
+    write(sign === '/' ? `/ ${text}`.trimEnd() : `${text}${/\S$/.test(text) ? ' ' : ''}@`);
+  }
+
+  /** Puts the name in front of what the student wrote, in the place of one that stands there. They can go on writing or send it as it is. */
+  function pick(choice) {
     const writing = document.activeElement === input;
     input.blur(); // finishes a Korean syllable, which would come back into the box otherwise
-    write(skill.open ? rest(state.draft) : `/${skill[state.lang]} ${rest(state.draft)}`);
-    if (writing || !skill.open) {
-      input.focus({ preventScroll: true });
-      input.setSelectionRange(input.value.length, input.value.length);
-    }
-    skill.open?.();
+    const { before, after } = typed();
+    open = '';
+    if (writing || !choice.open) input.focus({ preventScroll: true });
+    if (choice.open) write(before + after, before.length);
+    else write(`${choice[state.lang]} ${question(before + after)}`);
+    choice.open?.();
   }
 
   /** Takes a key of the box while the list is open. True if the list had a use for it. */
@@ -124,25 +176,23 @@ const Skills = (() => {
     return true;
   }
 
-  button.addEventListener('click', () => {
-    if (!menu.hidden) return dismiss();
-    open = true;
-    write(`/ ${rest(state.draft)}`.trimEnd());
-    // On a phone the keyboard would cover what the list is for.
-    if (!matchMedia('(pointer: coarse)').matches) input.focus({ preventScroll: true });
-  });
+  for (const [sign, button] of Object.entries(buttons)) button.addEventListener('click', () => show(sign));
   menu.addEventListener('mousedown', (event) => event.preventDefault()); // the box keeps the focus
   document.addEventListener('pointerdown', (event) => {
     if (!menu.hidden && !form.contains(event.target)) dismiss();
   });
-  input.addEventListener('input', () => { open = true; }, true);
+  // The list for an "@" goes when the cursor leaves the word, and comes back with it.
+  document.addEventListener('selectionchange', () => open && paint());
+  input.addEventListener('input', () => { open = '/@'; }, true);
   form.addEventListener('submit', (event) => {
-    open = false;
-    const skill = window.Portal.active() ? null : find(state.draft);
-    if (!skill?.open || question(state.draft)) return;
+    if (window.Portal.active()) return;
+    dismiss();
+    const named = find(state.draft);
+    if (!named?.open || question(state.draft)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    pick(skill);
+    write('');
+    named.open();
   }, true);
 
   return { paint, key, question };

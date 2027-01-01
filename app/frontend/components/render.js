@@ -95,11 +95,7 @@ function wireControls() {
       input.focus();
       input.setSelectionRange(state.draft.length, state.draft.length);
     } else if (target.dataset.noticeKey !== undefined) {
-      const key = target.dataset.noticeKey;
-      const item = state.notices.items.find((notice) => notice.key === key) ?? state.saved.find((notice) => notice.key === key);
-      if (state.attached.some((notice) => notice.key === key)) attach(state.attached.filter((notice) => notice.key !== key));
-      else if (state.attached.length >= MAX_ATTACHED) state.issue = 'tooManyNotices';
-      else if (item) attach([...state.attached, structuredClone(item)]);
+      toggleNotice(target.dataset.noticeKey);
       render();
       input.focus();
     } else if (target.dataset.removeNotice !== undefined) {

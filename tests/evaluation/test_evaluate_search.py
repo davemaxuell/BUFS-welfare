@@ -19,9 +19,9 @@ from app.research.skills import SKILLS
 from evaluation import search as evaluation
 
 
-def test_every_skill_that_asks_a_model_has_a_case_to_measure_it():
+def test_every_skill_has_a_case_to_measure_it():
 	cases = {case.skill: case for case in evaluation.CASES.values() if case.skill}
-	assert set(cases) == {skill for skill in SKILLS if not skill.card}
+	assert set(cases) == set(SKILLS)
 	for skill, case in cases.items():
 		# Without details about the student there is nothing to compare a condition with.
 		assert bool(case.profile.facts()) == skill.compares

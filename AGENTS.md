@@ -88,7 +88,7 @@ An arrow means "uses". `app/main.py` brings the features together. The [import r
 | Run a background job | Register the feature's async `keep` function in `app.state.keepers` in `app/main.py`. For a job that needs the database, create the object in `lifespan` and register a callable like `lambda: app.state.watches.keep()`. |
 | Save something new | A class in the feature that creates its own table, as `app/features/profile/store.py` does. [Saved data](docs/architecture/data-and-storage.md) |
 | Change how a public question is understood or answered | The prompts in `app/research/agents/goals.py` and `app/research/agents/team.py` |
-| Add or change a skill behind `/` | [Add or change a skill](docs/features/chat.md#add-or-change-a-skill) |
+| Add or change a skill behind `/`, or a site behind `@` | [Add or change a skill](docs/features/chat.md#add-or-change-a-skill), [Add a site](docs/features/chat.md#add-a-site) |
 | Ask for a [missing detail](docs/features/chat.md#before-a-search) | `app/research/agents/goals.py` for the question, `app/frontend/features/chat/turns.js` for the choices and `app/features/chat/conversations.py` for the next turn |
 | Track [application plans and deadline changes](docs/features/chat.md#application-plans) | `app/features/chat/conversations.py` saves progress, `app/features/chat/plan_dates.py` checks dates and `app/frontend/features/chat/application-plans.js` draws the checklist |
 | Change [topic watches](docs/features/notices.md#topic-watches) | `app/features/notices/watches.py` and `app/frontend/features/notices/watches.js` |
