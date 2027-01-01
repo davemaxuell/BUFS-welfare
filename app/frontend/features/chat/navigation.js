@@ -53,7 +53,7 @@ async function visit(path, back = false) {
   if (touch && start) start.tabIndex = -1;
   // Whoever has gone to another field in the meantime, such as the search of the menu, stays there.
   if ([from, document.body].includes(document.activeElement)) start?.focus({ preventScroll: true });
-  WelcomeTour.offer(); // a student who came with the address of a chat sees the home screen for the first time now
+  WelcomeTour.offer(); // the student may have left the initial chat before its request finished
 }
 
 function wireNavigation() {

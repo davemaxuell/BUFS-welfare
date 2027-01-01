@@ -39,12 +39,16 @@ const DailyLimit = (() => {
   function paint() {
     // During a block nobody can ask anything, however much is left. The chat box says so itself.
     row.hidden = !left || signedOut() || isBlocked() || form.hidden;
-    const { whose, share, questions } = left ?? {};
-    setText($('#daily-left'), row.hidden ? '' : words()[whose === 'everyone' ? 'leftTogether' : 'leftToday'](questions));
-    if (row.hidden) return;
-    row.dataset.left = questions > 2 ? 'enough' : questions ? 'little' : 'nothing';
+    if (row.hidden) return setText($('#daily-left'), '');
+    showAmount(row, left);
+  }
+
+  // The tour draws an independent bar with example counts, without reading the student's balance.
+  function showAmount(bar, { whose, share, questions }) {
+    setText(bar.querySelector('#daily-left'), words()[whose === 'everyone' ? 'leftTogether' : 'leftToday'](questions));
+    bar.dataset.left = questions > 2 ? 'enough' : questions ? 'little' : 'nothing';
     // As long as one more question can start, a little of the bar can be seen.
-    row.style.setProperty('--left', questions ? Math.max(share, 0.05) : 0);
+    bar.style.setProperty('--left', questions ? Math.max(share, 0.05) : 0);
   }
 
   function start() {
@@ -55,5 +59,5 @@ const DailyLimit = (() => {
     window.addEventListener('portal-composer', load);
   }
 
-  return { start, load, paint };
+  return { start, load, paint, showAmount };
 })();

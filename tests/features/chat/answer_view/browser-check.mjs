@@ -725,6 +725,11 @@ try {
   await page('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
   await page('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
+  // Use the same choice as a student who wants to work through saved answers without the tour taking focus.
+  await page('Page.navigate', { url: `${origin}/` });
+  await until(`!!document.querySelector('#welcome:modal')`, 'the welcome tour');
+  await click('#welcome-today');
+
   for (const [index, item] of ALL.entries()) {
     for (const look of LOOKS) {
       if (item.live && look.name !== 'light-1280-ko') continue;

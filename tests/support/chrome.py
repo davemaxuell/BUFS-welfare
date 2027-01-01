@@ -79,10 +79,10 @@ class Tab:
 			raise RuntimeError(result['exceptionDetails'])
 		return result['result'].get('value')
 
-	def goto(self, url: str, ready: str = 'true'):
+	def goto(self, url: str, ready: str = 'true', *, final_url: str | None = None):
 		self.send('Page.navigate', url=url)
 		deadline = time.monotonic() + 30  # a fresh profile's first load can be slow under virus scanning
-		check = f'location.href === {json.dumps(url)} && document.readyState === "complete" && ({ready})'
+		check = f'location.href === {json.dumps(final_url or url)} && document.readyState === "complete" && ({ready})'
 		while not self.js(check):
 			assert time.monotonic() < deadline, f'{url} did not finish loading'
 			time.sleep(0.05)
@@ -104,13 +104,14 @@ def another_tab(tab: Tab, url: str):
 
 @pytest.fixture(scope='module')
 def chrome(fresh_chrome):
-	"""Most tests start after the student has closed the welcome tour."""
+	"""Other browser tests begin after the student chose Hide for today."""
 	tab, _ = fresh_chrome
 	tab.send('Page.enable')
 	tab.send(
 		'Page.addScriptToEvaluateOnNewDocument',
-		source="""if (window === top && location.pathname === '/' && location.hostname === '127.0.0.1') {
-			localStorage.setItem('playground.welcomeSeen', '1');
+		source="""if (window === top && location.hostname === '127.0.0.1' &&
+				(location.pathname === '/' || location.pathname.startsWith('/t/'))) {
+			localStorage.setItem('playground.welcomeSeen', new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Seoul'}));
 		}""",
 	)
 	return fresh_chrome

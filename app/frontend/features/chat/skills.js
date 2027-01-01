@@ -90,10 +90,20 @@ const Skills = (() => {
     input.setAttribute('aria-activedescendant', menu.children[index].id);
   }
 
-  function option(choice, index) {
+  function label(choice) {
     const row = h('div', { id: `skill-${choice.key ?? choice.en.slice(1)}`, className: choice.key ? 'skill-option skill-notice' : 'skill-option' },
       icon(choice.icon), h('span', { className: 'skill-name' }, choice[state.lang]), ' ', h('span', { className: 'skill-does' }, choice.does[state.lang]));
     row.setAttribute('role', 'option');
+    return row;
+  }
+
+  // The tour can draw the same menu without attaching actions or including the student's notices.
+  function examples(sign) {
+    return (sign === '/' ? [...SKILLS, MORE] : TOOLS).map(label);
+  }
+
+  function option(choice, index) {
+    const row = label(choice);
     row.addEventListener('pointermove', (event) => event.pointerType === 'mouse' && active !== index && mark(index));
     row.addEventListener('click', () => pick(choice));
     return row;
@@ -229,5 +239,5 @@ const Skills = (() => {
     named.open();
   }, true);
 
-  return { paint, key, question, ROADMAP };
+  return { paint, key, question, examples, ROADMAP };
 })();
