@@ -83,6 +83,7 @@
 .demo-home .skill-name:lang(ko) { min-width: 5em; }
 .demo-home .skill-does { font-size: var(--t-small); }
 .demo-content .turn { padding: 0; }
+.demo-home .turn { margin-bottom: 12px; }
 .demo-content .feed { padding: 0; }
 .demo-content .answer { margin: 0; padding: 0; }
 .demo-content .answer-sources { margin-block: 8px; }

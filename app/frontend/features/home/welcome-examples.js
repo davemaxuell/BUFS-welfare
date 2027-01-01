@@ -16,6 +16,7 @@ const WelcomeExamples = (() => {
   };
   // Save the empty toolbar before start.js wires the composer. No form, draft or conversation is cloned.
   const toolbar = $('.composer-row').cloneNode(true);
+  const emptyLimit = $('#daily-limit').cloneNode(true);
 
   function frame(content, target) {
     const bar = h('header', { className: 'bar' },
@@ -90,6 +91,24 @@ const WelcomeExamples = (() => {
     hint.hidden = false;
     node.querySelector('.composer').append(hint);
     return [start, { node }];
+  }
+
+  function limit() {
+    const text = t('Any scholarships outside BUFS?', '교외 장학금도 찾아줄래?');
+    const answer = t('Let’s look through the Korea Student Aid Foundation’s list together.',
+      '한국장학재단의 교외 장학금 목록에서 함께 찾아봐요.');
+    const start = compose(text);
+    const after = compose('');
+    const thread = h('article', { className: 'turn' }, h('p', { className: 'student' }, text),
+      div('answer-body', h('p', {}, answer)));
+    after.node.querySelector('.hero-title').replaceWith(thread);
+    for (const [scene, questions] of [[start, 3], [after, 2]]) {
+      const bar = emptyLimit.cloneNode(true);
+      bar.hidden = false;
+      DailyLimit.showAmount(bar, { whose: 'student', questions, share: questions / 5 });
+      scene.node.querySelector('.demo-home').append(bar);
+    }
+    return [start, after];
   }
 
   function roadmap() {
@@ -339,7 +358,7 @@ const WelcomeExamples = (() => {
   }
 
   const views = {
-    ask: () => question(false), skills: () => question(true), thorough, notices, watches, tasks: dashboard, calendar, profile, roadmap,
+    ask: () => question(false), skills: () => question(true), thorough, limit, notices, watches, tasks: dashboard, calendar, profile, roadmap,
     portal, timetable, eclass, library: () => library(false), rooms: () => library(true), account, recent,
   };
 

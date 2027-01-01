@@ -2,6 +2,7 @@
 
 import pytest
 
+from app.core.spending import DailyLimits
 from app.research.search import public_search
 from tests.support.chat_page import draft, idle_driver, local_chat, press_escape, seed, tap, wait_for
 from tests.support.chrome import another_tab
@@ -179,6 +180,24 @@ def test_the_sign_in_message_comes_first_then_the_tour_includes_available_featur
 			tab.goto('about:blank')
 
 
+def test_the_daily_limit_example_uses_made_up_counts_and_leaves_the_real_bar_untouched(fresh_chrome, tmp_path):
+	tab, _ = fresh_chrome
+	with local_chat(tmp_path / 'chat.sqlite', idle_driver, daily_limits=DailyLimits(student=1)) as base:
+		try:
+			tab.goto(base)
+			bar = "document.querySelector('#daily-limit')"
+			assert tab.js(f'{bar}.checkVisibility()')
+			before = tab.js(f'{bar}.outerHTML')
+			tab.js(f"{JUMP}.value = 'limit'; {JUMP}.dispatchEvent(new Event('change'))")
+			wait_for(tab, f"!!{DEMO}?.querySelector('.daily-limit[data-left=little]')")
+			assert tab.js(f"[...{DEMO}.querySelectorAll('.daily-limit')].map(row => row.dataset.left)") == ['enough', 'little']
+			tap(tab, '#welcome-close')
+			assert tab.js(f'{bar}.outerHTML') == before
+			assert draft(tab) == ''
+		finally:
+			tab.goto('about:blank')
+
+
 def test_the_tour_also_opens_over_a_restored_draft_or_conversation_without_replacing_it(visit):
 	tab, base = visit
 	tab.goto(base + 'privacy')
@@ -230,6 +249,7 @@ def test_a_short_screen_keeps_every_feature_readable_without_motion(visit, lang,
 		'recent',
 	}
 	assert ('roadmap' in slides) == tab.js("document.documentElement.hasAttribute('data-roadmap')")
+	assert 'limit' not in slides
 	top = tab.js("document.querySelector('#welcome-next').getBoundingClientRect().top")
 	titles = set()
 	for slide in slides:

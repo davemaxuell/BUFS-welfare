@@ -21,7 +21,7 @@ A student asks, gets an answer, and finds the conversation again later.
 
 The welcome tour opens each time the student opens or refreshes the app, including a link to a conversation. It leaves a restored draft or conversation in place. If a sign-in message is open, the tour waits for it to close.
 
-The first slide shows six questions. Choose a feature from the list beside the slide number or use **Next** and **Back**. The examples cover questions with sources, Skills, Thorough search, notices, topic watches, My tasks, the calendar, Profile, the student portal, the timetable, e-Class, loans, study rooms and recent chats. Servers that offer a roadmap or Google sign-in also show those features.
+The first slide shows six questions. Choose a feature from the list beside the slide number or use **Next** and **Back**. The examples cover questions with sources, Skills, Thorough search, notices, topic watches, My tasks, the calendar, Profile, the student portal, the timetable, e-Class, loans, study rooms and recent chats. The tour shows the daily question limit, roadmap and Google sign-in only where the app offers them.
 
 Each example uses made-up details. It sends no question, opens no session and saves no plan. Use the corner buttons to enlarge or pause the example. With reduced motion the tour shows the result. The arrow keys move between slides. Home and End go to the first and last slides.
 
