@@ -12,7 +12,7 @@ from pydantic import Field
 
 from app.features.notices import BOARDS, SITE, Gnuboard
 from app.research.memory.notes import Observation, PositiveID, Query, ResearchMemory, SearchAttempt, SearchOutcome
-from app.tools.public_sites import library
+from app.tools.public_sites import library, scholarships
 from web_tools import PageError, parse_page
 from web_tools.search import Hit, SearchError, credentials, tavily_search
 
@@ -67,12 +67,14 @@ def sources() -> list[str]:
 async def search(
 	query: str, source: str, page: int = 1, *, language: str = 'ko'
 ) -> tuple[Literal['results', 'empty', 'blocked', 'error'], list[Hit]]:
-	"""A failed search is an outcome to report, never an exception. The library is a source for the research team only. Only the
-	wider web has a language, and it has no second page."""
+	"""A failed search is an outcome to report, never an exception. The library and the list of scholarships are sources for the
+	research team only. Only the wider web has a language, and it has no second page."""
 	global _web_rests_until
 	if source == library.SOURCE:
 		# The catalogue is searched when its results page is read, so this asks nothing.
 		return 'results', [Hit(f'{source}: {query}', library.results_url(query), '')]
+	if source == scholarships.SOURCE:
+		return 'results', [Hit(scholarships.TITLE, scholarships.results_url(), '')]
 	try:
 		if source == WEB:
 			hits = list((await asyncio.to_thread(tavily_search, query, language=language)).hits)

@@ -21,7 +21,7 @@ from app.features.profile.profiles import Profile
 from app.research import run as research_run
 from app.research.agents import team
 from app.research.agents.progress import LIMIT_NOTICE, ResearchAnswer, limited_delivery
-from app.research.agents.team import Application, quoted
+from app.research.agents.team import LIST_INSTRUCTIONS, Application, quoted
 from app.research.evidence.answer_images import AnswerImages
 from app.research.evidence.answer_sources import excerpt, for_student
 from app.research.evidence.checks import CheckAssessment
@@ -30,7 +30,7 @@ from app.research.memory.notes import Note, ResearchBatch, ResearchMemory, Searc
 from app.research.question import Question
 from app.research.search import public_search
 from app.research.search.leads import LinkBook
-from app.tools.public_sites import library
+from app.tools.public_sites import library, scholarships
 from app.tools.public_sites.sources import Library, Part, SourceError, SourceLink, for_browser
 from tests.support.research import read
 from tests.support.research_world import (
@@ -1511,6 +1511,87 @@ def test_the_librarys_page_is_read_though_the_scout_passes_over_it(monkeypatch):
 	scout = world.agents('Moves')[0].text
 	offered = scout.split('New results (JSON)\n')[1]
 	assert RESULTS not in offered and SITE + 'apply' in offered and '중앙도서관 검색' not in offered
+
+
+SEA, HILL = (scholarships.results_url(name) for name in ('바다장학회', '산장학회'))
+OVERVIEW = scholarships.ScholarshipPage(
+	scholarships.results_url(),
+	'교외 장학금 목록 (2031-03-05 기준)',
+	'오늘의 2건',
+	(
+		scholarships.Listed('바다장학회', '바다장학회 · 새싹장학금', '지원: 300만원 | 자격제한: 외국인', SEA),
+		scholarships.Listed('산장학회', '산장학회 · 나무장학금', '지원: 50만원', HILL),
+	),
+)
+
+
+def foundation(monkeypatch, reader):
+	"""A world whose first search is the list of scholarships from outside, read by the real page reader from a faked file."""
+	whole = library.Entry('바다장학회 · 새싹장학금', '지원내역: 300만원\n자격제한: 휴학생\n제출서류: 신청서와 성적증명서', SEA)
+	pages = {OVERVIEW.url: OVERVIEW, SEA: scholarships.ScholarshipPage(SEA, '바다장학회 장학금', entries=(whole,))}
+
+	async def read(get, url):
+		return pages[url]
+
+	world = World(monkeypatch, {}, start={'open': [], 'searches': [look_for('장학금', scholarships.SOURCE)]})
+	monkeypatch.setattr(scholarships, 'read', read)
+	monkeypatch.setattr(research_run, 'Library', Library)
+	world.reader = reader
+	return world
+
+
+def test_a_scholarship_from_outside_is_chosen_from_the_list_and_answered_from_everything_the_file_says(monkeypatch):
+	def reader(text):
+		if '오늘의 2건' in text:
+			return finding('지원: 300만원', part=2, follow=(1,), browser='Open the search for newer ones.')
+		return finding('자격제한: 휴학생', fact='Students on leave are excluded.')
+
+	world = foundation(monkeypatch, reader)
+	replies = iter([more(searches=[look_for('생활비', scholarships.SOURCE)]), answer('Not for students on leave.', read_ids=[3])])
+	world.lead = lambda text, may_ask: next(replies)
+	result = world.drive('Is there a scholarship from outside?')
+	assert result['success'] and result['answer'] == 'Not for students on leave.'
+	assert [(str(read.source_url), read.title) for read in world.reads()] == [
+		(OVERVIEW.url, OVERVIEW.title),
+		(SEA, '바다장학회 · 새싹장학금'),
+		(SEA, '바다장학회 장학금'),
+	], 'one share of a list does not settle the question, so the page behind the choice is read too'
+	(source,) = result['sources']
+	assert (source['url'], source['location'], source['excerpt']) == (SEA, '바다장학회 · 새싹장학금', '자격제한: 휴학생')
+	assert [LIST_INSTRUCTIONS in seen.instructions for seen in world.agents('Reading')] == [True, False]
+	assert [e.query for e in world.events if isinstance(e, SearchAttempt)] == ['장학금'], 'the list is not searched twice'
+	assert not world.agents('Moves'), 'one list leaves the scout nothing to choose'
+	assert all('may need the browser' not in seen.text for seen in world.seen), 'Chrome is kept from that search'
+
+
+@pytest.mark.parametrize(
+	'picks, recorded, without_findings',
+	[
+		([('지원: 50만원', 3)], [OVERVIEW.title, '산장학회 · 나무장학금'], []),
+		([('오늘의 2건', 1)], [OVERVIEW.title], []),
+		([('오늘의 2건', 1), ('지원: 50만원', 3)], [OVERVIEW.title, '산장학회 · 나무장학금'], []),
+		([('지원: 50만원', 9)], [OVERVIEW.title], [OVERVIEW.title]),
+		([], [OVERVIEW.title], [OVERVIEW.title]),
+	],
+)
+def test_only_what_a_reader_picks_from_a_list_gets_into_the_record(monkeypatch, picks, recorded, without_findings):
+	"""A list can have a hundred entries."""
+	found = [finding(quote, part=part)['findings'][0] for quote, part in picks]
+	world = foundation(monkeypatch, lambda text: NOTHING | {'findings': found})
+	world.drive()
+	assert [read.title for read in world.reads()] == recorded
+	told = world.agents('Step')[0].text
+	assert json.loads(told.partition('Read without findings\n')[2].partition('\n')[0]) == without_findings
+	assert [row['quote'] for row in json.loads(told.partition('Findings (JSON)\n')[2].partition('\n')[0])] == [
+		quote for quote, part in picks if part < 9
+	]
+
+
+def test_a_quote_cannot_join_two_scholarships(monkeypatch):
+	world = foundation(monkeypatch, lambda text: finding('바다장학회 · 새싹장학금 … 지원: 50만원', part=2))
+	world.lead = lambda text, may_ask: answer('It pays 500,000 won.', read_ids=[2])
+	result = world.drive()
+	assert result['check_states'] == ['open'] and '500,000' not in result['answer']
 
 
 def test_an_ordinary_page_still_links_its_files_and_pictures_by_the_page(monkeypatch, searching):

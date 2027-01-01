@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 from collections.abc import Callable, Coroutine
 from inspect import iscoroutinefunction
 from typing import Any, cast
@@ -12,6 +13,7 @@ import pytest
 from browser_use import Tools
 from starlette.testclient import TestClient
 
+from app import config
 from app.core.database import connect
 from app.features.chat.conversations import Conversations
 from app.main import build_app
@@ -19,7 +21,7 @@ from app.research.agents.goals import Goal
 from app.research.memory.notes import ResearchMemory, SearchAttempt
 from app.research.search import public_search
 from app.research.search.leads import SearchOrder
-from app.tools.public_sites import library
+from app.tools.public_sites import library, scholarships
 from web_tools.search import Hit, SearchError, SearchResults
 
 GOAL = Goal(
@@ -250,3 +252,23 @@ def test_a_library_search_leads_to_the_results_page_without_a_request(offline, m
 	assert library.SOURCE not in public_search.sources(), 'the browser and calendar agents cannot read its pages'
 	outcome, hits = asyncio.run(public_search.search('TOPIK', library.SOURCE))
 	assert outcome == 'results' and [hit.url for hit in hits] == ['https://library.bufs.ac.kr/search?q=5'] and not offline
+
+
+def test_the_list_of_outside_scholarships_is_one_page_for_every_query_and_needs_no_request(offline):
+	assert scholarships.SOURCE in SearchOrder.model_json_schema()['properties']['source']['enum']
+	assert scholarships.SOURCE not in public_search.sources(), 'the browser and calendar agents cannot read its pages'
+	outcome, hits = asyncio.run(public_search.search('장학금', scholarships.SOURCE))
+	assert outcome == 'results' and [hit.url for hit in hits] == [scholarships.results_url()] and not offline
+	words = [SearchOrder(check_id=1, query=query, source=scholarships.SOURCE) for query in ('장학금', '생활비 지원')]
+	assert words[0].terms == words[1].terms, 'the list is the same, so it is not searched again'
+	assert words[0].terms != SearchOrder(check_id=1, query='장학금', source='BUFS').terms
+
+
+def test_the_page_has_a_name_for_every_place_that_the_team_searches():
+	"""It shows only names that it knows, so a missing one would leave a student without a word about the search."""
+	page = (config.FRONTEND / 'features' / 'chat' / 'wait-progress.js').read_text(encoding='utf-8')
+	known = re.findall(
+		r"^    '?([^\s:']+(?: [^\s:']+)*)'?: \{ ko: ", page.partition('const SOURCES = {')[2].partition('};')[0], re.M
+	)
+	offered = SearchOrder.model_json_schema()['properties']['source']['enum']
+	assert {*offered, public_search.WEB} == set(known)

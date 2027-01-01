@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.research.memory.notes import Language, PositiveID, Query
 from app.research.question import Question
-from app.tools.public_sites import library
+from app.tools.public_sites import library, scholarships
 
 from . import public_search, source_directory
 
@@ -17,7 +17,7 @@ ADDRESS = re.compile(r'https?://[^\s<>"\'()\[\]{}|\\]+')
 
 
 def _offer_sources(schema: dict) -> None:
-	schema['enum'] = [*public_search.sources(), library.SOURCE]
+	schema['enum'] = [*public_search.sources(), library.SOURCE, scholarships.SOURCE]
 
 
 def _language_of_the_web(schema: dict) -> None:
@@ -38,7 +38,10 @@ class SearchOrder(BaseModel):
 		description='BUFS searches the whole university site. Board names search one notice board. '
 		f'{public_search.WEB} searches the wider web. '
 		f'{library.SOURCE} searches the university library’s catalogue of books and e-books, and shows whether a copy can '
-		'be borrowed now and on which floor.'
+		'be borrowed now and on which floor. '
+		f'{scholarships.SOURCE} lists scholarships from outside BUFS that take applications now or soon, such as those of '
+		'foundations, companies and cities, with their conditions. Any query gives the whole list. It comes out once a month '
+		'and misses many, so search 장학공지 as well. That board also has the university’s own scholarships and those of the state.'
 	)
 	language: Language = Field(
 		default='ko',
@@ -48,7 +51,9 @@ class SearchOrder(BaseModel):
 
 	@property
 	def terms(self) -> tuple[str, ...]:
-		"""What tells it from other searches. Only the wider web has a language."""
+		"""What tells it from other searches. Only the wider web has a language, and the list of scholarships is one for all queries."""
+		if self.source == scholarships.SOURCE:
+			return (self.source,)
 		return self.query, self.source, *([self.language] if self.source == public_search.WEB else [])
 
 

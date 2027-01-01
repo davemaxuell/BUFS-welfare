@@ -9,6 +9,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 ### Added
 
 - **[A two-step tour of the BUFS assistant](docs/features/chat.md#home-screen)** shows what to ask and how to turn an exchange application into a checklist. Open it again from Settings.
+- **Scholarships from outside BUFS.** A question such as `지금 신청할 수 있는 교외 장학금 있어?` can now be answered from a list of the Korea Student Aid Foundation. It has what each scholarship pays, who can apply, who must recommend the student, the deadline and a link. The list comes out once a month and misses many newer ones. The source under the answer shows its day, and the link leads to the newest list. See [Reading sources](docs/features/research.md#reading-sources) and [the decision](docs/decisions/outside-scholarships.md).
 
 ### Fixed
 
