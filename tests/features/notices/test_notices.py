@@ -4,6 +4,7 @@ socket or calls Gemini, and every test works in its own temporary home."""
 from __future__ import annotations
 
 import asyncio
+import functools
 import json
 import logging
 import os
@@ -16,8 +17,10 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import httpx2
 import pytest
 
+from app.core.ai.model import FLASH
 from app.features import notices
 from app.features.notices import _judge, _keeper, _sources, _state
 from app.features.notices._judge import JudgeDown, NoVerdict
@@ -812,6 +815,52 @@ def test_keep_goes_on_ticking_when_the_state_file_is_broken(
 	assert len([record for record in caplog.records if 'does not validate' in record.getMessage()]) >= 2
 
 
+class Enough(BaseException):
+	"""Ends keep(), which goes on after every Exception."""
+
+
+def test_keep_goes_on_after_the_model_failed_on_one_notice(w: World, monkeypatch: pytest.MonkeyPatch) -> None:
+	"""With the real judge. Its library stops a task that something has marked as cancelled, and a fake judge does not."""
+	from pydantic_ai.exceptions import ModelHTTPError
+	from pydantic_ai.messages import ModelResponse, TextPart
+	from pydantic_ai.models.function import FunctionModel
+
+	w.a.post('1', 'Scholarship', days_ago=1)
+	w.a.post('2', 'Bus', days_ago=2)
+	verdict = Digest(for_students=True, importance=7, audience='all', title_en='EN', deadline=None)
+	replies = {
+		'Shortlist': {'keys': [A1, A2]},
+		'Digest': verdict.model_dump(mode='json'),
+		'Ranking': {'keys': [A2, A1], 'notes': ''},
+	}
+	busy = [ModelHTTPError(503, 'm', 'busy')]
+
+	async def answer(messages: Any, info: Any) -> Any:
+		asked = info.model_request_parameters.output_object.name
+		if asked == 'Digest' and busy:
+			raise busy.pop()
+		return ModelResponse(parts=[TextPart(json.dumps(replies[asked]))])
+
+	times = iter((NOW, at(minutes=11)))  # the second look comes after the judge's rest of 10 minutes
+	tick = _keeper.tick
+
+	async def timed(home: Path) -> notices.Report:
+		if (now := next(times, None)) is None:
+			raise Enough
+		return await tick(home, now=now)
+
+	monkeypatch.setattr(_judge, 'public_model', lambda: FunctionModel(answer, model_name=FLASH))
+	monkeypatch.setattr(_keeper, 'Judge', _judge.Judge)
+	monkeypatch.setattr(_keeper, 'tick', timed)
+	monkeypatch.setattr(_keeper, 'TICK_EVERY', timedelta(0))
+
+	with pytest.raises(Enough):
+		run(notices.keep(w.home))
+
+	assert not busy and w.keys(at(minutes=11)) == [A2, A1]
+	assert w.state().judge.failures == 0
+
+
 def test_the_command_line_reports_a_broken_state_file_and_exits_1(tmp_path: Path) -> None:
 	(tmp_path / 'state.json').write_text('nonsense', encoding='utf-8')
 	env = {**os.environ, 'PYTHONPATH': os.pathsep.join(path for path in sys.path if path), 'NOTICES_HOME': str(tmp_path)}
@@ -1040,6 +1089,31 @@ def test_the_judge_reports_an_unreachable_model_as_down(
 	judge = judge_over(monkeypatch, failing(error))
 	with pytest.raises(expected):
 		run(judge.judge(new_post(), PAGE, [], TODAY))
+
+
+@pytest.mark.parametrize('key', [pytest.param('', id='gemini'), pytest.param('fake-public', id='deepseek')])
+@pytest.mark.parametrize('error', [httpx2.ConnectError('no route'), httpx2.ReadTimeout('too slow')], ids=['network', 'timeout'])
+def test_a_provider_that_its_real_client_cannot_reach_is_down(
+	monkeypatch: pytest.MonkeyPatch, w: World, error: Exception, key: str
+) -> None:
+	"""The real clients turn an error of the network into one of their own library, so a fake model cannot show it."""
+	from pydantic_ai.models import override_allow_model_requests
+	from pydantic_ai.providers.deepseek import DeepSeekProvider
+	from pydantic_ai.providers.google import GoogleProvider
+
+	def no_answer(request: Any) -> Any:
+		raise error
+
+	async def ask() -> None:
+		async with httpx2.AsyncClient(transport=httpx2.MockTransport(no_answer), timeout=60) as http:
+			for name, provider in (('deepseek.DeepSeekProvider', DeepSeekProvider), ('google.GoogleProvider', GoogleProvider)):
+				monkeypatch.setattr(f'pydantic_ai.providers.{name}', functools.partial(provider, http_client=http))
+			with override_allow_model_requests(True):
+				await _judge.Judge().judge(new_post(), PAGE, [], TODAY)
+
+	monkeypatch.setenv('DEEPSEEK_API_KEY', key)
+	with pytest.raises(JudgeDown):
+		run(ask())
 
 
 def test_the_judge_tells_a_server_error_from_a_rejected_request(monkeypatch: pytest.MonkeyPatch, w: World) -> None:

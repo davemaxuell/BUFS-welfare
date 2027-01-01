@@ -24,6 +24,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Fixed
 
+- **The notice checker goes on after an error of the AI.** A single busy or interrupted answer while it judged a notice stopped it until the next start of the server, and nothing in the log said so. See [Notices](docs/features/notices.md#how-it-works).
 - The [e-Class card](docs/features/eclass.md#dates) reads days in Japanese and Chinese notices, such as `6月12日`. An answer that names such a day is no longer refused.
 - Opening a long list behind `@` on the [home screen](docs/features/chat.md#skills) of a computer no longer makes the whole page jump up.
 - Opening and closing the list of [skills](docs/features/chat.md#skills) with its button no longer removes the skill that stands in the message.

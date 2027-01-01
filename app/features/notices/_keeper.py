@@ -267,9 +267,15 @@ async def _settle(writer: Writer, w: Web, now: datetime, force: bool, report: Re
 			charge()
 		ready = [lead for lead in writer.state.inbox if lead.shortlisted and (lead.retry_at is None or lead.retry_at <= now)]
 		gate = asyncio.Semaphore(JUDGES_AT_ONCE)
-		async with asyncio.TaskGroup() as group:
-			for lead in ready:
-				group.create_task(one(lead, gate))
+
+		async def judge_all() -> None:
+			async with asyncio.TaskGroup() as group:
+				for lead in ready:
+					group.create_task(one(lead, gate))
+
+		# In a task of its own. In Python 3.12 a group that fails leaves the task it ran in marked as cancelled, and the AI library
+		# then stops that task at its next request. That task is the loop of keep(), so one busy answer would end it for good.
+		await asyncio.create_task(judge_all())
 		candidates = writer.state.open_lineup(today)
 		if any(not pick.placed for pick in candidates) and writer.state.judge_ready(now, force):
 			order = await judge.rank(candidates, today) if len(candidates) > 1 else [pick.post.key for pick in candidates]

@@ -78,10 +78,11 @@ class Judge:
 
 	async def _ask(self, output_type: type[BaseModel], prompt: list[Any]) -> Any:
 		"""Maps failures: pydantic_ai UnexpectedModelBehavior (unusable output after the retries) -> NoVerdict; ModelHTTPError
-		with status 400 -> NoVerdict (this request, for example an image the model rejects); any other ModelHTTPError,
-		httpx.HTTPError or timeout -> JudgeDown. Each returned request counts, including validation retries."""
+		with status 400 -> NoVerdict (this request, for example an image the model rejects); any other ModelAPIError (refused,
+		or the provider is out of reach), httpx.HTTPError or timeout -> JudgeDown. Each returned request counts, including
+		validation retries."""
 		from pydantic_ai import Agent, NativeOutput
-		from pydantic_ai.exceptions import ModelHTTPError, UnexpectedModelBehavior
+		from pydantic_ai.exceptions import ModelAPIError, ModelHTTPError, UnexpectedModelBehavior
 
 		try:
 			output = NativeOutput(output_type) if self.model.model_name == FLASH else output_type
@@ -92,7 +93,7 @@ class Judge:
 			if e.status_code == 400:
 				raise NoVerdict(f'HTTP 400: {e.body}') from e
 			raise JudgeDown(f'HTTP {e.status_code}: {e.body}') from e
-		except (httpx.HTTPError, TimeoutError) as e:
+		except (ModelAPIError, httpx.HTTPError, TimeoutError) as e:
 			raise JudgeDown(str(e) or type(e).__name__) from e
 		return result.output
 
