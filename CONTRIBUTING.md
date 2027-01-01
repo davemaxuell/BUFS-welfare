@@ -84,4 +84,4 @@ Each new package is code that somebody must keep up to date. First look whether 
 
 - The first line says what the change does, in plain words, for example `Close a library notice at its hour`.
 - Look at `git status` and `git diff --cached` before every commit. `.env`, `data/`, `output/` and real documents of students never go in. `.gitignore` keeps them out, and you check it.
-- The repository stays on the owner's computer. Do not add a remote and do not push without the owner's word.
+- Before adding a remote, pushing or opening a pull request, [ask the owner](AGENTS.md#ask-the-owner-first).
