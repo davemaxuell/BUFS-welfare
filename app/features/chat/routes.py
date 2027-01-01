@@ -1,6 +1,7 @@
 """The chat's addresses: questions, answers as they are written, and saved chats."""
 
 import asyncio
+from dataclasses import asdict
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, TypeAdapter
@@ -178,6 +179,12 @@ async def snapshot(request: Request) -> Response:
 		if turn['result']:
 			misuse.warned(who, turn['result'])
 	return JSONResponse(data | {'blocked_until': misuse.until(who)}, headers=NO_STORE)
+
+
+async def daily_limit(request: Request) -> Response:
+	"""What this student can still ask today, for the bar at the chat box."""
+	left = request.app.state.spending.left(owner(request))
+	return JSONResponse({'left': asdict(left) if left else None}, headers=NO_STORE)
 
 
 async def recent(request: Request) -> Response:

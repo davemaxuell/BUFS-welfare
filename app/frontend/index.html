@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="/static/features/research/trace.css">
 <link rel="stylesheet" href="/static/features/chat/wait-progress.css">
 <link rel="stylesheet" href="/static/features/chat/skills.css">
+<link rel="stylesheet" href="/static/features/chat/daily-limit.css">
 <link rel="stylesheet" href="/static/components/sign_in/portal.css">
 <link rel="stylesheet" href="/static/features/timetable/timetable.css">
 <link rel="stylesheet" href="/static/features/student_portal/student-records.css">
@@ -1154,7 +1155,7 @@
 <form id="ask" class="composer">
 <label id="ask-label" for="ask-text"></label>
 <div id="ask-notices" class="ask-notices" data-empty></div>
-<textarea id="ask-text" autocomplete="off" rows="2" maxlength="2000" required aria-describedby="ask-info ask-hint" aria-autocomplete="list" aria-controls="skill-menu"></textarea>
+<textarea id="ask-text" autocomplete="off" rows="2" maxlength="2000" required aria-describedby="ask-info daily-left ask-hint" aria-autocomplete="list" aria-controls="skill-menu"></textarea>
 <div class="skill-fold"><div id="skill-menu" class="skill-menu" role="listbox" hidden></div></div>
 <div class="composer-row">
 <div class="my-entry" hidden>
@@ -1166,6 +1167,7 @@
 <button type="submit" disabled><span class="send-label" data-t="send"></span><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></div>
 <p id="thorough-hint" class="thorough-hint" role="status" hidden><b data-t="thorough"></b> <span data-t="thoroughHint"></span></p>
 </form>
+<p id="daily-limit" class="daily-limit" hidden><span class="daily-bar" aria-hidden="true"><span></span></span><span id="daily-left"></span></p>
 <div id="ask-hint" data-home><button type="button" id="hint-toggle" aria-expanded="false" aria-controls="hint-text"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span data-t="hintToggle"></span><span id="hint-unread" class="hint-unread" data-t="hintUnread" hidden></span></button><p id="hint-text" hidden><span><span data-t="askHint"></span> <a class="to-privacy" href="/privacy" target="_blank" rel="noopener" data-t="hintPrivacy"></a></span></p></div>
 <nav data-t-label="officialSites"><ul class="sites"><li><a href="https://www.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteWww"><svg class="icon" aria-hidden="true"><use href="#i-site-www"/></svg></a></li><li><a href="https://m.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="sitePortal"><svg class="icon" aria-hidden="true"><use href="#i-site-portal"/></svg></a></li><li><a href="https://eclass.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteEclass"><svg class="icon" aria-hidden="true"><use href="#i-site-eclass"/></svg></a></li><li><a href="https://sugang.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteSugang"><svg class="icon" aria-hidden="true"><use href="#i-site-sugang"/></svg></a></li><li><a href="https://library.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteLibrary"><svg class="icon" aria-hidden="true"><use href="#i-site-library"/></svg></a></li><li><a href="https://dorm.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteDorm"><svg class="icon" aria-hidden="true"><use href="#i-site-dorm"/></svg></a></li><li><a href="https://enter.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteEnter"><svg class="icon" aria-hidden="true"><use href="#i-site-enter"/></svg></a></li><li><a href="https://oiaglobal.bufs.ac.kr/" target="_blank" rel="noreferrer noopener" data-t-label="siteOia"><svg class="icon" aria-hidden="true"><use href="#i-site-oia"/></svg></a></li></ul></nav>
 </div>
@@ -1297,6 +1299,7 @@
 <script src="/static/features/home/task-dashboard.js"></script>
 <script src="/static/features/chat/composer.js"></script>
 <script src="/static/features/chat/skills.js"></script>
+<script src="/static/features/chat/daily-limit.js"></script>
 <script src="/static/features/chat/roadmap.js"></script>
 <script src="/static/features/chat/turns.js"></script>
 <script src="/static/features/profile/profile.js"></script>

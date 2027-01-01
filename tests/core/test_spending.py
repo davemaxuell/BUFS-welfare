@@ -4,8 +4,11 @@ import asyncio
 import contextvars
 import json
 import os
+import re
 import sys
 from datetime import datetime, timedelta
+from hashlib import sha256
+from html import unescape
 from uuid import uuid4
 
 import httpx
@@ -22,6 +25,7 @@ from app.core.ai.model import estimate_cost
 from app.core.clock import KST, seoul_now
 from app.core.database import connect
 from app.core.spending import UNKNOWN_USD, DailyLimitReached, DailyLimits, Spending, payer
+from app.core.web_policy import COOKIE
 from app.features.notices import Matcher
 from app.features.notices._match import Chosen
 from app.features.timetable.language import GeminiInterpreter
@@ -82,6 +86,59 @@ def test_zero_stops_every_new_question_and_no_amount_stops_none(tmp_path):
 	day.limits = DailyLimits()
 	day.add('A', 1000)
 	day.begin('A')
+
+
+def test_what_is_left_goes_from_a_whole_day_to_nothing_and_follows_the_amount_that_ends_first(tmp_path, monkeypatch):
+	monkeypatch.setattr(spending, 'seoul_now', lambda: datetime(2027, 3, 2, 21, 30, tzinfo=KST))
+	day = ledger(tmp_path, student=1, everyone=5)
+
+	def left(owner):
+		rest = day.left(owner)
+		assert (rest.questions == 0) == (day.reached(owner) is not None) and rest.ends_in == 2.5 * 60 * 60
+		return rest.whose, rest.share, rest.questions
+
+	assert left('A') == ('student', 1, 6)
+	day.add('A', 0.5)
+	assert left('A') == ('student', 0.5, 3) and left('B') == ('student', 1, 6)
+	day.add('A', 0.49)
+	assert left('A') == ('student', 0.01, 1), 'one more question can start, however little is left'
+	day.add('A', 0.2)
+	assert left('A') == ('student', 0, 0)
+
+	day.add('B', 3.41)
+	assert left('C') == ('everyone', 0.4, 2), 'C has a whole day, but all students together have 40 cents'
+	day.add('B', 1)
+	assert left('C') == ('everyone', 0, 0) and left('A') == ('student', 0, 0)
+
+
+def test_without_an_amount_there_is_nothing_to_show_and_an_amount_of_zero_is_used_up(tmp_path):
+	day = ledger(tmp_path)
+	assert day.left('A') is None
+	day.limits = DailyLimits(everyone=2)
+	assert (day.left('A').whose, day.left('A').share) == ('everyone', 1)
+	day.limits = DailyLimits(student=0, everyone=5)
+	assert (day.left('A').whose, day.left('A').share, day.left('A').questions) == ('student', 0, 0)
+
+
+def test_the_page_brings_along_what_is_left_and_its_address_says_the_same(tmp_path):
+	app = main.build_app(database=tmp_path / 'test.db', daily_limits=DailyLimits(student=1, everyone=5))
+	app.state.keepers = ()
+	with TestClient(app, base_url='http://127.0.0.1') as client:
+
+		def on_the_page():
+			found = re.search(r'<html[^>]* data-daily-limit="([^"]+)"', client.get('/').text)
+			return json.loads(unescape(found[1])) if found else None
+
+		assert client.get('/api/daily-limit').status_code == 401, 'only the page makes a browser known'
+		assert on_the_page()['questions'] == 6
+		client.portal.call(app.state.spending.add, sha256(client.cookies[COOKIE].encode()).hexdigest(), 0.5)
+		answer = client.get('/api/daily-limit')
+		assert answer.headers['cache-control'] == 'no-store'
+		for left in (answer.json()['left'], on_the_page()):
+			assert 0 < left.pop('ends_in') <= 24 * 60 * 60
+			assert left == {'whose': 'student', 'share': 0.5, 'questions': 3}
+		app.state.spending.limits = DailyLimits()
+		assert client.get('/api/daily-limit').json() == {'left': None} and on_the_page() is None
 
 
 @pytest.mark.parametrize('bad', [{'student': -1}, {'everyone': float('nan')}, {'everyone': float('inf')}, {'teacher': 1}])

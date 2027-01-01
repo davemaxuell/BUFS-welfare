@@ -21,17 +21,18 @@ from app.features.profile.profiles import Profile
 from app.research import run as research_run
 from app.research.agents import team
 from app.research.agents.progress import LIMIT_NOTICE, ResearchAnswer, limited_delivery
-from app.research.agents.team import quoted
+from app.research.agents.team import LIST_INSTRUCTIONS, Application, quoted
 from app.research.evidence.answer_images import AnswerImages
-from app.research.evidence.answer_sources import excerpt
+from app.research.evidence.answer_sources import excerpt, for_student
 from app.research.evidence.checks import CheckAssessment
 from app.research.limits import RunLimits
 from app.research.memory.notes import Note, ResearchBatch, ResearchMemory, SearchAttempt, SourceRead
 from app.research.question import Question
 from app.research.search import public_search
 from app.research.search.leads import LinkBook
-from app.tools.public_sites import library
-from app.tools.public_sites.sources import Library, Part, SourceError, SourceLink
+from app.tools.public_sites import library, scholarships
+from app.tools.public_sites.sources import Library, Part, SourceError, SourceLink, for_browser
+from tests.support.research import read
 from tests.support.research_world import (
 	NOTHING,
 	SITE,
@@ -207,6 +208,43 @@ def test_a_checklist_keeps_its_passages_when_an_answer_has_more_than_the_page_sh
 	assert len(result['sources']) == 24
 	(step,) = result['application']['steps']
 	assert result['sources'][step['source']]['excerpt'] == facts[29]
+
+
+def test_a_long_notice_leaves_a_passage_for_every_other_page_of_the_answer(monkeypatch, searching):
+	"""Each page is a link that the student needs. In a real answer one notice took 11 of the 24, and eight others had none."""
+	facts = [f'Rule {"I" * i} applies.' for i in range(1, 31)]
+	others = ['b', 'c', 'd', 'e']
+	pages = {'a': page('a', ' '.join(facts)), **{name: page(name, f'Only {name} says so.') for name in others}}
+	world = World(monkeypatch, pages, start=searching, hits=['a', *others])
+	world.scout = lambda text: {'open': [links_in(text, name) for name in pages], 'searches': []}
+	world.delays = {name: 0.1 * n for n, name in enumerate(others, 1)}  # the long one is read first
+
+	def reader(text):
+		name = next(name for name in pages if f'\n{SITE}{name}' in text)
+		if name == 'a':
+			return NOTHING | {'findings': [{'check_id': 1, 'part': 1, 'quote': fact, 'fact': fact} for fact in facts]}
+		return finding(f'Only {name} says so.', fact=f'Said by {name}.', settles=[1] if name == others[-1] else [])
+
+	world.reader = reader
+	world.lead = lambda text, may_ask: answer(read_ids=range(1, 6))
+	result = world.drive()
+	assert [source['url'].removeprefix(SITE) for source in result['sources']] == ['a'] * 20 + others
+	assert [source['excerpt'] for source in result['sources'][:20]] == facts[:20], 'the passages keep their order'
+
+
+def test_a_checklist_keeps_its_passage_when_an_answer_has_more_pages_than_the_page_shows():
+	memory = ResearchMemory(['Deadline?'])
+	for i in range(1, 31):
+		memory.reads.append(read(id=i, source_url=f'{SITE}{i}'))
+		memory.notes.append(
+			Note(check_id=1, kind='finding', content='A rule', source_url=f'{SITE}{i}', read_id=i, coverage='supported')
+		)
+		memory.excerpts[i] = f'Rule {"I" * i} applies.'
+	checked = {'completion': 'complete', 'evidence': [{'check_id': 1, 'verdict': 'supported', 'read_ids': [*range(1, 31)]}]}
+	plan = Application(title='Exchange', steps=[{'action': 'Follow the last rule', 'finding_id': 30}])
+	result = for_student(memory, checked, plan)
+	(step,) = result['application']['steps']
+	assert len(result['sources']) == 24 and result['sources'][step['source']]['url'] == f'{SITE}30'
 
 
 @pytest.mark.parametrize('verdict', ['conflict', 'open', 'needs_input'])
@@ -448,6 +486,15 @@ def test_intake_can_send_a_reader_straight_to_a_link_from_the_conversation(monke
 	number = LinkBook(question).mentioned[0]
 	world = World(monkeypatch, {'earlier': page('earlier', 'until 19 June')}, start={'open': [number], 'searches': []})
 	assert world.drive(question)['success'] and world.opened == ['earlier']
+
+
+def test_a_long_address_from_the_conversation_does_not_become_the_title_of_its_page(monkeypatch):
+	address = 'notice?' + 'x' * 200
+	history = [{'role': 'assistant', 'text': f'See [the notice]({SITE}{address}).'}]
+	question = Question('And the deadline?', history=history, approved_history=history)
+	pages = {address: page(address, 'until 19 June', title='The notice')}
+	world = World(monkeypatch, pages, start={'open': [LinkBook(question).mentioned[0]], 'searches': []})
+	assert world.drive(question)['success'] and [read.title for read in world.reads()] == ['The notice']
 
 
 def test_a_reader_follows_links_only_so_far_and_never_twice(monkeypatch, searching):
@@ -1260,9 +1307,26 @@ def test_the_browser_agent_takes_over_with_what_the_team_knows(monkeypatch, sear
 	monkeypatch.setattr(research_run, '_browse', browse)
 	result = world.drive()
 	steps, handover = seen[0]
+	assert ' may need the browser. Press the schedule tab.' in world.agents('Step')[0].text
 	assert steps == 7 and 'Applications close on 19 June.' in handover and '"read_id":1' in handover
 	assert ('Press the schedule tab.' in handover.split('\n\n')[-1]) is not failed
 	assert result['success'] and result['steps'] == 4 and result['tokens']['input'] == (400 if failed else 300) + 50
+
+
+def test_a_page_that_chrome_may_not_open_goes_to_a_reader_and_then_to_nobody(monkeypatch, searching):
+	"""The student would wait for the browser agent, and Chrome would refuse the address."""
+	closed = next(link for link in LinkBook(Question('?')).links if not for_browser(link.url))
+	pages = {'apply': page('apply', 'until 19 June'), closed.url.removeprefix(SITE): page('library', 'Bring your card.')}
+	world = World(monkeypatch, pages, start=searching, hits=['apply'])
+	errand = more(browser={'link': closed.number, 'need': 'Look there.'})
+	world.reader = lambda text: finding('Bring your card.' if 'Bring' in text else 'until 19 June', settles=())
+	world.lead = lambda text, may_ask: errand if may_ask else answer(read_ids=[1])
+	monkeypatch.setattr(research_run, '_browse', lambda *args, **kwargs: pytest.fail('the browser agent was started'))
+	result = world.drive()
+	assert result['success'] and result['answer'] == 'It closes on 19 June.'
+	first, second = (seen.text for seen in world.agents('Step'))  # the second errand ends the search
+	assert 'Bring your card.' not in first and 'Bring your card.' in second, 'a reader opens it at the first errand'
+	assert len(world.agents('Reading')) == 2
 
 
 def test_stop_cancels_every_agent(monkeypatch, searching):
@@ -1447,6 +1511,87 @@ def test_the_librarys_page_is_read_though_the_scout_passes_over_it(monkeypatch):
 	scout = world.agents('Moves')[0].text
 	offered = scout.split('New results (JSON)\n')[1]
 	assert RESULTS not in offered and SITE + 'apply' in offered and '중앙도서관 검색' not in offered
+
+
+SEA, HILL = (scholarships.results_url(name) for name in ('바다장학회', '산장학회'))
+OVERVIEW = scholarships.ScholarshipPage(
+	scholarships.results_url(),
+	'교외 장학금 목록 (2031-03-05 기준)',
+	'오늘의 2건',
+	(
+		scholarships.Listed('바다장학회', '바다장학회 · 새싹장학금', '지원: 300만원 | 자격제한: 외국인', SEA),
+		scholarships.Listed('산장학회', '산장학회 · 나무장학금', '지원: 50만원', HILL),
+	),
+)
+
+
+def foundation(monkeypatch, reader):
+	"""A world whose first search is the list of scholarships from outside, read by the real page reader from a faked file."""
+	whole = library.Entry('바다장학회 · 새싹장학금', '지원내역: 300만원\n자격제한: 휴학생\n제출서류: 신청서와 성적증명서', SEA)
+	pages = {OVERVIEW.url: OVERVIEW, SEA: scholarships.ScholarshipPage(SEA, '바다장학회 장학금', entries=(whole,))}
+
+	async def read(get, url):
+		return pages[url]
+
+	world = World(monkeypatch, {}, start={'open': [], 'searches': [look_for('장학금', scholarships.SOURCE)]})
+	monkeypatch.setattr(scholarships, 'read', read)
+	monkeypatch.setattr(research_run, 'Library', Library)
+	world.reader = reader
+	return world
+
+
+def test_a_scholarship_from_outside_is_chosen_from_the_list_and_answered_from_everything_the_file_says(monkeypatch):
+	def reader(text):
+		if '오늘의 2건' in text:
+			return finding('지원: 300만원', part=2, follow=(1,), browser='Open the search for newer ones.')
+		return finding('자격제한: 휴학생', fact='Students on leave are excluded.')
+
+	world = foundation(monkeypatch, reader)
+	replies = iter([more(searches=[look_for('생활비', scholarships.SOURCE)]), answer('Not for students on leave.', read_ids=[3])])
+	world.lead = lambda text, may_ask: next(replies)
+	result = world.drive('Is there a scholarship from outside?')
+	assert result['success'] and result['answer'] == 'Not for students on leave.'
+	assert [(str(read.source_url), read.title) for read in world.reads()] == [
+		(OVERVIEW.url, OVERVIEW.title),
+		(SEA, '바다장학회 · 새싹장학금'),
+		(SEA, '바다장학회 장학금'),
+	], 'one share of a list does not settle the question, so the page behind the choice is read too'
+	(source,) = result['sources']
+	assert (source['url'], source['location'], source['excerpt']) == (SEA, '바다장학회 · 새싹장학금', '자격제한: 휴학생')
+	assert [LIST_INSTRUCTIONS in seen.instructions for seen in world.agents('Reading')] == [True, False]
+	assert [e.query for e in world.events if isinstance(e, SearchAttempt)] == ['장학금'], 'the list is not searched twice'
+	assert not world.agents('Moves'), 'one list leaves the scout nothing to choose'
+	assert all('may need the browser' not in seen.text for seen in world.seen), 'Chrome is kept from that search'
+
+
+@pytest.mark.parametrize(
+	'picks, recorded, without_findings',
+	[
+		([('지원: 50만원', 3)], [OVERVIEW.title, '산장학회 · 나무장학금'], []),
+		([('오늘의 2건', 1)], [OVERVIEW.title], []),
+		([('오늘의 2건', 1), ('지원: 50만원', 3)], [OVERVIEW.title, '산장학회 · 나무장학금'], []),
+		([('지원: 50만원', 9)], [OVERVIEW.title], [OVERVIEW.title]),
+		([], [OVERVIEW.title], [OVERVIEW.title]),
+	],
+)
+def test_only_what_a_reader_picks_from_a_list_gets_into_the_record(monkeypatch, picks, recorded, without_findings):
+	"""A list can have a hundred entries."""
+	found = [finding(quote, part=part)['findings'][0] for quote, part in picks]
+	world = foundation(monkeypatch, lambda text: NOTHING | {'findings': found})
+	world.drive()
+	assert [read.title for read in world.reads()] == recorded
+	told = world.agents('Step')[0].text
+	assert json.loads(told.partition('Read without findings\n')[2].partition('\n')[0]) == without_findings
+	assert [row['quote'] for row in json.loads(told.partition('Findings (JSON)\n')[2].partition('\n')[0])] == [
+		quote for quote, part in picks if part < 9
+	]
+
+
+def test_a_quote_cannot_join_two_scholarships(monkeypatch):
+	world = foundation(monkeypatch, lambda text: finding('바다장학회 · 새싹장학금 … 지원: 50만원', part=2))
+	world.lead = lambda text, may_ask: answer('It pays 500,000 won.', read_ids=[2])
+	result = world.drive()
+	assert result['check_states'] == ['open'] and '500,000' not in result['answer']
 
 
 def test_an_ordinary_page_still_links_its_files_and_pictures_by_the_page(monkeypatch, searching):

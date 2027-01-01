@@ -89,6 +89,7 @@ def test_without_a_sign_in_the_notices_are_open_and_a_question_is_not(client):
 	for answer in (
 		client.post('/api/messages', json=question('may I?')),
 		client.get('/api/conversations'),
+		client.get('/api/daily-limit'),
 		client.get('/api/profile'),
 		client.patch('/api/profile', json={'note': 'mine'}),
 		client.get('/api/notices/mine'),
@@ -494,6 +495,17 @@ def test_deleting_and_signing_in_again_gives_no_new_amount_for_the_day(client, g
 	assert client.post('/api/messages', json=question('more')).status_code == 429
 	sign_in(client, google, '1002')
 	assert client.post('/api/messages', json=question('of somebody else')).status_code == 201
+
+
+def test_an_account_has_the_same_rest_of_the_day_on_every_device_and_nobody_has_none(client, google):
+	assert 'data-daily-limit' not in client.get('/').text
+	sign_in(client, google)
+	client.portal.call(client.app.state.spending.add, account_of('1001'), 0.5)
+	other = on_another_device(client)
+	sign_in(other, google)
+	for device in (client, other):
+		assert device.get('/api/daily-limit').json()['left']['questions'] == 3
+		assert 'data-daily-limit' in device.get('/').text
 
 
 def test_a_server_without_google_has_no_sign_in_and_every_browser_is_a_student(serve):

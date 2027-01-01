@@ -20,6 +20,7 @@ Each limit stands in the module that uses it. A few have a copy in the page. [Se
    | `IDLE_SECONDS` in `app/core/sessions/connections.py` | The 15 minutes in the calls of `expiry` in `app/frontend/components/sign_in/private-card.js`, `app/frontend/features/timetable/timetable.js` and `app/frontend/features/student_portal/student-records.js`. The student also reads the number, in `consent` in `app/frontend/features/eclass/eclass.js` and in `app/frontend/features/library/my-library.js`, and in [student records](student-records.md) |
    | `MAX_SECONDS` in `app/core/sessions/connections.py` | The `3600s` in the last line of the Dockerfiles of the student portal, e-Class and the library in `infrastructure/docker/`, and the text in [student records](student-records.md). A new number there needs a new tag. |
    | `UNDATED_DAYS` in `app/features/notices/_state.py` | `UNDATED` in `app/frontend/features/home/closing-soon.js` |
+   | What a question costs, with another model, price or number of searches | `USUAL_USD` in `app/core/spending.py`. [The bar at the chat box](../features/chat.md#what-is-left-today) tells students a number of questions from it. |
    | `REFUSALS` or `DAY` in `app/core/misuse.py` | The texts `refused` and `limitMisuse` in `app/frontend/components/words.js`, and [the privacy page](../features/account.md#the-privacy-page). They name both numbers. |
    | A number in a `container/` folder | The tag of the image. See [Change a container](change-a-container.md). |
 

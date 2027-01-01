@@ -6,6 +6,7 @@ A long source comes back as several shares, one per reader. Whatever code could 
 import asyncio
 import html
 import ipaddress
+import math
 import re
 import socket
 from collections.abc import Coroutine, Sequence
@@ -23,7 +24,7 @@ from app.tools.vision_reader import tiles
 from document_reader import Archive, Aside, Document, DocumentError, Visual
 from web_tools.page import check_public
 
-from . import dorm, library, syllabus
+from . import dorm, library, scholarships, syllabus
 
 SHARE_CHARS = 20_000  # text one reader sees
 SHARE_TILES = 12  # picture tiles one reader sees, 1,154 input tokens each
@@ -39,17 +40,19 @@ MAX_FILE_BYTES = 20_000_000
 MAX_FILES = 10
 MAX_MEMBERS = 5
 MAX_LINKS = 80
+LISTED = 15  # entries of a list for one reader, who weighs them all in one request. More if MAX_SHARES readers must do.
 LINK_LABEL = 100
 NAT64 = ipaddress.ip_network('64:ff9b::/96')  # a gateway turns these into any IPv4 address, private ones too
 LONG_FILE = ' (not opened: it is long, open it by its address)'
 # Addresses for the student, not for us, as (host, first part of the path; '' is the whole host). The library's sign-in,
-# account and paid-database addresses belong in the student's own browser. The repository's robots.txt forbids programs.
+# account and paid-database addresses belong in the student's own browser. The repository's robots.txt forbids programs, and
+# the Student Aid Foundation wants to be asked first. scholarships.py answers one of its searches from a file instead.
 STUDENT_ONLY = frozenset(
 	{('library.bufs.ac.kr', first) for first in ('mylibrary', 'er-sso', 'proxy-link', 'sso', 'login')}
-	| {('pufs.dcollection.net', '')}
+	| {('pufs.dcollection.net', ''), (scholarships.HOST, '')}
 )
 
-# Chrome would show what library.py leaves out, a shared login among it.
+# Chrome would also show what library.py leaves out, a shared login among it.
 NOT_FOR_BROWSER = sorted({host for host, _ in STUDENT_ONLY})
 
 Tile = tuple[bytes, str]  # encoded picture, media type
@@ -87,6 +90,7 @@ class Source:
 	links: tuple[SourceLink, ...] = ()  # only on the first share
 	unseen: tuple[str, ...] = ()
 	share: tuple[int, int] = (1, 1)
+	is_list: bool = False  # after a first part about all of them come many entries of one kind, from which a reader chooses
 
 
 class SourceError(Exception):
@@ -147,8 +151,8 @@ class Library:
 	async def open(self, url: str, label: str = '') -> tuple[Source, ...]:
 		"""At least one share, or SourceError. `label` names a file whose URL carries no name.
 
-		A library address that library.py reads, a course plan that syllabus.py reads and a dormitory page that dorm.py
-		reads come from the site's data, any other from the address itself.
+		A library address that library.py reads, a course plan that syllabus.py reads, a dormitory page that dorm.py reads
+		and the search that scholarships.py answers come from the site's data, any other from the address itself.
 		"""
 		deadline = asyncio.get_running_loop().time() + OPEN_SECONDS
 		try:
@@ -164,6 +168,8 @@ class Library:
 						return _shares(await self._syllabus(client, url))
 					if dorm.reads(url):
 						return _shares(await self._dorm(client, url, deadline))
+					if scholarships.reads(url):
+						return await self._scholarships(client, url)
 					main = await self._main(client, url, label)
 					direct = await asyncio.to_thread(_read_direct, main, label) if isinstance(main, _File) else None
 			except TimeoutError:
@@ -272,6 +278,21 @@ class Library:
 		# A day of the menu has nothing behind it, and the address of next week shows no menu to the page reader.
 		_add_entries(found, page.entries, 'dormitory entry', follow=not page.with_page)
 		return found
+
+	async def _scholarships(self, client: httpx.AsyncClient, url: str) -> tuple[Source, ...]:
+		async def get(address: str) -> bytes:
+			return (await _get(client, address, MAX_FILE_BYTES))[1]
+
+		try:
+			page = await scholarships.read(get, url)
+		except scholarships.Unreadable as e:
+			raise SourceError('unreadable', str(e)) from None
+		if page.listed:
+			return _listed(page)
+		found = _Found(page.url, page.title, unseen=list(page.unseen))
+		found.links = [SourceLink(_clip(f'홈페이지 {address}', LINK_LABEL), address) for address in page.homepages]
+		_add_entries(found, page.entries, 'scholarship')
+		return _shares(found)
 
 	async def _page(self, client: httpx.AsyncClient, page: _Html, deadline: float) -> _Found:
 		found = _Found(page.url, page.title, pieces=page.pieces, links=page.links, unseen=page.unseen)
@@ -508,6 +529,14 @@ def _add_entries(found: _Found, entries: Sequence[library.Entry], detail: str, f
 			found.links.append(SourceLink(_clip(entry.label, LINK_LABEL), entry.url))
 
 
+def for_browser(url: str) -> bool:
+	"""Whether the browser agent may open this address."""
+	try:
+		return httpx.URL(url).host.rstrip('.') not in NOT_FOR_BROWSER
+	except httpx.InvalidURL:
+		return False  # Chrome could not open it either
+
+
 def _for_the_student(url: str) -> bool:
 	try:
 		target = httpx.URL(url)  # resolves dot segments and percent codes as the request would
@@ -732,6 +761,42 @@ def _shares(found: _Found) -> tuple[Source, ...]:
 		listed = links[:MAX_LINKS] if i == 0 else ()
 		shares.append(Source(found.url, _clip(found.title, 200), tuple(parts), listed, tuple(unseen), (i + 1, total)))
 	return tuple(shares)
+
+
+def _listed(page: scholarships.ScholarshipPage) -> tuple[Source, ...]:
+	"""A long list, shared evenly, so that none of its readers runs out of time. Each one can follow the links of its own entries.
+
+	Every entry is a part with its own address. So a quote cannot mix two of them, and a student finds the one that is meant.
+	"""
+	readers = min(MAX_SHARES, math.ceil(len(page.listed) / LISTED))
+	each = math.ceil(len(page.listed) / readers)
+	shares: list[list[Part]] = []
+	room = 0
+	for entry in page.listed:
+		size = len(entry.title) + len(entry.text)
+		if size > room or len(shares[-1]) == each:
+			if len(shares) == MAX_SHARES:
+				break
+			shares.append([])
+			room = SHARE_CHARS - len(page.head)
+		shares[-1].append(Part('page', entry.title, entry.url, 'entry of a list', text=entry.text))
+		room -= size
+	unseen = page.unseen
+	if left_out := len(page.listed) - sum(map(len, shares)):
+		unseen += (f'the last {left_out} entries of the list: it is too long',)
+	names = {entry.url: entry.organisation for entry in page.listed}
+	return tuple(
+		Source(
+			page.url,
+			page.title,
+			(Part('page', page.title, page.url, f'list · {len(share)} entries', text=page.head), *share),
+			tuple(SourceLink(_clip(names[url], LINK_LABEL), url) for url in dict.fromkeys(part.url for part in share)),
+			unseen,
+			(n, len(shares)),
+			is_list=True,
+		)
+		for n, share in enumerate(shares, 1)
+	)
 
 
 def _clip(text: str, n: int) -> str:

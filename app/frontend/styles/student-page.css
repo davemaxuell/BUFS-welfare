@@ -181,7 +181,7 @@
 .wait-ghost .wait-hint { display: none; }
 @media (min-width: 600px) { .wait-ghost .wait-hint { display: block; margin-top: 0; font-size: var(--t-mini); } }
 /* Clears the docked search card so a new turn scrolls into view above it. It must outrank app.css's 120px for the plain dock. */
-html:has(main:not([data-task=""]) .dock > .wait:not([hidden])) { scroll-padding-bottom: 230px; }
+html:has(main:not([data-task=""]) .dock > .wait:not([hidden])) { scroll-padding-bottom: calc(230px + var(--limit-row, 0px)); }
 
 /* The newest step, outside the log: app.css draws its live line only inside the last log, so this repeats those rules. */
 .progress.live { display: flex; align-items: center; gap: var(--s-2); min-height: var(--control); }

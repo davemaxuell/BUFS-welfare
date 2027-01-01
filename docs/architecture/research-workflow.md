@@ -45,10 +45,10 @@ Paths in the picture start in `app/research/`, except `public_sites/sources.py`,
 | --- | --- | --- | --- |
 | Intake | `understand_goal` | Decide the scope, write the checks, name the first links and searches, say that a private card is needed | Research or answer |
 | Scout | `Team.search` | Choose up to five search results, ten in a thorough search, or ask for one or two better searches | Read a page |
-| Reader | `Team.read` | Report facts with quotes from one whole source, and name up to three links to follow | See other sources or the findings of others |
+| Reader | `Team.read` | Report facts with quotes from one whole source, and name up to three links to follow. From a long list, report up to five entries that fit | See other sources or the findings of others |
 | Lead | `Team.lead` | Answer, send the team out again, or hand one page to the browser agent | Open anything itself |
 | Second look | `Team.second_look` | Name what this student would still need and a finished reply leaves out | Search, or change the reply |
-| Browser agent | `_browse` | Use Chrome and Python in a folder of its own, search, read pictures, take notes, answer | Sign in or send a form. The instructions forbid it. Code only keeps it away from the sites in `NOT_FOR_BROWSER`. |
+| Browser agent | `_browse` | Use Chrome and Python in a folder of its own, search, read pictures, take notes, answer | Sign in or send a form. The instructions forbid it. Code only keeps it away from the sites in `NOT_FOR_BROWSER`. If the lead hands it a page of them, a reader opens that page instead. |
 | Image reader | The tool `read_image` of the browser agent | Transcribe a picture | Decide what it means |
 | The agents of a roadmap | `make_roadmap` | [Draw the way to a goal](../features/roadmap.md#who-does-the-work). Their teams use the scout and the reader of this table. | Use the browser agent |
 
@@ -57,7 +57,7 @@ All of them use the model named in `app/core/ai/model.py`. The scout, the reader
 | Prompt | File |
 | --- | --- |
 | `SCOPE_INSTRUCTIONS`, `GOAL_ONLY_INSTRUCTIONS`, `GOAL_INSTRUCTIONS` for the intake | `app/research/agents/goals.py` |
-| `SCOUT_INSTRUCTIONS`, `READER_INSTRUCTIONS`, `LEAD_INSTRUCTIONS` with `MAY_ASK` or `MUST_REPLY` | `app/research/agents/team.py` |
+| `SCOUT_INSTRUCTIONS`, `READER_INSTRUCTIONS`, `LIST_INSTRUCTIONS` for the reader of a long list, `LEAD_INSTRUCTIONS` with `MAY_ASK` or `MUST_REPLY` | `app/research/agents/team.py` |
 | `REPLY_SOON` and `REPLY_LATER`, when the lead replies in a usual and in a thorough search | `app/research/agents/team.py` |
 | `LOOK_INSTRUCTIONS` for the second look, `SENT_BACK` and `LOOK_FOR_IT` for the lead after it | `app/research/agents/team.py` |
 | `BROWSER_INSTRUCTIONS` | `app/research/agents/goals.py` |
@@ -91,11 +91,11 @@ With `also`, the agents get the goal and not the student's own words, so the pri
 
 ## Search, open, quote
 
-**Search.** `search` in `app/research/search/public_search.py` asks one of these sources: the whole site `BUFS`, one of its notice boards by name, `Web` if the key of [Tavily](../decisions/web-search.md) is set and its searches of the month are not used up, or the library's catalogue `중앙도서관`. A search of the web names the language of the pages it wants. A failed search is an outcome and never an error. The browser agent cannot search the catalogue.
+**Search.** `search` in `app/research/search/public_search.py` asks one of these sources: the whole site `BUFS`, one of its notice boards by name, `Web` if the key of [Tavily](../decisions/web-search.md) is set and its searches of the month are not used up, the library's catalogue `중앙도서관`, or the list of [scholarships from outside BUFS](../decisions/outside-scholarships.md) `교외장학금`. A search of the web names the language of the pages it wants. A failed search is an outcome and never an error. The browser agent cannot search the last two.
 
 **Link numbers.** `LinkBook` in `app/research/search/leads.py` gives each known address a number. It begins with the list in `app/research/search/university-websites.json`, then takes attached notices, addresses from the conversation, and links found on the way. The intake, the scout, the readers and the lead name a link by its number, so they cannot open an address that nobody listed. The browser agent is not bound to these numbers. The lead and the second look see 25 of the links that nobody has opened. Those that an agent chose come first, then what the latest round of searches found. In a round, the best result of every search comes before the second best of any.
 
-**Open.** `Library.open` in `app/tools/public_sites/sources.py` returns a page with its tabs, attachments and pictures. It opens public addresses only and checks every redirect. The library's site, the course plans and the dormitory's notices and menu have readers of their own, `app/tools/public_sites/library.py`, `app/tools/public_sites/syllabus.py` and `app/tools/public_sites/dorm.py`. What it could not include is named, and the lead sees that.
+**Open.** `Library.open` in `app/tools/public_sites/sources.py` returns a page with its tabs, attachments and pictures. It opens public addresses only and checks every redirect. The library's site, the course plans, the dormitory's notices and menu and the outside scholarships have readers of their own, `app/tools/public_sites/library.py`, `app/tools/public_sites/syllabus.py`, `app/tools/public_sites/dorm.py` and `app/tools/public_sites/scholarships.py`. What it could not include is named, and the lead sees that.
 
 **Quote.** A reader gives a quote with every fact. `quoted` in `app/research/agents/team.py` looks for the quote in the text that the reader saw. If it is not there, the fact is saved with the kind `lead`. That is only a hint, and no answer can cite it. Code cannot check a quote from a picture, so the lead gets the picture too.
 

@@ -1,0 +1,18 @@
+/* The bar under the chat box: what is left of the day. Its length and its colour only repeat what the words beside it say. */
+.daily-limit { --tone: var(--accent); display: flex; align-items: center; justify-content: center; gap: var(--s-2); margin: var(--s-2) 0 0; color: var(--ink-2); font-size: var(--t-mini); line-height: 1.5; }
+.daily-limit[data-left="little"] { --tone: var(--warn); color: var(--warn); }
+.daily-limit[data-left="nothing"] { --tone: transparent; color: var(--ink); }
+.daily-bar { flex: none; width: clamp(56px, 18vw, 80px); height: 6px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--ink) 11%, transparent); }
+/* It slides out of sight to the left, so that its end stays round. */
+.daily-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--tone); transform: translateX(calc((var(--left, 0) - 1) * 100%)); }
+/* In a chat the box sticks to the bottom, and the bar makes it higher. What scrolls into view has to end above both, so this much more
+   stays free. On a phone the longest words need two lines. */
+html:has(.daily-limit:not([hidden])) { --limit-row: 25px; }
+@media (max-width: 599px) { html:has(.daily-limit:not([hidden])) { --limit-row: 48px; } }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .daily-bar > span { transition: transform var(--enter) var(--ease-enter), background-color var(--state) var(--ease); }
+}
+@media (forced-colors: active) {
+  .daily-bar { outline: 1px solid CanvasText; }
+  .daily-bar > span { forced-color-adjust: none; background: Highlight; }
+}

@@ -1,9 +1,12 @@
 """What every address shares: who the browser is, which requests are accepted and what the page may load."""
 
 import hashlib
+import html
+import json
 import math
 import secrets
 from base64 import b64encode
+from dataclasses import asdict
 from typing import Any
 from uuid import UUID
 
@@ -16,6 +19,7 @@ from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app import config
+from app.core.spending import DailyLimits
 
 COOKIE = 'bufs_browser'
 NO_STORE = {'Cache-Control': 'no-store'}
@@ -153,12 +157,13 @@ async def error_response(request: Request, error: Exception) -> Response:
 
 async def index(request: Request) -> Response:
 	"""The page, with what it may load. A new browser gets the cookie by which every later request knows it."""
-	page = marked(request, await run_in_threadpool((config.FRONTEND / 'index.html').read_text, 'utf-8'))
+	page = await run_in_threadpool((config.FRONTEND / 'index.html').read_text, 'utf-8')
+	student = account(request) if request.app.state.google else known(request)
+	page = marked(request, counted(request, page, student))
 	if request.app.state.own_chrome:
 		page = page.replace('<html ', '<html data-own-chrome ', 1)
 	for name in request.app.state.offers:
 		page = page.replace('<html ', f'<html data-{name} ', 1)
-	student = account(request) if request.app.state.google else known(request)
 	if student and (until := request.app.state.misuse.until(student)):
 		# The page shows at once that it takes no question, also after it was closed and opened again.
 		page = page.replace('<html ', f'<html data-blocked-until="{math.ceil(until)}" ', 1)
@@ -166,6 +171,15 @@ async def index(request: Request) -> Response:
 	if not known(request):
 		name_browser(request, response)
 	return response
+
+
+def counted(request: Request, page: str, student: str | None) -> str:
+	"""The page with what is left of the day in its first tag, so the bar at the chat box is there at once and nothing below it moves.
+	With accounts only a student who is signed in has an amount. Without them a browser that is new here has spent nothing."""
+	if request.app.state.daily_limits == DailyLimits() or (request.app.state.google and not student):
+		return page
+	left = request.app.state.spending.left(student or '')
+	return page.replace('<html ', f'<html data-daily-limit="{html.escape(json.dumps(asdict(left)))}" ', 1) if left else page
 
 
 def marked(request: Request, page: str) -> str:

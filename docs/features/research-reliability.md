@@ -52,7 +52,7 @@ The server writes the reply from saved notes and makes no other model call. It c
 
 ## The amount for one day
 
-`Spending` in `app/core/spending.py` adds up what every student has cost since midnight in Korea. There is one amount for each student and one for everybody together. A server with a public address always has both, 1 and 5 dollars unless the owner chooses others. On the owner's own computer they are off.
+`Spending` in `app/core/spending.py` adds up what every student has cost since midnight in Korea. There is one amount for each student and one for everybody together. A server with a public address always has both, 1 and 5 dollars unless the owner chooses others. On the owner's own computer they are off. A [bar under the chat box](chat.md#what-is-left-today) shows a student how much of the day is left.
 
 | | What happens when an amount is used up |
 | --- | --- |

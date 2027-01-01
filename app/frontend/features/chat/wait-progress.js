@@ -75,6 +75,7 @@ const WaitProgress = (() => {
     BUFS: { ko: '학교 홈페이지', en: 'School website' },
     Web: { ko: '웹 검색', en: 'Web search' },
     중앙도서관: { ko: '중앙도서관', en: 'Library' },
+    교외장학금: { ko: '교외 장학금', en: 'Outside scholarships' },
     일반공지: { ko: '일반공지', en: 'General notices' },
     학사공지: { ko: '학사공지', en: 'Academic notices' },
     장학공지: { ko: '장학공지', en: 'Scholarship notices' },

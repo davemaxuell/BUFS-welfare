@@ -826,7 +826,7 @@ main:not([data-task=""]) .ask-target { grid-column: 1 / -1; margin: 0; padding: 
 .dock > .wait .wait-hint { display: none; }
 @media (min-width: 600px) { .dock > .wait .wait-hint { display: block; margin-top: 0; font-size: var(--t-mini); } }
 /* What the dock covers is still reachable by keyboard; and a floating message clears it. */
-html:has(main:not([data-task=""]) .dock:not([hidden])) { scroll-padding-bottom: 120px; }
+html:has(main:not([data-task=""]) .dock:not([hidden])) { scroll-padding-bottom: calc(120px + var(--limit-row, 0px)); }
 html:has(.wait:not([hidden])) { scroll-padding-bottom: 150px; }
 .wait:not([hidden]) ~ .status { bottom: calc(max(var(--s-3), env(safe-area-inset-bottom)) + 120px); }
 @media (max-width: 599px) and (max-height: 620px) {

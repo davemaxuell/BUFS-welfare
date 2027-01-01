@@ -52,6 +52,16 @@ CASES = {
 		profile=Profile(department='영어학부', year_of_study='2', enrollment_status='enrolled', student_group='domestic'),
 	),
 	'checklist': Question('/준비 겨울방학 집중근로 희망근로지 신청', 'ko'),
+	# Scholarships from outside BUFS. What is open changes, so compare an answer with the list of its own day.
+	'outside': Question(
+		'지금 신청할 수 있는 교외 장학금 있어?',
+		'ko',
+		profile=Profile(department='일본어융합학부', year_of_study='2', enrollment_status='enrolled', student_group='domestic'),
+	),
+	'outside_district': Question('부산 수영구에 사는데 거기 사는 학생이 받을 수 있는 장학금 있을까? 서류도 알려줘.', 'ko'),
+	'outside_foreign': Question(
+		"I'm from Vietnam and study at BUFS. Is there a scholarship outside the university that I can still apply for this month?"
+	),
 }
 
 FOCUSED = (

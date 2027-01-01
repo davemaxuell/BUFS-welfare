@@ -97,6 +97,7 @@ The package browser-use reads more names of its own, which start with `BROWSER_U
 | --- | --- | --- |
 | `HOSTED_LIMITS` | $1.00 a day for one student and $5.00 for all, on a server with a public origin. One new roadmap for each student and $2.50 for all roadmaps. | `app/core/spending.py` |
 | `UNKNOWN_USD` | A new question or a request for notice labels counts $0.01 at once, and so does a request that is cut off | `app/core/spending.py` |
+| `USUAL_USD` | $0.16, the average cost of a question. It stops nothing. [The bar at the chat box](../features/chat.md#what-is-left-today) uses it to turn what is left of a day into a number of questions. | `app/core/spending.py` |
 | `OPEN_CARD_TIMES` | An open private card ends at twice the amount | `app/core/spending.py` |
 | `REFUSALS`, `DAY` | 3 [refusals](../features/chat.md#after-three-refusals) within 24 hours block new questions for 24 hours. The page has both numbers in its texts, `refused` and `limitMisuse`. | `app/core/misuse.py`, and `app/frontend/components/words.js` |
 | No constant | One running question for each student, whatever `--workers` says | `Queue._available` in `app/core/queue.py` |
@@ -104,7 +105,7 @@ The package browser-use reads more names of its own, which start with `BROWSER_U
 | `MAX_TITLE_CHARS` | 80 characters in the title of a chat | `app/features/chat/routes.py` |
 | `MAX_QUERY_CHARS` | 100 characters in a search of the chats | `app/features/chat/routes.py` |
 | `MAX_NOTICES` | 5 notices attached to a question | `app/features/chat/routes.py`, and `MAX_ATTACHED` in `app/frontend/features/chat/send.js` |
-| `MAX_SOURCES` | Up to 24 source entries per answer | `app/research/evidence/answer_sources.py` |
+| `MAX_SOURCES` | Up to 24 source entries per answer. Every page gets one before another gets its second. | `app/research/evidence/answer_sources.py` |
 | `Application` | Up to 12 steps per plan. A longer plan is left out. | `app/research/agents/team.py` |
 | `Clarification` | One question with up to three distinct suggested replies, each up to 80 characters. | `app/research/agents/goals.py` |
 | `DEFAULT_STEPS`, `STEPS_LIMIT` | 30 steps, at most 100 | `app/research/limits.py`, and `MAX_STEPS` in `app/frontend/features/chat/send.js` |
@@ -160,12 +161,21 @@ These are in `app/tools/public_sites/sources.py`.
 | --- | --- |
 | `SHARE_CHARS`, `SHARE_TILES` | 20,000 characters and 12 picture tiles for one reader |
 | `MAX_SHARES` | 3 readers for one long source |
+| `LISTED` | 15 entries of a long list for one reader. If three readers are not enough for that, they share all of them. |
 | `OPEN_SECONDS`, `REQUEST_SECONDS`, `FILE_SECONDS` | 25 seconds for a source, 12 for one request, 150 for one long file |
 | `HOST_REQUESTS` | 4 requests to one site at the same time |
 | `MAX_REDIRECTS` | 5 |
 | `MAX_PAGE_BYTES`, `MAX_FILE_BYTES` | 5 MB for a page, 20 MB for a file |
 | `MAX_FILES`, `MAX_MEMBERS` | 10 attachments of a page, 5 files of a ZIP |
 | `MAX_LINKS` | 80 links of a page |
+
+These are in `app/tools/public_sites/scholarships.py`, for the list of [scholarships from outside BUFS](../features/research.md#reading-sources).
+
+| Limit | Value |
+| --- | --- |
+| `KEPT` | The file stays in memory. After 12 hours the next question asks whether there is a newer one. |
+| `REST` | If that fails, the older file has to do, and the app asks again after one hour. |
+| `SHOWN` | 20 scholarships on the page of one name |
 
 The document reader has [limits of its own](../../app/tools/document_reader/README.md#know-the-limits), and so does the [image reader](../../app/tools/vision_reader/README.md#know-the-limits).
 
