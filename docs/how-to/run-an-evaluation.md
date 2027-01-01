@@ -47,6 +47,8 @@ Many questions depend on the date. Read [the notes on the questions](../../evalu
 
 Three cases of the search, `summary`, `eligible` and `checklist`, begin with a [skill](../features/chat.md#skills). Run them after a change in `app/research/skills.py`, and read the answers.
 
+**No evaluation searches the web outside BUFS.** The [terms of Brave Search](../decisions/web-search.md#what-it-costs) forbid using its results to evaluate or improve an AI. So `evaluation/__init__.py` switches it off, also if its key is set.
+
 The five commands in the last two rows use made-up students. They have no plan to look at first. **They start at once, without `--live`.** `--threshold-usd` and `--max-requests` are required. The numbers above are only an example. The spending is checked between requests, so the last one can go past the threshold. They print the result, and `--output` also saves it.
 
 **The scope check** decides whom the chat refuses. Measure it after every change of its instructions or of the model. It asks 87 messages in seven groups, one after the other. `--group` chooses some of them, and `--provider deepseek` lets you compare DeepSeek against Gemini. This is what a good result looks like:

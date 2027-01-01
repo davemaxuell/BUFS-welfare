@@ -13,6 +13,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Changed
 
+- **Brave Search takes the place of Naver** for pages outside BUFS. It needs the new key `BRAVE_SEARCH_API_KEY` and costs half a cent for each search. Without it the app searches BUFS, its boards and the library only. The two Naver keys are no longer read. See [the decision](docs/decisions/web-search.md).
 - The list behind `/` holds only what the assistant should do. `/과제` and `/도서관` moved to [`@e-Class` and `@도서관`](docs/features/chat.md#sites-and-notices). The old names still work when a student types them, and saved chats keep working.
 - The lists behind `/` and `@` [fold smoothly](docs/features/chat.md#skills) out of the chat box and back into it. They used to appear and disappear at once.
 - The [home screen](docs/features/chat.md#home-screen) rotates through 30 greeting subtitles in Korean and English, showing a different one on each visit.

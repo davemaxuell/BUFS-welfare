@@ -10,8 +10,8 @@ A student gets an answer from public pages, with links to its sources. Several a
 | Entry points | `drive` in `app/research/run.py` takes one question from start to end. `app/main.py` gives it the limits, and `app/features/chat/runs.py` calls it.<br>`GET /api/runs/{id}/research` in `app/features/chat/routes.py` gives the record of a run to the page. |
 | Source files | `app/research/run.py` starts the team, and the browser agent when it is needed.<br>`app/research/question.py` and `app/research/events.py` say what goes in and what comes out.<br>`app/research/limits.py` measures time and usage.<br>`app/research/agents/` understands the goal and does the work.<br>`app/research/search/` holds the searches, the numbered links and the source directory.<br>`app/research/memory/` keeps what was found.<br>`app/research/evidence/` checks the sources of an answer and its pictures. |
 | Frontend files | `app/frontend/features/research/trace.js` and `trace.css` show the record under **Trace**. |
-| Dependencies | `app/core/ai/model.py` and `app/core/clock.py`.<br>`app/tools/` reads pages, files and pictures.<br>`app/features/profile/` for the student's details, `app/features/notices/` for the boards to search, and the list of reports and forms in `app/features/student_portal/container/catalog.py`.<br>Outside services are Gemini, optional DeepSeek, public websites and Naver. |
-| Configuration | `GOOGLE_API_KEY` or `GEMINI_API_KEY`. For [public reading](../decisions/deepseek-first.md), `DEEPSEEK_API_KEY` is optional. Naver needs `NAVER_CLIENT_ID` and `NAVER_CLIENT_SECRET`.<br>`--max-seconds`, `--max-tokens`, `--max-usd` and `--no-scope-check` of `app/main.py`.<br>[Settings and limits](../architecture/settings-and-limits.md) lists the other numbers. |
+| Dependencies | `app/core/ai/model.py` and `app/core/clock.py`.<br>`app/tools/` reads pages, files and pictures.<br>`app/features/profile/` for the student's details, `app/features/notices/` for the boards to search, and the list of reports and forms in `app/features/student_portal/container/catalog.py`.<br>Outside services are Gemini, optional DeepSeek, public websites and optional [Brave Search](../decisions/web-search.md). |
+| Configuration | `GOOGLE_API_KEY` or `GEMINI_API_KEY`. For [public reading](../decisions/deepseek-first.md), `DEEPSEEK_API_KEY` is optional. `BRAVE_SEARCH_API_KEY` opens the web outside BUFS.<br>`--max-seconds`, `--max-tokens`, `--max-usd` and `--no-scope-check` of `app/main.py`.<br>[Settings and limits](../architecture/settings-and-limits.md) lists the other numbers. |
 | Tests | `tests/research/`, and `tests/tools/` for the readers.<br>`tests/integration/test_reader_integration.py` needs the browser agent's own Python, and some of its tests need Chrome.<br>[Run an evaluation](../how-to/run-an-evaluation.md) measures real answers and is **paid**. |
 | Extension points | A public page to start from belongs in the [source directory](#source-directory).<br>A new kind of file belongs in a reader. See [Read a new document type](../how-to/read-a-new-document-type.md).<br>What an agent is told stands beside it in `app/research/agents/`.<br>To change a number, see [Change a limit](../how-to/change-a-limit.md). |
 
@@ -133,11 +133,11 @@ The intake agent writes the first queries. A scout can replace a weak query, and
 
 These tools belong to the browser agent, which works only when the lead agent hands it a page or gives no usable reply twice.
 
-- `search_public(check_id, query, source, page)` searches BUFS or a named board. Naver appears only when both of its keys are set. Each attempt saves its query, page, source and outcome. A blocked or unreadable page is not the same as an empty result.
+- `search_public(check_id, query, source, page)` searches BUFS or a named board. The source `Web` appears only when its key is set. Each attempt saves its query, page, source and outcome. A blocked or unreadable page is not the same as an empty result.
 - `record_search` adds the agent's remark to a `search_id`. For a search made in Chrome itself, the agent supplies the query and the source. Such an entry carries `origin: browser`.
 - `recall_research(check_id, searches=true)` returns three recent attempts at a time.
 
-A search hit stays a lead until an agent has read the page behind it.
+A search hit stays a lead until an agent has read the page behind it. The title of a hit from `Web` is never saved, because [the terms of the search](../decisions/web-search.md) forbid it. Such a page goes by the name of its site and its own title.
 
 ## Research memory
 

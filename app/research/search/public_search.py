@@ -1,6 +1,7 @@
 """Agents choose each query and source. Search results are unverified leads."""
 
 import asyncio
+import logging
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Annotated, Literal
 from urllib.parse import urljoin
@@ -12,14 +13,20 @@ from app.features.notices import BOARDS, SITE, Gnuboard
 from app.research.memory.notes import Observation, PositiveID, Query, ResearchMemory, SearchAttempt, SearchOutcome
 from app.tools.public_sites import library
 from web_tools import PageError, parse_page
-from web_tools.search import MAX_PAGE, Hit, SearchError, credentials, naver_search
+from web_tools.search import MAX_PAGE, SEARCH_USD, Hit, SearchError, brave_search, credentials
 
 if TYPE_CHECKING:
 	from browser_use import Tools
 
+	from app.research.limits import RunMeter
+
+log = logging.getLogger(__name__)
+
+WEB = 'Web'  # everything outside BUFS, if a key is set
+
 BUFS_SEARCH = f'{SITE}/bbs/search.php'
 BOARDS_BY_NAME = {b.label.ko: b.reader.table for b in BOARDS if isinstance(b.reader, Gnuboard) and b.reader.site == SITE}
-PageNumber = Annotated[int, Field(strict=True, ge=1, le=MAX_PAGE)]
+PageNumber = Annotated[int, Field(strict=True, ge=1, le=100)]
 
 
 async def search_bufs(query: str, table: str, page: int) -> list[Hit]:
@@ -52,30 +59,55 @@ async def search_bufs(query: str, table: str, page: int) -> list[Hit]:
 
 
 def sources() -> list[str]:
-	return ['BUFS', *BOARDS_BY_NAME, *(['Naver'] if credentials() else [])]
+	return ['BUFS', *BOARDS_BY_NAME, *([WEB] if credentials() else [])]
 
 
-async def search(query: str, source: str, page: int = 1) -> tuple[Literal['results', 'empty', 'blocked', 'error'], list[Hit]]:
-	"""A failed search is an outcome to report, never an exception. The library is a source for the research team only."""
+async def search_web(query: str, page: int, language: str, meter: 'RunMeter | None') -> list[Hit]:
+	"""Brave charges for each search that it answers, also when nobody waits for the answer any more. It counts toward the amount of
+	the day like everything else."""
+	answered = True
+	try:
+		return list((await asyncio.to_thread(brave_search, query, page, language=language)).hits)
+	except Exception:  # a cancelled search is none, because its request goes on
+		answered = False
+		raise
+	finally:
+		if answered and meter:
+			meter.fee('search/brave', SEARCH_USD)
+
+
+async def search(
+	query: str, source: str, page: int = 1, *, language: str = 'ko', meter: 'RunMeter | None' = None
+) -> tuple[Literal['results', 'empty', 'blocked', 'error'], list[Hit]]:
+	"""A failed search is an outcome to report, never an exception. The library is a source for the research team only. Only the
+	wider web has a language."""
 	if source == library.SOURCE:
 		# The catalogue is searched when its results page is read, so this asks nothing.
 		return 'results', [Hit(f'{source}: {query}', library.results_url(query), '')]
 	try:
-		if source == 'Naver':
-			hits = list((await asyncio.to_thread(naver_search, query, page)).hits)
+		if source == WEB:
+			hits = await search_web(query, page, language, meter)
 		else:
 			hits = await search_bufs(query, BOARDS_BY_NAME.get(source, ''), page)
 		return ('results' if hits else 'empty'), hits
 	except httpx.HTTPStatusError as exc:
 		return ('blocked' if exc.response.status_code in (401, 403, 429) else 'error'), []
 	except (SearchError, PageError) as exc:
+		if source == WEB:
+			# Otherwise only thinner answers would show that the key is wrong or its credit is used up.
+			log.warning('The web search gave no results (%s)', exc.kind)
 		return ('blocked' if exc.kind in ('auth', 'rate_limited', 'blocked') else 'error'), []
 	except httpx.RequestError:
 		return 'error', []
 
 
 def register_search_tools(
-	tools: 'Tools', memory: ResearchMemory, save: Callable[[SearchAttempt], None], *, slots: asyncio.Semaphore | None = None
+	tools: 'Tools',
+	memory: ResearchMemory,
+	save: Callable[[SearchAttempt], None],
+	*,
+	slots: asyncio.Semaphore | None = None,
+	meter: 'RunMeter | None' = None,
 ) -> None:
 	limit = slots or asyncio.Semaphore(3)
 	available = sources()
@@ -83,7 +115,7 @@ def register_search_tools(
 	@tools.action(
 		'Search BUFS site-wide or a named notice board. Use short public terms, often Korean. '
 		'Each call saves its query and page for a goal check. Open promising results to verify.'
-		+ (' Naver searches the wider web.' if 'Naver' in available else '')
+		+ (f' {WEB} searches the wider web.' if WEB in available else '')
 	)
 	async def search_public(
 		check_id: PositiveID,
@@ -94,11 +126,13 @@ def register_search_tools(
 		memory.check(check_id)
 		if source not in available:
 			raise ValueError('Choose an available search source.')
+		if source == WEB and page > MAX_PAGE:
+			raise ValueError(f'{WEB} ends at page {MAX_PAGE}. Use other search terms.')
 		query = ' '.join(query.split())
 		if not query:
 			raise ValueError('Enter search terms.')
 		async with limit:
-			outcome, hits = await search(query, source, page)
+			outcome, hits = await search(query, source, page, meter=meter)
 		attempt = SearchAttempt(
 			id=len(memory.searches) + 1,
 			check_id=check_id,

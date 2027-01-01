@@ -12,6 +12,7 @@ if TYPE_CHECKING:
 
 PositiveID = Annotated[int, Field(strict=True, ge=1)]
 Query = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Language = Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)]
 Observation = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=240)]
 SearchOutcome = Literal['useful', 'partial', 'irrelevant', 'empty', 'blocked', 'error']
 Coverage = Literal['supported', 'open', 'needs_input']
@@ -29,6 +30,7 @@ class SearchAttempt(BaseModel):
 	origin: Literal['tool', 'browser']
 	query: Query
 	source: Query
+	language: Language | None = Field(default=None, exclude_if=lambda language: language is None)
 	page: PositiveID
 	outcome: SearchOutcome | Literal['results']
 	hit_count: int | None = Field(default=None, ge=0)

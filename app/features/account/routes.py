@@ -47,7 +47,7 @@ async def privacy(request: Request) -> Response:
 	accounts = request.app.state.google is not None
 	must_sign_in = accounts and not account(request)
 	true_here = {
-		'naver': credentials() is not None,
+		'web-search': credentials() is not None,
 		'deepseek': request.app.state.deepseek,
 		'helium-only': not request.app.state.deepseek,
 		'usage-data': CONFIG.ANONYMIZED_TELEMETRY,

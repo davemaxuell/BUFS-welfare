@@ -33,14 +33,13 @@ def test_it_names_the_other_companies_only_when_they_get_something(tmp_path, mon
 	monkeypatch.setenv('ANONYMIZED_TELEMETRY', 'false')
 	plain = page(tmp_path).text
 	assert 'DeepSeek' not in plain
-	assert '네이버' not in plain and 'Naver' not in plain and 'browser-use' not in plain
+	assert 'Brave' not in plain and 'browser-use' not in plain
 	monkeypatch.setenv('DEEPSEEK_API_KEY', 'made-up')
-	monkeypatch.setenv('NAVER_CLIENT_ID', 'made-up')
-	monkeypatch.setenv('NAVER_CLIENT_SECRET', 'made-up')
+	monkeypatch.setenv('BRAVE_SEARCH_API_KEY', 'made-up')
 	monkeypatch.setenv('ANONYMIZED_TELEMETRY', 'true')
 	both = page(tmp_path).text
 	assert both.count('<dt>DeepSeek</dt>') == 2 and 'made-up' not in both
-	assert '<dt>네이버</dt>' in both and '<dt>Naver</dt>' in both and both.count('<dt>browser-use</dt>') == 2
+	assert both.count('<dt>Brave Search</dt>') == 2 and both.count('<dt>browser-use</dt>') == 2
 
 
 def test_the_contact_is_shown_as_text_and_a_missing_one_is_admitted(tmp_path):

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import threading
 from collections.abc import Callable, Coroutine
 from inspect import iscoroutinefunction
 from typing import Any, cast
@@ -16,6 +17,7 @@ from app.core.database import connect
 from app.features.chat.conversations import Conversations
 from app.main import build_app
 from app.research.agents.goals import Goal
+from app.research.limits import RunLimits, RunMeter
 from app.research.memory.notes import ResearchMemory, SearchAttempt
 from app.research.search import public_search
 from app.research.search.leads import SearchOrder
@@ -114,7 +116,7 @@ def test_invalid_inputs_never_search_and_failed_writes_are_not_acknowledged(offl
 
 	memory = ResearchMemory(GOAL.checks)
 	tools = actions(memory, unavailable)
-	for args in ((0, 'fees'), (3, 'fees'), (1, '  '), (1, 'fees', 'Naver'), (1, 'fees', 'https://example.org')):
+	for args in ((0, 'fees'), (3, 'fees'), (1, '  '), (1, 'fees', 'Web'), (1, 'fees', 'https://example.org')):
 		with pytest.raises(ValueError):
 			asyncio.run(tools['search_public'](*args))
 	assert not offline
@@ -123,21 +125,90 @@ def test_invalid_inputs_never_search_and_failed_writes_are_not_acknowledged(offl
 	assert len(offline) == 1 and not memory.searches
 
 
-def test_optional_web_provider_uses_same_history_and_hides_error_details(monkeypatch):
-	monkeypatch.setattr(public_search, 'credentials', lambda: ('test', 'test'))
+def found(title='Funding', url='https://made-up.example/funding'):
+	return SearchResults('query', 1, (Hit(title, url, 'Lead'),))
 
-	def fake(query, page):
+
+def test_the_wider_web_uses_the_same_history_and_hides_error_details(monkeypatch, caplog):
+	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up')
+
+	def fake(query, page, *, language):
 		if page == 2:
 			raise SearchError('network', 'sensitive provider details')
-		return SearchResults(query, 1, 1, (Hit('Funding', 'https://example.org', 'Lead'),))
+		return found()
 
-	monkeypatch.setattr(public_search, 'naver_search', fake)
+	monkeypatch.setattr(public_search, 'brave_search', fake)
 	saved = []
 	tools = actions(ResearchMemory(GOAL.checks), saved.append)
-	assert asyncio.run(tools['search_public'](1, 'funding', 'Naver'))['outcome'] == 'results'
-	result = asyncio.run(tools['search_public'](1, 'funding', 'Naver', 2))
+	assert asyncio.run(tools['search_public'](1, 'funding', 'Web'))['outcome'] == 'results'
+	assert not caplog.records
+	result = asyncio.run(tools['search_public'](1, 'funding', 'Web', 2))
 	assert result['outcome'] == 'error' and saved[-1].page == 2
-	assert 'sensitive' not in str((result, saved))
+	assert 'sensitive' not in str((result, saved)) and 'sensitive' not in caplog.text
+	assert '(network)' in caplog.text, 'the owner cannot see why answers get thinner'
+	with pytest.raises(ValueError, match='ends at page 10'):
+		asyncio.run(tools['search_public'](1, 'funding', 'Web', 11))
+	assert len(saved) == 2, 'a page that does not exist is no failed search'
+
+
+def test_only_an_answered_search_of_the_web_costs_something(monkeypatch):
+	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up')
+	answers = {'hit': found(), 'nothing': SearchResults('query', 1, ())}
+
+	def fake(query, page, *, language):
+		if query not in answers:
+			raise SearchError('rate_limited', 'the credit is used up')
+		return answers[query]
+
+	monkeypatch.setattr(public_search, 'brave_search', fake)
+	published = []
+	meter = RunMeter(RunLimits(max_usd=1), 5, published.append)
+	tools = Tools()
+	public_search.register_search_tools(tools, ResearchMemory(GOAL.checks), lambda _: None, meter=meter)
+	search = next(tool.function for tool in tools.functions if tool.name == 'search_public')
+	for query, source, cost in (('hit', 'BUFS', 0), ('hit', 'Web', 0.005), ('refused', 'Web', 0.005), ('nothing', 'Web', 0.01)):
+		asyncio.run(search(1, query, source))
+		assert meter.totals()['cost_usd'] == meter.snapshot()['cost_usd'] == pytest.approx(cost)
+	assert meter.remaining()['cost'] == pytest.approx(0.99)
+	assert published[-1].data['model_usage']['search/brave'] == {
+		'requests': 2,
+		'input': 0,
+		'cache_read': 0,
+		'output': 0,
+		'cost_usd': pytest.approx(0.01),
+	}
+
+
+def test_a_search_of_the_web_that_nobody_waits_for_any_more_costs_its_fee_too(monkeypatch):
+	"""Its request is already on the way, and Brave answers it."""
+	asked, answered = threading.Event(), threading.Event()
+
+	def slow(query, page, *, language):
+		asked.set()
+		answered.wait(5)
+		return found()
+
+	monkeypatch.setattr(public_search, 'brave_search', slow)
+	meter = RunMeter(RunLimits(), 5, lambda _: None)
+
+	async def stop():
+		search = asyncio.create_task(public_search.search('hit', 'Web', meter=meter))
+		await asyncio.to_thread(asked.wait, 5)
+		search.cancel()
+		with pytest.raises(asyncio.CancelledError):
+			await search
+		answered.set()
+
+	asyncio.run(stop())
+	assert meter.totals()['cost_usd'] == pytest.approx(0.005)
+
+
+def test_an_agent_names_a_language_only_where_the_wider_web_can_be_searched(monkeypatch):
+	assert 'language' not in SearchOrder.model_json_schema()['properties']
+	assert SearchOrder.model_validate({'check_id': 1, 'query': 'rent', 'source': 'BUFS'}).language == 'ko'
+	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up')
+	fields = SearchOrder.model_json_schema()['properties']
+	assert 'Web' in fields['source']['enum'] and 'For Web' in fields['language']['description']
 
 
 def test_browser_reports_and_recall_pagination():

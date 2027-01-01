@@ -295,7 +295,7 @@ async def _browse(
 	tools = Tools()
 	tools.action()(bufs_sources)
 	slots = asyncio.Semaphore(3)
-	register_search_tools(tools, memory, on_step, slots=slots)
+	register_search_tools(tools, memory, on_step, slots=slots, meter=meter)
 	with tempfile.TemporaryDirectory(prefix='bufs-', ignore_cleanup_errors=True) as folder:
 		workspace = Path(folder) / 'browser'
 		image_model = MeteredModel(model, meter, 'vision') if meter else model

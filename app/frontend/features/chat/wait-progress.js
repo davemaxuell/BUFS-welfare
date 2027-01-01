@@ -65,7 +65,7 @@ const WaitProgress = (() => {
   /** Where a search looked. Only these names are shown, so a source string the page does not know never reaches a student. */
   const SOURCES = {
     BUFS: { ko: '학교 홈페이지', en: 'School website' },
-    Naver: { ko: '웹 검색', en: 'Web search' },
+    Web: { ko: '웹 검색', en: 'Web search' },
     중앙도서관: { ko: '중앙도서관', en: 'Library' },
     일반공지: { ko: '일반공지', en: 'General notices' },
     학사공지: { ko: '학사공지', en: 'Academic notices' },

@@ -4,10 +4,11 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.research.memory.notes import PositiveID, Query
+from app.research.memory.notes import Language, PositiveID, Query
 from app.research.question import Question
 from app.tools.public_sites import library
 
@@ -20,8 +21,14 @@ def _offer_sources(schema: dict) -> None:
 	schema['enum'] = [*public_search.sources(), library.SOURCE]
 
 
+def _language_of_the_web(schema: dict) -> None:
+	"""BUFS searches have no language. Without the wider web nobody has to choose one."""
+	if public_search.WEB not in public_search.sources():
+		del schema['properties']['language']
+
+
 class SearchOrder(BaseModel):
-	model_config = ConfigDict(extra='forbid', frozen=True)
+	model_config = ConfigDict(extra='forbid', frozen=True, json_schema_extra=_language_of_the_web)
 
 	check_id: PositiveID
 	query: Query = Field(
@@ -29,10 +36,21 @@ class SearchOrder(BaseModel):
 		f'For {library.SOURCE}, a title, an author or a subject, in any language.'
 	)
 	source: Annotated[str, Field(json_schema_extra=_offer_sources)] = Field(
-		description='BUFS searches the whole university site. Board names search one notice board. Naver searches the wider web. '
+		description='BUFS searches the whole university site. Board names search one notice board. '
+		f'{public_search.WEB} searches the wider web. '
 		f'{library.SOURCE} searches the university library’s catalogue of books and e-books, and shows whether a copy can '
 		'be borrowed now and on which floor.'
 	)
+	language: Language = Field(
+		default='ko',
+		description=f'For {public_search.WEB}, the language of the query and of the pages to find, such as ko, en or ja. '
+		'Such a query can have more words.',
+	)
+
+	@property
+	def terms(self) -> tuple[str, ...]:
+		"""What tells it from other searches. Only the wider web has a language."""
+		return self.query, self.source, *([self.language] if self.source == public_search.WEB else [])
 
 
 class Moves(BaseModel):
@@ -49,6 +67,17 @@ class Link:
 	number: int
 	label: str
 	url: str
+	lent: bool = False  # the label is the title that the web search gave
+
+	@property
+	def name(self) -> str:
+		"""What may be saved. The web search forbids keeping its titles, so such a page goes by the name of its site."""
+		if not self.lent:
+			return self.label
+		try:
+			return (urlsplit(self.url).hostname or self.url).removeprefix('www.')
+		except ValueError:
+			return self.url
 
 
 class LinkBook:
@@ -68,10 +97,10 @@ class LinkBook:
 		self.student_urls = frozenset(url.partition('#')[0] for url in pasted)
 		self.mentioned = [*earlier, *(self.add(url, url) for url in pasted)]
 
-	def add(self, url: str, label: str) -> int:
+	def add(self, url: str, label: str, *, lent: bool = False) -> int:
 		key = url.partition('#')[0]
 		if key not in self._numbers:
-			self.links.append(Link(len(self.links) + 1, ' '.join(label.split())[:160] or url, key))
+			self.links.append(Link(len(self.links) + 1, ' '.join(label.split())[:160] or url, key, lent))
 			self._numbers[key] = len(self.links)
 		return self._numbers[key]
 

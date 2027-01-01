@@ -1,4 +1,4 @@
-"""Offline tests for web_tools: fixture pages, fake js and http_get, a mocked Naver API, and local pages in headless Chrome.
+"""Offline tests for web_tools: fixture pages, fake js and http_get, a mocked Brave API, and local pages in headless Chrome.
 
 No test reaches the internet or a paid API.
 """
@@ -16,7 +16,7 @@ import pytest
 import web_tools as wt
 from tests.support.chrome import cp949_notice, fixture
 from web_tools import search as search_module
-from web_tools.search import SearchError, naver_search
+from web_tools.search import SearchError, brave_search
 from web_tools.text import split_sections
 
 VIEW_URL = 'https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1170'
@@ -596,95 +596,162 @@ def test_unread_frames_point_to_a_way_that_works():
 	assert 'iframe_target' in advice[1]
 
 
-# Web search (Naver API, mocked)
+# Web search (Brave API, mocked)
 
 
-def naver(handler) -> httpx.Client:
+def brave(handler) -> httpx.Client:
 	return httpx.Client(transport=httpx.MockTransport(handler))
 
 
-def test_naver_search_sends_keys_and_returns_plain_results():
+def web(*results) -> httpx.Response:
+	return httpx.Response(200, json={'type': 'search', 'web': {'type': 'search', 'results': list(results)}})
+
+
+def test_web_search_sends_the_key_and_returns_plain_results():
 	requests = []
 
 	def handler(request):
 		requests.append(request)
-		item = {
-			'title': '<b>계절학기</b> 수강신청 &quot;안내&quot;',
-			'link': VIEW_URL,
-			'description': '동계 <b>계절학기</b> 수강신청은 12월 8일부터',
-		}
-		return httpx.Response(200, json={'total': 1234, 'start': 11, 'display': 1, 'items': [item]})
+		return web(
+			{
+				'title': '<strong>マーケティング</strong> 新卒 &quot;求める人物像&quot;',
+				'url': VIEW_URL,
+				'description': '日本語 <strong>N1</strong> 相当',
+				'page_age': '2026-11-02T09:30:00',
+			},
+			{
+				'title': '',
+				'url': 'https://made-up.example/closed-to-ai',
+				'description': '',
+				'robots_decision': ['ai-use-disallowed'],
+			},
+			{'title': 'No date', 'url': 'https://made-up.example/b'},
+		)
 
-	results = naver_search('  부산외대   계절학기 ', page=2, keys=('client-id', 'client-secret'), client=naver(handler))
+	results = brave_search('  マーケティング   新卒 ', page=2, language='ja', key='made-up-key', client=brave(handler))
 	(request,) = requests
-	assert request.url.host == 'naverapihub.apigw.ntruss.com' and request.url.path == '/search/v1/webkr'
-	assert dict(request.url.params) == {'query': '부산외대 계절학기', 'display': '10', 'start': '11', 'format': 'json'}
-	assert (request.headers['X-NCP-APIGW-API-KEY-ID'], request.headers['X-NCP-APIGW-API-KEY']) == ('client-id', 'client-secret')
-	assert results.hits[0] == search_module.Hit('계절학기 수강신청 "안내"', VIEW_URL, '동계 계절학기 수강신청은 12월 8일부터')
+	assert request.url.host == 'api.search.brave.com' and request.url.path == '/res/v1/web/search'
+	assert dict(request.url.params) == {
+		'q': 'マーケティング 新卒',
+		'count': '10',
+		'offset': '1',
+		'country': 'ALL',
+		'search_lang': 'ja',
+		'result_filter': 'web',
+		'text_decorations': 'false',
+		'extra_snippets': 'false',
+	}
+	assert request.headers['X-Subscription-Token'] == 'made-up-key' and 'made-up-key' not in str(request.url)
+	assert results.hits[0] == search_module.Hit('マーケティング 新卒 "求める人物像"', VIEW_URL, '2026-11-02 · 日本語 N1 相当')
 	assert str(results).splitlines() == [
-		'Web results 11-11 of about 1,234 for "부산외대 계절학기" (Naver):',
-		f'11. 계절학기 수강신청 "안내" -> {VIEW_URL}',
-		'   동계 계절학기 수강신청은 12월 8일부터',
+		'Web results 11-12 for "マーケティング 新卒":',
+		f'11. マーケティング 新卒 "求める人物像" -> {VIEW_URL}',
+		'   2026-11-02 · 日本語 N1 相当',
+		'12. No date -> https://made-up.example/b',
 	]
+
+
+def test_a_language_that_the_api_does_not_know_never_costs_the_search():
+	asked = []
+
+	def handler(request):
+		asked.append(request.url.params.get('search_lang'))
+		return web()
+
+	for language in ('ko', 'id', 'Japanese', ''):
+		assert brave_search('인턴', language=language, key='k', client=brave(handler)).hits == ()
+	assert asked == ['ko', None, None, None]
+
+
+@pytest.mark.parametrize(
+	('language', 'code'),
+	[('JA', 'ja'), ('zh', 'zh-hans'), ('zh-CN', 'zh-hans'), ('zh-Hant', 'zh-hant'), ('pt', 'pt-br'), ('en-US', 'en')],
+)
+def test_a_language_in_another_spelling_is_still_the_one_that_is_searched(language, code):
+	asked = []
+
+	def handler(request):
+		asked.append(request.url.params.get('search_lang'))
+		return web()
+
+	brave_search('市场营销', language=language, key='k', client=brave(handler))
+	assert asked == [code]
+
+
+@pytest.mark.parametrize('body', [{}, {'web': None}, {'web': {'results': []}}, {'web': {'results': ['not a page']}}])
+def test_a_search_without_matches_is_empty_and_no_failure(body):
+	answer = httpx.Response(200, json=body)
+	assert brave_search('인턴', key='k', client=brave(lambda request: answer)).hits == ()
+
+
+def refused(status: int, code: str) -> httpx.Response:
+	return httpx.Response(
+		status, json={'type': 'ErrorResponse', 'error': {'id': '1', 'status': status, 'code': code, 'detail': 'No.'}}
+	)
 
 
 @pytest.mark.parametrize(
 	('response', 'kind'),
 	[
-		(httpx.Response(401, json={'errorCode': '024', 'errorMessage': 'Authentication failed'}), 'auth'),
-		(httpx.Response(429, json={'errorCode': '012', 'errorMessage': 'Rate limit exceeded'}), 'rate_limited'),
-		(httpx.Response(400, json={'errorCode': 'SE01', 'errorMessage': 'Incorrect query request'}), 'bad_request'),
+		(refused(422, 'SUBSCRIPTION_TOKEN_INVALID'), 'auth'),
+		(refused(404, 'SUBSCRIPTION_NOT_FOUND'), 'auth'),
+		(refused(429, 'RATE_LIMITED'), 'rate_limited'),
+		(refused(402, 'CREDIT_EXHAUSTED'), 'rate_limited'),
+		(httpx.Response(422, json={'detail': 'made-up'}), 'bad_request'),
 		(httpx.Response(500, text='oops'), 'unavailable'),
+		(httpx.Response(200, text='<html>'), 'unavailable'),
+		(httpx.Response(200, json=['not', 'an object']), 'unavailable'),
 	],
 )
-def test_naver_errors_have_kinds_and_never_echo_the_secret(response, kind):
+def test_web_search_errors_have_kinds_and_never_echo_the_key(response, kind):
 	with pytest.raises(SearchError) as raised:
-		naver_search('계절학기', keys=('client-id', 'client-secret'), client=naver(lambda request: response))
-	assert raised.value.kind == kind and 'client-secret' not in str(raised.value)
-	if kind == 'bad_request':
-		assert 'SE01' in raised.value.detail
+		brave_search('계절학기', key='made-up-key', client=brave(lambda request: response))
+	assert raised.value.kind == kind and 'made-up-key' not in str(raised.value)
+	if kind in ('auth', 'rate_limited'):
+		assert response.json()['error']['code'] in raised.value.detail
 
 
-def test_naver_search_without_keys_or_network_fails_clearly(monkeypatch):
-	monkeypatch.delenv('NAVER_CLIENT_ID', raising=False)
-	monkeypatch.delenv('NAVER_CLIENT_SECRET', raising=False)
+def test_web_search_without_a_key_or_network_fails_clearly(monkeypatch):
+	monkeypatch.delenv('BRAVE_SEARCH_API_KEY', raising=False)
 	called = []
 	with pytest.raises(SearchError) as raised:
-		naver_search('계절학기', client=naver(lambda request: called.append(request)))
+		brave_search('계절학기', client=brave(lambda request: called.append(request)))
 	assert raised.value.kind == 'not_configured' and called == []
+	for query, page in (('  ', 1), ('계절학기', 0), ('계절학기', search_module.MAX_PAGE + 1)):
+		with pytest.raises(SearchError) as raised:
+			brave_search(query, page, key='k', client=brave(lambda request: called.append(request)))
+		assert raised.value.kind == 'bad_request' and called == []
 
 	def offline(request):
 		raise httpx.ConnectError('no route to host')
 
 	with pytest.raises(SearchError) as raised:
-		naver_search('계절학기', keys=('id', 'secret'), client=naver(offline))
+		brave_search('계절학기', key='k', client=brave(offline))
 	assert raised.value.kind == 'network'
 
 
-def test_search_tool_is_registered_only_with_keys(monkeypatch):
+def test_search_tool_is_registered_only_with_a_key(monkeypatch):
 	from browser_use import Tools
 
-	monkeypatch.delenv('NAVER_CLIENT_ID', raising=False)
-	monkeypatch.delenv('NAVER_CLIENT_SECRET', raising=False)
+	monkeypatch.delenv('BRAVE_SEARCH_API_KEY', raising=False)
 	tools = Tools()
 	assert wt.register_tools(tools) is False and tools.functions == []
 
-	monkeypatch.setenv('NAVER_CLIENT_ID', 'client-id')
-	monkeypatch.setenv('NAVER_CLIENT_SECRET', 'client-secret')
+	monkeypatch.setenv('BRAVE_SEARCH_API_KEY', 'made-up-key')
 	asked = []
 
 	def fake(query, page):
 		asked.append((query, page))
 		if page == 2:
-			raise SearchError('rate_limited', 'over the daily limit')
-		return search_module.SearchResults(query, 0, 1, ())
+			raise SearchError('rate_limited', 'the credit is used up')
+		return search_module.SearchResults(query, 1, ())
 
-	monkeypatch.setattr(search_module, 'naver_search', fake)
+	monkeypatch.setattr(search_module, 'brave_search', fake)
 	assert wt.register_tools(tools) is True
 	(tool,) = tools.functions
 	assert tool.name == 'web_search'
 	assert asyncio.run(tool.function('부산외대')) == 'No web results for "부산외대".'
-	assert asyncio.run(tool.function('부산외대', page=2)) == 'Web search failed (rate_limited): over the daily limit'
+	assert asyncio.run(tool.function('부산외대', page=2)) == 'Web search failed (rate_limited): the credit is used up'
 	assert asked == [('부산외대', 1), ('부산외대', 2)]
 
 

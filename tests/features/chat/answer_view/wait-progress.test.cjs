@@ -40,7 +40,7 @@ test('every source the search tool offers reads in both languages and an unknown
   const where = (source, lang) => say(wire({ searches: [{ ...search(1, '질문'), source }] }), lang).detail;
   assert.equal(where('BUFS', 'ko'), '학교 홈페이지 · ‘질문’');
   assert.equal(where('BUFS', 'en'), 'School website · ‘질문’');
-  assert.equal(where('Naver', 'ko'), '웹 검색 · ‘질문’');
+  assert.equal(where('Web', 'ko'), '웹 검색 · ‘질문’');
   assert.equal(where('행사·특강', 'en'), 'Events & talks · ‘질문’');
   assert.equal(where('중앙도서관', 'ko'), '중앙도서관 · ‘질문’');
   assert.equal(where('중앙도서관', 'en'), 'Library · ‘질문’');

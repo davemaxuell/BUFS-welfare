@@ -1,6 +1,7 @@
 """Check the evaluation setup without opening Chrome or contacting a provider."""
 
 import asyncio
+import importlib
 from types import SimpleNamespace
 
 import pytest
@@ -9,6 +10,7 @@ from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart
 from pydantic_ai.models import override_allow_model_requests
 from pydantic_ai.models.function import FunctionModel
 
+import evaluation as package
 from app.research import limits
 from app.research import run as research_run
 from app.research.agents.goals import Goal
@@ -17,6 +19,13 @@ from app.research.memory.notes import Note, ResearchBatch, SearchAttempt, Source
 from app.research.search import public_search
 from app.research.skills import SKILLS
 from evaluation import search as evaluation
+
+
+def test_no_evaluation_uses_the_web_search_because_its_terms_forbid_that(monkeypatch):
+	monkeypatch.setenv('BRAVE_SEARCH_API_KEY', 'made-up-key')
+	assert public_search.WEB in public_search.sources()
+	importlib.reload(package)
+	assert public_search.WEB not in public_search.sources()
 
 
 def test_every_skill_has_a_case_to_measure_it():

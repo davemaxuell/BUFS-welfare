@@ -417,7 +417,7 @@ class Team:
 		self.paused = False
 		self.opened: set[int] = set()
 		self.unopened: dict[int, tuple[bool, int, int]] = {}  # each link's place in the list of the lead
-		self.asked: set[tuple[str, str]] = set()
+		self.asked: set[tuple[str, ...]] = set()
 		self.seen: set[str] = set()
 		self.settled: set[int] = set()  # checks a reader called answered. Enough to stop looking, not to tell the student
 		self.considered: set[int] = set()  # reads a reader reported on
@@ -566,9 +566,9 @@ class Team:
 			self.unopened.pop(number, None)
 			self.work[asyncio.create_task(self.open(number, hops))] = number
 		self.unopened.update(dict.fromkeys(held, self.place()))
-		orders = [o for o in moves.searches if (o.query, o.source) not in self.asked][:4]
+		orders = [o for o in moves.searches if o.terms not in self.asked][:4]
 		if orders and hops > 0 and not closing:
-			self.asked.update((o.query, o.source) for o in orders)
+			self.asked.update(o.terms for o in orders)
 			self.work[asyncio.create_task(self.search(orders, hops))] = None
 
 	def place(self, rank: int = 0) -> tuple[bool, int, int]:
@@ -586,7 +586,9 @@ class Team:
 		self.unopened[number] = self.place(-1)
 
 	async def search(self, orders: Sequence[Any], hops: int) -> None:
-		results = await asyncio.gather(*(public_search.search(o.query, o.source) for o in orders))
+		results = await asyncio.gather(
+			*(public_search.search(o.query, o.source, language=o.language, meter=self.meter) for o in orders)
+		)
 		found: dict[int, dict] = {}
 		alone: list[int] = []  # the only result of its search, so there is nothing to choose between
 		for order, (outcome, hits) in zip(orders, results, strict=True):
@@ -596,6 +598,7 @@ class Team:
 				origin='tool',
 				query=order.query,
 				source=order.source,
+				language=order.language if order.source == public_search.WEB else None,
 				page=1,
 				outcome=outcome,
 				hit_count=len(hits) if outcome in ('results', 'empty') else None,
@@ -603,7 +606,7 @@ class Team:
 			self.memory.save_search(attempt, self.on_step)
 			self.on_step(f'Search {order.source}: {order.query} ({len(hits)} results)')
 			for rank, hit in enumerate(hits[:10], 1):
-				number = self.book.add(hit.url, hit.title)
+				number = self.book.add(hit.url, hit.title, lent=order.source == public_search.WEB)
 				if number not in self.opened:
 					place = self.place(rank)
 					self.unopened[number] = min(place, self.unopened.get(number, place))
@@ -619,10 +622,9 @@ class Team:
 			if len(alone) == len(found):
 				return
 			found = {number: row for number, row in found.items() if number not in alone}
-		tried = [{'query': s.query, 'source': s.source, 'outcome': s.outcome} for s in self.memory.searches]
 		reading = [self.book.links[number - 1].label for number in sorted(self.opened)]
 		prompt = (
-			f'{self.reader_brief}\n\nSearches so far (JSON)\n{_json(tried)}\n\nAlready being read (JSON)\n{_json(reading)}'
+			f'{self.reader_brief}\n\nSearches so far (JSON)\n{_json(self.tried())}\n\nAlready being read (JSON)\n{_json(reading)}'
 			f'\n\nNew results (JSON)\n{_json(list(found.values()))}'
 		)
 		try:
@@ -633,21 +635,26 @@ class Team:
 		self.follow(Moves(open=picks.open, searches=[]), hops)
 		self.follow(Moves(open=[], searches=picks.searches), hops - 1)
 
+	def tried(self) -> list[dict]:
+		"""The searches so far, with the language of those in the wider web. The same words in another one find other pages."""
+		fields = {'query', 'source', 'language', 'outcome'}
+		return [attempt.model_dump(include=fields, exclude_none=True) for attempt in self.memory.searches]
+
 	async def open(self, number: int, hops: int) -> None:
 		link = self.book.links[number - 1]
-		self.on_step(f'Open {link.label} ({link.url})')
+		self.on_step(f'Open {link.name} ({link.url})')
 		try:
-			shares = await self.library.open(link.url, link.label)
+			shares = await self.library.open(link.url, link.name)
 		except SourceError as error:
-			self.save_read('page', 'failed', link.url, link.label, str(error))
-			self.gaps.append(f'{link.label}: could not be opened ({error.kind})')
+			self.save_read('page', 'failed', link.url, link.name, str(error))
+			self.gaps.append(f'{link.name}: could not be opened ({error.kind})')
 			if error.kind in ('timeout', 'network'):
 				self.put_back(number)
 			return
 		except Exception as error:  # public files reach parsers of many kinds, and one crash must not end the run
 			log.warning('A source could not be parsed (%s)', type(error).__name__)
-			self.save_read('page', 'failed', link.url, link.label, 'unreadable')
-			self.gaps.append(f'{link.label}: could not be read')
+			self.save_read('page', 'failed', link.url, link.name, 'unreadable')
+			self.gaps.append(f'{link.name}: could not be read')
 			return
 		for share in shares:
 			self.work[asyncio.create_task(self.read(share, number, hops))] = number
@@ -659,7 +666,7 @@ class Team:
 		if content.hexdigest() in self.seen:
 			return
 		self.seen.add(content.hexdigest())
-		label = self.book.links[number - 1].label
+		label = self.book.links[number - 1].name
 		if label != source.url and label not in source.title:
 			# Every page of some sites has the site's name as its title.
 			source = replace(source, title=f'{label} · {source.title}')
@@ -812,14 +819,13 @@ class Team:
 			if read.id in used
 		]
 		rest = dict.fromkeys(read.title or str(read.source_url) for read in memory.reads if read.id in self.considered - used)
-		searches = [{'query': s.query, 'source': s.source, 'outcome': s.outcome} for s in memory.searches]
 		listed = sorted(self.unopened, key=self.unopened.__getitem__)[:25]
 		unopened = [{'link': n, 'title': self.book.links[n - 1].label, 'url': self.book.links[n - 1].url} for n in listed]
 		reading = [{'link': n, 'title': self.book.links[n - 1].label} for n in self.being_read()]
 		return (
 			f'Checks (JSON)\n{_json(checks)}\n\nFindings (JSON)\n{_json(findings)}\n\nTheir sources (JSON)\n{_json(sources)}'
 			f'\n\nRead without findings\n{_json(list(rest))}\n\nNot seen\n{_json(list(dict.fromkeys(self.gaps))[-20:])}'
-			f'\n\nSearches done\n{_json(searches)}\n\nStill being read\n{_json(reading)}'
+			f'\n\nSearches done\n{_json(self.tried())}\n\nStill being read\n{_json(reading)}'
 			f'\n\nLinks found but not opened\n{_json(unopened)}'
 		)
 

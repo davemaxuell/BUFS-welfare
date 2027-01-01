@@ -12,6 +12,7 @@ from .model import FLASH, Band, estimate_cost, price_band
 class Charges:
 	def __init__(self):
 		self.bands: dict[Band, dict[str, int]] = {}
+		self.fees = 0.0  # of services that charge for each request and not by tokens
 
 	def add(self, band: Band, tokens: dict[str, int]) -> float:
 		bucket = self.bands.setdefault(band, {'input': 0, 'cache_read': 0, 'output': 0})
@@ -21,7 +22,7 @@ class Charges:
 
 	@property
 	def usd(self) -> float:
-		return sum(estimate_cost(tokens, band) for band, tokens in self.bands.items())
+		return self.fees + sum(estimate_cost(tokens, band) for band, tokens in self.bands.items())
 
 
 class ChargedModel(WrapperModel):

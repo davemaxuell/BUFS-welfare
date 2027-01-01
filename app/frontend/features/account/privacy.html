@@ -30,7 +30,7 @@
 <li>학교 비밀번호는 읽지도, 저장하지도 않아요.</li>
 <li>대화와 프로필은 직접 지울 때까지 서버에 남아요. <a href="#ko-delete">한 번에 모두 지울 수 있어요.</a></li>
 <!--if helium-only--><li>답을 찾으려고 질문을 Google의 AI인 Gemini에 보내요.</li><!--end helium-only-->
-<!--if deepseek--><li>대화 이해와 답변은 Google Gemini가 맡고, 공개 학교 자료를 읽을 때만 DeepSeek를 함께 쓸 수 있어요.</li><!--end deepseek-->
+<!--if deepseek--><li>대화 이해와 답변은 Google Gemini가 맡고, 공개된 자료를 읽을 때만 DeepSeek를 함께 쓸 수 있어요.</li><!--end deepseek-->
 <li>학생포털, e-Class, 도서관에서 읽은 기록은 서버에 저장하지 않아요.</li>
 </ul>
 
@@ -94,10 +94,10 @@
 <!--end accounts-->
 <dt>부산외대와 다른 공개 사이트</dt>
 <dd>답을 찾으면서 페이지를 열고 검색어를 넣어요. 누가 물었는지는 알려 주지 않아요.</dd>
-<!--if naver-->
-<dt>네이버</dt>
-<dd>공개 질문의 검색어를 받아요. 누가 물었는지는 알려 주지 않아요.</dd>
-<!--end naver-->
+<!--if web-search-->
+<dt>Brave Search</dt>
+<dd>학교 밖의 웹페이지를 찾을 때 검색어를 받아요. 누가 물었는지는 알려 주지 않아요. Brave는 검색어를 <a href="https://api-dashboard.search.brave.com/documentation/resources/privacy-notice" target="_blank" rel="noopener noreferrer">최대 90일 동안 보관해요</a>.</dd>
+<!--end web-search-->
 <!--if usage-data-->
 <dt>browser-use</dt>
 <dd>공개 페이지를 여는 프로그램을 만든 회사예요. 열어 본 페이지의 주소, 오류 글, 찾은 결과, 사용량을 받아요. 질문한 글 그대로는 보내지 않아요.</dd>
@@ -140,7 +140,7 @@
 <!--if no-contact-->
 <p>아직 등록된 연락처가 없어요.</p>
 <!--end no-contact-->
-<p class="second">2026년 12월 31일에 마지막으로 고쳤어요.</p>
+<p class="second">2027년 1월 1일에 마지막으로 고쳤어요.</p>
 </article>
 
 <article id="en" lang="en">
@@ -150,7 +150,7 @@
 <li>It never reads or saves your university password.</li>
 <li>Your chats and your profile stay on the server until you delete them. <a href="#en-delete">You can delete everything at once.</a></li>
 <!--if helium-only--><li>To find an answer, it sends your question to Gemini, an AI by Google.</li><!--end helium-only-->
-<!--if deepseek--><li>Google Gemini handles your conversation and writes the answer; DeepSeek may read public BUFS pages and documents for it.</li><!--end deepseek-->
+<!--if deepseek--><li>Google Gemini handles your conversation and writes the answer; DeepSeek may read public pages and documents for it.</li><!--end deepseek-->
 <li>It does not save the records it reads in the student portal, e-Class, or the library.</li>
 </ul>
 
@@ -204,7 +204,7 @@
 <dl>
 <!--if deepseek-->
 <dt>DeepSeek</dt>
-<dd>Reads public BUFS web pages, attached public notices, documents, and images using anonymized research checks prepared by Google Gemini. Your raw messages, chat history, free-text profile note, pasted links, and signed-in records stay out of these requests. If personal identifiers or pasted links appear, Google Gemini handles all steps, and Gemini retries any failed image reading. DeepSeek may also read public notices and the academic calendar.</dd>
+<dd>Reads public web pages, attached public notices, documents, and images using anonymized research checks prepared by Google Gemini. Your raw messages, chat history, free-text profile note, pasted links, and signed-in records stay out of these requests. If personal identifiers or pasted links appear, Google Gemini handles all steps, and Gemini retries any failed image reading. DeepSeek may also read public notices and the academic calendar.</dd>
 <!--end deepseek-->
 <dt>Google (Gemini)</dt>
 <dd>Your question and the chat before it, your profile without your name or avatar, the notices you attach, and the texts named above. If you have a profile, it is also sent to pick the notices that fit you. This text can go to servers outside Korea. Under Google’s <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener noreferrer">terms</a>, text from paid use does not improve its products. Google <a href="https://aistudio.google.com/docs/usage-policies" target="_blank" rel="noopener noreferrer">keeps it for 55 days</a> to find misuse.</dd>
@@ -214,10 +214,10 @@
 <!--end accounts-->
 <dt>BUFS and other public websites</dt>
 <dd>To find an answer, the assistant opens their pages and enters search words. It does not tell them who asked.</dd>
-<!--if naver-->
-<dt>Naver</dt>
-<dd>The search words of public questions. It does not learn who asked.</dd>
-<!--end naver-->
+<!--if web-search-->
+<dt>Brave Search</dt>
+<dd>The search words, when the assistant looks for web pages outside BUFS. It does not learn who asked. Brave <a href="https://api-dashboard.search.brave.com/documentation/resources/privacy-notice" target="_blank" rel="noopener noreferrer">keeps them for up to 90 days</a>.</dd>
+<!--end web-search-->
 <!--if usage-data-->
 <dt>browser-use</dt>
 <dd>The company that makes the program for opening public pages. It gets the addresses of the pages, error messages, the result, and how much was used. Your question is not sent word for word.</dd>
@@ -260,7 +260,7 @@
 <!--if no-contact-->
 <p>No contact has been given yet.</p>
 <!--end no-contact-->
-<p class="second">Last changed on 31 December 2026.</p>
+<p class="second">Last changed on 1 January 2027.</p>
 </article>
 </main>
 </body>

@@ -294,7 +294,7 @@ async def _read(state: State, now: datetime, model: Model | None) -> tuple[Timel
 	async def search(
 		query: str, source: Annotated[str, Field(json_schema_extra={'enum': public_search.sources()})]
 	) -> dict[str, object]:
-		"""Search the university site (BUFS), one of its notice boards by name, or the wider web (Naver). BUFS and its boards
+		"""Search the university site (BUFS), one of its notice boards by name, or the wider web (Web). BUFS and its boards
 		return only pages with every word, so use 1 to 3 Korean words the page itself would use."""
 		outcome, hits = await public_search.search(query, source)
 		offered.update((hit.url, None) for hit in hits[:10])

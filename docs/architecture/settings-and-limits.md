@@ -40,7 +40,7 @@ They can stand in the environment or in `.env` in the project folder. The enviro
 | `GOOGLE_API_KEY` or `GEMINI_API_KEY` | `app/core/ai/private_gemini.py` and `app/core/ai/model.py` | Required for Gemini Helium, including intake, final answers, personal work and reviews. |
 | `DEEPSEEK_API_KEY` | `app/core/ai/model.py` | Optional. Enables Flash for [public scouts, readers and scheduled notice/calendar jobs](../decisions/deepseek-first.md). Leave blank for Helium only. |
 | `BUFS_MENU_PLAN` | `app/config.py` | Optional path to a [prepared menu file](../decisions/deepseek-first.md#portal-menus). Restart after replacing it. |
-| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | `app/tools/web_tools/search.py` | Both together switch the Naver search on. |
+| `BRAVE_SEARCH_API_KEY` | `app/tools/web_tools/search.py` | Optional. Switches the [search of the wider web](../decisions/web-search.md) on. Each answered search counts half a cent toward the amount of the day. |
 | `NOTICES_HOME` | `app/features/notices/_state.py` | Another folder for the notices. The default is `data/notices`. |
 | `CALENDAR_HOME` | `app/features/academic_calendar/academic.py` | Another folder for the dates. The default is `data/calendar`. |
 | `PORT`, `BUFS_PUBLIC_ORIGIN`, `BUFS_PORTAL_DEMO`, `BUFS_DAILY_USD_PER_STUDENT`, `BUFS_DAILY_USD` | `app/main.py` | See the options above. |

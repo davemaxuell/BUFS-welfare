@@ -178,6 +178,7 @@ class RunMeter:
 				self.stages[stage].update({k: usage.get(k, 0) for k in COUNTERS})
 		# Aggregates from legacy adapters have no individual receipts. Recomputing totals must be idempotent.
 		total = Charges()
+		total.fees = self.charges.fees
 		for billed, amounts in self.charges.bands.items():
 			total.add(billed, amounts)
 		for stage in self.stages.values():
@@ -193,10 +194,22 @@ class RunMeter:
 			**({'usage_incomplete': True} if self.incomplete or self.pending else {}),
 		}
 
+	def _row(self, name: str) -> dict[str, float]:
+		row = self.jobs.setdefault(name, dict(requests=0, input=0, cache_read=0, output=0, cost_usd=0.0))
+		row['requests'] += 1
+		return row
+
+	def fee(self, job: str, usd: float):
+		"""One request to a service that charges for each and not by tokens, such as the web search."""
+		self._row(job)['cost_usd'] += usd
+		self.charges.fees += usd
+		if self.payer:
+			self.payer.pay(usd)
+		self.emit()
+
 	def receipt(self, stage: Stage, reply: ModelResponse | None, band: Band = 'gemini-helium', job: str = ''):
 		self.pending -= 1
-		row = self.jobs.setdefault(f'{job or stage}/{band}', dict(requests=0, input=0, cache_read=0, output=0, cost_usd=0.0))
-		row['requests'] += 1
+		row = self._row(f'{job or stage}/{band}')
 		reported = counts(reply.usage) if reply is not None and reply.usage else None
 		if (
 			not reported
