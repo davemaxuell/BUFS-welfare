@@ -4,7 +4,7 @@ Each row is one part of the service. Start with its page, then open its folder.
 
 | Feature | What the student gets | Folder | Page |
 | --- | --- | --- | --- |
-| Chat | An answer to a question, and the same conversation again later | `app/features/chat/` | [Chat](chat.md), [Answer presentation](answers.md) |
+| Chat | An answer to a question, [skills](chat.md#skills) behind `/`, and the same conversation again later | `app/features/chat/` | [Chat](chat.md), [Answer presentation](answers.md) |
 | Notices | The university and library notices that matter now, and what closes soon | `app/features/notices/` | [Notices](notices.md) |
 | Academic calendar | The university's dates and Korea's public holidays in one calendar | `app/features/academic_calendar/` | [Academic calendar](academic-calendar.md) |
 | Profile | Answers and notice labels that fit the student's major, year and interests | `app/features/profile/` | [Student profile](profile.md) |

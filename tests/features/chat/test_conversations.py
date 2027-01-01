@@ -1262,6 +1262,30 @@ def test_a_reply_without_an_answer_does_not_let_the_app_ask_again(paused, ending
 	assert not paused('And the library?').after_clarification
 
 
+def test_a_skill_also_counts_for_a_reply_to_our_question_and_for_asking_again(tmp_path):
+	store = Conversations(connect(tmp_path / 'skills.sqlite'))
+	last = None
+
+	def skill(text, result, **options):
+		nonlocal last
+		last = store.submit('o', str(uuid4()), last and last.message_id, text, 10, **options)
+		question = store.question('o', last, text, 'ko')
+		store.finish(last.run_id, result)
+		assert question.text == text
+		return question.skill and question.skill.names[1]
+
+	try:
+		assert skill('/요약', ASKS) == 'summary'
+		assert skill('장학금 공지', {'type': 'stopped'}) == 'summary'
+		assert skill('장학금 공지요', ANSWERED) == 'summary'
+		assert skill('장학금 공지요', ANSWERED, retry=True) == 'summary'
+		assert skill('버스는 언제 와?', ANSWERED) is None
+		assert skill('/eligible 근로', ASKS) == 'eligible'
+		assert skill('/checklist 국가근로', ANSWERED) == 'checklist'
+	finally:
+		store.close()
+
+
 def test_only_repeating_the_paused_question_counts_as_going_on_without_the_detail(paused):
 	stopped = {'type': 'stopped'}
 	assert not paused('Campus', stopped).skipped

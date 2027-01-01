@@ -85,6 +85,18 @@ The student can switch on **꼼꼼하게 찾기** at the [chat box](chat.md#what
 
 `USUAL` and `THOROUGH` in `app/research/agents/team.py` hold the difference. The choice travels with the question as `thorough`, and the server does not save it.
 
+## A question with a skill
+
+A message can begin with [a skill](chat.md#skills). `Question.skill` in `app/research/question.py` finds it, and `app/research/skills.py` holds what it adds. What the agents usually get stays as it is.
+
+| Who | What follows the usual instructions |
+| --- | --- |
+| Intake | What the student wants. A skill does not change what is in scope. |
+| Lead agent, second look and browser agent | What helps the student most. With `/자격` also the saved details, without the name and the free note. |
+| Scouts and readers | Nothing |
+
+For `/과제` and `/도서관`, `drive` offers the card at once and asks no model. With words behind `/도서관` it is an ordinary question, because the library card cannot be asked anything.
+
 ## Reading sources
 
 `app/tools/public_sites/sources.py` opens a public address without Chrome. It returns the page, its attachments and its pictures as one source for one reader. A long source is split among up to three readers. The server opens public web addresses only and checks every redirect. It names whatever it had to leave out.

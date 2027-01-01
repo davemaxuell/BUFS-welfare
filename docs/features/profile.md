@@ -36,6 +36,8 @@ The request that [understands the goal](research.md#understand-the-goal) receive
 
 Interests, languages and the note never decide what a rule or a date is. They count only when a student asks for a recommendation.
 
+With the [skill](chat.md#skills) `/자격` the agents that write the reply see the fields as well, without the note. They compare each condition with them.
+
 The panel uses the same details to [mark notices](notices.md#marking-the-notices-for-one-student). The student portal gets ten of the fields, which `PROFILE` in `app/features/student_portal/commands.py` lists. Housing, commute mode, current focus, interests, target countries, languages, language tests and the note are not among them.
 
 ## The choices

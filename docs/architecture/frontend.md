@@ -47,7 +47,7 @@ The scripts are classic scripts, not modules. They share one space of names. Two
 | --- | --- |
 | `app/frontend/features/academic_calendar/` | The monthly calendar in the menu |
 | `app/frontend/features/account/` | The window for the sign-in with Google, and the privacy page. The privacy page is not part of `app/frontend/index.html`. |
-| `app/frontend/features/chat/` | `state`, sending a question, the text field, the turns, the answers, the wait, and the recent chats |
+| `app/frontend/features/chat/` | `state`, sending a question, the text field, the list of [skills](../features/chat.md#skills), the turns, the answers, the wait, and the recent chats |
 | `app/frontend/features/eclass/` | The e-Class card |
 | `app/frontend/features/home/` | The home screen: greeting, example questions, campus drawing, and the strip of dates that close soon |
 | `app/frontend/features/library/` | The library card |
@@ -76,7 +76,7 @@ Some parts keep their own words, because they are separate from the rest.
 - The privacy page holds both texts, and its address chooses one.
 - The academic calendar, the strip of closing dates and the card that shows while a question runs have a table `TEXT`.
 - The private cards write both languages in one call, `t('English', '한국어')`.
-- The example questions in `app/frontend/features/home/home.js` have `ko` and `en` side by side.
+- The example questions in `app/frontend/features/home/home.js` and the skills in `app/frontend/features/chat/skills.js` have `ko` and `en` side by side.
 
 Always write both languages.
 

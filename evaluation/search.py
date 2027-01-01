@@ -20,6 +20,7 @@ from browser_use import Agent, Browser
 from pydantic_ai.messages import ModelResponse, ToolCallPart
 
 from app.core.ai import model as ai_model
+from app.features.profile.profiles import Profile
 from app.research import limits as research_limits
 from app.research import run as research_run
 from app.research.agents.goals import GOAL_INSTRUCTIONS, GOAL_ONLY_INSTRUCTIONS, Goal
@@ -43,6 +44,14 @@ CASES = {
 	'aid': Question(
 		"I'm an exchange student living off campus and struggling to pay rent. Could I get BUFS help with living costs, even if I don't pay tuition here?"
 	),
+	# One for each skill that asks a model. All three are about the notice of `work`.
+	'summary': Question('/요약 겨울방학 집중근로 희망근로지 신청 안내', 'ko'),
+	'eligible': Question(
+		'/자격 겨울방학 집중근로',
+		'ko',
+		profile=Profile(department='영어학부', year_of_study='2', enrollment_status='enrolled', student_group='domestic'),
+	),
+	'checklist': Question('/준비 겨울방학 집중근로 희망근로지 신청', 'ko'),
 }
 
 FOCUSED = (

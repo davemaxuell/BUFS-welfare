@@ -25,7 +25,7 @@ The [permission card](../how-to/change-the-permission-card.md) lists what the as
 | --- | --- | --- |
 | Notices | Up to five library notices on the notice panel, with the closing hour and later dates | `Pyxis` in `app/features/notices/_sources.py`. See [Notices](notices.md). |
 | Public questions | An answer about books, online services, rules, or free seats, with links | `app/tools/public_sites/library.py`, used by [the research](research.md) as the source `중앙도서관` |
-| Loans | The first tab of the library card | `app/features/library/` |
+| Loans | The first tab of the library card. The [skill](chat.md#skills) `/도서관` opens it at once. | `app/features/library/` |
 | Study rooms | The second tab of the library card | `app/features/library/` |
 
 **Which part answers.** Gemini decides by meaning. Whether a copy of a book is available is public. A student's own loans, and which study rooms are free, need a sign-in. The library shows free rooms only to signed-in visitors. The chat then offers the library card, and the card opens on the tab that fits.

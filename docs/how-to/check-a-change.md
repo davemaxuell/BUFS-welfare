@@ -27,6 +27,7 @@ A feature has its tests in `tests/features/<feature>` and the tests of its part 
 | `app/features/student_portal/container/catalog.py` | `tests/research` |
 | `commands.py` of a private card, or a new command | `tests/core` |
 | `app/frontend/features/chat/answer-view.js` or `app/frontend/features/chat/answer-view.css` | `tests/scripts` |
+| `app/frontend/features/chat/skills.js` | `tests/research/test_skills.py tests/e2e/account` |
 | `app/frontend/features/research/` | `tests/features/chat tests/e2e/chat`. This folder has no tests of its own page part. |
 
 ### The page

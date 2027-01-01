@@ -6,6 +6,10 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ## 2027-01-01
 
+### Added
+
+- **Six skills behind a slash.** A message can begin with `/요약`, `/자격`, `/준비`, `/과제`, `/도서관` or `/마감`, in English `/summary`, `/eligible`, `/checklist`, `/eclass`, `/library` or `/deadlines`. `/` or the new button **스킬** at the chat box shows the list. The first three help with a notice, the next two open their card at once, and the last one opens My tasks. See [Skills](docs/features/chat.md#skills).
+
 ### Changed
 
 - The [home screen](docs/features/chat.md#home-screen) rotates through 30 greeting subtitles in Korean and English, showing a different one on each visit.

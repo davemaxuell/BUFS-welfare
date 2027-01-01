@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="/static/features/notices/watches.css">
 <link rel="stylesheet" href="/static/features/research/trace.css">
 <link rel="stylesheet" href="/static/features/chat/wait-progress.css">
+<link rel="stylesheet" href="/static/features/chat/skills.css">
 <link rel="stylesheet" href="/static/components/sign_in/portal.css">
 <link rel="stylesheet" href="/static/features/timetable/timetable.css">
 <link rel="stylesheet" href="/static/features/student_portal/student-records.css">
@@ -54,6 +55,7 @@
 <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
 <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 <symbol id="i-thorough" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.7 15.7 5 5M7.4 10.7l2.2 2.2 4-4.3"/></symbol>
+<symbol id="i-skills" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="m14 8-4 8"/></symbol>
 <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></symbol>
 <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
@@ -1145,11 +1147,13 @@
 <form id="ask" class="composer">
 <label id="ask-label" for="ask-text"></label>
 <div id="ask-notices" class="ask-notices" data-empty></div>
-<textarea id="ask-text" autocomplete="off" rows="2" maxlength="2000" required aria-describedby="ask-info ask-hint"></textarea>
+<textarea id="ask-text" autocomplete="off" rows="2" maxlength="2000" required aria-describedby="ask-info ask-hint" aria-autocomplete="list" aria-controls="skill-menu"></textarea>
+<div id="skill-menu" class="skill-menu" role="listbox" hidden></div>
 <div class="composer-row">
 <div class="my-entry" hidden>
 <span id="ask-info"></span>
 </div>
+<button type="button" id="skill-button" class="thorough skill-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="skill-menu"><svg class="icon" aria-hidden="true"><use href="#i-skills"/></svg><span></span></button>
 <button type="button" id="thorough-switch" class="thorough" role="switch" aria-checked="false" aria-labelledby="thorough-name" aria-describedby="thorough-hint"><svg class="icon" aria-hidden="true"><use href="#i-thorough"/></svg><span id="thorough-name" data-t="thorough"></span></button>
 <button type="submit" disabled><span class="send-label" data-t="send"></span><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></div>
 <p id="thorough-hint" class="thorough-hint" role="status" hidden><b data-t="thorough"></b> <span data-t="thoroughHint"></span></p>
@@ -1251,6 +1255,7 @@
 <script src="/static/features/home/deadline-calendar.js"></script>
 <script src="/static/features/home/task-dashboard.js"></script>
 <script src="/static/features/chat/composer.js"></script>
+<script src="/static/features/chat/skills.js"></script>
 <script src="/static/features/chat/turns.js"></script>
 <script src="/static/features/profile/profile.js"></script>
 <script src="/static/features/account/sign-in.js"></script>

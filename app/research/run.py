@@ -35,6 +35,7 @@ from app.research.memory.notes import ResearchMemory
 from app.research.search.leads import LinkBook
 from app.research.search.public_search import register_search_tools
 from app.research.search.source_directory import bufs_sources
+from app.research.skills import card_of
 from app.tools import vision_reader
 from app.tools.public_sites.sources import NOT_FOR_BROWSER, Library
 
@@ -132,6 +133,11 @@ async def drive(
 	def limited(reason: Limit) -> Line:
 		fields = limited_delivery(memory, reason, question.language)
 		return finish(fields, meter.steps if meter else 0, metrics())
+
+	if card := card_of(question.text):
+		# The student named the card, so no model has to find out what they mean.
+		scope_info = {'scope_checked': False, 'offer': card, 'portal_only': True}
+		return finish({'answer': PRIVATE_LOOKUP[card][question.language], 'success': True}, 0, metrics())
 
 	try:
 		async with deadline:

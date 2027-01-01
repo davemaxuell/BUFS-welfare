@@ -61,6 +61,7 @@ All of them use the model named in `app/core/ai/model.py`. The scout, the reader
 | `LOOK_INSTRUCTIONS` for the second look, `SENT_BACK` and `LOOK_FOR_IT` for the lead after it | `app/research/agents/team.py` |
 | `BROWSER_INSTRUCTIONS` | `app/research/agents/goals.py` |
 | `ANSWER_INSTRUCTIONS`, the tone and form of an answer, for the lead and the browser agent | `app/research/agents/goals.py` |
+| `SKILLS`, what a [skill](../features/research.md#a-question-with-a-skill) adds for the intake, the lead, the second look and the browser agent | `app/research/skills.py` |
 | `next_step`, the short advice before each turn of the browser agent | `app/research/agents/progress.py` |
 | `AGENT_GUIDE`, how the browser agent reads pages and documents | `app/tools/web_tools/__init__.py`, `app/tools/document_reader/__init__.py` |
 | `INSTRUCTIONS` of the image reader | `app/tools/vision_reader/_reader.py` |
@@ -129,7 +130,8 @@ These checks show that a source was read and that its words are quoted correctly
 | The turns that the scope check approved | The later agents, if this question is approved as a whole |
 | The addresses in earlier turns, and their notices | `LinkBook`, so that a follow-up can return to a page |
 | Transcripts of pictures, for the 8 conversations used last, until a restart | The image reader |
-| The saved profile | The intake only. It writes what matters into the goal. |
+| The saved profile | The intake only. It writes what matters into the goal. With the skill `/자격` the agents that write the reply or look at it get it too, without the note. |
+| The messages that a reply to our question or a retry goes on with | `Question.skill`, so that a skill stays |
 
 The notes and reads of an earlier run are not passed on. A follow-up reads its sources again. Without the scope check no turn counts as approved, and the later agents get the whole history.
 
@@ -155,6 +157,7 @@ After a second look there is a finished reply already. The student gets that one
 | How far a usual and a thorough search go | `USUAL` and `THOROUGH` in `app/research/agents/team.py` | `tests/research/test_research_team.py` |
 | How the team works, what a quote must match | `app/research/agents/team.py` | `tests/research/test_research_team.py` |
 | The tone of an answer | `ANSWER_INSTRUCTIONS` in `app/research/agents/goals.py` | Read some answers |
+| What a skill asks for | `app/research/skills.py` | `tests/research/test_skills.py`, and read some answers |
 | A website in the list | `app/research/search/university-websites.json` | `tests/research/test_source_directory.py` |
 | A search source | `app/research/search/public_search.py` | `tests/research/test_public_search.py` |
 | How an address is opened | `app/tools/public_sites/sources.py` | `tests/tools/test_sources.py` |

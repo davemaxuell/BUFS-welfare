@@ -248,7 +248,7 @@
           restart: () => open(null, ''),
           timetable: () => open({}),
           openCard: (name, question) => { offer = name; open(null, question); },
-          initialQuestion: activeTurn?.task,
+          initialQuestion: activeTurn && Skills.question(activeTurn.task),
           messageId: activeTurn?.messageId,
           said,
           draft,
@@ -370,7 +370,7 @@
         activeTurn = turn;
         offer = turn.result.raw.offer;
         slot.append(panel);
-        open(null, turn.task);
+        open(null, Skills.question(turn.task));
       }
       const retry = button('', label, begin);
       retry.className = 'portal-reopen';
