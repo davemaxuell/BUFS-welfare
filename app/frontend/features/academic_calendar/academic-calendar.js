@@ -159,10 +159,10 @@ const AcademicCalendar = (() => {
 
   const kindOf = (event) => event.kind || (event.day_off ? 'holiday' : '');
 
-  function dayCell(day, placed, today) {
+  function dayCell(day, placed, today, due) {
     const here = placed.filter(({ event }) => event.first <= day && day <= event.last);
     const date = dayOf(day);
-    const closing = deadlines.filter((event) => event.first === day);
+    const closing = due.filter((event) => event.first === day);
     const names = [...closing.map((event) => TEXT[lang].deadline(event.title[lang])), ...here.map(({ event }) => event.title[lang])];
     const button = el('button', { type: 'button', textContent: date.getDate() });
     button.dataset.calendarDay = day;
@@ -187,12 +187,12 @@ const AcademicCalendar = (() => {
     return cell;
   }
 
-  function weeks(list, today) {
+  function weeks(list, today, shown = month, due = deadlines) {
     const placed = lanes(list);
-    const [y, m] = month.split('-').map(Number);
+    const [y, m] = shown.split('-').map(Number);
     const count = new Date(y, m, 0).getDate();
-    const cells = Array.from({ length: dayOf(`${month}-01`).getDay() }, () => el('td'));
-    for (let d = 1; d <= count; d++) cells.push(dayCell(`${month}-${String(d).padStart(2, '0')}`, placed, today));
+    const cells = Array.from({ length: dayOf(`${shown}-01`).getDay() }, () => el('td'));
+    for (let d = 1; d <= count; d++) cells.push(dayCell(`${shown}-${String(d).padStart(2, '0')}`, placed, today, due));
     while (cells.length % 7) cells.push(el('td'));
     return Array.from({ length: cells.length / 7 }, (_, i) => el('tr', {}, ...cells.slice(i * 7, i * 7 + 7)));
   }
@@ -417,5 +417,5 @@ const AcademicCalendar = (() => {
     load();
   }
 
-  return { paint, start, show, events, failed, today, daysUntil, dayName, passed, noticeDates };
+  return { paint, start, show, events, failed, today, daysUntil, dayName, passed, noticeDates, weeks };
 })();

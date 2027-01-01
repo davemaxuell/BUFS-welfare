@@ -8,7 +8,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
-- **[A two-step tour of the BUFS assistant](docs/features/chat.md#home-screen)** shows what to ask and how to turn an exchange application into a checklist. Open it again from Settings.
+- **[A tour of the BUFS assistant](docs/features/chat.md#home-screen)** opens on every visit or refresh. Pick a feature to see an example, or choose **오늘 그만 보기** to hide the tour until midnight in Korea. Settings can reopen it at any time.
 
 ## 2027-01-01
 

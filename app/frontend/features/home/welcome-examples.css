@@ -1,0 +1,164 @@
+/* Inside the tour's shadow root, the normal app styles draw each view. Fit a close-up to the preview. */
+.walkthrough {
+  --control: 36px;
+  --ground: var(--panel);
+  --t-regular: .96rem;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: var(--example-width, 470px);
+  height: var(--example-height, 370px);
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 1px 3px #24364118, 0 12px 32px #24364125;
+  background: var(--canvas-top);
+  color: var(--ink);
+}
+.walkthrough *, .walkthrough *::before, .walkthrough *::after {
+  animation: none !important;
+  transition: none !important;
+  view-transition-name: none;
+}
+.demo-scene { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--canvas-top); opacity: 0; }
+.demo-scene:first-child { opacity: 1; }
+.demo-scene .bar {
+  position: static;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  gap: 10px;
+  flex-wrap: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.demo-scene .bar::before { content: none; }
+.demo-scene .bar-actions { margin-inline-start: auto; }
+.demo-scene .bar img { border-radius: 6px; }
+.demo-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: 12px 18px;
+  flex: 1;
+  min-height: 0;
+}
+.demo-content > * { width: 100%; min-width: 0; margin: 0; }
+.demo-cursor {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 8;
+  opacity: 0;
+  width: 18px;
+  height: 23px;
+  filter: drop-shadow(0 1px 2px #0006);
+}
+.demo-cursor::before, .demo-cursor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: white;
+  clip-path: polygon(0 0, 100% 53%, 59% 58%, 80% 91%, 60% 100%, 38% 65%, 8% 89%);
+}
+.demo-cursor::after { inset: 3px 3px 2px 2px; background: #17191c; }
+
+/* Show a complete menu, even when the tour itself is on a narrow screen. */
+.demo-content main.demo-home { display: block; padding: 0; min-height: 0; }
+.demo-home .hero-title { margin: 0 0 20px; text-align: center; font-size: 1.35rem; }
+.demo-home .composer { border-color: var(--field-active); }
+.demo-home[data-task] .composer-row { display: flex; gap: 10px; }
+.demo-home[data-task] .composer textarea { font-size: var(--t-body); min-height: 3lh; }
+.demo-home[data-task] #mention-button { display: inline-flex; }
+.demo-home[data-task] .composer button[type="submit"] { padding-inline: 10px; }
+.demo-home[data-task] #skill-button span { position: static; width: auto; height: auto; clip-path: none; }
+.demo-home[data-task] #skill-button { padding-inline: 8px; }
+.demo-home.choosing[data-task] .composer { padding: 9px 12px; }
+.demo-home.choosing[data-task] .composer textarea { min-height: 30px; height: 30px; padding-block: 0; }
+.demo-home.choosing .skill-fold { position: static; margin: 0 -4px 8px; box-shadow: none; }
+.demo-home.choosing[data-task] .skill-menu { max-height: none; }
+.demo-home .skill-option { display: flex; gap: 8px; min-height: 33px; line-height: 1.2; padding: 4px 8px; }
+.demo-home .skill-name { min-width: 6.5em; }
+.demo-home .skill-name:lang(ko) { min-width: 5em; }
+.demo-home .skill-does { font-size: var(--t-small); }
+.demo-content .turn { padding: 0; }
+.demo-content .feed { padding: 0; }
+.demo-content .answer { margin: 0; padding: 0; }
+.demo-content .answer-sources { margin-block: 8px; }
+.demo-content .answer-foot { margin-top: 4px; }
+.demo-content .road-board { margin: 0; }
+.demo-content .road-stop { padding-bottom: 16px; }
+
+/* The sections of the menu and their dialogs already have the right colours and controls. */
+.demo-content:has(.demo-side, .calendar-panel, .demo-sidebar) { background: var(--panel); }
+.demo-sidebar { max-width: 330px; }
+.demo-sidebar .menu-profile {
+  display: flex; align-items: center; gap: 10px; padding: 10px 0; width: 100%; justify-content: start;
+  background: none; box-shadow: none; color: var(--ink); font-weight: var(--w-semibold); border: 0; margin-top: 40px;
+}
+.demo-sidebar .menu-face { display: grid; place-items: center; width: 30px; height: 30px; background: var(--surface); border-radius: 50%; }
+.demo-side { position: relative; max-width: 362px; }
+#recent-disclosure.demo-side { display: block; max-height: none; margin: 0; }
+.demo-side:is(#tasks-disclosure, #notice-disclosure, #recent-disclosure)::details-content { margin: 0; width: auto; }
+.demo-side:is(#tasks-disclosure, #notice-disclosure, #recent-disclosure) .notice-body { max-height: none; overflow: visible; }
+.demo-side[open] .notice-heading::after { transform: rotate(225deg); }
+.demo-side .notice-heading { margin-bottom: 6px; }
+.demo-side .notice-body, #tasks-disclosure .notice-body { max-height: none; overflow: visible; padding: 0; }
+.demo-side .notice-list { margin: 0; }
+.demo-side .notice-tabs { position: static; }
+.demo-side .notice-save { opacity: 1; }
+#recent-list .recent-more { opacity: 1; }
+.demo-side .recent-menu { display: grid; position: absolute; inset: 40% 6% auto auto; z-index: 1; margin: 0; }
+.demo-side .recent-menu button { min-height: 32px; }
+.demo-content #task-dashboard { width: 100%; max-height: none; border: 1px solid var(--line); box-shadow: none; }
+#task-dashboard header, #task-dashboard footer, #dashboard-body { padding: 10px 18px; }
+#task-dashboard footer { justify-content: flex-end; }
+.demo-content .calendar-panel { --grid: 180px; --ground: var(--panel); min-height: 0; max-width: 372px; }
+.demo-content .calendar-events { margin: 6px 0 0; }
+.calendar-grid td button[aria-pressed="true"] { background: var(--ink); }
+.demo-content .profile {
+  display: block;
+  position: static;
+  width: 100%;
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-dialog);
+  box-shadow: var(--raise);
+}
+.demo-content .profile-head { padding: 12px 16px; }
+.demo-content .profile-body { display: grid; gap: 14px; padding: 12px 16px; }
+.demo-content .profile-years { display: flex; }
+.demo-content .profile-years button { flex: 1; padding-inline: 3px; }
+.demo-content .profile-years button[aria-pressed="true"] { background: var(--surface); box-shadow: var(--raise); }
+.demo-content .profile-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.demo-content #profile-status { min-height: 1.5em; margin: 0; }
+.demo-content #portal-session { margin: 0; padding: 12px 16px; }
+.demo-content #portal-session #my-close { min-height: 32px; padding-block: 0; }
+.demo-content #portal-session .my-head { min-height: 32px; }
+.demo-content .my-controls { margin-top: 8px; }
+.demo-content .my-controls button { min-height: 32px; padding-block: 3px; }
+.demo-side #recent-list { overflow: visible; max-height: none; min-height: 0; }
+.demo-side #recent-list a, .demo-side #recent-list .recent-row { min-height: 34px; }
+.demo-side .recent-search-bar { min-height: 0; margin-bottom: 4px; }
+.demo-content .my-card { padding: 10px 16px; }
+.demo-content .my-class { padding-top: 8px; }
+.demo-content .lib-board { gap: 10px; }
+.demo-content .lib-days button { min-height: 36px; }
+
+@container (max-width: 400px) {
+  .demo-content { padding: 8px 10px; }
+  .demo-home[data-task] .composer { padding-inline: 9px; }
+  .demo-home[data-task] .composer-row { gap: 5px; }
+  .demo-home[data-task] #skill-button span, .demo-home[data-task] .send-label { display: none; }
+  .demo-home .skill-name { min-width: 5.8em; font-size: var(--t-small); }
+  .demo-home .skill-option { gap: 6px; min-height: 43px; }
+  .demo-content .profile-head, .demo-content .profile-body { padding: 10px; }
+  .demo-content .my-controls { gap: 4px; }
+  .demo-content .my-controls button { padding-inline: 5px; font-size: var(--t-small); }
+  .demo-content #portal-session { padding: 12px; }
+  .demo-content .my-class { grid-template-columns: 100px 1fr; }
+  .demo-content .answer-body { font-size: .96rem; }
+  .demo-content .application-plan { padding: 12px; }
+}

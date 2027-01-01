@@ -36,10 +36,10 @@ def serve_app(app):
 
 
 def visit_chat(page, base, **options):
-	"""Open the chat in Playwright and dismiss the first-visit tour if this browser is new."""
+	"""Open the chat in Playwright and hide the tour for the rest of today."""
 	page.goto(base, **options)
 	if page.locator('#welcome').is_visible():
-		page.locator('#welcome-close').click()
+		page.locator('#welcome-today').click()
 
 
 def submit(tab, text):

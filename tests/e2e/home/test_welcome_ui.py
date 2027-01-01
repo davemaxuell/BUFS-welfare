@@ -1,11 +1,16 @@
-"""The welcome tour demonstrates a question without asking one or obscuring a returning student's work."""
+"""The BUFS tour works on each visit and never operates the live controls behind its examples."""
 
 import pytest
 
+from app.research.search import public_search
 from tests.support.chat_page import draft, idle_driver, local_chat, press_escape, seed, tap, wait_for
+from tests.support.chrome import another_tab
+from tests.support.google import MadeUpGoogle
 
 pytestmark = pytest.mark.browser
 OPEN = "!!document.querySelector('#welcome:modal')"
+DEMO = "document.querySelector('#welcome-demo').shadowRoot"
+JUMP = "document.querySelector('#welcome-jump')"
 
 
 @pytest.fixture
@@ -20,71 +25,183 @@ def visit(fresh_chrome, tmp_path):
 			tab.send('Emulation.setEmulatedMedia', features=[])
 
 
-def test_the_two_steps_replay_without_sending_a_question_and_dismissal_survives_reload(visit):
+def reload_app(tab, base):
+	tab.js('window.old = true')
+	tab.goto(base, '!window.old')
+
+
+def key(tab, name, code, text=''):
+	tab.send('Input.dispatchKeyEvent', type='keyDown', key=name, code=name, windowsVirtualKeyCode=code, text=text)
+	tab.send('Input.dispatchKeyEvent', type='keyUp', key=name, code=name, windowsVirtualKeyCode=code)
+
+
+def test_the_invitation_returns_after_close_escape_or_done_even_if_the_old_tour_was_seen(visit):
 	tab, base = visit
+	tab.goto(base + 'privacy')
+	tab.js("localStorage.setItem('playground.welcomeSeen', '1')")
 	tab.goto(base)
 	assert tab.js(OPEN)
+	assert tab.js("document.querySelectorAll('#welcome-questions li').length >= 6")
+	assert not tab.js("!!document.querySelector('#welcome .campus')")
 	assert tab.js("document.activeElement.id === 'welcome-next' && document.querySelector('#welcome-back').disabled")
+	tap(tab, '#welcome-close')
+	wait_for(tab, "document.activeElement.id === 'ask-text'")
+	reload_app(tab, base)
+	assert tab.js(OPEN)
+	press_escape(tab)
+	wait_for(tab, "document.activeElement.id === 'ask-text'")
+	reload_app(tab, base)
+	assert tab.js(OPEN)
+	key(tab, 'End', 35)
+	assert tab.js(f'{JUMP}.selectedIndex === {JUMP}.length - 1')
 	tap(tab, '#welcome-next')
+	wait_for(tab, "document.activeElement.id === 'ask-text'")
+	reload_app(tab, base)
+	assert tab.js(OPEN)
+
+
+def test_hide_for_today_is_shared_by_tabs_replayable_and_expires_at_midnight_in_korea(visit):
+	tab, base = visit
+	tab.send('Emulation.setTimezoneOverride', timezoneId='America/Los_Angeles')
+	tab.send('Page.enable')
+	clock = """{
+			const RealDate = Date;
+			window.Date = class extends RealDate {
+				constructor(...args) {
+					super(...(args.length ? args : [localStorage.getItem('clock') || '2027-01-02T14:59:59Z']));
+				}
+			};
+		}"""
+	override = tab.send('Page.addScriptToEvaluateOnNewDocument', source=clock)
+	try:
+		tab.goto(base)
+		assert tab.js('new Date().toISOString()') == '2027-01-02T14:59:59.000Z'
+		tap(tab, '#welcome-next')
+		tap(tab, '#welcome-today')
+		assert not tab.js(OPEN)
+		assert tab.js("localStorage.getItem('playground.welcomeSeen')") == '2027-01-02'
+		reload_app(tab, base)
+		assert not tab.js(OPEN)
+		tap(tab, '#settings-toggle')
+		tap(tab, '#welcome-replay')
+		assert tab.js(OPEN)
+		press_escape(tab)
+		wait_for(tab, "document.activeElement.id === 'settings-toggle'")
+		with another_tab(tab, 'about:blank') as other:
+			other.send('Page.enable')
+			other.send('Page.addScriptToEvaluateOnNewDocument', source=clock)
+			other.goto(base)
+			assert not other.js(OPEN)
+		tab.js("localStorage.setItem('clock', '2027-01-02T15:00:00Z')")
+		reload_app(tab, base)
+		assert tab.js('new Date().toISOString()') == '2027-01-02T15:00:00.000Z'
+		assert tab.js(OPEN)
+	finally:
+		tab.send('Page.removeScriptToEvaluateOnNewDocument', identifier=override['identifier'])
+		tab.send('Emulation.setTimezoneOverride', timezoneId='')
+
+
+def test_jump_back_and_pause_do_not_send_the_example_or_change_the_real_composer(visit):
+	tab, base = visit
+	tab.goto(base)
+	key(tab, 'Enter', 13, '\r')
 	assert tab.js("document.querySelector('#welcome-demo').checkVisibility()")
-	assert tab.js("/교환학생|exchange/i.test(document.querySelector('#welcome-demo').innerText)")
-	animations = "document.querySelector('#welcome-demo').getAnimations({subtree:true})"
-	assert tab.js(f"{animations}.some(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity)")
+	wait_for(tab, f"!!{DEMO}?.querySelector('.composer-row')")
+	animations = f"{DEMO}.querySelector('.walkthrough').getAnimations({{subtree:true}})"
+	wait_for(tab, f"{animations}.some(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity)")
 	tap(tab, '#welcome-pause')
 	assert tab.js(f"{animations}.every(a => a.playState === 'paused')")
 	tap(tab, '#welcome-pause')
 	assert tab.js(f"{animations}.some(a => a.playState === 'running')")
 	tap(tab, '#welcome-back')
 	assert tab.js("document.querySelector('#welcome-questions').checkVisibility()")
-	tap(tab, '#welcome-next')
-	tap(tab, '#welcome-next')
-	wait_for(tab, "document.activeElement.id === 'ask-text'")
-	assert not tab.js(OPEN)
-	assert tab.js("fetch('/api/conversations').then(r => r.json())") == []
-	tab.js('window.old = true')
-	tab.goto(base, '!window.old')
-	assert not tab.js(OPEN)
-	tap(tab, '#settings-toggle')
-	tap(tab, '#welcome-replay')
-	assert tab.js(OPEN)
-	press_escape(tab)
-	wait_for(tab, "document.activeElement.id === 'settings-toggle'")
-
-
-def test_the_keyboard_stays_in_the_tour_and_escape_returns_to_the_question(visit):
-	tab, base = visit
-	tab.goto(base)
-	tab.send('Input.dispatchKeyEvent', type='keyDown', key='Enter', code='Enter', windowsVirtualKeyCode=13, text='\r')
-	tab.send('Input.dispatchKeyEvent', type='keyUp', key='Enter', code='Enter', windowsVirtualKeyCode=13)
-	assert tab.js("document.querySelector('#welcome-demo').checkVisibility()")
-	for kind in ('keyDown', 'keyUp'):
-		tab.send('Input.dispatchKeyEvent', type=kind, key='Tab', code='Tab', windowsVirtualKeyCode=9)
+	tab.js(f"{JUMP}.value = 'skills'; {JUMP}.dispatchEvent(new Event('change'))")
+	wait_for(tab, f"!!{DEMO}.querySelector('.application-plan')")
+	assert tab.js(f"/교환학생|exchange/i.test({DEMO}.querySelector('.application-plan').innerText)")
+	assert tab.js(f"{DEMO}.querySelectorAll('.skill-option').length >= 4")
+	assert tab.js(f'{DEMO}.host.inert')
+	assert not tab.js("!!document.querySelector('#turns .application-plan')")
+	key(tab, 'ArrowLeft', 37)
+	assert tab.js(f'{JUMP}.selectedIndex') == 1
+	key(tab, 'ArrowRight', 39)
+	assert tab.js(f'{JUMP}.value') == 'skills'
+	key(tab, 'Tab', 9)
 	assert tab.js("document.activeElement.id === 'welcome-close' && document.activeElement.matches(':focus-visible')")
 	press_escape(tab)
 	wait_for(tab, "document.activeElement.id === 'ask-text'")
 	assert draft(tab) == ''
+	assert tab.js("fetch('/api/conversations').then(r => r.json())") == []
 
 
-def test_a_draft_after_sign_in_and_a_conversation_link_take_priority_over_the_tour(visit):
+def test_enlarging_a_phone_example_keeps_it_paused_and_the_controls_in_reach(visit):
+	tab, base = visit
+	tab.send('Emulation.setDeviceMetricsOverride', width=360, height=640, deviceScaleFactor=1, mobile=True)
+	tab.goto(base)
+	tap(tab, '#welcome-next')
+	screen = f"{DEMO}?.querySelector('.walkthrough')"
+	wait_for(tab, f'{screen}?.getAnimations({{subtree:true}}).length > 0')
+	tap(tab, '#welcome-pause')
+	height = f'{screen}.getBoundingClientRect().height'
+	normal = tab.js(height)
+	tap(tab, '#welcome-size')
+	wait_for(tab, f'{height} > {normal + 40}')
+	assert tab.js(f"{screen}.querySelectorAll('.demo-cursor').length") == 1
+	assert tab.js(f"{screen}.getAnimations({{subtree:true}}).every(a => a.playState === 'paused')")
+	tap(tab, '#welcome-next')
+	wait_for(tab, f"!!{DEMO}.querySelector('.application-plan')")
+	wait_for(tab, f'{screen}.getAnimations({{subtree:true}}).length > 0')
+	assert tab.js(f"{screen}.getAnimations({{subtree:true}}).every(a => a.playState === 'paused')")
+	assert tab.js(f"getComputedStyle({DEMO}.querySelector('.application-plan').closest('.demo-scene')).opacity") == '1'
+	tap(tab, '#welcome-size')
+	wait_for(tab, f'Math.abs({height} - {normal}) < 1')
+	tap(tab, '#welcome-today')
+	assert not tab.js(OPEN)
+
+
+def test_the_sign_in_message_comes_first_then_the_tour_includes_available_features(fresh_chrome, tmp_path, monkeypatch):
+	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up-key')
+	tab, _ = fresh_chrome
+	with local_chat(tmp_path / 'chat.sqlite', idle_driver, google=MadeUpGoogle().client()) as base:
+		try:
+			# The app removes the error fragment after restoring the page.
+			tab.goto(base + '#sign-in-failed', final_url=base)
+			assert tab.js("document.querySelector('#sign-in').open")
+			assert not tab.js(OPEN)
+			tap(tab, '#sign-in-close')
+			wait_for(tab, OPEN)
+			for feature, selector in [('roadmap', '.road-stop'), ('account', '.google-button')]:
+				tab.js(f"{JUMP}.value = '{feature}'; {JUMP}.dispatchEvent(new Event('change'))")
+				wait_for(tab, f"!!{DEMO}?.querySelector('{selector}')")
+				assert tab.js(f"{DEMO}.querySelectorAll('a[href], form').length") == 0
+			assert tab.js('location.href') == base
+			assert not tab.js("document.querySelector('#sign-in').open")
+		finally:
+			tab.goto('about:blank')
+
+
+def test_the_tour_also_opens_over_a_restored_draft_or_conversation_without_replacing_it(visit):
 	tab, base = visit
 	tab.goto(base + 'privacy')
 	tab.js("""sessionStorage.setItem('playground.signIn', JSON.stringify({draft:'Keep my question', attached:[]}))""")
 	tab.goto(base)
-	assert draft(tab) == 'Keep my question'
-	assert not tab.js(OPEN)
-	message = seed(tab, 'An earlier question')
-	tab.goto(f'{base}t/{message["message_id"]}', '!!document.querySelector(".answer")')
-	assert not tab.js(OPEN)
-	tab.goto(base)
 	assert tab.js(OPEN)
 	tap(tab, '#welcome-close')
-	wait_for(tab, "document.activeElement.id === 'ask-text'")
+	assert draft(tab) == 'Keep my question'
+	message = seed(tab, 'An earlier question')
+	url = f'{base}t/{message["message_id"]}'
+	tab.goto(url, '!!document.querySelector(".answer")')
+	assert tab.js(OPEN)
+	tap(tab, '#welcome-today')
+	reload_app(tab, url)
+	wait_for(tab, '!!document.querySelector(".answer")')
+	assert not tab.js(OPEN)
+	assert tab.js("document.querySelector('.student').innerText") == 'An earlier question'
 
 
 @pytest.mark.parametrize(
 	('lang', 'theme', 'width', 'height'), [('ko', 'light', 360, 640), ('en', 'dark', 320, 568), ('en', 'light', 640, 320)]
 )
-def test_a_short_screen_keeps_both_steps_readable_without_motion(visit, lang, theme, width, height):
+def test_a_short_screen_keeps_every_feature_readable_without_motion(visit, lang, theme, width, height):
 	tab, base = visit
 	tab.send('Emulation.setDeviceMetricsOverride', width=width, height=height, deviceScaleFactor=1, mobile=True)
 	tab.send('Emulation.setEmulatedMedia', features=[{'name': 'prefers-reduced-motion', 'value': 'reduce'}])
@@ -93,15 +210,50 @@ def test_a_short_screen_keeps_both_steps_readable_without_motion(visit, lang, th
 	tab.goto(base)
 	assert tab.js(OPEN)
 	tab.js('document.fonts.ready.then(() => true)')
+	assert ('오늘 그만 보기' if lang == 'ko' else 'Hide for today') in tab.js("document.querySelector('#welcome').innerText")
+	slides = tab.js(f'[...{JUMP}.options].map(o => o.value)')
+	assert set(slides) >= {
+		'welcome',
+		'ask',
+		'skills',
+		'thorough',
+		'notices',
+		'watches',
+		'tasks',
+		'calendar',
+		'profile',
+		'portal',
+		'timetable',
+		'eclass',
+		'library',
+		'rooms',
+		'recent',
+	}
+	assert ('roadmap' in slides) == tab.js("document.documentElement.hasAttribute('data-roadmap')")
 	top = tab.js("document.querySelector('#welcome-next').getBoundingClientRect().top")
-	for title in ('AI', '/준비' if lang == 'ko' else '/checklist'):
-		assert title in tab.js("document.querySelector('#welcome').innerText")
-		assert tab.js("document.querySelector('#welcome-next').getBoundingClientRect().top") == top
+	titles = set()
+	for slide in slides:
+		assert tab.js(f'{JUMP}.value') == slide
+		titles.add(tab.js("document.querySelector('#welcome-title').innerText"))
+		assert tab.js("document.querySelector('#welcome-next').getBoundingClientRect().top") == pytest.approx(top, abs=0.5)
 		assert tab.js("""(() => {
 			const tour = document.querySelector('#welcome');
 			const next = tour.querySelector('#welcome-next').getBoundingClientRect();
 			return tour.scrollWidth <= tour.clientWidth && tour.scrollHeight <= tour.clientHeight
 				&& next.bottom <= innerHeight && !tour.getAnimations({subtree:true}).length;
-		})()""")
+		})()"""), slide
+		if slide == 'skills':
+			assert ('/준비' if lang == 'ko' else '/checklist') in tab.js("document.querySelector('#welcome-info').innerText")
+		if slide != 'welcome':
+			wait_for(tab, f"!!{DEMO}?.querySelector('.walkthrough[data-feature={slide}]')")
+			assert tab.js(f"{DEMO}.querySelectorAll('.demo-scene').length") == 1
+			assert tab.js(f"{DEMO}.querySelector('.walkthrough').getAnimations({{subtree:true}}).length") == 0
+			assert tab.js("document.querySelector('#welcome-pause').hidden")
+		if slide == 'thorough':
+			assert tab.js(f"{DEMO}.querySelector('#thorough-switch').ariaChecked") == 'true'
+			assert tab.js(f"{DEMO}.querySelector('#thorough-hint').checkVisibility()")
+			assert tab.js("document.querySelector('#thorough-switch').ariaChecked") == 'false'
 		tap(tab, '#welcome-next')
+	assert len(titles) == len(slides)
 	assert not tab.js(OPEN)
+	assert draft(tab) == ''
