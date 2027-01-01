@@ -33,18 +33,18 @@ def test_it_names_the_other_companies_only_when_they_get_something(tmp_path, mon
 	monkeypatch.setenv('ANONYMIZED_TELEMETRY', 'false')
 	plain = page(tmp_path).text
 	assert 'DeepSeek' not in plain
-	assert 'Brave' not in plain and 'browser-use' not in plain
+	assert 'Tavily' not in plain and 'browser-use' not in plain
 	monkeypatch.setenv('DEEPSEEK_API_KEY', 'made-up')
-	monkeypatch.setenv('BRAVE_SEARCH_API_KEY', 'made-up')
+	monkeypatch.setenv('TAVILY_API_KEY', 'made-up')
 	monkeypatch.setenv('ANONYMIZED_TELEMETRY', 'true')
 	both = page(tmp_path).text
 	assert both.count('<dt>DeepSeek</dt>') == 2 and 'made-up' not in both
-	assert both.count('<dt>Brave Search</dt>') == 2 and both.count('<dt>browser-use</dt>') == 2
+	assert both.count('<dt>Tavily</dt>') == 2 and both.count('<dt>browser-use</dt>') == 2
 
 
 def test_it_says_what_is_noted_about_a_roadmap_only_where_one_can_be_made(tmp_path, monkeypatch):
 	for key, times in (('', 0), ('made-up', 2)):
-		monkeypatch.setenv('BRAVE_SEARCH_API_KEY', key)
+		monkeypatch.setenv('TAVILY_API_KEY', key)
 		text = page(tmp_path).text
 		assert text.count('로드맵') == text.count('roadmap') == times
 

@@ -38,6 +38,7 @@ from app.research.limits import LimitReached
 from app.research.memory.notes import ResearchMemory
 from app.research.question import Question
 from app.research.search.leads import Moves
+from app.research.search.public_search import WEB, sources
 
 PLANNING_SECONDS = 110.0  # kept for the plan, the look at it and its correction
 REPORT_SECONDS = 30.0  # kept for what a team reports after its last round
@@ -54,6 +55,12 @@ NOT_FOUND = {
 	'자세히 알려 주세요.',
 	'en': 'I couldn’t find reliable information about what this goal asks for, so I didn’t draw a roadmap. Please try again later, or '
 	'tell me a little more about the job and the country.',
+}
+NO_WEB = {
+	'ko': '이번 달에 쓸 수 있는 웹 검색을 다 써서 지금은 새 로드맵을 그릴 수 없어요. 다음 달 초에 다시 물어봐 주세요. 이미 받은 로드맵은 지금도 바꿀 수 '
+	'있어요.',
+	'en': 'This month’s web searches are used up, so I can’t draw a new roadmap right now. Please ask again at the start of next month. '
+	'You can still change a roadmap that you already have.',
 }
 NOT_DRAWN = {
 	'ko': '이 목표에 필요한 것은 찾았지만 로드맵을 끝까지 그리지 못했어요. 잠시 뒤에 다시 물어봐 주세요. 찾은 내용은 아래에 정리했어요.',
@@ -326,12 +333,15 @@ async def make_roadmap(question: Question, *shared: Any, **options: Any) -> dict
 		until = time.monotonic() + seconds
 		return Specialist(question, *shared, task=task, until=until, slots=planner.slots, **options)
 
-	# Without a place to begin, the lead of a team chooses one from the directory.
-	planner.on_step('Roadmap: what the goal asks for')
-	[demand] = await _reports(team(GOAL_TASK, 1 / 2).report(Demand, REPORT_NEEDS, planner.goal.start or NOWHERE))
+	demand = None
+	if WEB in sources():
+		# Without a place to begin, the lead of a team chooses one from the directory.
+		planner.on_step('Roadmap: what the goal asks for')
+		[demand] = await _reports(team(GOAL_TASK, 1 / 2).report(Demand, REPORT_NEEDS, planner.goal.start or NOWHERE))
 	needs = [need for need in demand.needs if need.finding_ids][:MOST_NEEDS] if demand else []
 	if not needs:
-		return {'answer': NOT_FOUND[question.language], 'completion': 'partial', 'success': False}
+		why = NOT_FOUND if WEB in sources() else NO_WEB
+		return {'answer': why[question.language], 'completion': 'partial', 'success': False}
 
 	planner.on_step('Roadmap: what BUFS offers for it')
 	listed = _json([{'need': number, **need.model_dump(exclude={'finding_ids'})} for number, need in enumerate(needs, 1)])

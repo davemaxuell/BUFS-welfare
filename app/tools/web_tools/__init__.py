@@ -8,7 +8,7 @@ from .forms import SearchForm
 from .links import Link, Pager
 from .page import Frame, Overlay, Page, current_page, fetch_page, parse_page
 from .panels import Panel
-from .search import SearchError, SearchResults, brave_search, register_tools
+from .search import SearchError, SearchResults, register_tools, tavily_search
 from .tables import Table
 from .text import Image, Section
 
@@ -51,9 +51,9 @@ __all__ = [
 	'SearchResults',
 	'Section',
 	'Table',
-	'brave_search',
 	'current_page',
 	'fetch_page',
 	'parse_page',
 	'register_tools',
+	'tavily_search',
 ]

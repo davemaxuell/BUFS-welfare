@@ -76,7 +76,7 @@ The app and its tools make two more folders. `data/` holds saved chats, profiles
 | --- | --- | --- |
 | `GOOGLE_API_KEY` | `.env` | The key for Gemini Helium. Required. |
 | `DEEPSEEK_API_KEY` | `.env` | Optional. Enables DeepSeek Flash for public source readers, notice processing and academic calendar updates while keeping conversations on Gemini Helium. |
-| `BRAVE_SEARCH_API_KEY` | `.env` | Optional. Searches the web outside BUFS through [Brave Search](docs/decisions/web-search.md). Each search costs half a cent. |
+| `TAVILY_API_KEY` | `.env` | Optional. Searches the web outside BUFS through [Tavily](docs/decisions/web-search.md). 1,000 searches a month are free. |
 | `BUFS_PUBLIC_ORIGIN`, `PORT` | The environment | The public address and the port of a server for other people |
 | `BUFS_CONTACT` | `.env` | Whom a student can ask about their data. Optional. |
 

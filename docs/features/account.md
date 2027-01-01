@@ -10,7 +10,7 @@ A student signs in with Google, reads what the app saves about them, and can del
 | Entry points | In `app/features/account/routes.py`:<br>`GET /account/google` calls `to_google` and `GET /account/google/done` calls `from_google`.<br>`DELETE /api/me/sign-in` calls `sign_out`.<br>`GET /privacy` calls `privacy` and `DELETE /api/me` calls `forget_me`. |
 | Source files | `app/features/account/google.py` asks Google who signed in.<br>`app/features/account/accounts.py` saves which browser is signed in to which account.<br>`app/features/account/privacy.py` takes out of the privacy page what is not true on this server.<br>`app/features/account/routes.py` receives the requests.<br>`sign_in` and `forget` in `app/main.py` move and delete what the features have saved, because only that module knows every feature. |
 | Frontend files | In `app/frontend/features/account/`:<br>`sign-in.js` and `sign-in.css` are the window with the button of Google. The window itself is in `app/frontend/index.html`.<br>`privacy.html`, `privacy.js` and `account.css` are the privacy page with its delete button. |
-| Dependencies | `app/core/web_policy.py` for the cookie, for who is asking, and for what the page may load.<br>`httpx` for the one request to Google.<br>`app/tools/web_tools/search.py` says whether Brave Search is in use. |
+| Dependencies | `app/core/web_policy.py` for the cookie, for who is asking, and for what the page may load.<br>`httpx` for the one request to Google.<br>`app/tools/web_tools/search.py` says whether Tavily is in use. |
 | Configuration | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` switch the accounts on. [Let students sign in with Google](../how-to/sign-in-with-google.md) has the steps.<br>`BUFS_CONTACT` is whom a student can ask. See [Settings and limits](../architecture/settings-and-limits.md#names-that-the-app-reads). |
 | Tests | `tests/features/account/` and `tests/core/test_database.py`.<br>`tests/e2e/account/` needs Chrome.<br>`tests/support/google.py` is the made-up Google. |
 | Extension points | [Save something new about a student](#save-something-new-about-a-student).<br>`owner` in `app/core/web_policy.py` decides who a student is. See [the decision](../decisions/google-accounts.md). |
@@ -55,7 +55,7 @@ Some sentences are true only with certain settings. They stand between `<!--if n
 | Part | Shown if |
 | --- | --- |
 | `deepseek`, `helium-only` | The [public provider](../decisions/deepseek-first.md) is available with `DEEPSEEK_API_KEY`. Without it the page names only Gemini for chat. |
-| `web-search` | The key for [Brave Search](../decisions/web-search.md) is set. |
+| `web-search` | The key for [Tavily](../decisions/web-search.md) is set. |
 | `usage-data` | The package browser-use sends usage data. It does so only with `ANONYMIZED_TELEMETRY=true`. |
 | `contact`, `no-contact` | `BUFS_CONTACT` is set, or it is not. |
 | `accounts`, `no-accounts` | The two settings of Google are set, or they are not. |

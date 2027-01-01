@@ -352,30 +352,24 @@ def test_a_searched_notice_is_picked_read_and_answered_without_a_browser(monkeyp
 	assert result['tokens']['input'] == 500
 
 
-def test_a_title_of_the_web_search_reaches_the_agents_and_is_never_saved(monkeypatch):
-	"""The terms of the search forbid storing its results. What is saved comes from the pages themselves."""
+def test_a_search_of_the_web_names_its_language_and_its_titles_help_to_choose(monkeypatch):
 	order = look_for('締切', 'Web') | {'language': 'ja'}
 	pages = {'a': page('a', 'Apply until 19 June', title='Own title'), 'b': SourceError('http', 'HTTP 404')}
 	world = World(monkeypatch, pages, start={'open': [], 'searches': [order]})
 	asked = []
 
-	def brave(query, page, *, language):
+	def search_web(query, *, language):
 		asked.append((query, language))
-		return SearchResults(
-			query, 1, tuple(public_search.Hit(f'Borrowed title {path}', SITE + path, 'Borrowed words') for path in 'abcd')
-		)
+		return SearchResults(query, tuple(public_search.Hit(f'Title {path}', SITE + path, 'Their words') for path in 'abcd'))
 
 	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up')
-	monkeypatch.setattr(public_search, 'brave_search', brave)
+	monkeypatch.setattr(public_search, 'tavily_search', search_web)
 	world.scout = lambda text: {'open': [links_in(text, path) for path in 'ab'], 'searches': []}
-	result = world.drive(limits=RunLimits())
-	assert result['success'] and asked == [('締切', 'ja')]
+	assert world.drive()['success'] and asked == [('締切', 'ja')]
 	(scout,) = world.agents('Moves')
-	assert 'Borrowed title a' in scout.text and 'Borrowed words' in scout.text
-	assert 'Borrowed title c' in world.agents('Step')[0].text, 'the lead can no longer choose it'
-	assert 'Borrowed' not in str(world.events) + json.dumps(result)
-	assert {read.title for read in world.reads()} == {'example.org · Own title', 'example.org'}
-	assert result['cost_usd'] > 0.005, 'the search is missing in the cost'
+	assert 'Title a' in scout.text and 'Their words' in scout.text
+	assert 'Title c' in world.agents('Step')[0].text, 'the lead can no longer choose it'
+	assert {read.title for read in world.reads()} == {'Title a · Own title', 'Title b'}
 
 
 def test_the_same_words_in_another_language_are_another_search(monkeypatch):
@@ -384,16 +378,16 @@ def test_the_same_words_in_another_language_are_another_search(monkeypatch):
 	first = [look_for('AI engineer', source) for source in ('Web', 'BUFS')]
 	world = World(monkeypatch, {}, start={'open': [], 'searches': first})
 
-	def search_web(query, page, *, language):
+	def search_web(query, *, language):
 		asked.append((query, language))
-		return SearchResults(query, page, ())
+		return SearchResults(query, ())
 
 	async def search_bufs(query, table, page):
 		asked.append((query, 'BUFS'))
 		return []
 
 	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up')
-	monkeypatch.setattr(public_search, 'brave_search', search_web)
+	monkeypatch.setattr(public_search, 'tavily_search', search_web)
 	monkeypatch.setattr(public_search, 'search_bufs', search_bufs)
 	again = [*first, *(one | {'language': 'en'} for one in first)]
 	world.lead = lambda text, may_ask: more(searches=again) if may_ask else answer()

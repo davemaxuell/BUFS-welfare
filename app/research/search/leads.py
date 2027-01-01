@@ -4,7 +4,6 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Annotated
-from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -67,17 +66,6 @@ class Link:
 	number: int
 	label: str
 	url: str
-	lent: bool = False  # the label is the title that the web search gave
-
-	@property
-	def name(self) -> str:
-		"""What may be saved. The web search forbids keeping its titles, so such a page goes by the name of its site."""
-		if not self.lent:
-			return self.label
-		try:
-			return (urlsplit(self.url).hostname or self.url).removeprefix('www.')
-		except ValueError:
-			return self.url
 
 
 class LinkBook:
@@ -97,10 +85,10 @@ class LinkBook:
 		self.student_urls = frozenset(url.partition('#')[0] for url in pasted)
 		self.mentioned = [*earlier, *(self.add(url, url) for url in pasted)]
 
-	def add(self, url: str, label: str, *, lent: bool = False) -> int:
+	def add(self, url: str, label: str) -> int:
 		key = url.partition('#')[0]
 		if key not in self._numbers:
-			self.links.append(Link(len(self.links) + 1, ' '.join(label.split())[:160] or url, key, lent))
+			self.links.append(Link(len(self.links) + 1, ' '.join(label.split())[:160] or url, key))
 			self._numbers[key] = len(self.links)
 		return self._numbers[key]
 

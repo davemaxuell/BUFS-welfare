@@ -596,9 +596,7 @@ class Team:
 		self.unopened[number] = self.place(-1)
 
 	async def search(self, orders: Sequence[Any], hops: int) -> None:
-		results = await asyncio.gather(
-			*(public_search.search(o.query, o.source, language=o.language, meter=self.meter) for o in orders)
-		)
+		results = await asyncio.gather(*(public_search.search(o.query, o.source, language=o.language) for o in orders))
 		found: dict[int, dict] = {}
 		alone: list[int] = []  # the only result of its search, so there is nothing to choose between
 		for order, (outcome, hits) in zip(orders, results, strict=True):
@@ -617,7 +615,7 @@ class Team:
 			self.saved += 1
 			self.on_step(f'Search {order.source}: {order.query} ({len(hits)} results)')
 			for rank, hit in enumerate(hits[:10], 1):
-				number = self.book.add(hit.url, hit.title, lent=order.source == public_search.WEB)
+				number = self.book.add(hit.url, hit.title)
 				if number not in self.opened:
 					place = self.place(rank)
 					self.unopened[number] = min(place, self.unopened.get(number, place))
@@ -653,19 +651,19 @@ class Team:
 
 	async def open(self, number: int, hops: int) -> None:
 		link = self.book.links[number - 1]
-		self.on_step(f'Open {link.name} ({link.url})')
+		self.on_step(f'Open {link.label} ({link.url})')
 		try:
-			shares = await self.library.open(link.url, link.name)
+			shares = await self.library.open(link.url, link.label)
 		except SourceError as error:
-			self.save_read('page', 'failed', link.url, link.name, str(error))
-			self.gaps.append(f'{link.name}: could not be opened ({error.kind})')
+			self.save_read('page', 'failed', link.url, link.label, str(error))
+			self.gaps.append(f'{link.label}: could not be opened ({error.kind})')
 			if error.kind in ('timeout', 'network'):
 				self.put_back(number)
 			return
 		except Exception as error:  # public files reach parsers of many kinds, and one crash must not end the run
 			log.warning('A source could not be parsed (%s)', type(error).__name__)
-			self.save_read('page', 'failed', link.url, link.name, 'unreadable')
-			self.gaps.append(f'{link.name}: could not be read')
+			self.save_read('page', 'failed', link.url, link.label, 'unreadable')
+			self.gaps.append(f'{link.label}: could not be read')
 			return
 		for share in shares:
 			self.work[asyncio.create_task(self.read(share, number, hops))] = number
@@ -677,7 +675,7 @@ class Team:
 		if content.hexdigest() in self.seen:
 			return
 		self.seen.add(content.hexdigest())
-		label = self.book.links[number - 1].name
+		label = self.book.links[number - 1].label
 		if label != source.url and label not in source.title:
 			# Every page of some sites has the site's name as its title.
 			source = replace(source, title=f'{label} · {source.title}')

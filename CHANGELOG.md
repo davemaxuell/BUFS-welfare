@@ -8,13 +8,13 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
-- **A roadmap to a goal behind `@로드맵`.** `@로드맵 일본에서 마케터` or `@roadmap Marketer in Japan` shows the way by semester and vacation: BUFS courses and programmes, skills, experience and applying, with what the job asks for and its sources. **이미 했어요** and **안 맞아요** change it, and the first steps can go into My tasks. It takes some minutes and needs the key for Brave Search. On a server with a public address each student can make one new roadmap a day. See [Roadmap](docs/features/roadmap.md).
+- **A roadmap to a goal behind `@로드맵`.** `@로드맵 일본에서 마케터` or `@roadmap Marketer in Japan` shows the way by semester and vacation: BUFS courses and programmes, skills, experience and applying, with what the job asks for and its sources. **이미 했어요** and **안 맞아요** change it, and the first steps can go into My tasks. It takes some minutes and needs the key for Tavily. On a server with a public address each student can make one new roadmap a day. See [Roadmap](docs/features/roadmap.md).
 - **Sites and notices behind `@`.** `@` anywhere in a message, or the new button **@** beside **스킬**, lists the university sites with a sign-in and the notices. `@학생포털`, `@e-Class`, `@도서관` and `@스터디룸` open their card at once. A notice is attached to the question. See [Sites and notices](docs/features/chat.md#sites-and-notices).
 - **Six skills behind a slash.** A message can begin with `/요약`, `/자격`, `/준비`, `/과제`, `/도서관` or `/마감`, in English `/summary`, `/eligible`, `/checklist`, `/eclass`, `/library` or `/deadlines`. `/` or the new button **스킬** at the chat box shows the list. The first three help with a notice, the next two open their card at once, and the last one opens My tasks. See [Skills](docs/features/chat.md#skills).
 
 ### Changed
 
-- **Brave Search takes the place of Naver** for pages outside BUFS. It needs the new key `BRAVE_SEARCH_API_KEY` and costs half a cent for each search. Without it the app searches BUFS, its boards and the library only. The two Naver keys are no longer read. See [the decision](docs/decisions/web-search.md).
+- **Tavily takes the place of Naver** for pages outside BUFS. It needs the new key `TAVILY_API_KEY`, and 1,000 searches a month are free. Without the key, or when they are used up, the app searches BUFS, its boards and the library only. The two Naver keys are no longer read. See [the decision](docs/decisions/web-search.md).
 - The list of tracked plans under **My tasks** is called **Plans**, because it can now hold the first steps of a roadmap as well.
 - The list behind `/` holds only what the assistant should do. `/과제` and `/도서관` moved to [`@e-Class` and `@도서관`](docs/features/chat.md#sites-and-notices). The old names still work when a student types them, and saved chats keep working.
 - The lists behind `/` and `@` [fold smoothly](docs/features/chat.md#skills) out of the chat box and back into it. They used to appear and disappear at once.

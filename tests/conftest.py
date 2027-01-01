@@ -9,7 +9,7 @@ os.environ |= {
 	'GEMINI_API_KEY': 'offline-test',
 	'DEEPSEEK_API_KEY': '',
 	'BUFS_MENU_PLAN': '',
-	'BRAVE_SEARCH_API_KEY': '',
+	'TAVILY_API_KEY': '',
 	'GOOGLE_CLIENT_ID': '',
 	'GOOGLE_CLIENT_SECRET': '',
 	'ANONYMIZED_TELEMETRY': 'false',

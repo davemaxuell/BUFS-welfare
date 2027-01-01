@@ -47,9 +47,9 @@ Many questions depend on the date. Read [the notes on the questions](../../evalu
 
 Three cases of the search, `summary`, `eligible` and `checklist`, begin with a [skill](../features/chat.md#skills). Run them after a change in `app/research/skills.py`, and read the answers.
 
-**No evaluation searches the web outside BUFS.** The [terms of Brave Search](../decisions/web-search.md#what-it-costs) forbid using its results to evaluate or improve an AI. So `evaluation/__init__.py` switches it off, also if its key is set.
+**An evaluation that asks for a whole answer searches the web like the app**, if `TAVILY_API_KEY` is set. It then uses some of the [free searches of the month](../decisions/web-search.md#what-it-costs), which the students need too.
 
-That leaves no evaluation for a [roadmap](../features/roadmap.md). After a change in `app/research/agents/roadmap.py`, ask for some in the app as a student would. This is paid too. Choose goals that have little in common, for example a marketer in Japan, an AI engineer in Korea, a nurse in Germany and a master's degree in the UK. Read whether the plan can work, and open some of its sources.
+There is no case for a [roadmap](../features/roadmap.md) yet. After a change in `app/research/agents/roadmap.py`, ask for some in the app as a student would. This is paid too. Choose goals that have little in common, for example a marketer in Japan, an AI engineer in Korea, a nurse in Germany and a master's degree in the UK. Read whether the plan can work, and open some of its sources.
 
 The five commands in the last two rows use made-up students. They have no plan to look at first. **They start at once, without `--live`.** `--threshold-usd` and `--max-requests` are required. The numbers above are only an example. The spending is checked between requests, so the last one can go past the threshold. They print the result, and `--output` also saves it.
 

@@ -1,6 +1,7 @@
 """What a skill adds to the usual prompts and which card a site opens, and that nothing else changes. No paid requests."""
 
 import json
+import math
 import re
 
 import pytest
@@ -50,9 +51,10 @@ def test_every_other_message_is_an_ordinary_question(message):
 	assert called(message) is None
 
 
-def test_a_roadmap_needs_the_search_of_the_wider_web(monkeypatch):
+def test_a_roadmap_needs_the_key_for_the_wider_web_and_stays_one_while_its_searches_are_used_up(monkeypatch):
 	assert called('@roadmap Marketer in Japan') is None, 'without it the message is an ordinary question'
 	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up-key')
+	monkeypatch.setattr(public_search, '_web_rests_until', math.inf)
 	assert called('@roadmap Marketer in Japan') is called('@로드맵') is ROADMAP
 	assert called('/roadmap') is None and card_of('@roadmap') is None
 	assert Question('3rd year', goes_on_with=('@roadmap Marketer in Japan',)).wants_roadmap

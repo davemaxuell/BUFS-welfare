@@ -91,7 +91,7 @@ With `also`, the agents get the goal and not the student's own words, so the pri
 
 ## Search, open, quote
 
-**Search.** `search` in `app/research/search/public_search.py` asks one of these sources: the whole site `BUFS`, one of its notice boards by name, `Web` if the key of [Brave Search](../decisions/web-search.md) is set, or the library's catalogue `중앙도서관`. A search of the web names the language of the pages it wants. A failed search is an outcome and never an error. The browser agent cannot search the catalogue.
+**Search.** `search` in `app/research/search/public_search.py` asks one of these sources: the whole site `BUFS`, one of its notice boards by name, `Web` if the key of [Tavily](../decisions/web-search.md) is set and its searches of the month are not used up, or the library's catalogue `중앙도서관`. A search of the web names the language of the pages it wants. A failed search is an outcome and never an error. The browser agent cannot search the catalogue.
 
 **Link numbers.** `LinkBook` in `app/research/search/leads.py` gives each known address a number. It begins with the list in `app/research/search/university-websites.json`, then takes attached notices, addresses from the conversation, and links found on the way. The intake, the scout, the readers and the lead name a link by its number, so they cannot open an address that nobody listed. The browser agent is not bound to these numbers. The lead and the second look see 25 of the links that nobody has opened. Those that an agent chose come first, then what the latest round of searches found. In a round, the best result of every search comes before the second best of any.
 

@@ -76,20 +76,20 @@ Every failure raises `wt.PageError`. `kind` says what went wrong and `detail` sa
 `web_tools.register_tools(tools)` registers one action on a browser-use `Tools` object:
 
 ```
-web_search(query: str (1 to 200 chars), page: int (1 to 10) = 1) -> str
+web_search(query: str (1 to 200 chars)) -> str
 ```
 
-It calls the Brave Search API (`api.search.brave.com/res/v1/web/search`) from the server process, 10 results a page, and returns plain text: title, URL and snippet per hit. Failures come back as text the model can act on, such as `Web search failed (rate_limited): ...`. The function returns `False` and registers nothing when `BRAVE_SEARCH_API_KEY` is not set. Error messages never repeat the key.
+It calls the Tavily Search API (`api.tavily.com/search`) from the server process and returns ten results as plain text: title, URL and snippet per hit. Failures come back as text the model can act on, such as `Web search failed (rate_limited): ...`. The function returns `False` and registers nothing when `TAVILY_API_KEY` is not set. Error messages never repeat the key.
 
 The key is not in the REPL worker's environment, because the worker inherits only an allowlist of variables. The worker can still read files, and `.env` in the project folder holds this key next to the Gemini key. Nothing in this package keeps agent code away from that file. See [Host the service](../../../docs/how-to/host.md#before-you-invite-students).
 
-A search costs half a cent, paid in advance, and each month begins with 1,000 free ones. Its results must not be stored. See [the decision](../../../docs/decisions/web-search.md).
+1,000 searches a month are free. After that they fail with the kind `used_up` until the next month. See [the decision](../../../docs/decisions/web-search.md).
 
 ## Integration
 
 The worker starts with `python -P`. [`app/research/run.py`](../../research/run.py) puts `app/tools/` on the worker's `PYTHONPATH` before it starts the agent. The worker finds the readers there, and it does not find `app`. Each run keeps its own working directory.
 
-[Public search](../../research/search/public_search.py) already searches the web when `BRAVE_SEARCH_API_KEY` is set. Registering the standalone `web_search` action here would duplicate that route and bypass the search history.
+[Public search](../../research/search/public_search.py) already searches the web when `TAVILY_API_KEY` is set. Registering the standalone `web_search` action here would duplicate that route and bypass the search history.
 
 ### Dependencies
 
@@ -142,7 +142,7 @@ The worker starts with `python -P`. [`app/research/run.py`](../../research/run.p
 - Section sizes count characters, not tokens. Korean text costs roughly one token for one to two characters.
 - Dates stay as the page writes them. Nothing reinterprets `26-12-01`.
 - Login pages get a note and nothing else. Content behind a login is out of scope.
-- `web_search` covers the web results of Brave only, 10 per page and 100 at most per query.
+- `web_search` gives the ten best pages that Tavily finds. There is no second page.
 
 ## Tests
 
@@ -150,7 +150,7 @@ The worker starts with `python -P`. [`app/research/run.py`](../../research/run.p
 uv run pytest tests/tools/test_web_tools.py
 ```
 
-The offline tests use local HTML fixtures and mocked Brave responses. Seven tests run in headless Chrome against a local HTTP server, including a check of the browser's selected image. See the [review of the three readers](../../../docs/archive/evaluation/block-2b-review.md) for results.
+The offline tests use local HTML fixtures and mocked Tavily responses. Seven tests run in headless Chrome against a local HTTP server, including a check of the browser's selected image. See the [review of the three readers](../../../docs/archive/evaluation/block-2b-review.md) for results.
 
 An independent review of the code reported 15 problems. Thirteen are fixed, each with a regression test except the frame address, which only a navigation inside a live frame shows: URL encoding, merged-cell size, three slow paths (table checks, section splitting, a markup regex), the pager's current page with two pagers, repeated table headers, `javascript:` search forms, half emoji, frame advice and frame addresses, layout tables, output caps, forwarding pages, and UTF-16. The two redirect problems are listed under Limitations, because their fix belongs in `http_get` and the server's domain policy.
 

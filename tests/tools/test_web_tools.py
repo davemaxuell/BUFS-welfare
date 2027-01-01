@@ -1,9 +1,10 @@
-"""Offline tests for web_tools: fixture pages, fake js and http_get, a mocked Brave API, and local pages in headless Chrome.
+"""Offline tests for web_tools: fixture pages, fake js and http_get, a mocked Tavily API, and local pages in headless Chrome.
 
 No test reaches the internet or a paid API.
 """
 
 import asyncio
+import json
 import re
 import time
 import urllib.error
@@ -16,7 +17,7 @@ import pytest
 import web_tools as wt
 from tests.support.chrome import cp949_notice, fixture
 from web_tools import search as search_module
-from web_tools.search import SearchError, brave_search
+from web_tools.search import SearchError, tavily_search
 from web_tools.text import split_sections
 
 VIEW_URL = 'https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1170'
@@ -596,15 +597,19 @@ def test_unread_frames_point_to_a_way_that_works():
 	assert 'iframe_target' in advice[1]
 
 
-# Web search (Brave API, mocked)
+# Web search (Tavily API, mocked)
 
 
-def brave(handler) -> httpx.Client:
+def tavily(handler) -> httpx.Client:
 	return httpx.Client(transport=httpx.MockTransport(handler))
 
 
 def web(*results) -> httpx.Response:
-	return httpx.Response(200, json={'type': 'search', 'web': {'type': 'search', 'results': list(results)}})
+	return httpx.Response(200, json={'query': 'made-up', 'results': list(results), 'response_time': 0.5})
+
+
+def refused(status: int) -> httpx.Response:
+	return httpx.Response(status, json={'detail': {'error': 'Made-up reason.'}})
 
 
 def test_web_search_sends_the_key_and_returns_plain_results():
@@ -614,145 +619,114 @@ def test_web_search_sends_the_key_and_returns_plain_results():
 		requests.append(request)
 		return web(
 			{
-				'title': '<strong>マーケティング</strong> 新卒 &quot;求める人物像&quot;',
+				'title': 'マーケティング 新卒\n求める人物像',
 				'url': VIEW_URL,
-				'description': '日本語 <strong>N1</strong> 相当',
-				'page_age': '2026-11-02T09:30:00',
+				'content': '# 応募資格\n\n• 日本語 N1 相当',
+				'published_date': 'Mon, 02 Nov 2026 09:30:00 GMT',
+				'score': 0.9,
 			},
-			{
-				'title': '',
-				'url': 'https://made-up.example/closed-to-ai',
-				'description': '',
-				'robots_decision': ['ai-use-disallowed'],
-			},
-			{'title': 'No date', 'url': 'https://made-up.example/b'},
+			{'title': 'No date', 'url': 'https://made-up.example/b', 'content': None, 'published_date': None},
+			{'title': 'Odd date', 'url': 'https://made-up.example/c', 'content': 'Text', 'published_date': 'last spring'},
 		)
 
-	results = brave_search('  マーケティング   新卒 ', page=2, language='ja', key='made-up-key', client=brave(handler))
+	results = tavily_search('  マーケティング   新卒 ', language='ja', key='made-up-key', client=tavily(handler))
 	(request,) = requests
-	assert request.url.host == 'api.search.brave.com' and request.url.path == '/res/v1/web/search'
-	assert dict(request.url.params) == {
-		'q': 'マーケティング 新卒',
-		'count': '10',
-		'offset': '1',
-		'country': 'ALL',
-		'search_lang': 'ja',
-		'result_filter': 'web',
-		'text_decorations': 'false',
-		'extra_snippets': 'false',
+	assert (request.method, str(request.url)) == ('POST', 'https://api.tavily.com/search')
+	assert json.loads(request.content) == {
+		'query': 'マーケティング 新卒',
+		'language': 'ja',
+		'search_depth': 'basic',
+		'max_results': 10,
+		'chunks_per_source': 1,
+		'include_published_date': True,
+		'safe_search': True,
 	}
-	assert request.headers['X-Subscription-Token'] == 'made-up-key' and 'made-up-key' not in str(request.url)
-	assert results.hits[0] == search_module.Hit('マーケティング 新卒 "求める人物像"', VIEW_URL, '2026-11-02 · 日本語 N1 相当')
+	assert request.headers['Authorization'] == 'Bearer made-up-key' and b'made-up-key' not in request.content
 	assert str(results).splitlines() == [
-		'Web results 11-12 for "マーケティング 新卒":',
-		f'11. マーケティング 新卒 "求める人物像" -> {VIEW_URL}',
-		'   2026-11-02 · 日本語 N1 相当',
-		'12. No date -> https://made-up.example/b',
+		'Web results for "マーケティング 新卒":',
+		f'1. マーケティング 新卒 求める人物像 -> {VIEW_URL}',
+		'   2026-11-02 · # 応募資格 • 日本語 N1 相当',
+		'2. No date -> https://made-up.example/b',
+		'3. Odd date -> https://made-up.example/c',
+		'   Text',
 	]
 
 
-def test_a_language_that_the_api_does_not_know_never_costs_the_search():
+def test_a_language_that_the_service_refuses_does_not_lose_the_search():
 	asked = []
 
 	def handler(request):
-		asked.append(request.url.params.get('search_lang'))
-		return web()
+		asked.append(json.loads(request.content).get('language'))
+		return refused(400) if asked[-1] else web({'title': 'Job', 'url': VIEW_URL, 'content': ''})
 
-	for language in ('ko', 'id', 'Japanese', ''):
-		assert brave_search('인턴', language=language, key='k', client=brave(handler)).hits == ()
-	assert asked == ['ko', None, None, None]
-
-
-@pytest.mark.parametrize(
-	('language', 'code'),
-	[('JA', 'ja'), ('zh', 'zh-hans'), ('zh-CN', 'zh-hans'), ('zh-Hant', 'zh-hant'), ('pt', 'pt-br'), ('en-US', 'en')],
-)
-def test_a_language_in_another_spelling_is_still_the_one_that_is_searched(language, code):
-	asked = []
-
-	def handler(request):
-		asked.append(request.url.params.get('search_lang'))
-		return web()
-
-	brave_search('市场营销', language=language, key='k', client=brave(handler))
-	assert asked == [code]
+	results = tavily_search('အလုပ်', language='my', key='k', client=tavily(handler))
+	assert [hit.url for hit in results.hits] == [VIEW_URL] and asked == ['my', None]
 
 
-@pytest.mark.parametrize('body', [{}, {'web': None}, {'web': {'results': []}}, {'web': {'results': ['not a page']}}])
-def test_a_search_without_matches_is_empty_and_no_failure(body):
-	answer = httpx.Response(200, json=body)
-	assert brave_search('인턴', key='k', client=brave(lambda request: answer)).hits == ()
-
-
-def refused(status: int, code: str) -> httpx.Response:
-	return httpx.Response(
-		status, json={'type': 'ErrorResponse', 'error': {'id': '1', 'status': status, 'code': code, 'detail': 'No.'}}
-	)
+def test_a_search_without_matches_is_empty_and_no_failure():
+	assert tavily_search('인턴', key='k', client=tavily(lambda request: web())).hits == ()
 
 
 @pytest.mark.parametrize(
-	('response', 'kind'),
+	('status', 'body', 'kind'),
 	[
-		(refused(422, 'SUBSCRIPTION_TOKEN_INVALID'), 'auth'),
-		(refused(404, 'SUBSCRIPTION_NOT_FOUND'), 'auth'),
-		(refused(429, 'RATE_LIMITED'), 'rate_limited'),
-		(refused(402, 'CREDIT_EXHAUSTED'), 'rate_limited'),
-		(httpx.Response(422, json={'detail': 'made-up'}), 'bad_request'),
-		(httpx.Response(500, text='oops'), 'unavailable'),
-		(httpx.Response(200, text='<html>'), 'unavailable'),
-		(httpx.Response(200, json=['not', 'an object']), 'unavailable'),
+		(401, {'detail': {'error': 'Made-up reason.'}}, 'auth'),
+		(429, {'detail': {'error': 'Made-up reason.'}}, 'rate_limited'),
+		(432, {'detail': {'error': 'Made-up reason.'}}, 'used_up'),
+		(433, {'detail': {'error': 'Made-up reason.'}}, 'used_up'),
+		(400, {'detail': {'error': 'Made-up reason.'}}, 'bad_request'),
+		(422, {'detail': [{'msg': 'Made-up reason.'}]}, 'bad_request'),
+		(500, 'Made-up reason.', 'unavailable'),
+		(200, '<html>', 'unavailable'),
+		(200, ['not', 'an object'], 'unavailable'),
+		(200, {'results': ['not a page']}, 'unavailable'),
 	],
 )
-def test_web_search_errors_have_kinds_and_never_echo_the_key(response, kind):
+def test_web_search_errors_have_kinds_and_never_echo_the_key(status, body, kind):
 	with pytest.raises(SearchError) as raised:
-		brave_search('계절학기', key='made-up-key', client=brave(lambda request: response))
+		tavily_search('계절학기', key='made-up-key', client=tavily(lambda request: httpx.Response(status, json=body)))
 	assert raised.value.kind == kind and 'made-up-key' not in str(raised.value)
-	if kind in ('auth', 'rate_limited'):
-		assert response.json()['error']['code'] in raised.value.detail
+	assert status == 200 or 'Made-up reason.' in raised.value.detail
 
 
 def test_web_search_without_a_key_or_network_fails_clearly(monkeypatch):
-	monkeypatch.delenv('BRAVE_SEARCH_API_KEY', raising=False)
+	monkeypatch.delenv('TAVILY_API_KEY', raising=False)
 	called = []
-	with pytest.raises(SearchError) as raised:
-		brave_search('계절학기', client=brave(lambda request: called.append(request)))
-	assert raised.value.kind == 'not_configured' and called == []
-	for query, page in (('  ', 1), ('계절학기', 0), ('계절학기', search_module.MAX_PAGE + 1)):
+	for query, key, kind in (('계절학기', None, 'not_configured'), ('  ', 'k', 'bad_request')):
 		with pytest.raises(SearchError) as raised:
-			brave_search(query, page, key='k', client=brave(lambda request: called.append(request)))
-		assert raised.value.kind == 'bad_request' and called == []
+			tavily_search(query, key=key, client=tavily(lambda request: called.append(request)))
+		assert raised.value.kind == kind and called == []
 
 	def offline(request):
 		raise httpx.ConnectError('no route to host')
 
 	with pytest.raises(SearchError) as raised:
-		brave_search('계절학기', key='k', client=brave(offline))
+		tavily_search('계절학기', key='k', client=tavily(offline))
 	assert raised.value.kind == 'network'
 
 
 def test_search_tool_is_registered_only_with_a_key(monkeypatch):
 	from browser_use import Tools
 
-	monkeypatch.delenv('BRAVE_SEARCH_API_KEY', raising=False)
+	monkeypatch.delenv('TAVILY_API_KEY', raising=False)
 	tools = Tools()
 	assert wt.register_tools(tools) is False and tools.functions == []
 
-	monkeypatch.setenv('BRAVE_SEARCH_API_KEY', 'made-up-key')
-	asked = []
+	monkeypatch.setenv('TAVILY_API_KEY', 'made-up-key')
+	replies = [search_module.SearchResults('부산외대', ()), SearchError('used_up', 'nothing is left')]
 
-	def fake(query, page):
-		asked.append((query, page))
-		if page == 2:
-			raise SearchError('rate_limited', 'the credit is used up')
-		return search_module.SearchResults(query, 1, ())
+	def fake(query):
+		reply = replies.pop(0)
+		if isinstance(reply, SearchError):
+			raise reply
+		return reply
 
-	monkeypatch.setattr(search_module, 'brave_search', fake)
+	monkeypatch.setattr(search_module, 'tavily_search', fake)
 	assert wt.register_tools(tools) is True
 	(tool,) = tools.functions
 	assert tool.name == 'web_search'
 	assert asyncio.run(tool.function('부산외대')) == 'No web results for "부산외대".'
-	assert asyncio.run(tool.function('부산외대', page=2)) == 'Web search failed (rate_limited): the credit is used up'
-	assert asked == [('부산외대', 1), ('부산외대', 2)]
+	assert asyncio.run(tool.function('부산외대')) == 'Web search failed (used_up): nothing is left'
 
 
 def test_agent_guide_names_only_real_entry_points():

@@ -11,7 +11,8 @@ from dataclasses import dataclass
 from typing import Literal
 
 from app.features.profile.profiles import Profile
-from app.research.search.public_search import WEB, sources
+from app.research.search import public_search
+from app.research.search.public_search import WEB
 
 Card = Literal['student_records', 'eclass', 'library', 'study_rooms']
 
@@ -102,8 +103,9 @@ def called(message: str) -> Skill | None:
 
 
 def offers_roadmap() -> bool:
-	"""BUFS pages do not say what a job asks for, so a roadmap needs the search of the wider web."""
-	return WEB in sources()
+	"""BUFS pages do not say what a job asks for, so a roadmap needs the key for the wider web. It stays a roadmap while the free
+	searches of the month are used up, because one that a chat holds already can still be changed."""
+	return public_search.credentials() is not None
 
 
 def card_of(message: str) -> Card | None:

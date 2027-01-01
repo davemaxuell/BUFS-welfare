@@ -1,6 +1,7 @@
 """A roadmap from the message to the delivery, with scripted agents. Nothing asks a model or the network."""
 
 import json
+import math
 import re
 import threading
 from datetime import date, datetime
@@ -23,7 +24,7 @@ from app.research.question import Question
 from app.research.search import public_search, source_directory
 from app.tools.public_sites.sources import Source
 from tests.support.research_world import NOTHING, SITE, World, page, picture
-from web_tools.search import SEARCH_USD, Hit, SearchResults
+from web_tools.search import Hit, SearchError, SearchResults
 
 TODAY = datetime(2027, 1, 4, 10, 40, tzinfo=KST)
 LANGUAGE = '일본 기업 공고 12곳 중 9곳이 JLPT N2 이상을 요구합니다'
@@ -104,7 +105,7 @@ class Careers(World):
 		super().__init__(monkeypatch, pages, checks=checks, start=start, constraints=['3학년', '일본어과'], **options)
 		self.web = []
 		monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up-key')
-		monkeypatch.setattr(public_search, 'brave_search', self.search_web)
+		monkeypatch.setattr(public_search, 'tavily_search', self.search_web)
 		monkeypatch.setattr(agents, 'seoul_now', lambda: TODAY)
 		monkeypatch.setattr(goals, '_now', lambda: f'In Korea it is now {TODAY:%A %Y-%m-%d %H:%M} (KST).')
 		facts = {'jobs': [(1, LANGUAGE), (1, HIRING)], course[0]: [(2, course[1])], programme[0]: [(3, programme[1])]}
@@ -124,9 +125,9 @@ class Careers(World):
 			'RoadmapLook': lambda text: {'problems': self.doubts},
 		}
 
-	def search_web(self, query, page=1, *, language='ko'):
+	def search_web(self, query, *, language):
 		self.web.append((query, language))
-		return SearchResults(query, 0, (Hit('A borrowed title', SITE + 'jobs', 'snippet'),))
+		return SearchResults(query, (Hit('Jobs in marketing', SITE + 'jobs', 'snippet'),))
 
 	def report(self, text, may_ask):
 		"""The lead of a BUFS team first opens the page of its part."""
@@ -167,8 +168,6 @@ def test_a_roadmap_puts_what_three_teams_found_into_the_calendar(monkeypatch):
 	assert [words(row['items'][0]) for row in roadmap['periods'][:2]] == [[COURSE], [ABROAD]]
 	assert [row['verdict'] for row in result['evidence']] == ['supported'] * 3
 	assert '일본마케팅론' in result['answer'] and sources[0]['url'] in result['answer']
-	# The web search is paid for each time, and nothing of its result list is kept.
-	assert result['cost_usd'] > SEARCH_USD and 'borrowed' not in json.dumps(result, ensure_ascii=False)
 
 
 def test_the_wait_card_knows_each_part_of_a_roadmap_by_its_step(monkeypatch):
@@ -228,6 +227,30 @@ def test_without_proof_of_what_the_goal_asks_for_nothing_is_drawn(monkeypatch, n
 	assert result['answer'] == agents.NOT_FOUND['ko'] and 'roadmap' not in result
 	assert (result['completion'], result['success']) == ('partial', False)
 	assert world.opened == ['jobs'] and not world.agents('Plan')
+
+
+def test_without_web_searches_there_is_no_new_roadmap_and_an_old_one_can_still_be_changed(monkeypatch):
+	first = Careers(monkeypatch).make()
+	monkeypatch.setattr(public_search, '_web_rests_until', math.inf)
+	world = Careers(monkeypatch)
+	result = world.make()
+	assert (result['answer'], result['success'], 'roadmap' in result) == (agents.NO_WEB['ko'], False, False)
+	assert [seen.agent for seen in world.seen] == ['Goal'] and not world.web, 'a team is paid for nothing'
+	world = Careers(monkeypatch)
+	world.start, world.plans = None, [plan(item('학원', 1))]
+	assert 'roadmap' in world.make(Question('@로드맵 학원에 다니기로 했어요', 'ko', roadmap=first))
+
+
+def test_a_roadmap_whose_web_searches_run_out_on_the_way_says_so(monkeypatch):
+	world = Careers(monkeypatch)
+	monkeypatch.setattr(public_search, '_web_rests_until', 0.0)
+
+	def used_up(query, *, language):
+		raise SearchError('used_up', 'nothing is left')
+
+	monkeypatch.setattr(public_search, 'tavily_search', used_up)
+	world.demand = lambda text: {'needs': []}
+	assert world.make()['answer'] == agents.NO_WEB['ko'] and public_search.WEB not in public_search.sources()
 
 
 def test_a_figure_that_no_finding_states_goes_back_to_the_team_once(monkeypatch):
@@ -333,7 +356,7 @@ def test_a_new_roadmap_uses_up_the_day_of_its_student_and_a_change_or_a_failure_
 	# What the failed one has cost still counts for everybody.
 	rows = day.db.execute('SELECT owner, done, usd FROM large_jobs').fetchall()
 	assert [(row['owner'], row['done']) for row in rows] == [('A', 0), ('A', 1), ('B', 1)]
-	assert all(row['usd'] > SEARCH_USD for row in rows)
+	assert all(row['usd'] > 0 for row in rows)
 	day.limits = DailyLimits(large_usd=sum(row['usd'] for row in rows))
 	with pytest.raises(DailyLimitReached, match='large_everyone'):
 		ask('C', plans=[*good])

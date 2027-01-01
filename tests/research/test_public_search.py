@@ -2,7 +2,6 @@
 
 import asyncio
 import json
-import threading
 from collections.abc import Callable, Coroutine
 from inspect import iscoroutinefunction
 from typing import Any, cast
@@ -17,7 +16,6 @@ from app.core.database import connect
 from app.features.chat.conversations import Conversations
 from app.main import build_app
 from app.research.agents.goals import Goal
-from app.research.limits import RunLimits, RunMeter
 from app.research.memory.notes import ResearchMemory, SearchAttempt
 from app.research.search import public_search
 from app.research.search.leads import SearchOrder
@@ -126,81 +124,53 @@ def test_invalid_inputs_never_search_and_failed_writes_are_not_acknowledged(offl
 
 
 def found(title='Funding', url='https://made-up.example/funding'):
-	return SearchResults('query', 1, (Hit(title, url, 'Lead'),))
+	return SearchResults('query', (Hit(title, url, 'Lead'),))
 
 
 def test_the_wider_web_uses_the_same_history_and_hides_error_details(monkeypatch, caplog):
 	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up')
 
-	def fake(query, page, *, language):
-		if page == 2:
+	def fake(query, *, language):
+		if query == 'offline':
 			raise SearchError('network', 'sensitive provider details')
 		return found()
 
-	monkeypatch.setattr(public_search, 'brave_search', fake)
+	monkeypatch.setattr(public_search, 'tavily_search', fake)
 	saved = []
 	tools = actions(ResearchMemory(GOAL.checks), saved.append)
 	assert asyncio.run(tools['search_public'](1, 'funding', 'Web'))['outcome'] == 'results'
 	assert not caplog.records
-	result = asyncio.run(tools['search_public'](1, 'funding', 'Web', 2))
-	assert result['outcome'] == 'error' and saved[-1].page == 2
+	result = asyncio.run(tools['search_public'](1, 'offline', 'Web'))
+	assert result['outcome'] == 'error' and saved[-1].query == 'offline'
 	assert 'sensitive' not in str((result, saved)) and 'sensitive' not in caplog.text
 	assert '(network)' in caplog.text, 'the owner cannot see why answers get thinner'
-	with pytest.raises(ValueError, match='ends at page 10'):
-		asyncio.run(tools['search_public'](1, 'funding', 'Web', 11))
+	with pytest.raises(ValueError, match='only one page'):
+		asyncio.run(tools['search_public'](1, 'funding', 'Web', 2))
 	assert len(saved) == 2, 'a page that does not exist is no failed search'
 
 
-def test_only_an_answered_search_of_the_web_costs_something(monkeypatch):
+def test_the_wider_web_rests_for_an_hour_when_its_searches_of_the_month_are_used_up(monkeypatch, caplog):
+	"""Nobody is sent there in vain meanwhile. Too many searches at once are over in a moment, so they change nothing."""
+	now, answers = [5000.0], [SearchError('rate_limited', ''), SearchError('used_up', 'sensitive'), found()]
+
+	def fake(query, *, language):
+		answer = answers.pop(0)
+		if isinstance(answer, SearchError):
+			raise answer
+		return answer
+
 	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up')
-	answers = {'hit': found(), 'nothing': SearchResults('query', 1, ())}
-
-	def fake(query, page, *, language):
-		if query not in answers:
-			raise SearchError('rate_limited', 'the credit is used up')
-		return answers[query]
-
-	monkeypatch.setattr(public_search, 'brave_search', fake)
-	published = []
-	meter = RunMeter(RunLimits(max_usd=1), 5, published.append)
-	tools = Tools()
-	public_search.register_search_tools(tools, ResearchMemory(GOAL.checks), lambda _: None, meter=meter)
-	search = next(tool.function for tool in tools.functions if tool.name == 'search_public')
-	for query, source, cost in (('hit', 'BUFS', 0), ('hit', 'Web', 0.005), ('refused', 'Web', 0.005), ('nothing', 'Web', 0.01)):
-		asyncio.run(search(1, query, source))
-		assert meter.totals()['cost_usd'] == meter.snapshot()['cost_usd'] == pytest.approx(cost)
-	assert meter.remaining()['cost'] == pytest.approx(0.99)
-	assert published[-1].data['model_usage']['search/brave'] == {
-		'requests': 2,
-		'input': 0,
-		'cache_read': 0,
-		'output': 0,
-		'cost_usd': pytest.approx(0.01),
-	}
-
-
-def test_a_search_of_the_web_that_nobody_waits_for_any_more_costs_its_fee_too(monkeypatch):
-	"""Its request is already on the way, and Brave answers it."""
-	asked, answered = threading.Event(), threading.Event()
-
-	def slow(query, page, *, language):
-		asked.set()
-		answered.wait(5)
-		return found()
-
-	monkeypatch.setattr(public_search, 'brave_search', slow)
-	meter = RunMeter(RunLimits(), 5, lambda _: None)
-
-	async def stop():
-		search = asyncio.create_task(public_search.search('hit', 'Web', meter=meter))
-		await asyncio.to_thread(asked.wait, 5)
-		search.cancel()
-		with pytest.raises(asyncio.CancelledError):
-			await search
-		answered.set()
-
-	asyncio.run(stop())
-	assert meter.totals()['cost_usd'] == pytest.approx(0.005)
+	monkeypatch.setattr(public_search, 'monotonic', lambda: now[0])
+	monkeypatch.setattr(public_search, '_web_rests_until', 0.0)
+	monkeypatch.setattr(public_search, 'tavily_search', fake)
+	for offered in (True, False):
+		assert asyncio.run(public_search.search('job', 'Web')) == ('blocked', [])
+		assert ('Web' in public_search.sources()) is offered is ('language' in SearchOrder.model_json_schema()['properties'])
+	assert '(used_up)' in caplog.text and 'sensitive' not in caplog.text
+	now[0] += 3599
+	assert 'Web' not in public_search.sources() and 'BUFS' in public_search.sources()
+	now[0] += 1
+	assert 'Web' in public_search.sources() and asyncio.run(public_search.search('job', 'Web'))[0] == 'results'
 
 
 def test_an_agent_names_a_language_only_where_the_wider_web_can_be_searched(monkeypatch):
