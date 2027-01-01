@@ -14,12 +14,14 @@ Write one line for each change under the day, in one of the groups Added, Change
 ### Changed
 
 - The list behind `/` holds only what the assistant should do. `/과제` and `/도서관` moved to [`@e-Class` and `@도서관`](docs/features/chat.md#sites-and-notices). The old names still work when a student types them, and saved chats keep working.
+- The lists behind `/` and `@` [fold smoothly](docs/features/chat.md#skills) out of the chat box and back into it. They used to appear and disappear at once.
 - The [home screen](docs/features/chat.md#home-screen) rotates through 30 greeting subtitles in Korean and English, showing a different one on each visit.
 - The [question box](docs/features/chat.md#home-screen) uses a single warm outline when typing. Tabs, forms, permission prompts and dialogs share the same [colours and motion](docs/architecture/frontend.md#styles).
 - Changing the theme updates other open chat and [privacy tabs](docs/features/account.md#the-privacy-page) on the same browser.
 
 ### Fixed
 
+- Opening a long list behind `@` on the [home screen](docs/features/chat.md#skills) of a computer no longer makes the whole page jump up.
 - Opening and closing the list of [skills](docs/features/chat.md#skills) with its button no longer removes the skill that stands in the message.
 - On phones, switching between [Chats, Tasks, Notices and Calendar](docs/features/chat.md#home-screen) keeps the previous panel from covering the next one. Keyboard users can see focus on the top bar and example questions again.
 

@@ -68,6 +68,8 @@ A message can begin with the name of a skill, for example `/요약 교환학생 
 
 Picking a name from the list only writes it into the box, and nothing goes out until the student sends it. Only `/마감` opens the dashboard at once. The last row of the list leads to the [sites and notices](#sites-and-notices) behind `@`.
 
+The list folds out of the chat box and back into it, for `/` and for `@`. Its names stand still and only its edge moves. On the home screen it ends where the page does, and a longer list scrolls inside. So on a computer the box stays where it is. With reduced motion the list is there at once.
+
 - **The model decides what the message is about.** The words behind the name say it, an attached notice or the chat so far. If nothing does, the assistant [asks one short question](#before-a-search). The reply to it and **다시 찾아보기** keep the skill.
 - **Code only looks up the name**, and only as the first word. A name that no skill has is an ordinary question.
 - **Everything else is as usual**: the scope check, the checks of the sources, the limits and the amount of the day. The message is saved as the student wrote it.

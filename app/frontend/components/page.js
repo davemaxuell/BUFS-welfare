@@ -46,6 +46,7 @@ const uiMotion = (() => {
     enter: time('--enter'),
     ease: style.getPropertyValue('--ease').trim(),
     glide: style.getPropertyValue('--ease-enter').trim(),
+    fold: style.getPropertyValue('--ease-fold').trim(),
   };
 })();
 

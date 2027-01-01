@@ -43,6 +43,9 @@ NOTICE, JOBS = notice(1, 'Fee waiver'), notice(2, 'Campus jobs', board='Jobs')
 TITLES = {lang: [one['title'][lang] for one in (NOTICE, JOBS)] for lang in NAMES}
 ATTACHED = '[...document.querySelectorAll("#ask-notices .ask-notice:not([data-leaving]) .ask-notice-title")].map((one) => one.textContent)'
 CURSOR = 'document.querySelector("#ask-text").selectionEnd'
+PANEL = 'document.querySelector("#skill-menu").parentElement'
+SHOWN = 'document.querySelector("#skill-menu").checkVisibility({ visibilityProperty: true })'
+SETTLED = 'document.getAnimations().every((one) => one.playState !== "running" || one.effect.getTiming().iterations === Infinity)'
 
 
 class Model(Local):
@@ -93,6 +96,7 @@ def page(chrome, tmp_path, monkeypatch):
 		tab.goto(base, '!!document.querySelector("#ask-text")')
 		yield tab, asked, model
 		tab.send('Emulation.clearDeviceMetricsOverride')
+		tab.send('Emulation.setEmulatedMedia', features=[])
 		tab.goto('about:blank')
 
 
@@ -112,6 +116,37 @@ def listed(tab, *names):
 
 def attached(tab, *titles):
 	wait_for(tab, f'JSON.stringify({ATTACHED}) === JSON.stringify({json.dumps(titles)})')
+
+
+def computer(tab):
+	tab.send('Emulation.setDeviceMetricsOverride', width=1280, height=800, deviceScaleFactor=1, mobile=False)
+
+
+def look(tab):
+	"""How high the panel of the list is, whether one can see through it, which names are in sight and where, and where the box is."""
+	return tab.js(f"""(() => {{
+		const panel = {PANEL}, edge = panel.getBoundingClientRect(), names = {{}};
+		for (const row of document.querySelectorAll('.skill-option')) {{
+			const {{ top, bottom }} = row.getBoundingClientRect();
+			if (row.checkVisibility({{ visibilityProperty: true }}) && top >= edge.top && bottom <= edge.bottom) names[row.id] = top;
+		}}
+		const box = document.querySelector('#ask').getBoundingClientRect().top;
+		return {{ height: Math.round(edge.height), solid: getComputedStyle(panel).opacity === '1', names, box }};
+	}})()""")
+
+
+def hold(tab, moment, press=None):
+	"""Presses a button and holds the panel at that millisecond of its way. A busy computer changes nothing about it."""
+	tab.js(f"""(() => {{
+		document.querySelector({json.dumps(press)})?.click();
+		for (const one of {PANEL}.getAnimations({{ subtree: true }})) {{ one.pause(); one.currentTime = {moment}; }}
+	}})()""")
+	return look(tab)
+
+
+def let_go(tab):
+	tab.js(f'for (const one of {PANEL}.getAnimations({{ subtree: true }})) one.finish()')
+	return look(tab)
 
 
 @pytest.mark.parametrize('lang', NAMES)
@@ -617,3 +652,112 @@ def test_on_a_phone_the_list_and_the_buttons_have_their_room(page, lang, width):
 		press_escape(tab)
 		listed(tab)
 		click(tab, '#thorough-switch')
+
+
+@pytest.mark.parametrize('chat', [False, True])
+@pytest.mark.parametrize('button', ['#skill-button', '#mention-button'])
+def test_the_list_folds_out_of_the_box_and_back_while_every_name_keeps_its_place(page, button, chat):
+	tab, _, _ = page
+	computer(tab)
+	if chat:
+		submit(tab, 'When is the fee due?')
+		answers(tab, 1)
+	wait_for(tab, SETTLED)  # a box that is still on its way into the chat would take the panel along
+	opening = [hold(tab, 0, button), hold(tab, 100), hold(tab, 200)]
+	full = let_go(tab)
+	shutting = [hold(tab, 0, button), hold(tab, 100), hold(tab, 200)]
+	shut = let_go(tab)
+	heights = [one['height'] for one in (*opening, full)]
+	assert heights[0] == 0 and heights == sorted(set(heights)), heights
+	heights = [one['height'] for one in (*shutting, shut)]
+	assert heights[0] == full['height'] and heights[-1] == 0 and heights == sorted(set(heights), reverse=True), heights
+	# Halfway some of the names are in sight, and nothing behind the panel shines through them.
+	for halfway in (opening[1], shutting[1]):
+		assert 0 < len(halfway['names']) < len(full['names']) and halfway['solid']
+	assert not shut['names'] and not tab.js(SHOWN)
+	for one in (*opening, *shutting, shut):
+		assert one['box'] == full['box']
+		assert all(abs(top - full['names'][name]) < 1 for name, top in one['names'].items()), 'a name moved'
+
+
+def test_one_list_glides_into_the_other(page):
+	tab, _, _ = page
+	computer(tab)
+	language(tab, 'en')
+	hold(tab, 0, '#skill-button')
+	skills = let_go(tab)
+	way = [hold(tab, moment, '#mention-button' if not moment else None)['height'] for moment in (0, 90, 150)]
+	everything = let_go(tab)
+	assert len(everything['names']) == len(SITES['en']) + len(TITLES['en']) == len(skills['names']) + 1
+	assert way[0] == skills['height'] and [*way, everything['height']] == sorted({*way, everything['height']}), way
+
+
+def test_the_list_turns_around_wherever_it_is(page):
+	tab, _, _ = page
+	computer(tab)
+	hold(tab, 0, '#skill-button')
+	halfway = hold(tab, 120)['height']
+	back = [hold(tab, 0, '#skill-button')['height'], hold(tab, 120)['height'], let_go(tab)['height']]
+	assert abs(back[0] - halfway) <= 1 and halfway > back[1] > back[2] == 0, back
+	# Two presses so close together that nothing has opened yet show nothing at all.
+	tab.js('for (const press of [1, 2]) document.querySelector("#skill-button").click()')
+	assert hold(tab, 50)['names'] == {} and look(tab)['height'] == 0
+
+
+def test_a_list_that_still_folds_shut_at_home_does_not_come_along_into_the_chat(page):
+	tab, asked, _ = page
+	language(tab, 'en')
+	write(tab, '/summary')
+	listed(tab, '/summary')
+	let_go(tab)
+	stop = f'{PANEL}.getAnimations({{ subtree: true }}).forEach((one) => one.pause())'
+	tab.js(f'document.querySelector("#ask").addEventListener("submit", () => {{ {stop}; window.left = {PANEL}.offsetHeight; }})')
+	press(tab, 'Enter', 13)
+	answers(tab, 1)
+	assert tab.js('window.left') > 0 and asked == [('/summary', 'summary', 0)]
+	assert look(tab)['height'] == 0 and not tab.js(SHOWN)
+
+
+def test_the_note_of_the_switch_does_not_come_back_behind_a_list_that_folds_shut(page):
+	tab, _, _ = page
+	due = '!document.querySelector("#thorough-hint").hidden'
+	click(tab, '#thorough-switch')
+	assert tab.js(due)
+	hold(tab, 0, '#skill-button')
+	assert not tab.js(due)
+	let_go(tab)
+	hold(tab, 0, '#skill-button')
+	assert not tab.js(due)
+
+
+def test_a_long_list_leaves_everything_else_where_it_is_on_a_computer(page):
+	tab, _, _ = page
+	computer(tab)
+	open_home(tab, tab.js('location.origin') + '/', [notice(number, f'Kept {number}') for number in range(11, 41)])
+	places = """(() => {
+		const button = document.querySelector('#mention-button').getBoundingClientRect();
+		return [button.left, button.top, scrollX, scrollY, document.documentElement.scrollHeight];
+	})()"""
+	before = tab.js(places)
+	tap(tab, '#mention-button')
+	wait_for(tab, f'{LISTED}.length === 36')
+	let_go(tab)
+	assert tab.js(places) == before
+	assert tab.js('document.querySelector("#skill-menu").getBoundingClientRect().bottom < innerHeight')
+	# The button is still under the pointer, so a second press shuts the list and picks nothing.
+	tap(tab, '#mention-button')
+	listed(tab)
+	assert draft(tab) == ''
+
+
+def test_without_motion_the_list_is_simply_there_and_gone(page):
+	tab, _, _ = page
+	language(tab, 'en')
+	tab.send('Emulation.setEmulatedMedia', features=[{'name': 'prefers-reduced-motion', 'value': 'reduce'}])
+	moving = f'{PANEL}.getAnimations({{ subtree: true }}).length'
+	click(tab, '#skill-button')
+	assert tab.js(moving) == 0 and len(look(tab)['names']) == len(NAMES['en'])
+	click(tab, '#mention-button')
+	assert tab.js(moving) == 0 and len(look(tab)['names']) == len(SITES['en']) + len(TITLES['en'])
+	click(tab, '#mention-button')
+	assert tab.js(moving) == 0 and look(tab) | {'box': 0} == {'height': 0, 'solid': False, 'names': {}, 'box': 0}

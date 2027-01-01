@@ -91,7 +91,7 @@ The order in `app/frontend/index.html` decides which rule wins. There are no lay
 
 The class `segments` draws a two-way choice. Its marker follows the button with `aria-pressed="true"` or the link with `aria-current="true"`. Profile choices with more than two options use the same colours and move the marker to the chosen cell.
 
-The times `--quick`, `--state`, `--regular` and `--enter` in `app.css` are in milliseconds. The scripts read them once through `uiMotion`. The repeating progress indicators share `--pulse-time`, `--shimmer-time` and `--spin-time`. Check `uiMotion.allowed` before starting an animation and use `uiMotion.scroll` for scrolling. Both follow changes to reduced motion and forced colours while the page is open.
+The times `--quick`, `--state`, `--regular` and `--enter` in `app.css` are in milliseconds. The scripts read them once through `uiMotion`. `--ease` is the curve for a change of state, `--ease-enter` for an arrival and `--ease-fold` for a panel that folds open and shut. The repeating progress indicators share `--pulse-time`, `--shimmer-time` and `--spin-time`. Check `uiMotion.allowed` before starting an animation and use `uiMotion.scroll` for scrolling. Both follow changes to reduced motion and forced colours while the page is open.
 
 `scripts/research_inspector/app.py` shows its own page with some of these files. Look at the inspector too after a change to `app/frontend/styles/app.css` or to `app/frontend/features/chat/answer-view.css`.
 

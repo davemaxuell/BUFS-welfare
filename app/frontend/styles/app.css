@@ -77,7 +77,7 @@
   --control: 44px;
   --inset: 7px;
 
-  /* motion: a change of state is quick, an arrival is slower and settles */
+  /* motion: a change of state is quick, an arrival is slower and settles, and a panel that folds starts and lands softly */
   --quick: 120ms;
   --state: 160ms;
   --regular: 220ms;
@@ -87,6 +87,7 @@
   --spin-time: 1s;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-fold: cubic-bezier(0.4, 0, 0.2, 1);
 
   color-scheme: light;
 }

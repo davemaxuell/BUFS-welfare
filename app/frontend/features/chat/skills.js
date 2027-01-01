@@ -26,6 +26,11 @@ const Skills = (() => {
   const MORE = { ko: '@', en: '@', icon: 'mention', does: { ko: '사이트나 공지를 골라요', en: 'Choose a site or a notice' }, open: () => show('@') };
   const buttons = { '/': $('#skill-button'), '@': $('#mention-button') };
   const menu = $('#skill-menu');
+  /** The panel around the list. Only the panel folds, the list in it keeps its size. */
+  const fold = menu.parentElement;
+  /** @type {Animation | undefined} */
+  let folding;
+  let place = '';
   /** @type {{ko: string, en: string, key?: string, icon: string, does: Both, open?: () => void}[]} */
   let shown = [];
   let active = 0;
@@ -78,8 +83,7 @@ const Skills = (() => {
   function mark(index) {
     active = index;
     [...menu.children].forEach((row, i) => row.setAttribute('aria-selected', String(i === index)));
-    if (menu.hidden) input.removeAttribute('aria-activedescendant');
-    else input.setAttribute('aria-activedescendant', menu.children[index].id);
+    input.setAttribute('aria-activedescendant', menu.children[index].id);
   }
 
   function option(choice, index) {
@@ -93,6 +97,9 @@ const Skills = (() => {
 
   /** Brings the buttons and the list in line with the box. The chat box calls it whenever it is painted itself. */
   function paint() {
+    // In a chat the panel stands on the other side of the box, so what is still folding at home ends there.
+    if (place !== app.dataset.task) fold.getAnimations({ subtree: true }).forEach((motion) => motion.finish());
+    place = app.dataset.task;
     const off = input.readOnly || window.Portal.active();
     const { word } = typed();
     const found = word && !off ? Picker.search(choices(word[0]), word, state.lang) : [];
@@ -104,13 +111,35 @@ const Skills = (() => {
     if (look === painted) return;
     painted = look;
     shown = found;
-    menu.replaceChildren(...found.map(option));
+    const height = fold.offsetHeight;
     menu.hidden = !found.length;
+    if (menu.hidden) {
+      input.removeAttribute('aria-activedescendant'); // the names stay in the panel until it is shut
+      return glide(height);
+    }
+    const { id } = buttons[word[0]];
+    const turned = height > 0 && menu.getAttribute('aria-labelledby') !== id;
+    menu.replaceChildren(...found.map(option));
+    menu.setAttribute('aria-labelledby', id);
+    // How far the page goes on below the box at home, see skills.css.
+    fold.style.setProperty('--room', `${document.body.getBoundingClientRect().bottom - fold.getBoundingClientRect().top}px`);
     menu.scrollTop = 0;
     mark(0);
-    if (menu.hidden) return;
-    menu.setAttribute('aria-labelledby', buttons[word[0]].id);
-    menu.scrollIntoView({ block: 'nearest' });
+    glide(height);
+    // The names of the other sign come in softly while the panel takes their height.
+    if (turned && uiMotion.allowed) menu.animate({ opacity: [0, 1] }, { duration: uiMotion.state, easing: uiMotion.ease });
+    menu.scrollIntoView({ block: 'nearest', behavior: uiMotion.scroll });
+  }
+
+  /** Folds the panel open or shut, or to the height of a longer or shorter list. It goes on from the height that is on the screen. */
+  function glide(from) {
+    folding?.cancel();
+    const to = fold.offsetHeight;
+    if (!uiMotion.allowed || from === to) return;
+    folding = fold.animate(
+      { height: [`${from}px`, `${to}px`] },
+      { duration: from && to ? uiMotion.regular : uiMotion.enter, easing: uiMotion.fold },
+    );
   }
 
   /** Changes what stands in the box. Only the box is painted, so a press on something else on the page is not disturbed. */
@@ -137,6 +166,7 @@ const Skills = (() => {
     // A name that is only begun found nothing, or not the right thing. The list starts anew without it.
     const { word, before, after } = typed(sign);
     const text = find(word) ? state.draft : before + after;
+    clearThoroughHint(); // the list folds out where that note stands, and the note would show behind it on the way back
     open = sign;
     // On a phone the keyboard would cover what the list is for.
     if (!matchMedia('(pointer: coarse)').matches) input.focus({ preventScroll: true });
@@ -177,7 +207,7 @@ const Skills = (() => {
   }
 
   for (const [sign, button] of Object.entries(buttons)) button.addEventListener('click', () => show(sign));
-  menu.addEventListener('mousedown', (event) => event.preventDefault()); // the box keeps the focus
+  fold.addEventListener('mousedown', (event) => event.preventDefault()); // the box keeps the focus
   document.addEventListener('pointerdown', (event) => {
     if (!menu.hidden && !form.contains(event.target)) dismiss();
   });
