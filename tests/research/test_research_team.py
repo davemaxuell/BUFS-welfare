@@ -21,9 +21,9 @@ from app.features.profile.profiles import Profile
 from app.research import run as research_run
 from app.research.agents import team
 from app.research.agents.progress import LIMIT_NOTICE, ResearchAnswer, limited_delivery
-from app.research.agents.team import quoted
+from app.research.agents.team import Application, quoted
 from app.research.evidence.answer_images import AnswerImages
-from app.research.evidence.answer_sources import excerpt
+from app.research.evidence.answer_sources import excerpt, for_student
 from app.research.evidence.checks import CheckAssessment
 from app.research.limits import RunLimits
 from app.research.memory.notes import Note, ResearchBatch, ResearchMemory, SearchAttempt, SourceRead
@@ -32,6 +32,7 @@ from app.research.search import public_search
 from app.research.search.leads import LinkBook
 from app.tools.public_sites import library
 from app.tools.public_sites.sources import Library, Part, SourceError, SourceLink, for_browser
+from tests.support.research import read
 from tests.support.research_world import (
 	NOTHING,
 	SITE,
@@ -207,6 +208,43 @@ def test_a_checklist_keeps_its_passages_when_an_answer_has_more_than_the_page_sh
 	assert len(result['sources']) == 24
 	(step,) = result['application']['steps']
 	assert result['sources'][step['source']]['excerpt'] == facts[29]
+
+
+def test_a_long_notice_leaves_a_passage_for_every_other_page_of_the_answer(monkeypatch, searching):
+	"""Each page is a link that the student needs. In a real answer one notice took 11 of the 24, and eight others had none."""
+	facts = [f'Rule {"I" * i} applies.' for i in range(1, 31)]
+	others = ['b', 'c', 'd', 'e']
+	pages = {'a': page('a', ' '.join(facts)), **{name: page(name, f'Only {name} says so.') for name in others}}
+	world = World(monkeypatch, pages, start=searching, hits=['a', *others])
+	world.scout = lambda text: {'open': [links_in(text, name) for name in pages], 'searches': []}
+	world.delays = {name: 0.1 * n for n, name in enumerate(others, 1)}  # the long one is read first
+
+	def reader(text):
+		name = next(name for name in pages if f'\n{SITE}{name}' in text)
+		if name == 'a':
+			return NOTHING | {'findings': [{'check_id': 1, 'part': 1, 'quote': fact, 'fact': fact} for fact in facts]}
+		return finding(f'Only {name} says so.', fact=f'Said by {name}.', settles=[1] if name == others[-1] else [])
+
+	world.reader = reader
+	world.lead = lambda text, may_ask: answer(read_ids=range(1, 6))
+	result = world.drive()
+	assert [source['url'].removeprefix(SITE) for source in result['sources']] == ['a'] * 20 + others
+	assert [source['excerpt'] for source in result['sources'][:20]] == facts[:20], 'the passages keep their order'
+
+
+def test_a_checklist_keeps_its_passage_when_an_answer_has_more_pages_than_the_page_shows():
+	memory = ResearchMemory(['Deadline?'])
+	for i in range(1, 31):
+		memory.reads.append(read(id=i, source_url=f'{SITE}{i}'))
+		memory.notes.append(
+			Note(check_id=1, kind='finding', content='A rule', source_url=f'{SITE}{i}', read_id=i, coverage='supported')
+		)
+		memory.excerpts[i] = f'Rule {"I" * i} applies.'
+	checked = {'completion': 'complete', 'evidence': [{'check_id': 1, 'verdict': 'supported', 'read_ids': [*range(1, 31)]}]}
+	plan = Application(title='Exchange', steps=[{'action': 'Follow the last rule', 'finding_id': 30}])
+	result = for_student(memory, checked, plan)
+	(step,) = result['application']['steps']
+	assert len(result['sources']) == 24 and result['sources'][step['source']]['url'] == f'{SITE}30'
 
 
 @pytest.mark.parametrize('verdict', ['conflict', 'open', 'needs_input'])

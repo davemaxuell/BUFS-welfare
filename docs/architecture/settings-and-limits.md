@@ -104,7 +104,7 @@ The package browser-use reads more names of its own, which start with `BROWSER_U
 | `MAX_TITLE_CHARS` | 80 characters in the title of a chat | `app/features/chat/routes.py` |
 | `MAX_QUERY_CHARS` | 100 characters in a search of the chats | `app/features/chat/routes.py` |
 | `MAX_NOTICES` | 5 notices attached to a question | `app/features/chat/routes.py`, and `MAX_ATTACHED` in `app/frontend/features/chat/send.js` |
-| `MAX_SOURCES` | Up to 24 source entries per answer | `app/research/evidence/answer_sources.py` |
+| `MAX_SOURCES` | Up to 24 source entries per answer. Every page gets one before another gets its second. | `app/research/evidence/answer_sources.py` |
 | `Application` | Up to 12 steps per plan. A longer plan is left out. | `app/research/agents/team.py` |
 | `Clarification` | One question with up to three distinct suggested replies, each up to 80 characters. | `app/research/agents/goals.py` |
 | `DEFAULT_STEPS`, `STEPS_LIMIT` | 30 steps, at most 100 | `app/research/limits.py`, and `MAX_STEPS` in `app/frontend/features/chat/send.js` |

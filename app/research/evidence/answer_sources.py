@@ -1,6 +1,7 @@
 """Select student-facing source passages and bind application steps to reviewed public findings."""
 
 import re
+from collections import Counter
 from datetime import date
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
@@ -86,19 +87,14 @@ def for_student(memory: ResearchMemory, fields: dict, application: 'Application 
 		if row['verdict'] == 'supported' and 'issue' not in row
 		for read_id in row['read_ids']
 	}
-	sources: list[dict] = []
-	slots = {}
 	needed = {step.finding_id for step in application.steps} if application else set()
-	# The passages of a checklist come first, because one step without its passage costs the whole list.
+	cards = {}
 	for i in sorted(memory.excerpts, key=lambda finding_id: finding_id not in needed):
 		note = memory.notes[i - 1]
-		if (note.check_id, note.read_id) not in cited or not (card := card_of(memory, i)):
-			continue
-		if card not in sources:
-			if len(sources) == MAX_SOURCES:
-				continue
-			sources.append(card)
-		slots[i] = sources.index(card)
+		if (note.check_id, note.read_id) in cited and (card := card_of(memory, i)):
+			cards[i] = card
+	sources = _shown(cards, needed)
+	slots = {i: sources.index(card) for i, card in cards.items() if card in sources}
 	if not sources:
 		return {}
 	result = {'sources': sources}
@@ -107,6 +103,21 @@ def for_student(memory: ResearchMemory, fields: dict, application: 'Application 
 		if steps:
 			result['application'] = {'title': application.title, 'steps': steps}
 	return result
+
+
+def _shown(cards: dict[int, dict], needed: set[int]) -> list[dict]:
+	"""The passages that fit on the page. Those of a checklist come first, because one step without its passage costs the whole list.
+	Then every page gets one before another gets its second, because each is a link that the student needs."""
+	passages: list[dict] = []
+	places = []
+	turns: Counter[str] = Counter()
+	for i, card in cards.items():
+		if card not in passages:
+			passages.append(card)
+			places.append((i not in needed, turns[card['url']]))
+			turns[card['url']] += 1
+	kept = sorted(range(len(passages)), key=places.__getitem__)[:MAX_SOURCES]
+	return [passages[n] for n in sorted(kept)]
 
 
 def _steps(application: 'Application', slots: dict[int, int], sources: list[dict], today: date) -> list[dict]:
