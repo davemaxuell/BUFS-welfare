@@ -148,14 +148,24 @@ function pickExamples() {
   return picked;
 }
 
+/** Picks a different index on each visit: any but the one shown last time. */
+function pickDifferentIndex(key, count) {
+  const ids = Array.from({ length: count }, (_, i) => String(i));
+  const last = store.read(key, ids);
+  const choices = ids.filter((id) => id !== last);
+  const pick = choices[Math.floor(Math.random() * choices.length)] ?? ids[0];
+  store.write(key, pick);
+  return Number(pick);
+}
+
 /** A different welcome line on each visit: any but the one shown last time. Returns its index in `heroTitles`. */
 function pickHero() {
-  const ids = WORDS.ko.heroTitles.map((_, i) => String(i));
-  const last = store.read('hero', ids);
-  const choices = ids.filter((id) => id !== last);
-  const pick = choices[Math.floor(Math.random() * choices.length)];
-  store.write('hero', pick);
-  return Number(pick);
+  return pickDifferentIndex('hero', WORDS.ko.heroTitles.length);
+}
+
+/** A different intro line on each visit: any but the one shown last time. Returns its index in `intros`. */
+function pickIntro() {
+  return pickDifferentIndex('intro', WORDS.ko.intros.length);
 }
 
 function paintExamples() {

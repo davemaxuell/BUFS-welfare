@@ -117,3 +117,74 @@ def test_settings_fit_a_short_window_and_keep_language_first(chrome, tmp_path):
 			})()""")
 		finally:
 			tab.send('Emulation.clearDeviceMetricsOverride')
+
+
+def test_home_intro_rotates_across_thirty_wordings_and_fits_mobile_screens(chrome, tmp_path):
+	tab, _ = chrome
+	original_ko = '오늘도 부산외대에서의 하루를 응원해요. 캠퍼스 생활, 무엇이든 물어보세요!'
+	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
+		try:
+			tab.goto(base, '!!document.querySelector("#ask-text")')
+			tab.js(
+				"localStorage.removeItem('playground.intro'); localStorage.removeItem('playground.theme'); document.querySelector('[data-lang=ko]').click()"
+			)
+			wait_for(tab, "document.documentElement.lang === 'ko'")
+			ko_intros, en_intros = tab.js('[WORDS.ko.intros, WORDS.en.intros]')
+			assert len(ko_intros) == 30 and len(en_intros) == 30
+			assert len(set(ko_intros)) == 30 and len(set(en_intros)) == 30
+			assert original_ko in ko_intros
+
+			seen = []
+			for _ in range(6):
+				tab.js('window.previousPage = true')
+				tab.goto(base, '!window.previousPage && !!document.querySelector(".hero .intro")?.textContent')
+				wait_for(tab, "document.documentElement.lang === 'ko'")
+				shown_ko = tab.js("document.querySelector('.hero .intro').textContent")
+				assert shown_ko in ko_intros
+				index = ko_intros.index(shown_ko)
+				assert tab.js("localStorage.getItem('playground.intro')") == str(index)
+				if seen:
+					assert index != seen[-1]
+				seen.append(index)
+
+			# Switching languages keeps the same chosen intro line.
+			chosen = seen[-1]
+			tab.js("document.querySelector('[data-lang=en]').click()")
+			wait_for(tab, "document.documentElement.lang === 'en'")
+			assert tab.js("document.querySelector('.hero .intro').textContent") == en_intros[chosen]
+			tab.js("document.querySelector('[data-lang=ko]').click()")
+			wait_for(tab, "document.documentElement.lang === 'ko'")
+			assert tab.js("document.querySelector('.hero .intro').textContent") == ko_intros[chosen]
+
+			# Every one of the 30 intros fits narrow mobile viewports in both languages and themes.
+			light_colour = tab.js("getComputedStyle(document.querySelector('.hero .intro')).color")
+			tab.js("document.querySelector('#theme-switch').click()")
+			wait_for(tab, "document.documentElement.dataset.theme === 'dark'")
+			dark_colour = tab.js("getComputedStyle(document.querySelector('.hero .intro')).color")
+			assert dark_colour != light_colour
+			tab.js("document.querySelector('#theme-switch').click()")
+			wait_for(tab, "document.documentElement.dataset.theme === 'light'")
+
+			for width, height in ((320, 568), (390, 844)):
+				tab.send('Emulation.setDeviceMetricsOverride', width=width, height=height, deviceScaleFactor=1, mobile=True)
+				tab.js('window.previousPage = true')
+				tab.goto(base, '!window.previousPage && !!document.querySelector("#ask-text")')
+				tab.js('document.fonts.ready.then(() => true)')
+				for lang, expected in (('ko', ko_intros), ('en', en_intros)):
+					tab.js(f'document.querySelector("[data-lang={lang}]").click()')
+					wait_for(tab, f'document.documentElement.lang === "{lang}"')
+					for i, line in enumerate(expected):
+						tab.js(f'state.intro = {i}; render(); true')
+						assert tab.js("document.querySelector('.hero .intro').textContent") == line
+						assert tab.js('document.documentElement.scrollWidth <= innerWidth'), (width, lang, i)
+						assert tab.js("""(() => {
+							const ask = document.querySelector('#ask').getBoundingClientRect();
+							return ask.top >= 0 && ask.bottom <= innerHeight &&
+								ask.bottom <= document.querySelector('.examples').getBoundingClientRect().top;
+						})()"""), (width, lang, i)
+						if width == 390 and lang == 'ko':
+							assert tab.js(
+								"document.querySelector('.examples li:last-child button').getBoundingClientRect().bottom <= innerHeight"
+							), (width, lang, i)
+		finally:
+			tab.send('Emulation.clearDeviceMetricsOverride')

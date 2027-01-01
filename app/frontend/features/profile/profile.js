@@ -375,7 +375,7 @@ function paintAvatarBadge(badge, profile) {
 function paintProfile(t) {
   const { saved, draft, status } = state.profile;
   const name = saved?.name;
-  setText($('.hero .intro'), (name ? t.greeting(name) : '') + t.intro);
+  setText($('.hero .intro'), (name ? t.greeting(name) : '') + t.intros[state.intro]);
   for (const badge of document.querySelectorAll('.bar-face .profile-badge, .menu-face .profile-badge')) paintAvatarBadge(badge, saved);
   paintAvatarBadge($('.profile-face .profile-badge'), draft);
   const flagIndex = (profile) => (profile?.student_group === 'international'

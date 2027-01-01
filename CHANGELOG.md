@@ -8,6 +8,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Changed
 
+- The [home screen](docs/features/chat.md#home-screen) rotates through 30 greeting subtitles in Korean and English, showing a different one on each visit.
 - The [question box](docs/features/chat.md#home-screen) uses a single warm outline when typing. Tabs, forms, permission prompts and dialogs share the same [colours and motion](docs/architecture/frontend.md#styles).
 - Changing the theme updates other open chat and [privacy tabs](docs/features/account.md#the-privacy-page) on the same browser.
 

@@ -61,6 +61,7 @@ const state = {
   /** @type {(keyof typeof EXAMPLES)[]} */
   examples: pickExamples(),
   hero: pickHero(),
+  intro: pickIntro(),
   /** @type {{status: 'loading' | 'ready' | 'error', checking: boolean, items: NoticeItem[]}} */
   notices: { status: 'loading', checking: false, items: [] },
   /** Copies of the notices the next question carries, in the order they were attached, so they outlive a refresh of the panel. @type {NoticeItem[]} */
