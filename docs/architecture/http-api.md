@@ -20,7 +20,7 @@ All addresses are listed in [`app/main.py`](../../app/main.py). The tables name 
 | `GET /` | The page. For a [blocked](../features/chat.md#after-three-refusals) student `data-blocked-until` in its first tag says when the block ends. On a server with an amount for the day `data-daily-limit` there holds the same as `left` of `GET /api/daily-limit`. | `app/core/web_policy.py` |
 | `GET /t/{message_id}` | The same page. It opens the chat of that question. | `app/core/web_policy.py` |
 | `GET /privacy` | What is saved and who receives it, in both languages. It needs no cookie and sets none. | `app/features/account/routes.py` |
-| `GET /static/…` | The files of `app/frontend/` | `app/core/web_policy.py` |
+| `GET /static/…` | The files of `app/frontend/`. With `?v=` and the right [fingerprint](frontend.md#how-files-are-cached) the browser keeps the file | `app/core/web_policy.py` |
 | `GET /account/google?back=…` | Sends the browser on to the sign-in of Google. `back` is `/`, `/t/{message_id}`, `/privacy#ko-delete` or `/privacy#en-delete`. Everything else counts as `/`. | `app/features/account/routes.py` |
 | `GET /account/google/done` | Google sends the browser here. The student is signed in and gets a new cookie. The answer leads to `back`, with `#sign-in-failed` at its end if it did not work. | `app/features/account/routes.py` |
 

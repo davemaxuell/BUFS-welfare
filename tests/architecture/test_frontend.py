@@ -11,6 +11,7 @@ from urllib.parse import urljoin
 
 from starlette.testclient import TestClient
 
+from app.core.web_policy import file_now
 from app.main import build_app
 from scripts.research_inspector.app import build_app as build_inspector
 from tests.architecture import project
@@ -88,6 +89,29 @@ def real_apps(tmp_path: Path) -> dict[str, Get]:
 def test_every_address_of_the_pages_is_answered_and_every_script_has_one_page(tmp_path):
 	problems = page_problems(project.ROOT, real_apps(tmp_path))
 	assert not problems, '\n' + '\n'.join(problems)
+
+
+def test_a_style_sheet_names_each_file_with_its_fingerprint():
+	"""The server adds it only to the addresses in the pages. With a wrong one a browser asks for the font on every visit."""
+	frontend, wrong = project.ROOT / SERVED, []
+	for sheet in project.files(frontend, '*.css'):
+		address = f'/static/{sheet.relative_to(frontend).as_posix()}'
+		for _, named in IN_STYLE.findall(sheet.read_text(encoding='utf-8')):
+			if named.startswith(('#', 'data:')):
+				continue
+			fingerprint, _ = file_now(frontend / urljoin(address, named.partition('?')[0]).removeprefix('/static/'))
+			right = f'{named.partition("?")[0]}?v={fingerprint}'
+			if named != right:
+				wrong.append(f'{address} names {named}. It must be {right}')
+	assert not wrong, '\n' + '\n'.join(wrong)
+
+
+def test_every_script_of_the_chat_page_is_fetched_at_once():
+	"""A browser takes scripts at the end of a page for unimportant and fetches only a few of them at a time."""
+	page = (project.ROOT / SERVED / 'index.html').read_text(encoding='utf-8').partition('<body')[2]
+	scripts = re.findall(r'<script\b[^>]*>', re.sub(r'<template\b.*?</template>|<!--.*?-->', '', page, flags=re.S))
+	assert len(scripts) > 30
+	assert [script for script in scripts if 'fetchpriority="high"' not in script] == []
 
 
 def test_a_missing_file_and_a_stray_script_are_named(tmp_path):

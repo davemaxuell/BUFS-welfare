@@ -20,7 +20,7 @@ The order of the last three checks differs between the addresses. The private ca
 
 **The content policy.** `index` in `app/core/web_policy.py` sends the page with `PAGE_POLICY`. With it the page loads scripts, styles, pictures and data only from this server, and no other site can show the page in a frame. The small page of the sign-in window has its own policy in `app/core/browser/viewer.py`.
 
-**The browser's cache.** An answer with data carries `no-store`. Static files carry `no-cache`, so the browser asks for a newer copy each time, and a plain reload shows an update.
+**The browser's cache.** An answer with data carries `no-store`. The page names each static file with a fingerprint of what it holds. The browser keeps such a file and does not ask again, and a plain reload shows an update. [How files are cached](frontend.md#how-files-are-cached) has the details.
 
 ## A public question
 

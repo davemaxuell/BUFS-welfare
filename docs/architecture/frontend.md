@@ -99,7 +99,7 @@ The times `--quick`, `--state`, `--regular` and `--enter` in `app.css` are in mi
 
 1. Put the file into the folder of its feature. If several features need it, put it into `app/frontend/components/`.
 2. Start a script with `'use strict';` and choose names that no other script has.
-3. Add its line to `app/frontend/index.html`. A style goes after `app/frontend/styles/student-page.css`. A script goes after everything that it uses while it loads, and before `app/frontend/start.js`.
+3. Add its line to `app/frontend/index.html`. A style goes after `app/frontend/styles/student-page.css`. A script goes after everything that it uses while it loads, and before `app/frontend/start.js`. Give it `fetchpriority="high"`. Without this Chrome fetches the scripts at the end of a page six at a time.
 4. Call its first function in `app/frontend/start.js`, if it has one.
 5. Run `uv run pytest tests/architecture/test_frontend.py`.
 
@@ -142,9 +142,12 @@ The file is not in `app/frontend/index.html`. `app/core/browser/display/index.ht
 
 | What | Header | Effect |
 | --- | --- | --- |
-| Files under `/static` | `Cache-Control: no-cache` | The browser keeps a copy and asks each time whether it is still right. An unchanged file costs only a short answer, 304. |
 | The page and all data | `Cache-Control: no-store` | The browser keeps nothing. |
+| A file under `/static` with its present fingerprint, `?v=…` | `Cache-Control: private, max-age=31536000, immutable` | The browser keeps the file for a year and does not ask again. |
+| A file under `/static` without a fingerprint, or with an old one | `Cache-Control: no-cache` | The browser keeps a copy and asks each time whether it is still right. An unchanged file costs only a short answer, 304. |
 
-A changed script therefore shows after a normal reload. File names need no version number. `FreshStatic` in `app/core/web_policy.py` does this.
+The fingerprint is a short hash of what the file holds. `with_fingerprints` in `app/core/web_policy.py` writes it into every address of the page while it goes out, and `FreshStatic` compares it. The server keeps these files in its memory and reads one again after it has changed. A changed script therefore has another address and shows after a normal reload. In `app/frontend/index.html` the addresses stay without it.
+
+**A file that a style sheet names** is the exception, because the style sheet goes out as it is. `app/frontend/assets/fonts/fonts.css` and `app/frontend/components/picker.css` carry the fingerprints in their text. After a change of a font or of `flags.webp`, `tests/architecture/test_frontend.py` fails and says the new one.
 
 What the page saves itself is listed in [Saved data](data-and-storage.md#what-the-browser-keeps).

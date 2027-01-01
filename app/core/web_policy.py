@@ -4,17 +4,21 @@ import hashlib
 import html
 import json
 import math
+import os
+import re
 import secrets
 from base64 import b64encode
 from dataclasses import asdict
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
 from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import QueryParams
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import HTTPConnection, Request
-from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
+from starlette.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Receive, Scope, Send
 
@@ -136,13 +140,52 @@ def require_json(request: Request):
 		raise HTTPException(415, 'Send the request as application/json.')
 
 
-class FreshStatic(StaticFiles):
-	"""Static files the browser checks for a newer copy on every use, so an update shows on a plain reload. An unchanged
-	file still answers 304 from its ETag."""
+# A file in the page. The address ends at the quotation mark, so one that says already what it wants is left alone.
+STATIC_ADDRESS = re.compile(r'(?<=")/static/([^"?#]+)(?=")')
+_files: dict[Path, tuple[int, int, str, bytes]] = {}
 
-	def file_response(self, *args, **kwargs) -> Response:
-		response = super().file_response(*args, **kwargs)
-		response.headers['Cache-Control'] = 'no-cache'
+
+def file_now(file: Path) -> tuple[str, bytes]:
+	"""The fingerprint of a file, which is a short hash, and what the file holds. It is read again only after it has changed."""
+	now = file.stat()
+	known = _files.get(file)
+	if known is None or known[:2] != (now.st_mtime_ns, now.st_size):
+		content = file.read_bytes()
+		known = _files[file] = (now.st_mtime_ns, now.st_size, hashlib.sha256(content).hexdigest()[:12], content)
+	return known[2], known[3]
+
+
+def with_fingerprints(page: str) -> str:
+	"""The page with the fingerprint of each static file in its address. The page itself is never kept, so after an update it names
+	the new files, and a browser has only these to fetch."""
+
+	def address(found: re.Match[str]) -> str:
+		try:
+			return f'{found[0]}?v={file_now(config.FRONTEND / found[1])[0]}'
+		except OSError:
+			return found[0]  # a file that is missing costs only itself, not the page
+
+	return STATIC_ADDRESS.sub(address, page)
+
+
+class FreshStatic(StaticFiles):
+	"""Static files that never show an old version. Asked for with the fingerprint of what it holds now, a file stays in the
+	browser and is not asked for again. Any other copy is checked on every use. An unchanged file then answers 304 from its ETag."""
+
+	def file_response(
+		self, full_path: str | os.PathLike[str], stat_result: os.stat_result, scope: Scope, status_code: int = 200
+	) -> Response:
+		response = super().file_response(full_path, stat_result, scope, status_code)
+		asked = QueryParams(scope.get('query_string', b'')).get('v')
+		fingerprint, content = file_now(Path(full_path)) if asked else ('', b'')
+		if not asked or asked != fingerprint:
+			response.headers['Cache-Control'] = 'no-cache'
+			return response
+		if isinstance(response, FileResponse):
+			# From memory, because a first visit asks for all files at once. Each one from the disk takes several turns in other threads.
+			response = Response(content, status_code, {'ETag': response.headers['etag']}, response.media_type)
+		# `private`, because a trial is behind a password, and no server on the way should hand out its files.
+		response.headers['Cache-Control'] = 'private, max-age=31536000, immutable'
 		return response
 
 
@@ -157,7 +200,7 @@ async def error_response(request: Request, error: Exception) -> Response:
 
 async def index(request: Request) -> Response:
 	"""The page, with what it may load. A new browser gets the cookie by which every later request knows it."""
-	page = await run_in_threadpool((config.FRONTEND / 'index.html').read_text, 'utf-8')
+	page = await run_in_threadpool(_chat_page)
 	student = account(request) if request.app.state.google else known(request)
 	page = marked(request, counted(request, page, student))
 	if request.app.state.own_chrome:
@@ -171,6 +214,10 @@ async def index(request: Request) -> Response:
 	if not known(request):
 		name_browser(request, response)
 	return response
+
+
+def _chat_page() -> str:
+	return with_fingerprints((config.FRONTEND / 'index.html').read_text('utf-8'))
 
 
 def counted(request: Request, page: str, student: str | None) -> str:

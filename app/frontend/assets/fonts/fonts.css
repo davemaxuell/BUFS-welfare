@@ -1,5 +1,6 @@
 /* Nanum Square Round (NAVER, designed by Sandoll), served from here so the page asks nothing of another site.
    SIL Open Font License 1.1: OFL-NanumSquareRound.txt. Regular and bold are the two weights the page uses: its
-   medium and semibold both draw in bold. */
-@font-face { font-family: NanumSquareRound; font-style: normal; font-weight: 400; font-display: swap; src: url(NanumSquareRoundR.woff2) format("woff2"); }
-@font-face { font-family: NanumSquareRound; font-style: normal; font-weight: 700; font-display: swap; src: url(NanumSquareRoundB.woff2) format("woff2"); }
+   medium and semibold both draw in bold. The number after `?v=` is the fingerprint of the file. With the right one a browser keeps
+   the font and never asks for it again (app/core/web_policy.py). tests/architecture/test_frontend.py knows the right one. */
+@font-face { font-family: NanumSquareRound; font-style: normal; font-weight: 400; font-display: swap; src: url(NanumSquareRoundR.woff2?v=1118a9706ab4) format("woff2"); }
+@font-face { font-family: NanumSquareRound; font-style: normal; font-weight: 700; font-display: swap; src: url(NanumSquareRoundB.woff2?v=9d62d9fa7134) format("woff2"); }

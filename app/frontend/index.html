@@ -1257,50 +1257,52 @@
 <div id="dashboard-body"></div>
 <footer hidden><p id="calendar-help"></p><button type="button" id="download-deadlines" aria-describedby="calendar-help"></button><p id="download-result" role="status"></p></footer>
 </dialog>
-<script src="/static/features/chat/answer-view.js"></script>
-<script src="/static/features/research/trace.js"></script>
-<script src="/static/features/chat/wait-progress.js"></script>
-<script src="/static/features/student_portal/form-window.js"></script>
-<script src="/static/features/student_portal/own-form-window.js"></script>
-<script src="/static/features/student_portal/portal-files.js"></script>
-<script src="/static/features/student_portal/record-parts.js"></script>
+<!-- The page can do nothing before these are here. Left to itself Chrome takes them for unimportant and fetches six at a time, which
+     is a second of waiting on a first visit from Korea. -->
+<script fetchpriority="high" src="/static/features/chat/answer-view.js"></script>
+<script fetchpriority="high" src="/static/features/research/trace.js"></script>
+<script fetchpriority="high" src="/static/features/chat/wait-progress.js"></script>
+<script fetchpriority="high" src="/static/features/student_portal/form-window.js"></script>
+<script fetchpriority="high" src="/static/features/student_portal/own-form-window.js"></script>
+<script fetchpriority="high" src="/static/features/student_portal/portal-files.js"></script>
+<script fetchpriority="high" src="/static/features/student_portal/record-parts.js"></script>
 <template id="permission-assets">
   <link rel="stylesheet" href="/static/components/sign_in/permission-grant.css">
   <script src="/static/components/sign_in/permission-grant.js"></script>
 </template>
-<script src="/static/features/student_portal/student-records.js"></script>
-<script src="/static/components/sign_in/own-chrome.js"></script>
-<script src="/static/components/sign_in/private-card.js"></script>
-<script src="/static/features/eclass/eclass.js"></script>
-<script src="/static/features/library/my-library.js"></script>
-<script src="/static/features/timetable/timetable.js"></script>
-<script src="/static/components/sign_in/portal.js"></script>
-<script src="/static/features/academic_calendar/academic-calendar.js"></script>
-<script src="/static/features/home/closing-soon.js"></script>
-<script src="/static/features/profile/profile-choices.js"></script>
-<script src="/static/components/picker.js"></script>
-<script src="/static/components/words.js"></script>
-<script src="/static/features/home/home.js"></script>
-<script src="/static/features/home/welcome.js"></script>
-<script src="/static/features/notices/stored.js"></script>
-<script src="/static/features/chat/state.js"></script>
-<script src="/static/features/chat/send.js"></script>
-<script src="/static/features/chat/recent-chats.js"></script>
-<script src="/static/features/notices/notices.js"></script>
-<script src="/static/features/notices/watches.js"></script>
-<script src="/static/features/chat/application-plans.js"></script>
-<script src="/static/features/home/deadline-calendar.js"></script>
-<script src="/static/features/home/task-dashboard.js"></script>
-<script src="/static/features/chat/composer.js"></script>
-<script src="/static/features/chat/skills.js"></script>
-<script src="/static/features/chat/daily-limit.js"></script>
-<script src="/static/features/chat/roadmap.js"></script>
-<script src="/static/features/chat/turns.js"></script>
-<script src="/static/features/profile/profile.js"></script>
-<script src="/static/features/account/sign-in.js"></script>
-<script src="/static/components/render.js"></script>
-<script src="/static/features/home/dates.js"></script>
-<script src="/static/components/gestures.js"></script>
-<script src="/static/start.js"></script>
+<script fetchpriority="high" src="/static/features/student_portal/student-records.js"></script>
+<script fetchpriority="high" src="/static/components/sign_in/own-chrome.js"></script>
+<script fetchpriority="high" src="/static/components/sign_in/private-card.js"></script>
+<script fetchpriority="high" src="/static/features/eclass/eclass.js"></script>
+<script fetchpriority="high" src="/static/features/library/my-library.js"></script>
+<script fetchpriority="high" src="/static/features/timetable/timetable.js"></script>
+<script fetchpriority="high" src="/static/components/sign_in/portal.js"></script>
+<script fetchpriority="high" src="/static/features/academic_calendar/academic-calendar.js"></script>
+<script fetchpriority="high" src="/static/features/home/closing-soon.js"></script>
+<script fetchpriority="high" src="/static/features/profile/profile-choices.js"></script>
+<script fetchpriority="high" src="/static/components/picker.js"></script>
+<script fetchpriority="high" src="/static/components/words.js"></script>
+<script fetchpriority="high" src="/static/features/home/home.js"></script>
+<script fetchpriority="high" src="/static/features/home/welcome.js"></script>
+<script fetchpriority="high" src="/static/features/notices/stored.js"></script>
+<script fetchpriority="high" src="/static/features/chat/state.js"></script>
+<script fetchpriority="high" src="/static/features/chat/send.js"></script>
+<script fetchpriority="high" src="/static/features/chat/recent-chats.js"></script>
+<script fetchpriority="high" src="/static/features/notices/notices.js"></script>
+<script fetchpriority="high" src="/static/features/notices/watches.js"></script>
+<script fetchpriority="high" src="/static/features/chat/application-plans.js"></script>
+<script fetchpriority="high" src="/static/features/home/deadline-calendar.js"></script>
+<script fetchpriority="high" src="/static/features/home/task-dashboard.js"></script>
+<script fetchpriority="high" src="/static/features/chat/composer.js"></script>
+<script fetchpriority="high" src="/static/features/chat/skills.js"></script>
+<script fetchpriority="high" src="/static/features/chat/daily-limit.js"></script>
+<script fetchpriority="high" src="/static/features/chat/roadmap.js"></script>
+<script fetchpriority="high" src="/static/features/chat/turns.js"></script>
+<script fetchpriority="high" src="/static/features/profile/profile.js"></script>
+<script fetchpriority="high" src="/static/features/account/sign-in.js"></script>
+<script fetchpriority="high" src="/static/components/render.js"></script>
+<script fetchpriority="high" src="/static/features/home/dates.js"></script>
+<script fetchpriority="high" src="/static/components/gestures.js"></script>
+<script fetchpriority="high" src="/static/start.js"></script>
 </body>
 </html>

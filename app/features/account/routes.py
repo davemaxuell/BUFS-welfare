@@ -22,6 +22,7 @@ from app.core.web_policy import (
 	only_https,
 	owner,
 	require_json,
+	with_fingerprints,
 )
 from web_tools.search import credentials
 
@@ -58,7 +59,7 @@ async def privacy(request: Request) -> Response:
 		'must-sign-in': must_sign_in,
 		'can-delete': not must_sign_in,
 	}
-	page = marked(request, privacy_page(true_here, request.app.state.contact))
+	page = marked(request, with_fingerprints(privacy_page(true_here, request.app.state.contact)))
 	return HTMLResponse(page, headers={'Content-Security-Policy': PAGE_POLICY, **NO_STORE})
 
 

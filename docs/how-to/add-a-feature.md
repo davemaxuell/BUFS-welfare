@@ -138,7 +138,7 @@ Then connect them.
 3. Add the script above the line with `/static/start.js`.
 
    ```html
-   <script src="/static/features/shuttle/shuttle.js"></script>
+   <script fetchpriority="high" src="/static/features/shuttle/shuttle.js"></script>
    ```
 
 4. In `app/frontend/components/words.js`, add the title to both languages of `WORDS`. The first line goes into `ko`, the second into `en`.
