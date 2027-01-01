@@ -275,7 +275,6 @@ def test_nobody_sees_the_last_student_behind_the_question_whether_to_leave_a_for
 		tab.send('Page.bringToFront')
 		answer_cancel(tab)
 	tab.js("removeEventListener('beforeunload', window.asks)")
-	tab.send('Page.disable')
 	assert tab.js("document.querySelector('.turn').textContent.includes('of the last student')"), (
 		'the tab should still be the old one'
 	)
