@@ -219,7 +219,7 @@ def test_the_tour_also_opens_over_a_restored_draft_or_conversation_without_repla
 
 def test_the_tour_works_although_the_chat_before_is_still_loading(visit):
 	tab, base = visit
-	tab.goto(base)  # brings the cookie. Nobody closes the tour, so the next home screen still counts as the first.
+	tab.goto(base)  # Get the browser cookie before seeding a conversation.
 	message = seed(tab, 'An earlier question')
 	tab.send('Page.enable')
 	script = tab.send(
@@ -239,24 +239,27 @@ def test_the_tour_works_although_the_chat_before_is_still_loading(visit):
 		tab.send('Page.removeScriptToEvaluateOnNewDocument', identifier=script['identifier'])
 
 
-def test_the_first_new_chat_after_a_conversation_link_opens_the_tour(visit):
-	"""The page goes to the home screen without a load, so the tour cannot wait for one."""
+def test_the_tour_opens_on_a_chat_link_and_only_returns_after_a_full_reload(visit):
+	"""A new chat, Back and a second new chat all stay in the same document."""
 	tab, base = visit
-	tab.goto(base)  # brings the cookie. Nobody closes the tour, so the next home screen still counts as the first.
+	tab.goto(base)  # Get the browser cookie before seeding a conversation.
 	message = seed(tab, 'An earlier question')
 	tab.goto(f'{base}t/{message["message_id"]}', '!!document.querySelector(".answer")')
-	assert not tab.js(OPEN)
+	wait_for(tab, OPEN)
+	press_escape(tab)
+	wait_for(tab, f'!{OPEN}')
 	tab.js('window.same = true')
 	tap(tab, '#new-question')
-	wait_for(tab, OPEN)
-	assert tab.js('window.same && location.pathname') == '/'
-	press_escape(tab)
-	wait_for(tab, f"!{OPEN} && document.activeElement.id === 'ask-text'")
+	wait_for(tab, "location.pathname === '/' && document.activeElement.id === 'ask-text'")
+	assert tab.js('window.same') and not tab.js(OPEN)
 	tab.js('history.back()')
 	wait_for(tab, "location.pathname !== '/' && !!document.querySelector('.answer')")
+	assert tab.js('window.same') and not tab.js(OPEN)
 	tap(tab, '#new-question')
 	wait_for(tab, "location.pathname === '/' && document.activeElement.id === 'ask-text'")
-	assert not tab.js(OPEN), 'once is enough'
+	assert tab.js('window.same') and not tab.js(OPEN)
+	reload_app(tab, base)
+	assert tab.js(OPEN)
 
 
 @pytest.mark.parametrize(
