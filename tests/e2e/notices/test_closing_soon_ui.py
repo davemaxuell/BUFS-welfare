@@ -295,20 +295,17 @@ def test_a_phone_keeps_the_question_box_in_reach_but_never_over_the_strip(chrome
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
 		try:
-			for height, count in ((844, 3), (844, 9), (640, 3), (640, 9)):
-				tab.send(
-					'Emulation.setDeviceMetricsOverride',
-					width=390 if height == 844 else 360,
-					height=height,
-					deviceScaleFactor=1,
-					mobile=False,
-				)
+			# 390 × 664 is what Safari leaves of an iPhone 14.
+			for width, height, count in ((390, 844, 3), (390, 844, 9), (390, 664, 3), (360, 640, 3), (360, 640, 9)):
+				tab.send('Emulation.setDeviceMetricsOverride', width=width, height=height, deviceScaleFactor=1, mobile=False)
 				open_home(tab, base, saved[:count])
 				wait_for(tab, f"document.querySelectorAll('.closing-row').length === {count}")
 				assert tab.js(covered) == 0, (height, count)
 				assert tab.js('document.documentElement.scrollWidth <= innerWidth')
-				if (height, count) == (844, 3):
-					assert tab.js("scrollY === 0 && document.querySelector('#ask').getBoundingClientRect().bottom <= innerHeight")
+				if count == 3:
+					assert tab.js(
+						"scrollY === 0 && document.querySelector('#ask').getBoundingClientRect().bottom <= innerHeight"
+					), height
 		finally:
 			tab.send('Emulation.clearDeviceMetricsOverride')
 

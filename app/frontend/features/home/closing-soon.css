@@ -14,9 +14,11 @@
 .closing-when { flex: none; color: var(--fg-muted); font: var(--w-regular) var(--text-3); font-variant-numeric: tabular-nums; }
 .closing-note { margin: var(--x1) 0; padding-inline: var(--x2); color: var(--fg-muted); font: var(--w-regular) var(--text-2); text-wrap: pretty; }
 .closing-retry { margin: var(--x1) var(--x2) var(--x2); }
+/* On a phone it stays small: with three dates and long titles the question and its button are still in view. */
 @media (max-width: 767px) {
-  .closing-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--x05) var(--x3); min-height: 52px; }
+  .closing-soon { margin-bottom: var(--x3); }
+  .closing-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--x3); min-height: 44px; padding-block: var(--x1); }
   .closing-left { grid-row: span 2; }
-  .closing-what { font: var(--w-medium) var(--text-5); }
-  .closing-when { grid-column: 2; }
+  .closing-when { grid-column: 2; font: var(--w-regular) var(--text-2); }
+  .closing-note { margin-block: var(--x05) 0; }
 }
