@@ -294,7 +294,7 @@ function inspectPage(source) {
   const statusRect = statusEl?.getBoundingClientRect();
   const cardRect = card.getBoundingClientRect();
   const bodyRect = body?.getBoundingClientRect();
-  const ink2 = toRgba(getComputedStyle(document.documentElement).getPropertyValue('--ink-2'));
+  const ink2 = toRgba(getComputedStyle(document.documentElement).getPropertyValue('--fg-muted'));
   const statusColor = statusStyle ? toRgba(statusStyle.color) : null;
   const statusBg = statusStyle ? toRgba(statusStyle.backgroundColor) : null;
   const statusLayout = statusRect && bodyRect ? {
