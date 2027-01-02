@@ -43,6 +43,10 @@
   --sky: #ffffff00;
   --raise: 0 1px 1px #5a46140f, 0 4px 4px -1px #5a46140a;
   --shadow-float: 0 2px 4px #5a461408, 0 8px 28px #5a461411;
+  /* What lies over a control under a finger: a veil in the colour of its words, so a light one darkens and a dark one lightens.
+     The two empty shadows are for the way back. Without them the veil could not fade into a shadow like --raise. */
+  --veil: inset 0 0 0 100vmax color-mix(in srgb, currentColor 14%, transparent);
+  --pressed: 0 0 #0000, 0 0 #0000, var(--veil);
 
   /* space: one scale on a 4 px base */
   --s-1: 4px;
@@ -261,6 +265,17 @@ button[type="submit"], a.primary { padding-inline: var(--s-4); border-color: tra
 @media (hover: hover) { .mini:hover:not(:disabled) { background: none; color: var(--ink); } }
 .mini::before { content: ""; position: absolute; inset: var(--inset) 0; z-index: -1; border: 1px solid var(--line-strong); border-radius: var(--r-m); background: linear-gradient(var(--tint), var(--tint)), var(--surface); box-shadow: var(--raise); }
 @media (hover: hover) { .mini:hover::before, .bar .theme-switch:hover::before { background: var(--panel); } }
+/* A press shows at once on everything that can be pressed, and wins over the shadow that the control has of its own. */
+:where(button, a, summary, [role="option"], label:has(> :is([type="checkbox"], [type="radio"]))):active:not(:disabled, [aria-disabled="true"]) { box-shadow: var(--pressed) !important; }
+:where(a, summary, label) { border-radius: var(--r-s); }
+/* Where the box one sees is another one than the control, the veil lies there. */
+.mini:active:not(:disabled), .notice-link:active { box-shadow: none !important; }
+.mini:active:not(:disabled)::before { opacity: 1; box-shadow: var(--pressed); }
+.notice-link:active::after { box-shadow: var(--pressed); }
+/* With the colours of the system no shadow is drawn, so a line marks the press. */
+@media (forced-colors: active) {
+  :where(button, a, summary, [role="option"], label:has(> :is([type="checkbox"], [type="radio"]))):active:not(:disabled, [aria-disabled="true"]) { outline: 2px solid Highlight !important; outline-offset: -2px !important; }
+}
 @media (max-width: 599px) {
   .wide-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
@@ -452,7 +467,7 @@ textarea::placeholder { color: var(--ink-2); opacity: 1; }
   .examples { margin-top: var(--s-4); }
   .examples h2 { text-align: start; margin-bottom: var(--s-2); }
   .examples ul { display: block; }
-  .examples button { width: 100%; min-height: clamp(44px, 10svh - 30px, 54px); justify-content: flex-start; gap: var(--s-3); padding-inline: var(--s-1) var(--s-2); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; text-align: start; }
+  .examples button { width: 100%; min-height: clamp(44px, 10svh - 30px, 54px); justify-content: flex-start; gap: var(--s-3); padding-inline: var(--s-1) var(--s-2); text-align: start; }
   .examples button::after { content: ""; flex: none; width: 6px; height: 6px; margin-inline-start: auto; border: solid var(--ink-2); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
   .home-sites { padding-block: var(--s-4) env(safe-area-inset-bottom); }
   main[data-task=""] .composer { padding: var(--s-3); }
@@ -908,10 +923,13 @@ dialog::backdrop { background: #00000052; }
   body, .notice-tabs, .closing-soon, .settings-lang, .segments {
     transition: background-color var(--state) var(--ease), color var(--state) var(--ease);
   }
-  button, a, .recent-row, .mini::before, summary::after, .record-chip span {
+  button, a, summary, .recent-row, .mini::before, .notice-link::after, summary::after, .record-chip span {
     transition: background-color var(--state) var(--ease), border-color var(--state) var(--ease), color var(--state) var(--ease), filter var(--state) var(--ease), box-shadow var(--state) var(--ease), transform var(--state) var(--ease), opacity var(--state) var(--ease);
   }
+  [role="option"], label { transition: box-shadow var(--state) var(--ease); }
   button:active:not(:disabled), a.primary:active, .download a:active { transform: scale(0.98); }
+  /* Down at once, and softly back. */
+  :is(button, a, summary, [role="option"], label):active, .mini:active::before, .notice-link:active::after { transition-duration: 0s; }
   .composer, .recent-search, .pick-box, input, select, textarea {
     transition: border-color var(--state) var(--ease), background-color var(--state) var(--ease);
   }

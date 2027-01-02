@@ -141,6 +141,7 @@ function wireControls() {
   // A ring shows where the keyboard is: after a click or tap nothing lights up until Tab is pressed (app.css, `data-pointer`).
   document.addEventListener('keydown', (event) => event.key === 'Tab' && root.removeAttribute('data-pointer'), true);
   document.addEventListener('pointerdown', () => root.setAttribute('data-pointer', ''), true);
+  document.addEventListener('touchstart', () => {}, { passive: true }); // an iPhone shows a press only on a page that listens for touches
 }
 
 /** Scrolls the menu back to a section's heading if it has gone past it. */

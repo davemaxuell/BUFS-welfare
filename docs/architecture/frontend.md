@@ -113,6 +113,14 @@ The class `segments` draws a two-way choice. Its marker follows the button with 
 
 An animation that never ends, such as the birds and the leaves of the campus drawing, moves parts with a plain `transform` or `opacity` only. Chrome then leaves it to the graphics card. With a path, a dash or `steps()` it draws the part again 60 times a second, and a tap has to wait for that.
 
+**A press shows at once.** One rule in `app.css` lays a veil over every button, link, summary, option and checkbox label under a finger or the mouse. The veil has the colour of the words, so it darkens a light control and lightens a dark one. It is there without a delay and fades when the press is over. With the colours of the system no shadow is drawn, so a line marks the press. An iPhone shows a press only on a page that listens for touches. That is why `render.js` and `privacy.js` keep an empty listener.
+
+A new control needs nothing for this, with three exceptions. `tests/e2e/chat/test_press_ui.py` finds most mistakes, because it compares pictures of the controls at rest and pressed.
+
+- If the visible box is another element than the control, as the card of a notice is, put `--pressed` on that box.
+- If the control needs its own shadow during the press, keep it and add `--veil`.
+- If the control has a `transition` of its own, name `box-shadow` in it. Without it the veil stops and does not fade.
+
 The times `--quick`, `--state`, `--regular` and `--enter` in `app.css` are in milliseconds. The scripts read them once through `uiMotion`. `--ease` is the curve for a change of state, `--ease-enter` for an arrival and `--ease-fold` for a panel that folds open and shut. The repeating progress indicators share `--pulse-time`, `--shimmer-time` and `--spin-time`. Check `uiMotion.allowed` before starting an animation and use `uiMotion.scroll` for scrolling. Both follow changes to reduced motion and forced colours while the page is open.
 
 `scripts/research_inspector/app.py` shows its own page with some of these files. Look at the inspector too after a change to `app/frontend/styles/app.css` or to `app/frontend/features/chat/answer-view.css`.

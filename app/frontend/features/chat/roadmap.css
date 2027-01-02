@@ -47,7 +47,7 @@
 
 .road-step { border: 1px solid transparent; border-radius: var(--r-m); background: var(--panel); }
 .road-suggested { border: 1px dashed var(--field-line); background: none; }
-.road-step > summary { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 10px; min-height: var(--control); padding: 6px var(--s-3); border-radius: inherit; line-height: 1.4; cursor: pointer; list-style: none; }
+.road-step > summary { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 10px; min-height: var(--control); padding: 6px var(--s-3); border-radius: calc(var(--r-m) - 1px); line-height: 1.4; cursor: pointer; list-style: none; }
 .road-step > summary::-webkit-details-marker { display: none; }
 @media (hover: hover) { .road-step > summary:hover { background: var(--choice-track); } }
 .road-title { flex: 1 1 100%; font-weight: var(--w-medium); }

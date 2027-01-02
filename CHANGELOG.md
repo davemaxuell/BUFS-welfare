@@ -16,6 +16,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 - **The page answers at once.** A sent question stands in the chat right after the tap, and **Stop** works from that moment. Another chat, a new chat and the browser's Back button no longer load the page again. See [Chat](docs/features/chat.md#what-a-student-can-do).
 - **The page loads faster.** The browser keeps scripts, styles and fonts until they change. With a slow connection in a test, the first visit was ready after 0.6 seconds instead of 1.8, and the next one after 0.3 instead of 1.7. See [the decision](docs/decisions/fast-page.md).
+- **Everything shows that it is pressed.** A button, a link or a row changes its colour the moment a finger or the mouse is down. Before, about half of them only shrank a little, and the rest showed nothing. See [Styles](docs/architecture/frontend.md#styles).
 - Typing and a change of the language react faster, most of all on phones. The campus drawing on the [home screen](docs/features/chat.md#home-screen) no longer keeps the processor busy.
 
 ### Fixed

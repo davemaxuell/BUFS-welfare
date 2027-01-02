@@ -117,6 +117,9 @@
 #recent-list a { flex: 1; min-width: 0; gap: var(--s-2); justify-content: space-between; padding: var(--s-2) var(--s-1) var(--s-2) var(--s-3); background: none; border: 0; border-radius: var(--r-l); }
 #recent-list a[aria-current] { background: none; }
 @media (hover: hover) { #recent-list a:hover, #recent-list a[aria-current]:hover { background: none; } }
+/* A press on the chat lies on the whole row, as the pointer does. */
+#recent-list a:active { box-shadow: none !important; }
+.recent-row:has(> a:active) { box-shadow: var(--pressed); transition-duration: 0s; }
 #recent-list .recent-text { flex: 1; }
 .recent-pin { display: inline-flex; flex: none; color: var(--ink-2); }
 .recent-pin .icon { width: 14px; height: 14px; fill: currentColor; }
@@ -408,7 +411,7 @@ svg.campus[hidden] { display: none; }
   /* The chat list folds as headings fade. A full swipe also collapses the Pin button. */
   #recent-list li { transition: height var(--regular) var(--ease-enter), margin-bottom var(--regular) var(--ease-enter), opacity var(--state) var(--ease); }
   .recent-group h3 { transition: opacity var(--state) var(--ease); }
-  .recent-act { transition: flex-grow var(--regular) var(--ease-enter), min-width var(--regular) var(--ease-enter), padding var(--regular) var(--ease-enter), opacity var(--state) var(--ease); }
+  .recent-act { transition: flex-grow var(--regular) var(--ease-enter), min-width var(--regular) var(--ease-enter), padding var(--regular) var(--ease-enter), opacity var(--state) var(--ease), box-shadow var(--state) var(--ease); }
   /* Menus open from their buttons without intercepting the next tap. */
   .settings, .recent-menu {
     opacity: 0;
@@ -454,7 +457,7 @@ main[data-task=""] .composer button[type="submit"] .icon { width: 15px; height: 
 .notice-change.soon { color: var(--warn); }
 .notice-link { font-size: var(--t-regular); }
 .notice-link > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; }
-.notice-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.notice-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-l); }
 .notice-list { display: grid; gap: var(--s-2); }
 .notice-list li, .notice-list li:first-child { position: relative; padding: var(--s-3) var(--s-4); background: var(--surface); border: 0; border-radius: var(--r-l); }
 
@@ -644,6 +647,7 @@ main:not([data-task=""]) .thorough-hint { --thorough-shift: 4px; inset-block: au
    */
   .notice-panel { padding-inline-end: calc(var(--s-4) - 10px); overflow: hidden auto; scrollbar-gutter: stable; scroll-padding-block: 150px var(--foot); /* the focus stops below a stuck heading and its tabs, and above the profile */ --foot: 64px; }
   .notice-panel > details > summary { position: sticky; top: 0; z-index: 4; margin-inline: -4px; padding-inline: 4px; background: var(--panel); box-shadow: 0 calc(-1 * var(--s-3)) var(--panel); }
+  .notice-panel > details > summary:active { z-index: 5; box-shadow: 0 calc(-1 * var(--s-3)) var(--panel), var(--veil) !important; } /* whole, and still hiding what passes above it */
   .notice-panel .notice-body { margin-inline: -4px; padding-inline: 4px; }
   #notice-disclosure .notice-tabs { top: 44px; } /* under the heading */
   .new-chat { position: relative; z-index: 5; } /* above the shadow of the heading below it */
@@ -778,6 +782,7 @@ body:has(#settings:popover-open) #settings-toggle::before { opacity: 1; }
 .switch-track { flex: none; position: relative; width: 40px; height: 24px; border-radius: var(--r-l); background: var(--line-strong); }
 .switch-track::after { content: ""; position: absolute; inset: 2px auto 2px 2px; width: 20px; border-radius: 50%; background: var(--surface); box-shadow: var(--raise); }
 .switch[aria-checked="true"] .switch-track { background: var(--ink); }
+.switch:active .switch-track { box-shadow: var(--pressed); } /* or it would be lost in the pressed row */
 .switch[aria-checked="true"] .switch-track::after { translate: 16px 0; }
 @media (hover: hover) { .switch:hover:not(:disabled) { background: var(--surface); } }
 /* Language choice inside Settings: a recessed two-column segmented control matching the popover's palette. */
@@ -972,7 +977,6 @@ html:has(.profile[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .lang .flag { transition: opacity var(--state) var(--ease), filter var(--state) var(--ease); }
-  .thorough { transition: background-color var(--state) var(--ease), color var(--state) var(--ease); }
   .thorough-hint { transition: opacity var(--state) var(--ease), translate var(--regular) var(--ease-enter), display var(--state) allow-discrete; }
   .thorough-hint[hidden] { opacity: 0; translate: 0 var(--thorough-shift); transition: opacity var(--state) var(--ease), translate var(--state) var(--ease), display var(--state) allow-discrete; }
   .composer[data-private] .thorough-hint { transition: none; }
@@ -985,9 +989,8 @@ html:has(.profile[open]) { overflow: hidden; }
   .interest-check { transition: opacity var(--state) var(--ease), scale var(--regular) var(--ease-enter); }
   .profile-avatar-panel { transition: grid-template-rows var(--regular) var(--ease-enter), margin-top var(--regular) var(--ease-enter), opacity var(--state) var(--ease), visibility var(--regular); }
   .profile-meter-fill { transition: transform var(--regular) var(--ease-enter); }
-  .avatar-swatch { transition: scale var(--regular) var(--ease-enter), border-color var(--state) var(--ease); }
+  .avatar-swatch { transition: scale var(--regular) var(--ease-enter), border-color var(--state) var(--ease), box-shadow var(--state) var(--ease); }
   .avatar-swatch .icon { transition: opacity var(--state) var(--ease), scale var(--regular) var(--ease-enter); }
-  .avatar-icon-btn, .profile-pills button, .note-quick-btn { transition: background-color var(--state) var(--ease), border-color var(--state) var(--ease), color var(--state) var(--ease); }
   .profile-nationality > *, .profile-fold > * { transition: overflow var(--regular) allow-discrete; }
   .profile-nationality, .profile-fold { transition: grid-template-rows var(--regular) var(--ease-enter), margin-top var(--regular) var(--ease-enter), opacity var(--state) var(--ease), visibility var(--regular); }
 
@@ -1131,5 +1134,6 @@ html:has(.profile[open]) { overflow: hidden; }
 }
 :root:not([data-pointer]) .notice-panel :is(summary, button, a):focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .notice-panel > details > summary, .notice-symbol { transition: background-color var(--state) var(--ease), color var(--state) var(--ease); }
+  .notice-panel > details > summary, .notice-symbol { transition: background-color var(--state) var(--ease), color var(--state) var(--ease), box-shadow var(--state) var(--ease); }
+  .notice-panel > details > summary:active { transition-duration: 0s; }
 }

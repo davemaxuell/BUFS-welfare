@@ -53,8 +53,8 @@
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .calendar-pick::before { transition: opacity var(--state) var(--ease), scale var(--regular) var(--ease-enter); }
   .calendar-pick[data-on] { transition: translate var(--regular) var(--ease-enter); }
-  .calendar-grid td button { transition: color var(--state) var(--ease), background-color var(--state) var(--ease); }
-  .calendar-grid td button[aria-pressed="true"] { transition-delay: var(--quick); } /* the disc is on its way */
+  .calendar-grid td button { transition: color var(--state) var(--ease), background-color var(--state) var(--ease), box-shadow var(--state) var(--ease); }
+  .calendar-grid td button[aria-pressed="true"] { transition-delay: var(--quick), var(--quick), 0s; } /* the disc is on its way */
 }
 
 /* A bar fills its day from edge to edge, so the days of a range join up. Only the ends are inset and round. */

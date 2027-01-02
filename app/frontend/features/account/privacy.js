@@ -13,6 +13,7 @@ readTheme();
 window.addEventListener('storage', (event) => {
   if (event.key === 'playground.theme' || event.key === null) readTheme();
 });
+document.addEventListener('touchstart', () => {}, { passive: true }); // an iPhone shows a press only on a page that listens for touches
 
 /** Only the app's own names, because on a developer's computer another program can have had the same address. */
 function forgetHere() {
