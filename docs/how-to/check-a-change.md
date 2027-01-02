@@ -92,7 +92,7 @@ If your file is in no row, search for its name in `tests/`.
 uv run pytest -n 6 -m "not browser and not docker"
 ```
 
-These are about 2,800 of about 3,500 tests. They take about one minute with six workers.
+These are about 3,600 of about 4,600 tests. They take one to three minutes with six workers.
 
 The whole suite takes a long time, because the other tests open Chrome or start containers. Run it before you hand over a large change.
 
