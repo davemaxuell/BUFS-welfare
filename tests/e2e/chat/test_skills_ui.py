@@ -598,6 +598,13 @@ def test_on_a_phone_the_list_and_the_buttons_have_their_room(page, lang, width):
 		wait_for(
 			tab, 'document.getAnimations().every((one) => one.playState !== "running" || !one.effect.target?.closest("#dock"))'
 		)
+		# The page also scrolls a list into sight, and that is none of its animations.
+		tab.js("""(async () => {
+			for (let still = 0, was = scrollY; still < 6; was = scrollY) {
+				await new Promise(requestAnimationFrame);
+				still = was === scrollY ? still + 1 : 0;
+			}
+		})()""")
 		return tab.js(f"""{list(parts)}.map((one) => {{
 			const r = document.querySelector(one).getBoundingClientRect();
 			return [r.left, r.top, r.right, r.bottom];
@@ -743,6 +750,7 @@ def test_a_long_list_leaves_everything_else_where_it_is_on_a_computer(page):
 	tap(tab, '#mention-button')
 	wait_for(tab, f'{LISTED}.length === 36')
 	let_go(tab)
+	wait_for(tab, SETTLED)  # the button itself springs back from the press
 	assert tab.js(places) == before
 	assert tab.js('document.querySelector("#skill-menu").getBoundingClientRect().bottom < innerHeight')
 	# The button is still under the pointer, so a second press shuts the list and picks nothing.

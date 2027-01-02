@@ -9,6 +9,7 @@ import pytest
 from app.features.chat import conversations
 from app.features.notices import routes as notices_routes
 from tests.support.chat_page import MENU_OPEN, local_chat, press_escape, seed, tap, wait_for
+from tests.support.chrome import slow_motion
 
 pytestmark = pytest.mark.browser
 
@@ -246,8 +247,10 @@ def test_pinning_moves_the_same_row_into_pinned_on_a_spring_and_unpinning_moves_
 			menu_of(tab, 'Older question')
 			assert tab.js("document.querySelector('#recent-pin-text').textContent") == 'Pin'
 			tab.js('window.sampling()')
-			tap(tab, '#recent-menu [data-recent-act=pin]')
-			wait_for(tab, "window.kept.closest('section').dataset.group === 'pinned'")
+			with slow_motion(tab):
+				tap(tab, '#recent-menu [data-recent-act=pin]')
+				wait_for(tab, "window.kept.closest('section').dataset.group === 'pinned'")
+				wait_for(tab, SETTLED)
 			assert tab.js(f'{row("Older question")} === window.kept'), 'the same node moved, nothing was rebuilt'
 			assert tab.js(HEADINGS) == ['Pinned', 'Today'] and tab.js(TITLES) == ['Older question', 'Newer question']
 			assert tab.js("!!window.kept.querySelector('.recent-pin')"), 'a pinned row carries its pin'

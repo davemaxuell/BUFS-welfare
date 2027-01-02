@@ -102,6 +102,18 @@ def another_tab(tab: Tab, url: str):
 		tab.send('Target.closeTarget', targetId=target)
 
 
+@contextmanager
+def slow_motion(tab: Tab):
+	"""The page moves at a quarter of its speed. A test that follows a movement then gets enough pictures of it, also on a busy computer."""
+	tab.send('Animation.enable')
+	tab.send('Animation.setPlaybackRate', playbackRate=0.25)
+	try:
+		yield
+	finally:
+		tab.send('Animation.setPlaybackRate', playbackRate=1)
+		tab.send('Animation.disable')
+
+
 @pytest.fixture(scope='module')
 def chrome(fresh_chrome):
 	"""Other browser tests begin after the student chose Hide for today."""

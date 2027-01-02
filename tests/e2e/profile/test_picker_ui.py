@@ -8,6 +8,7 @@ import pytest
 from app import config
 from app.features.notices import routes as notices_routes
 from tests.support.chat_page import idle_driver, local_chat, tap, wait_for
+from tests.support.chrome import slow_motion
 from tests.support.profile import box, chip, choose, find, open_profile, press, settle, stored
 
 pytestmark = pytest.mark.browser
@@ -177,8 +178,9 @@ def test_the_pick_glides_between_the_years_and_sits_still_when_the_window_opens(
 	tab.js(
 		f"""window.places = []; (function look() {{ places.push({place}); if (places.length < 60) requestAnimationFrame(look); }})()"""
 	)
-	tap(tab, chip('year_of_study', '4'))
-	wait_for(tab, 'places.length === 60')
+	with slow_motion(tab):
+		tap(tab, chip('year_of_study', '4'))
+		wait_for(tab, 'places.length === 60')
 	places = tab.js('places')
 	assert len({round(at) for at in places}) > 6 and places == sorted(places), 'it moves in steps one way'
 	settle(tab)

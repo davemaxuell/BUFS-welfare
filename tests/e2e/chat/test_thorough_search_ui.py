@@ -51,11 +51,13 @@ def test_the_choice_goes_with_every_question_until_the_student_changes_it(page, 
 	submit(tab, 'When is the fee due?')
 	answers(tab, 1)
 
-	height_before = tab.js('document.querySelector("#ask").getBoundingClientRect().height')
+	# The height of the layout. A box that still slides into place measures a ten-thousandth of a pixel less.
+	height = 'getComputedStyle(document.querySelector("#ask")).height'
+	height_before = tab.js(height)
 	click(tab, '#thorough-switch')
 	wait_for(tab, f'{ON} && {HINT}.checkVisibility()')
 	assert tab.js(f'{HINT}.innerText.trim()') == hint
-	assert tab.js('document.querySelector("#ask").getBoundingClientRect().height') == height_before
+	assert tab.js(height) == height_before
 	wait_for(tab, f'!{HINT}.checkVisibility()')
 	assert tab.js(ON)
 	submit(tab, 'And for transfers?')

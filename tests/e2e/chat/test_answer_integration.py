@@ -775,25 +775,33 @@ def test_a_recent_chat_deletes_in_two_taps_and_its_neighbours_stay(chrome, tmp_p
 			wait_for(tab, f"!{find(delete)}.hasAttribute('data-armed')")
 			assert tab.js(f'{rows}.length') == 2, 'a tap elsewhere disarms and deletes nothing'
 
-			tab.js("""(() => {
-				const ul = document.querySelector('#recent-list ul');
-				window.heights = [];
-				const frame = () => {
-					window.heights.push(ul.getBoundingClientRect().height);
-					if (window.doomed.isConnected) requestAnimationFrame(frame);
-				};
-				frame();
-			})()""")
+			height = "document.querySelector('#recent-list ul').getBoundingClientRect().height"
+			before = tab.js(height)
+			# Stop the folding as soon as the last tap starts it, and look at five moments. A busy computer may not draw them all.
+			tab.js("""addEventListener('click', function look() {
+				const list = document.querySelector('#recent-list ul'), folding = window.doomed.getAnimations();
+				if (!folding.length) return; // the first tap only asks
+				removeEventListener('click', look);
+				const end = Math.max(...folding.map((one) => one.effect.getComputedTiming().endTime));
+				window.heights = [0, 0.1, 0.3, 0.6, 0.9999].map((part) => {
+					for (const one of folding) {
+						one.pause();
+						one.currentTime = part * end;
+					}
+					return list.getBoundingClientRect().height;
+				});
+				for (const one of folding) one.finish();
+			})""")
 			recent_menu(tab, more)
 			tap(tab, delete)
 			tap(tab, delete)
 			wait_for(tab, f'{rows}.length === 1')
-			heights = tab.js('window.heights')
-			remaining = tab.js('window.kept.getBoundingClientRect().height')
-			assert len(set(heights)) >= 4, f'the row folded away in steps: {heights}'
-			assert abs(heights[-1] - remaining) < 1 and abs(heights[-2] - heights[-1]) < 1 and min(heights) > remaining - 1, (
-				f'nothing jumped when the row left: {heights}'
+			heights, after = tab.js('window.heights'), tab.js(height)
+			assert heights == sorted(set(heights), reverse=True), f'the row folded away in steps: {heights}'
+			assert abs(before - heights[0]) < 1 and abs(heights[-1] - after) < 1, (
+				f'nothing jumped at the start or when the row left: {before}, {heights}, {after}'
 			)
+			assert abs(after - tab.js('window.kept.getBoundingClientRect().height')) < 1
 			assert tab.js(f'{rows}[0] === window.kept'), 'the other row is the same node'
 			assert tab.js(titles) == ['Second chat']
 			assert tab.js(f"fetch('/api/messages/' + {json.dumps(doomed_link.rsplit('/', 1)[1])}).then((r) => r.status)") == 404

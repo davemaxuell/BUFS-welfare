@@ -79,7 +79,7 @@ def test_folding_a_section_beside_open_chats_moves_its_heading_one_way(menu, cha
 			if (tops.length < 400) requestAnimationFrame(look);
 		}})()""")
 		tap(tab, heading)
-		time.sleep(0.8)
+		wait_for(tab, SETTLED)
 		tops = tab.js('(() => { const kept = tops.slice(); tops.length = 400; return kept; })()')
 		low, high = sorted((tops[0], tops[-1]))
 		assert low - 4 <= min(tops) and max(tops) <= high + 4, (
