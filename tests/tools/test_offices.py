@@ -1,12 +1,15 @@
 """app/tools/public_sites/offices.py against a made-up guide in the form of the one of BUFS. Every office, name and number is invented."""
 
 import asyncio
+from datetime import date, datetime
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
+from app.core.clock import KST
 from app.tools.public_sites import offices
 from app.tools.public_sites.sources import SourceError
+from tests.support.background import run_until
 
 NAME = '지어낸이름'
 
@@ -118,21 +121,88 @@ def test_a_page_of_another_form_is_never_read_as_a_university_without_offices(pa
 		Site(parts).read()
 
 
-def test_an_older_guide_stays_when_the_site_does_not_answer(monkeypatch):
-	older = Site({'학생처': office(7, '장학팀', f'{TEL}051.000.1000', staff=False)}).read()
-	monkeypatch.setattr(offices, '_guide', older)
-	pauses = []
+# ───────────────────────────────────────────── from one start of the server to the next
 
-	async def fail(self, url):
-		raise SourceError('timeout', 'the server did not answer in time')
+
+@pytest.fixture
+def file(tmp_path):
+	return tmp_path / 'public_sites' / 'offices.json'
+
+
+def small_site(phone='051.000.1000', **changed):
+	return Site(
+		{'학생처': office(7, '장학팀', f'{TEL}{phone}'), **changed}, {7: staff(('직원', NAME, '051) 000-1001', '- 교내장학금'))}
+	)
+
+
+def start(monkeypatch, site, file, ready, *, day=5):
+	"""The server starts on this day of January and runs until `ready()`."""
+	monkeypatch.setattr(offices, 'seoul_now', lambda: datetime(2031, 1, day, 12, tzinfo=KST))
+	monkeypatch.setattr(offices, '_guide', None)
+	monkeypatch.setattr(offices.Library, 'markup', lambda _, url: site.get(url))
+	asyncio.run(run_until(ready, offices.keep(file)))
+
+
+def looks(monkeypatch, file, site, count):
+	"""What had been asked of the site at each of the first looks after a start, and the seconds between them."""
+	asked, pauses = [], []
 
 	async def pause(seconds):
+		asked.append(len(site.asked))
 		pauses.append(seconds)
-		raise asyncio.CancelledError
+		if len(asked) == count:
+			raise asyncio.CancelledError
 
-	monkeypatch.setattr(offices.Library, 'markup', fail)
 	monkeypatch.setattr(offices.asyncio, 'sleep', pause)
 	with pytest.raises(asyncio.CancelledError):
-		asyncio.run(offices.keep())
-	assert offices.current() is older
-	assert pauses == [offices.REST.total_seconds()]
+		start(monkeypatch, site, file, lambda: False)
+	assert set(pauses) == {30 * 60}
+	return asked
+
+
+def test_a_restart_on_the_same_day_keeps_the_offices_and_asks_the_site_nothing(monkeypatch, file):
+	site = small_site()
+	start(monkeypatch, site, file, file.exists)
+	guide, asked = offices.current(), len(site.asked)
+	assert [contact.phone for contact in guide.contacts] == ['051-000-1000', '051-000-1001'] and asked == 3
+	start(monkeypatch, site, file, offices.current)
+	assert offices.current() == guide and len(site.asked) == asked
+	assert NAME not in file.read_text('utf-8'), 'no name of staff is saved'
+
+
+def test_the_guide_of_the_day_before_helps_until_the_new_one_is_read_and_saved(monkeypatch, file):
+	start(monkeypatch, small_site(), file, file.exists)
+	older, shown = offices.current(), []
+
+	class Renewed(Site):
+		async def get(self, url):
+			shown.append(offices.current())
+			return await super().get(url)
+
+	site = Renewed({'학생처': office(7, '장학팀', f'{TEL}051.000.2000', staff=False)})
+	start(monkeypatch, site, file, lambda: b'051-000-2000' in file.read_bytes(), day=6)
+	assert shown == [older, older]
+	start(monkeypatch, Site({}), file, offices.current, day=6)
+	assert offices.current().day == date(2031, 1, 6) and offices.current().contacts[0].phone == '051-000-2000'
+
+
+def test_an_older_guide_stays_when_the_site_does_not_answer(monkeypatch, file):
+	start(monkeypatch, small_site(), file, file.exists, day=3)
+	older, site = offices.current(), small_site(학생처=SourceError('timeout', 'the server did not answer in time'))
+	assert looks(monkeypatch, file, site, 3) == [2, 4, 6], 'it is tried again at every look'
+	assert offices.current() == older and older.day == date(2031, 1, 3)
+
+
+@pytest.mark.parametrize('damaged', [b'', b'{"day": "2031-01-', b'\xff\xfe', b'{"day": "2031-01-05"}', b'[]'])
+def test_a_damaged_file_counts_as_none_and_is_replaced(monkeypatch, file, damaged):
+	file.parent.mkdir()
+	file.write_bytes(damaged)
+	start(monkeypatch, small_site(), file, lambda: file.read_bytes() != damaged)
+	start(monkeypatch, Site({}), file, offices.current)
+	assert offices.current().contacts[0].phone == '051-000-1000'
+
+
+def test_a_disk_that_fails_costs_neither_the_guide_nor_more_requests(monkeypatch, file, caplog):
+	file.mkdir(parents=True)  # a folder in its place can be neither read nor replaced
+	assert looks(monkeypatch, file, small_site(), 3) == [3, 3, 3]
+	assert offices.current().contacts and 'cannot be read' in caplog.text and 'not read or saved' in caplog.text

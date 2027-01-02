@@ -23,9 +23,10 @@ import httpx
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from app.core.clock import KST
+from app.core.saved_files import read_file, replace_file
 
 from . import academic
-from .academic import HOME, read_file, replace_file, school_year
+from .academic import HOME, school_year
 
 logger = logging.getLogger('calendar')
 
@@ -135,7 +136,7 @@ def _events(ics: str, public: str) -> dict[tuple[date, bool], list[str]]:
 def load(home: Path) -> State:
 	"""A file that cannot be read counts as none. The feeds are free, and the next look writes it again."""
 	try:
-		return read_file(home / 'holidays.json', State)
+		return read_file(home / 'holidays.json', State) or State()
 	except ValidationError:
 		logger.warning('the saved public holidays cannot be read')
 		return State()

@@ -315,6 +315,13 @@ def request_private_status(client, proof):
 	return client.post('/api/portal', json={'op': 'status'}, headers={'X-Bufs-Session': proof}).status_code
 
 
+def test_a_sign_in_is_off_the_disk_as_soon_as_the_student_signs_out(client, google, tmp_path):
+	"""Otherwise a power cut could bring it back."""
+	sign_in(client, google)
+	assert client.request('DELETE', '/api/me/sign-in', headers=JSON).status_code == 204
+	assert_absent_from_disk(tmp_path, account_of('1001').encode())
+
+
 def test_another_site_cannot_sign_a_student_out(serve, google):
 	origin = 'https://assistant.example.edu'
 	client = serve(base=origin, public_origin=origin)

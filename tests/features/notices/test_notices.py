@@ -10,6 +10,7 @@ import logging
 import os
 import subprocess
 import sys
+import threading
 import time
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta
@@ -578,10 +579,68 @@ def test_a_process_holding_the_writer_makes_ticks_here_busy_until_it_dies(w: Wor
 def test_a_working_mark_left_by_a_dead_tick_stops_showing_as_checking(w: World) -> None:
 	with writing(w.home) as writer:
 		assert writer is not None
-		writer.apply(State.working, NOW)
+		run(writer.apply(State.working, NOW))
 
 	assert notices.view(w.home, NOW + timedelta(minutes=5))['checking'] is True
 	assert notices.view(w.home, NOW + timedelta(minutes=16))['checking'] is False
+
+
+class SlowDisk:
+	"""A disk that keeps every save waiting until `go` is set."""
+
+	def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+		self.asked, self.go = threading.Event(), threading.Event()
+		fsync = os.fsync
+
+		def wait(handle: int) -> None:
+			self.asked.set()
+			assert self.go.wait(5), 'nothing else ran while the disk was busy'
+			fsync(handle)
+
+		monkeypatch.setattr(os, 'fsync', wait)
+
+	async def reached(self) -> None:
+		assert await asyncio.to_thread(self.asked.wait, 5)
+
+
+def test_the_server_goes_on_while_the_disk_saves(w: World, monkeypatch: pytest.MonkeyPatch) -> None:
+	disk = SlowDisk(monkeypatch)
+	key = w.a.post('1', 'Scholarship')
+
+	async def work() -> str:
+		ticking = asyncio.create_task(notices.tick(w.home, now=NOW))
+		await disk.reached()
+		disk.go.set()
+		return (await ticking).outcome
+
+	assert run(work()) == 'worked'
+	assert key in w.state().seen
+
+
+@pytest.mark.parametrize('stops', [1, 2])
+def test_a_tick_that_is_stopped_while_the_disk_saves_still_ends_its_file_before_another_may_write(
+	w: World, monkeypatch: pytest.MonkeyPatch, stops: int
+) -> None:
+	"""A server that stops can cancel a tick twice: once itself, and once more when Python ends the program."""
+	disk = SlowDisk(monkeypatch)
+
+	async def work() -> None:
+		ticking = asyncio.create_task(notices.tick(w.home, now=NOW))
+		await disk.reached()
+		threading.Timer(0.3, disk.go.set).start()
+		for _ in range(stops):
+			ticking.cancel()
+			await asyncio.sleep(0.01)
+			if not disk.go.is_set():
+				with writing(w.home) as other:
+					assert other is None
+		with pytest.raises(asyncio.CancelledError):
+			await ticking
+
+	run(work())
+	assert w.state().working_since is None
+	assert {path.name for path in w.home.iterdir()} == {'state.json', 'writer.lock'}
+	assert w.tick(now=NOW).outcome == 'worked'
 
 
 # ───────────────────────────────────────────── 12: the cursor

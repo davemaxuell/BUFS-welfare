@@ -16,25 +16,26 @@ in order.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import os
 import re
 import sys
-import time
 from collections import Counter
 from collections.abc import Callable, Collection, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import IO, Annotated, Concatenate, Literal, NamedTuple, NewType, ParamSpec, TypeVar
+from typing import IO, Annotated, Concatenate, Literal, NamedTuple, NewType, ParamSpec
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError, field_validator
 
 from app import config
 from app.core.clock import KST
+from app.core.saved_files import retrying
 
 P = ParamSpec('P')
-T = TypeVar('T')
 
 
 HOME = Path(config.env('NOTICES_HOME') or config.DATA / 'notices')
@@ -496,21 +497,11 @@ def load(home: Path) -> State:
 	apart: on Windows a read can meet the writer's replace."""
 	path = home / 'state.json'
 	try:
-		return State.model_validate_json(_retrying(path.read_bytes))
+		return State.model_validate_json(retrying(path.read_bytes))
 	except FileNotFoundError:
 		return State()
 	except (ValidationError, UnicodeDecodeError) as e:
 		raise StateUnreadable(f'{path} does not validate: {e}') from e
-
-
-def _retrying(action: Callable[[], T]) -> T:
-	"""`action`, trying again a few times when Windows refuses it because another process has the file open."""
-	for _ in range(4):
-		try:
-			return action()
-		except PermissionError:
-			time.sleep(0.05)
-	return action()
 
 
 class Writer:
@@ -518,27 +509,37 @@ class Writer:
 
 	def __init__(self, home: Path, state: State) -> None:
 		self._home = home
-		self.state = state  # as last committed
+		self._disk = ThreadPoolExecutor(1)  # one thread, so the commits reach the file in the order of their steps
+		self.state = state  # after every step so far
 
-	def apply(self, step: Callable[Concatenate[State, P], State], *args: P.args, **kwargs: P.kwargs) -> State:
-		"""Commits `step(self.state, *args, **kwargs)` and returns it, for example `writer.apply(State.took, board, posts, now)`.
+	async def apply(self, step: Callable[Concatenate[State, P], State], *args: P.args, **kwargs: P.kwargs) -> State:
+		"""Commits `step(self.state, *args, **kwargs)`, for example `await writer.apply(State.took, board, posts, now)`.
+		Returns the new state once it is in the file.
 
-		There is no way to hand the writer a finished State: each step starts from the latest commit, so a task that
-		awaited something in between cannot write a stale copy back. Unchanged state is not written. Each commit is a whole
-		file: write state.tmp, then os.replace it onto state.json, retrying a PermissionError a few times 50 ms apart (on
-		Windows the replace fails while a reader has the file open). A crash leaves the last commit, never a mix.
+		There is no way to hand the writer a finished State: each step starts from the one before it, so a task that
+		awaited something in between cannot write a stale copy back. Unchanged state is not written.
 		"""
 		state = step(self.state, *args, **kwargs)
-		if state == self.state:
-			return state
+		if state != self.state:
+			self.state = state
+			# The disk can take most of a second. A thread waits for it, so that the server goes on. The shield is for a tick that is
+			# stopped meanwhile. It waits no longer, but its save stays in line.
+			await asyncio.shield(asyncio.get_running_loop().run_in_executor(self._disk, self._save, state))
+		return state
+
+	def _save(self, state: State) -> None:
+		"""One whole file: write state.tmp, then os.replace it onto state.json, retrying a PermissionError a few times 50 ms
+		apart (on Windows the replace fails while a reader has the file open). A crash leaves the last commit, never a mix."""
 		draft, path = self._home / 'state.tmp', self._home / 'state.json'
 		with open(draft, 'wb') as out:
 			out.write(state.model_dump_json(indent=1).encode())
 			out.flush()
 			os.fsync(out.fileno())
-		_retrying(lambda: os.replace(draft, path))
-		self.state = state
-		return state
+		retrying(lambda: os.replace(draft, path))
+
+	def finish(self) -> None:
+		"""Returns once nothing is on its way to the file. A tick that was stopped can leave a commit behind that still is."""
+		self._disk.shutdown()
 
 
 @contextmanager
@@ -555,7 +556,11 @@ def writing(home: Path) -> Iterator[Writer | None]:
 		yield None
 		return
 	try:
-		yield Writer(home, load(home))
+		writer = Writer(home, load(home))
+		try:
+			yield writer
+		finally:
+			writer.finish()
 	finally:
 		_unlock(handle)
 

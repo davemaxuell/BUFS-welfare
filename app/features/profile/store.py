@@ -2,6 +2,8 @@
 
 import sqlite3
 
+from app.core.database import for_good
+
 from .profiles import Profile
 
 
@@ -20,14 +22,15 @@ class Profiles:
 		return Profile.model_validate_json(row['profile']) if row else Profile()
 
 	def save(self, owner: str, profile: Profile):
-		with self.db:
-			if profile == Profile():
+		if profile == Profile():
+			with for_good(self.db):
 				self.db.execute('DELETE FROM profiles WHERE owner = ?', (owner,))
-			else:
-				self.db.execute(
-					'INSERT INTO profiles VALUES (?, ?) ON CONFLICT(owner) DO UPDATE SET profile = excluded.profile',
-					(owner, profile.model_dump_json(exclude_none=True)),
-				)
+			return
+		with self.db:
+			self.db.execute(
+				'INSERT INTO profiles VALUES (?, ?) ON CONFLICT(owner) DO UPDATE SET profile = excluded.profile',
+				(owner, profile.model_dump_json(exclude_none=True)),
+			)
 
 	def hand_over(self, owner: str, to: str):
 		"""This profile belongs to another owner from now on. If that one has a profile already, it stays and this one goes."""

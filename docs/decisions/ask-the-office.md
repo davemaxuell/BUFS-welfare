@@ -19,6 +19,8 @@ BUFS has a [guide to its offices](https://www.bufs.ac.kr/bbs/board.php?bo_table=
 7. **The guide is read once a day and kept in memory**, apart from any question.
 8. **A failure never costs the answer.** The link to the guide takes the place of the contact.
 
+**Added later on 2 January 2027: the guide is saved in a file.** Until then every start of the server read all 90 pages again, and no answer could name an office before that was done. Each update is a start, and the trial server may [sleep and start again](railway-trial.md) many times a day. Now a start takes the guide from `data/public_sites/offices.json`. It reads the site only if the guide is not from today. In a test with the real site the offices were there after 0.2 seconds instead of 18, without a request. The file has no names of staff either.
+
 ## Reasons
 
 These were the other choices.

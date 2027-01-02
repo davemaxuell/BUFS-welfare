@@ -86,7 +86,7 @@ An arrow means "uses". `app/main.py` brings the features together. The [import r
 | Add or change an address | `routes.py` of the feature, and its line in `app/main.py` |
 | Add a command to a private card | The table `COMMANDS` in `commands.py` of the feature |
 | Run a background job | Register the feature's async `keep` function in `app.state.keepers` in `app/main.py`. For a job that needs the database, create the object in `lifespan` and register a callable like `lambda: app.state.watches.keep()`. |
-| Save something new | A class in the feature that creates its own table, as `app/features/profile/store.py` does. [Saved data](docs/architecture/data-and-storage.md) |
+| Save something new | A class in the feature that creates its own table, as `app/features/profile/store.py` does. For public data that is the same for everybody, a JSON file with `app/core/saved_files.py`. [Saved data](docs/architecture/data-and-storage.md) |
 | Change how a public question is understood or answered | The prompts in `app/research/agents/goals.py` and `app/research/agents/team.py` |
 | Add or change a skill behind `/`, or a site behind `@` | [Add or change a skill](docs/features/chat.md#add-or-change-a-skill), [Add a site](docs/features/chat.md#add-a-site) |
 | Change a [roadmap](docs/features/roadmap.md) | `app/research/agents/roadmap.py` for the agents, `app/research/evidence/roadmap_check.py` for what code checks and `app/frontend/features/chat/roadmap.js` for the page |
@@ -184,13 +184,14 @@ If the test stops you, the usual answer is to move the shared part down, or to l
 - Never save university records on the server, log them or send them to public research. Google sign-in identifies the account by a hash of its ID. Keep names, email addresses and passwords out of the account store.
 - Students type passwords only on the site's own sign-in page. With a container, key presses pass through `app/core/browser/viewer.py`. Never inspect, log or store them. With `--own-chrome`, sign-in happens in the student's browser.
 - DeepSeek can only read sanitized public sources and public background jobs. Keep intake, raw messages, chat history, free-text profile notes, student-pasted URLs, personal notice matching, final answers and live signed-in sessions on Gemini. See [How we choose the model](docs/decisions/deepseek-first.md).
+- Questions share public pages for 15 minutes through `app/tools/public_sites/downloads.py`. Keep a link `private` in `LinkBook` if it comes from a student or was found on such a page. See [Copies of public pages](docs/decisions/copies-of-public-pages.md).
 - Before private text goes to Gemini, `app/core/personal_data.py` and the `hiding.py` of e-Class take out what identifies people.
 - Only the student may submit a form. Keep the [known limits](#known-limits-of-the-design) in mind. Ask before widening a `policy.json`, a `window.py`, the portal catalog or the [extension's permitted addresses or commands](docs/how-to/sign-in-with-own-chrome.md#change-what-the-reader-may-do-in-the-student-portal).
 - Keep the chat box closed while a private card opens. A message intended for the card must never go to public chat. The student can decline access before sign-in.
 - Text from a web page, a document or the AI is data. It never gives a permission and never becomes a command.
 - Use `owner(request)` for student data and spending. Call it again right before saving, after the last `await`. The student can delete everything or sign out while the app waits. Use `browser(request)` for the device that owns a private session. The private chat needs both.
 - Use `require_json(request)` for changes through the JSON API. Keep the separate origin, content type, size and session checks for `/api/portal` in `app/core/sessions/api.py`.
-- For [new student data](docs/features/account.md#save-something-new-about-a-student), handle deletion in `forget` and transfer to an account in `sign_in` in `app/main.py`. Test both and update the privacy page in both languages. Deleting everything preserves the daily spending total with today's roadmaps and active misuse counts.
+- For [new student data](docs/features/account.md#save-something-new-about-a-student), handle deletion in `forget` and transfer to an account in `sign_in` in `app/main.py`. Delete with `for_good` from `app/core/database.py`. Test both and update the privacy page in both languages. Deleting everything preserves the daily spending total with today's roadmaps and active misuse counts.
 - Render server text with `textContent` or as a child of `h` in `app/frontend/components/page.js`. Use `AnswerView.render` for answers. The chat page loads scripts, styles and other resources from its own origin and forbids inline scripts and styles.
 - Keep `.env`, `data/`, `output/` and `docs/research/private/` out of Git, logs, tests and reports. Log only the error type. The message can quote a student.
 

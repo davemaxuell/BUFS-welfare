@@ -11,6 +11,7 @@ from app.features.notices import watches
 from app.features.notices._match import Chosen
 from app.features.notices.watches import Topic, Watches
 from app.main import build_app
+from tests.support.chat_page import assert_absent_from_disk
 from tests.support.notices import NOW, keep, pick
 
 TOPIC = Topic(topic='Study abroad', days=7)
@@ -210,6 +211,14 @@ async def test_topics_from_before_the_wait_after_a_failure_are_still_checked(tmp
 	await store.tick()
 	assert len(calls) == 1 and store.list_for('a')[0]['status'] == 'ready'
 	db.close()
+
+
+@pytest.mark.parametrize('stop', [lambda store: store.remove('a', store.list_for('a')[0]['id']), lambda store: store.forget('a')])
+def test_a_topic_is_off_the_disk_as_soon_as_its_watch_has_stopped(topics, tmp_path, stop):
+	store, _ = topics
+	store.add('a', TOPIC)
+	stop(store)
+	assert_absent_from_disk(tmp_path, TOPIC.topic.encode())
 
 
 def test_watches_are_private_bounded_and_require_an_explicit_topic(tmp_path):

@@ -93,7 +93,7 @@ Two rare lines can still quote a few words. One is a warning of browser-use that
 ## Save something new about a student
 
 1. Call `owner(request)` right before saving, after the last `await`. The student can delete everything while the app waits for something.
-2. Delete it in `forget` in `app/main.py`.
+2. Delete it in `forget` in `app/main.py`. Do it with `for_good` from `app/core/database.py`, so that not even a power cut brings it back.
 3. Hand it over in `sign_in` in `app/main.py`, so that it moves into the account when a browser signs in for the first time.
 4. Let the made-up students in `tests/features/account/test_forget_me.py` and `test_sign_in.py` save it. These tests fail as long as a table stays empty.
 5. Name it on the privacy page, in both languages.

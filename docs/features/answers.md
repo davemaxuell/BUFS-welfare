@@ -23,7 +23,7 @@ The page uses `app/frontend/features/chat/application-plans.js` and `application
 An answer that stayed incomplete (`partial`) ends with a card that names one contact at BUFS. It shows what is still open, the office and its task, the room, a telephone number that a phone can dial, and a link to the office in the university's guide with the day it was read. Below that stands a short message in polite Korean with a button that copies it. A student who asked in another language also sees what it means. The student fills in `[이름]` and `[학번]`. The app sends nothing itself.
 
 - If BUFS is the wrong place to ask, such as for a city bus, there is no card.
-- If no contact could be chosen, the card has only the link to the [university's guide](https://www.bufs.ac.kr/bbs/board.php?bo_table=tmp_info_webzine). This also happens when time or money ran out, and in the first half minute after a start of the server.
+- If no contact could be chosen, the card has only the link to the [university's guide](https://www.bufs.ac.kr/bbs/board.php?bo_table=tmp_info_webzine). This also happens when time or money ran out, and in the first half minute of a new server.
 - A complete answer, a question back to the student and a [roadmap](roadmap.md) have no card.
 
 `app/frontend/features/chat/ask-office.js` and `ask-office.css` draw it from `result.raw.ask`, as plain text. The card is saved with the answer and keeps the number of that day. [Naming an office](research.md#naming-an-office) says where the contact comes from. `tests/e2e/chat/test_ask_office_ui.py` covers the card.

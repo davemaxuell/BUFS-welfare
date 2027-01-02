@@ -11,6 +11,7 @@ from uuid import uuid4
 import pytest
 from starlette.testclient import TestClient
 
+from app import main
 from app.core.database import connect
 from app.core.queue import QueueFull
 from app.core.web_policy import COOKIE
@@ -21,6 +22,7 @@ from app.research.agents.goals import RETRY_NOTE, Goal, browser_task
 from app.research.evidence.answer_images import AnswerImage
 from app.research.memory.notes import ResearchBatch, SearchAttempt
 from app.research.question import Question
+from tests.support.chat_page import assert_absent_from_disk
 from tests.support.research import FARE, GOAL, READ, question
 
 
@@ -95,6 +97,25 @@ def test_retry_reopen_and_follow_up(tmp_path):
 		other = client.post('/api/messages', json=question('New question')).json()
 		assert first['conversation_id'] != other['conversation_id']
 		assert calls[-1] == Question('New question')
+
+
+def test_the_questions_of_a_server_share_what_they_download_until_it_stops(tmp_path, monkeypatch):
+	given = []
+
+	async def drive(question, max_steps, emit, *, downloads, **options):
+		given.append(downloads.get('https://www.bufs.ac.kr/'))
+		downloads.put('https://www.bufs.ac.kr/', '', 'https://www.bufs.ac.kr/main', b'page')
+		return {'type': 'done', 'answer': 'An answer.'}
+
+	monkeypatch.setattr(main, 'drive', drive)
+	app = build_app(database=tmp_path / 'test.sqlite3')
+	app.state.keepers = ()
+	for _ in range(2):
+		with TestClient(app, base_url='http://127.0.0.1') as client:
+			client.get('/')
+			for _ in range(2):
+				client.get(f'/api/runs/{client.post("/api/messages", json=question()).json()["run_id"]}/events')
+	assert given == [None, ('https://www.bufs.ac.kr/main', b'page')] * 2
 
 
 def test_links_are_private_and_input_is_validated(tmp_path):
@@ -482,6 +503,19 @@ def test_deleting_a_conversation_removes_everything_saved_for_it_and_nothing_els
 		assert store.delete('o', first.conversation_id) == []
 		with pytest.raises(NotFound):
 			store.submit('o', 'late', 'a2', 'follow-up to a deleted chat', 10)
+	finally:
+		store.close()
+
+
+def test_a_deleted_chat_is_off_the_disk_at_once(tmp_path):
+	store = Conversations(connect(tmp_path / 'gone.db'))
+	try:
+		gone = store.submit('o', 'm1', None, '지울 질문', 10)
+		store.submit('o', 'm2', None, '남는 질문', 10)
+		assert '지울 질문'.encode() in (tmp_path / 'gone.db-wal').read_bytes()
+		store.delete('o', gone.conversation_id)
+		assert_absent_from_disk(tmp_path, '지울 질문'.encode())
+		assert [chat['message_id'] for chat in store.recent('o')] == ['m2']
 	finally:
 		store.close()
 

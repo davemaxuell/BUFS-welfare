@@ -71,6 +71,7 @@ class Link:
 	number: int
 	label: str
 	url: str
+	private: bool = False  # it stands in the chat, or was found on a page that does
 
 
 class LinkBook:
@@ -88,12 +89,12 @@ class LinkBook:
 		earlier = [self.add(n['url'], n['title']) for turn in question.history for n in turn.get('notices', ())]
 		pasted = list(_addresses(question))
 		self.student_urls = frozenset(url.partition('#')[0] for url in pasted)
-		self.mentioned = [*earlier, *(self.add(url, url) for url in pasted)]
+		self.mentioned = [*earlier, *(self.add(url, url, private=True) for url in pasted)]
 
-	def add(self, url: str, label: str) -> int:
+	def add(self, url: str, label: str, *, private: bool = False) -> int:
 		key = url.partition('#')[0]
 		if key not in self._numbers:
-			self.links.append(Link(len(self.links) + 1, ' '.join(label.split())[:160] or url, key))
+			self.links.append(Link(len(self.links) + 1, ' '.join(label.split())[:160] or url, key, private))
 			self._numbers[key] = len(self.links)
 		return self._numbers[key]
 

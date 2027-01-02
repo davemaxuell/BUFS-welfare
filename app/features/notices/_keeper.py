@@ -112,7 +112,7 @@ async def tick(home: Path = HOME, *, force: bool = False, now: datetime | None =
 			async with asyncio.timeout(RUN_LIMIT.total_seconds()):
 				return await _work(writer, now, force)
 		finally:
-			writer.apply(State.rested)
+			await writer.apply(State.rested)
 
 
 async def keep(home: Path = HOME) -> None:
@@ -131,11 +131,11 @@ async def keep(home: Path = HOME) -> None:
 async def _work(writer: Writer, now: datetime, force: bool) -> Report:
 	"""One working tick. The triggers run one after another under the writer lock, so no two ever overlap."""
 	today = now.astimezone(KST).date()
-	writer.apply(State.swept, today, [board.id for board in BOARDS])
+	await writer.apply(State.swept, today, [board.id for board in BOARDS])
 	todo = due(writer.state, now, force)  # again, now that the lock is held and the sweep ran
 	if not todo:
 		return Report(outcome='idle')
-	writer.apply(State.working, now)
+	await writer.apply(State.working, now)
 	report = Report(outcome='worked')
 	async with web() as w:
 		report.found = await _discover(writer, w, todo.boards, now, report)
@@ -152,12 +152,12 @@ async def _discover(writer: Writer, w: Web, boards: list[Board], now: datetime, 
 		try:
 			posts = await _posts(w, board, writer.state, now)
 		except Unreadable as e:
-			writer.apply(State.board_failed, board.id, str(e), now)
+			await writer.apply(State.board_failed, board.id, str(e), now)
 			report.trouble.append(f'{board.id}: {e}')
 			logger.warning('could not read %s: %s', board.id, e)
 			continue
 		before = len(writer.state.inbox)
-		writer.apply(State.took, board.id, posts, now)
+		await writer.apply(State.took, board.id, posts, now)
 		found += len(writer.state.inbox) - before
 	return found
 
@@ -193,19 +193,19 @@ async def _watch(writer: Writer, w: Web, picks: list[Pick], now: datetime, repor
 		try:
 			page = await board.open(w, pick.post)
 		except Unreadable as e:
-			writer.apply(State.watch_failed, key, now)
+			await writer.apply(State.watch_failed, key, now)
 			report.trouble.append(f'{key}: {e}')
 			logger.warning('could not open %s: %s', key, e)
 			continue
 		if page == GONE:
-			writer.apply(State.removed, key)
+			await writer.apply(State.removed, key)
 			removed += 1
 			logger.info('removed: %s', pick.post.title)
 		else:
 			if page.fingerprint != pick.fingerprint and not any(lead.post.key == key for lead in writer.state.inbox):
 				edited += 1
 				logger.info('edited: %s', page.title)
-			writer.apply(State.watched, key, page, now)
+			await writer.apply(State.watched, key, page, now)
 	return edited, removed
 
 
@@ -224,10 +224,10 @@ async def _settle(writer: Writer, w: Web, now: datetime, force: bool, report: Re
 	judged = 0
 	charged = 0.0
 
-	def charge() -> None:
+	async def charge() -> None:
 		nonlocal charged
-		writer.apply(State.spent, judge.cost_usd - charged, now)
-		charged = judge.cost_usd
+		fresh, charged = judge.cost_usd - charged, judge.cost_usd  # before the wait, or another task would charge it again
+		await writer.apply(State.spent, fresh, now)
 
 	async def one(lead: Lead, gate: asyncio.Semaphore) -> None:
 		nonlocal judged
@@ -238,23 +238,23 @@ async def _settle(writer: Writer, w: Web, now: datetime, force: bool, report: Re
 			try:
 				page = await _sources.BY_ID[lead.post.board].open(w, lead.post)
 			except Unreadable as e:
-				writer.apply(State.open_failed, key, now)
+				await writer.apply(State.open_failed, key, now)
 				report.trouble.append(f'{key}: {e}')
 				logger.warning('could not open %s: %s', key, e)
 				return
 			if page == GONE:
-				writer.apply(State.removed, key)
+				await writer.apply(State.removed, key)
 				return
 			try:
 				digest = await judge.judge(lead.post, page, await w.images(page), today)
 			except NoVerdict as e:
-				writer.apply(State.no_verdict, key, page)
+				await writer.apply(State.no_verdict, key, page)
 				report.trouble.append(f'{key}: no usable verdict: {e}')
 				logger.warning('no usable verdict for %s: %s', key, e)
 				return
 			finally:
-				charge()
-			writer.apply(State.judged, key, page, digest, now)
+				await charge()
+			await writer.apply(State.judged, key, page, digest, now)
 			judged += 1
 
 	try:
@@ -263,8 +263,8 @@ async def _settle(writer: Writer, w: Web, now: datetime, force: bool, report: Re
 			limit = FIRST_SHORTLIST if len(found) > BACKLOG else SHORTLIST
 			shown, _ = writer.state.panel(today, _sources.BY_ID)
 			chosen = await judge.screen([lead.post for lead in found], shown, today, limit)
-			writer.apply(State.screened, [lead.post.key for lead in found], chosen)
-			charge()
+			await writer.apply(State.screened, [lead.post.key for lead in found], chosen)
+			await charge()
 		ready = [lead for lead in writer.state.inbox if lead.shortlisted and (lead.retry_at is None or lead.retry_at <= now)]
 		gate = asyncio.Semaphore(JUDGES_AT_ONCE)
 
@@ -279,11 +279,11 @@ async def _settle(writer: Writer, w: Web, now: datetime, force: bool, report: Re
 		candidates = writer.state.open_lineup(today)
 		if any(not pick.placed for pick in candidates) and writer.state.judge_ready(now, force):
 			order = await judge.rank(candidates, today) if len(candidates) > 1 else [pick.post.key for pick in candidates]
-			writer.apply(State.reordered, order, today)
-			charge()
+			await writer.apply(State.reordered, order, today)
+			await charge()
 	except* JudgeDown as down:
 		logger.warning('the judge is down: %s', '; '.join(str(e) for e in down.exceptions))
-		writer.apply(State.judge_failed, now)
+		await writer.apply(State.judge_failed, now)
 	finally:
-		charge()
+		await charge()
 	return judged, judge.cost_usd

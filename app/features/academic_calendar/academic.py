@@ -16,13 +16,11 @@ the next one, so a year that was not found keeps its dates, and the agent must n
 
 import asyncio
 import logging
-import os
 import sys
-import time
 from collections import Counter
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Annotated, Literal, TypeVar
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -35,6 +33,7 @@ from app import config
 from app.core.ai.model import FLASH, public_model
 from app.core.ai.usage import ChargedModel
 from app.core.clock import KST
+from app.core.saved_files import read_file, replace_file
 from app.research.search import public_search
 from app.tools.public_sites.sources import Library, SourceError
 
@@ -67,7 +66,6 @@ unless a still newer page moves it.
 - When an event is already saved, keep the saved titles and kind unless the calendar now words it differently.
 - Put the first date of a saved event in gone only when a page shows that BUFS moved or dropped it."""
 
-Saved = TypeVar('Saved', bound=BaseModel)
 Weekday = Literal['월', '화', '수', '목', '금', '토', '일']
 Kind = Literal['class', 'exam', 'registration', 'break', 'ceremony', 'holiday']  # each has a colour in the menu
 
@@ -365,36 +363,11 @@ async def _read(state: State, now: datetime, model: Model | None) -> tuple[Timel
 
 
 def load(home: Path) -> State:
-	return read_file(home / 'state.json', State)
+	return read_file(home / 'state.json', State) or State()
 
 
 def _save(home: Path, state: State) -> None:
 	replace_file(home / 'state.json', state)
-
-
-def read_file(file: Path, shape: type[Saved]) -> Saved:
-	try:
-		return shape.model_validate_json(_retrying(file.read_bytes))
-	except FileNotFoundError:
-		return shape()
-
-
-def replace_file(file: Path, saved: BaseModel) -> None:
-	"""Replaces the whole file, so a reader never meets half of one."""
-	file.parent.mkdir(parents=True, exist_ok=True)
-	draft = file.with_suffix(f'.{os.getpid()}.tmp')
-	draft.write_bytes(saved.model_dump_json(indent=1).encode())
-	_retrying(lambda: os.replace(draft, file))
-
-
-def _retrying(action):
-	"""On Windows a read and a replace refuse each other for a moment."""
-	for _ in range(4):
-		try:
-			return action()
-		except PermissionError:
-			time.sleep(0.05)
-	return action()
 
 
 if __name__ == '__main__':

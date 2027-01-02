@@ -4,7 +4,7 @@ from datetime import date, datetime
 from datetime import time as clock_time
 
 from app.features.notices import _state
-from app.features.notices._state import KST, Digest, Pick, Post, State, writing
+from app.features.notices._state import KST, Digest, Pick, Post, State
 
 from .chat_page import wait_for
 
@@ -56,5 +56,6 @@ def pick(n, audience, *, title=None, deadline=None):
 
 
 def keep(home, *picks):
-	with writing(home) as writer:
-		writer.apply(lambda state: State(lineup=list(picks)))
+	"""These are the notices that the service has saved, and nothing else."""
+	home.mkdir(parents=True, exist_ok=True)
+	(home / 'state.json').write_text(State(lineup=list(picks)).model_dump_json(), encoding='utf-8')

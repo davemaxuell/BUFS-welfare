@@ -165,16 +165,24 @@ These are in `app/tools/public_sites/sources.py`.
 | `LISTED` | 15 entries of a long list for one reader. If three readers are not enough for that, they share all of them. |
 | `OPEN_SECONDS`, `REQUEST_SECONDS`, `FILE_SECONDS` | 25 seconds for a source, 12 for one request, 150 for one long file |
 | `HOST_REQUESTS` | 4 requests to one site at the same time |
+| `KEEP_ALIVE` | A connection that nobody uses stays open for 30 seconds |
 | `MAX_REDIRECTS` | 5 |
 | `MAX_PAGE_BYTES`, `MAX_FILE_BYTES` | 5 MB for a page, 20 MB for a file |
 | `MAX_FILES`, `MAX_MEMBERS` | 10 attachments of a page, 5 files of a ZIP |
 | `MAX_LINKS` | 80 links of a page |
 
+These are in `app/tools/public_sites/downloads.py`, for the [copies that questions share](../decisions/copies-of-public-pages.md).
+
+| Limit | Value |
+| --- | --- |
+| `KEPT_SECONDS` | A copy is used for 15 minutes |
+| `KEPT_BYTES` | 64 MB for all copies together |
+
 These are in `app/tools/public_sites/scholarships.py`, for the list of [scholarships from outside BUFS](../features/research.md#reading-sources).
 
 | Limit | Value |
 | --- | --- |
-| `KEPT` | The file stays in memory. After 12 hours the next question asks whether there is a newer one. |
+| `KEPT` | After 12 hours the server asks whether there is a newer file. A question asks only if the server has not. |
 | `REST` | If that fails, the older file has to do, and the app asks again after one hour. |
 | `SHOWN` | 20 scholarships on the page of one name |
 
@@ -182,8 +190,7 @@ These are in `app/tools/public_sites/offices.py`, for the [guide to the offices]
 
 | Limit | Value |
 | --- | --- |
-| `FRESH` | The guide stays in memory and is read again after a day. |
-| `REST` | If that fails, the older one has to do, and the app tries again after 30 minutes. |
+| `LOOK_EVERY` | Every 30 minutes the server looks whether its guide is from today. If not, it reads the guide again. If that fails, the older one has to do. |
 | `AT_ONCE` | 2 requests at the same time, so that the readers of a question find a free place at the site |
 | `ABOUT_CHARS`, `TASK_CHARS` | 160 characters for what an office is for, and 200 for one task |
 

@@ -7,6 +7,7 @@ import time
 from dataclasses import replace
 from types import SimpleNamespace
 
+import httpx
 import pytest
 from browser_use import ChatGoogle
 from pydantic import TypeAdapter
@@ -30,7 +31,8 @@ from app.research.memory.notes import Note, ResearchBatch, ResearchMemory, Searc
 from app.research.question import Question
 from app.research.search import public_search
 from app.research.search.leads import LinkBook
-from app.tools.public_sites import library, scholarships
+from app.tools.public_sites import library, scholarships, sources
+from app.tools.public_sites.downloads import Downloads
 from app.tools.public_sites.sources import Library, Part, SourceError, SourceLink, for_browser
 from tests.support.research import read
 from tests.support.research_world import (
@@ -495,6 +497,44 @@ def test_a_long_address_from_the_conversation_does_not_become_the_title_of_its_p
 	pages = {address: page(address, 'until 19 June', title='The notice')}
 	world = World(monkeypatch, pages, start={'open': [LinkBook(question).mentioned[0]], 'searches': []})
 	assert world.drive(question)['success'] and [read.title for read in world.reads()] == ['The notice']
+
+
+def test_only_what_was_found_in_public_may_stay_for_other_questions(monkeypatch):
+	"""The address in the message is the student's own, and so is everything that is found from there."""
+	pages = {
+		'pasted': page('pasted', 'until 19 June', links=[SourceLink('More', SITE + 'behind')]),
+		'behind': page('behind', 'until 19 June, as before'),
+		'found': page('found', 'until 19 June, they say', links=[SourceLink('More', SITE + 'next')]),
+		'next': page('next', 'until 19 June, once more'),
+	}
+	question = Question(f'When is the deadline on {SITE}pasted?')
+	(own,) = LinkBook(question).own_links()
+	world = World(monkeypatch, pages, start={'open': [own['link']], 'searches': [look_for()]}, hits=['found'])
+	world.reader = lambda text: finding(settles=(), follow=(1,))
+	world.drive(question)
+	assert world.private == {'pasted': True, 'behind': True, 'found': False, 'next': False}
+
+
+def test_the_next_question_reads_a_page_without_a_request_but_asking_again_loads_it_anew(monkeypatch, searching):
+	asked = []
+
+	def site(request):
+		asked.append(str(request.url.path))
+		return httpx.Response(200, html='<article><h1>Exchange</h1><p>Applications are open until 19 June.</p></article>')
+
+	async def public(url):
+		return ['93.184.216.34']
+
+	monkeypatch.setattr(sources, 'public_addresses', public)
+	world = World(monkeypatch, {}, start=searching, hits=['notice'])
+	monkeypatch.setattr(research_run, 'Library', Library)
+	downloads = Downloads(transport=httpx.MockTransport(site))
+	world.lead = lambda text, may_ask: answer(read_ids=[1])
+	requests = []
+	for question in (Question('When?'), Question('Until when?'), Question('Until when?', retry=True)):
+		assert world.drive(question, downloads=downloads)['success']
+		requests.append(len(asked))
+	assert requests == [1, 1, 2]
 
 
 def test_a_reader_follows_links_only_so_far_and_never_twice(monkeypatch, searching):
@@ -1435,11 +1475,11 @@ def shelves(monkeypatch, result=None, *, hits=()):
 	opened = world.opened
 
 	class Desk(Library):
-		async def open(self, url, label=''):
+		async def open(self, url, label='', private=False):
 			if url != RESULTS:
-				return await world.open(url, label)
+				return await world.open(url, label, private)
 			opened.append(url)
-			return await super().open(url, label)
+			return await super().open(url, label, private=private)
 
 	monkeypatch.setattr(research_run, 'Library', Desk)
 	return world

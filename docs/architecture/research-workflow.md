@@ -136,7 +136,7 @@ These checks show that a source was read and that its words are quoted correctly
 | The latest roadmap of the chat with its sources | The planner, if the message changes that roadmap |
 | The messages that a reply to our question or a retry goes on with | `Question.skill`, so that a skill stays |
 
-The notes and reads of an earlier run are not passed on. A follow-up reads its sources again. Without the scope check no turn counts as approved, and the later agents get the whole history.
+The notes and reads of an earlier run are not passed on. A follow-up reads its sources again. Public pages from the last 15 minutes [come from memory](../decisions/copies-of-public-pages.md) then. Without the scope check no turn counts as approved, and the later agents get the whole history.
 
 ## How limits end a run
 

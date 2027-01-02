@@ -1,20 +1,24 @@
 """Offline tests for sources: a mocked transport and a fake DNS. No test reaches the internet or a paid API."""
 
 import asyncio
+import contextlib
 import functools
 import io
 import socket
 import time
 import zipfile
+from types import SimpleNamespace
 
 import httpx
 import openpyxl
 import pytest
 from PIL import Image, ImageDraw
 
+from app.tools.public_sites import downloads as shared
 from app.tools.public_sites import library as public_sites_library
 from app.tools.public_sites import sources
-from app.tools.public_sites.sources import Library, SourceError
+from app.tools.public_sites.downloads import Downloads
+from app.tools.public_sites.sources import Library, PublicTransport, SourceError
 from app.tools.vision_reader.tiles import VisionError
 
 SITE = 'https://school.test'
@@ -287,7 +291,7 @@ async def test_two_names_at_one_address_never_share_a_connection(monkeypatch):
 	pools = []
 
 	class Pool(httpx.MockTransport):
-		def __init__(self, verify):
+		def __init__(self, **_):
 			super().__init__(self.answer)
 			self.names = set()
 			pools.append(self)
@@ -557,3 +561,224 @@ def test_a_picture_is_cut_into_tiles_and_a_blank_one_into_none():
 	assert sources.picture_tiles(blank.getvalue()) == ((), False)
 	with pytest.raises(VisionError):
 		sources.picture_tiles(b'not a picture')
+
+
+# What questions share
+
+
+FILE = f'{SITE}/bbs/download.php?no=0'
+WHOLE = ['/bbs/board.php?wr_id=1', '/poster.png', '/bbs/download.php?no=0']
+
+
+class Campus(Site):
+	"""A site that one question after another reads. Only the test moves its clock."""
+
+	def __init__(self, routes: dict | None = None) -> None:
+		notice = article('<p><img src="/poster.png"></p><p><a href="/bbs/download.php?no=0">일정.xlsx</a></p>')
+		super().__init__(routes or dict(zip(WHOLE, (notice, png(), xlsx('1월 5일 신청')), strict=True)))
+		self.now = 1000.0
+		self.downloads = Downloads(transport=httpx.MockTransport(self.answer), clock=lambda: self.now)
+
+	async def ask(self, address: str = NOTICE, **how) -> tuple[tuple, list[str]]:
+		"""What one more question reads at this address, and what it asks the site for."""
+		before = len(self.requests)
+		private = how.pop('private', False)
+		shares = await Library(self.downloads, **how).open(address, private=private)
+		return shares, [request.url.raw_path.decode() for request in self.requests[before:]]
+
+
+@run
+async def test_the_next_question_gets_a_page_with_its_picture_and_its_file_without_a_request():
+	site = Campus()
+	first, asked = await site.ask()
+	assert asked == WHOLE and '1월 5일 신청' in texts(first) and parts(first, 'image')
+	assert await site.ask() == (first, [])
+	(file,), asked = await site.ask(FILE)
+	assert asked == [WHOLE[2]], 'a file opened by its own address is a request of its own'
+	assert await site.ask(FILE) == ((file,), [])
+
+
+@run
+async def test_a_copy_is_never_older_than_a_quarter_of_an_hour():
+	site = Campus()
+	await site.ask()
+	site.routes[WHOLE[0]] = article('<p>날짜가 바뀌었습니다.</p>')
+	site.now += 14 * 60
+	shares, asked = await site.ask()
+	assert not asked and '바뀌었습니다' not in texts(shares)
+	site.now += 60
+	shares, asked = await site.ask()
+	assert asked == WHOLE[:1] and '바뀌었습니다' in texts(shares)
+
+
+@run
+async def test_nothing_of_an_address_from_a_student_is_left_for_other_questions():
+	site = Campus()
+	assert (await site.ask(private=True))[1] == WHOLE
+	assert (await site.ask())[1] == WHOLE
+	assert (await site.ask(private=True))[1] == [], 'what others found in public is there for this student too'
+
+
+@run
+async def test_asking_again_loads_everything_anew_and_leaves_the_newer_copy():
+	site = Campus()
+	await site.ask()
+	site.routes[WHOLE[0]] = article('<p>날짜가 바뀌었습니다.</p>')
+	shares, asked = await site.ask(anew=True)
+	assert asked == WHOLE[:1] and '바뀌었습니다' in texts(shares)
+	assert await site.ask() == (shares, [])
+
+
+@pytest.mark.parametrize(
+	'path,broken', [(WHOLE[1], 500), (WHOLE[1], b'busy'), (WHOLE[2], 503), (WHOLE[2], b'PK\x03\x04junk'), (WHOLE[0], page(''))]
+)
+def test_what_could_not_be_read_is_tried_again_by_the_next_question(path, broken):
+	async def work():
+		site = Campus()
+		site.routes[path], good = broken, site.routes[path]
+		shares, _ = await site.ask()
+		assert shares[0].unseen
+		site.routes[path] = good
+		shares, asked = await site.ask()
+		assert not shares[0].unseen and '1월 5일 신청' in texts(shares) and parts(shares, 'image')
+		assert asked == (WHOLE if path == WHOLE[0] else [WHOLE[0], path]), 'the rest of the page is not loaded again'
+
+	asyncio.run(work())
+
+
+@run
+async def test_a_file_that_is_missing_among_the_copies_is_loaded_as_a_visitor_of_its_notice():
+	site = Campus()
+	notice, file = site.routes[WHOLE[0]], site.routes[WHOLE[2]]
+	site.routes[WHOLE[0]] = lambda _: httpx.Response(200, content=notice, headers={'set-cookie': 'visit=1; Path=/'})
+	site.routes[WHOLE[2]] = 503
+	await site.ask()
+	site.routes[WHOLE[2]] = lambda request: file if request.headers.get('cookie') == 'visit=1' else page('<p>잘못된 접근</p>')
+	shares, asked = await site.ask()
+	assert '1월 5일 신청' in texts(shares) and asked == [WHOLE[0], WHOLE[2]]
+	site.routes['/other'] = article('')
+	await site.ask(f'{SITE}/other')
+	assert 'cookie' not in site.requests[-1].headers, 'the next question is a new visitor'
+
+
+@run
+async def test_an_error_page_at_the_address_of_a_file_does_not_stand_in_for_the_file():
+	site = Campus()
+	file = site.routes[WHOLE[2]]
+	site.routes[WHOLE[2]] = (
+		lambda request: file if request.headers.get('referer') == NOTICE else page('<p>잘못된 접근입니다.</p>')
+	)
+	shares, _ = await site.ask(FILE)
+	assert '잘못된 접근' in texts(shares)
+	shares, asked = await site.ask()
+	assert '1월 5일 신청' in texts(shares) and asked == WHOLE
+
+
+@run
+async def test_the_oldest_copies_make_room(monkeypatch):
+	bodies = {f'/{n}': article(f'<p>{n}번 안내입니다.</p>') for n in range(3)}
+	monkeypatch.setattr(shared, 'KEPT_BYTES', 2 * len(bodies['/0']))
+	site = Campus(bodies)
+	for path in bodies:
+		await site.ask(SITE + path)
+	assert [(await site.ask(SITE + path))[1] for path in ('/2', '/1', '/0')] == [[], [], ['/0']]
+
+
+@run
+async def test_nothing_of_a_library_page_is_kept_because_its_address_holds_what_a_student_looks_for(monkeypatch):
+	results = f'{SITE}/search?q=TOPIK'
+
+	async def read(get, url):
+		return public_sites_library.LibraryPage(url, 'TOPIK', html='<p>안내입니다.</p><p><img src="/poster.png"></p>')
+
+	monkeypatch.setattr(public_sites_library, 'reads', lambda url: url == results)
+	monkeypatch.setattr(public_sites_library, 'read', read)
+	site = Campus()
+	assert [(await site.ask(results))[1] for _ in range(2)] == [['/poster.png']] * 2
+
+
+@contextlib.asynccontextmanager
+async def server(monkeypatch, *, hangs_up: bool = False):
+	"""A real server on this computer: its address, and how many requests came over each connection. With `hangs_up` it closes a
+	connection on the second request without a word."""
+	requests: list[int] = []
+
+	async def serve(reader, writer):
+		mine = len(requests)
+		requests.append(0)
+		body = article('')
+		with contextlib.suppress(asyncio.IncompleteReadError):
+			while await reader.readuntil(b'\r\n\r\n'):
+				requests[mine] += 1
+				if hangs_up and requests[mine] == 2:
+					break
+				writer.write(b'HTTP/1.1 200 OK\r\ncontent-type: text/html\r\ncontent-length: %d\r\n\r\n' % len(body) + body)
+				await writer.drain()
+		writer.close()
+
+	async def here(url):
+		return ['127.0.0.1']
+
+	monkeypatch.setattr(sources, 'public_addresses', here)
+	async with await asyncio.start_server(serve, '127.0.0.1', 0) as running:
+		yield f'http://school.test:{running.sockets[0].getsockname()[1]}', requests
+
+
+@run
+async def test_one_question_after_another_uses_the_same_connection_until_the_server_stops(monkeypatch):
+	async with server(monkeypatch) as (address, requests):
+		downloads = Downloads()
+		for path in ('/a', '/b', '/c'):
+			await Library(downloads).open(address + path)
+		assert requests == [3]
+		await downloads.close()
+		await Library(downloads).open(address + '/a')
+		assert requests == [3, 1]
+		await downloads.close()
+
+
+@run
+async def test_a_page_arrives_even_if_the_site_closes_the_connection_in_the_same_moment(monkeypatch):
+	async with server(monkeypatch, hangs_up=True) as (address, requests):
+		downloads = Downloads()
+		await Library(downloads).open(address + '/a')
+		shares = await Library(downloads).open(address + '/b')
+		assert '수강신청 일정' in texts(shares) and requests == [2, 1]
+		await downloads.close()
+
+
+@run
+async def test_a_form_is_never_sent_a_second_time(monkeypatch):
+	async with server(monkeypatch, hangs_up=True) as (address, requests):
+		async with httpx.AsyncClient(transport=PublicTransport()) as client:
+			await client.post(address, data={'day': '1'})
+			with pytest.raises(httpx.RemoteProtocolError):
+				await client.post(address, data={'day': '2'})
+		assert requests == [2]
+
+
+@run
+async def test_connections_to_a_site_that_nobody_reads_any_more_are_closed(monkeypatch):
+	clock = SimpleNamespace(now=1000.0)
+	monkeypatch.setattr(sources, 'time', SimpleNamespace(monotonic=lambda: clock.now))
+	pools = []
+
+	class Pool(httpx.MockTransport):
+		closed = False
+
+		def __init__(self, limits, **_):
+			super().__init__(lambda _: httpx.Response(200, content=article('')))
+			assert limits.keepalive_expiry == 30  # httpx alone would close it after 5, before the next round of a question
+			pools.append(self)
+
+		async def aclose(self):
+			self.closed = True
+
+	monkeypatch.setattr(httpx, 'AsyncHTTPTransport', Pool)
+	downloads = Downloads()
+	await Library(downloads).open(f'{SITE}/a')
+	for path in ('/a', '/b'):
+		clock.now += 40
+		await Library(downloads).open(f'https://cdn.test{path}')
+		assert pools[0].closed is (path == '/b') and not pools[1].closed
+	assert len(pools) == 2

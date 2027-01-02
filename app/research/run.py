@@ -40,6 +40,7 @@ from app.research.search.public_search import register_search_tools
 from app.research.search.source_directory import bufs_sources
 from app.research.skills import card_of
 from app.tools import vision_reader
+from app.tools.public_sites.downloads import Downloads
 from app.tools.public_sites.sources import NOT_FOR_BROWSER, Library
 
 from .events import Progress
@@ -54,6 +55,7 @@ for _handler in logging.getLogger('browser_use').handlers:
 Line = dict[str, Any]
 log_scope: ContextVar[logging.Handler | None] = ContextVar('browser_run', default=None)
 _public_readers: ContextVar[bool] = ContextVar('public_readers', default=True)
+_downloads: ContextVar[Downloads | None] = ContextVar('downloads', default=None)
 
 
 class StepHandler(logging.Handler):
@@ -92,8 +94,10 @@ async def drive(
 	scope_check: bool = True,
 	limits: RunLimits | None = None,
 	public_readers: bool = True,
+	downloads: Downloads | None = None,
 ) -> Line:
-	"""A queued request enters here only once it owns a worker. Evaluators may supply their own deadline."""
+	"""A queued request enters here only once it owns a worker. Evaluators may supply their own deadline. `downloads` is what the
+	questions of a server share. Without it nothing of another question can change a result."""
 	started = time.monotonic()
 	use_flash = public_readers and deepseek_enabled()
 	initial_band = price_band(MODEL)
@@ -201,7 +205,7 @@ async def drive(
 			memory = ResearchMemory(goal.checks)
 			if meter:
 				meter.check()
-			token = _public_readers.set(public_readers)
+			token, shared = _public_readers.set(public_readers), _downloads.set(downloads)
 			try:
 				if question.wants_roadmap:
 					fields = await _roadmap(question, intake, max_steps, on_step, model, memory, meter)
@@ -209,6 +213,7 @@ async def drive(
 				result, vision_usage = await _research(question, intake, max_steps, on_step, model, memory, meter, sent_back)
 			finally:
 				_public_readers.reset(token)
+				_downloads.reset(shared)
 	except TimeoutError:
 		if not deadline.expired():
 			raise
@@ -285,7 +290,6 @@ async def _research(
 		model,
 		memory,
 		meter,
-		Library(),
 		**_reading(question, intake, model),
 		sent_back=sent_back,
 	)
@@ -310,7 +314,7 @@ async def _roadmap(
 	fields: Line = {}
 	try:
 		fields = await make_roadmap(
-			question, intake, max_steps, on_step, model, memory, meter, Library(), **_reading(question, intake, model)
+			question, intake, max_steps, on_step, model, memory, meter, **_reading(question, intake, model)
 		)
 		return fields
 	finally:
@@ -319,11 +323,13 @@ async def _roadmap(
 
 
 def _reading(question: Question, intake: Assessment | Goal, model: Model) -> dict[str, Any]:
-	"""What a team reads with: the links that it knows, and the model of its readers."""
+	"""What a team reads with: the links that it knows, the pages behind them, and the model of its readers."""
 	goal = intake if isinstance(intake, Goal) else intake.goal
 	book = LinkBook(question)
 	public = _public_readers.get() and deepseek_enabled() and goal and allows_public_readers(goal, book)
-	return {'book': book, 'reader_model': public_model() if public else model}
+	# A retry says that the first answer did not help. Perhaps a page was broken just then, or has changed since.
+	library = Library(_downloads.get(), anew=question.retry)
+	return {'library': library, 'book': book, 'reader_model': public_model() if public else model}
 
 
 async def _browse(

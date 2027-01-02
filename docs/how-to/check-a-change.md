@@ -49,6 +49,7 @@ A feature has its tests in `tests/features/<feature>` and the tests of its part 
 | `app/core/web_policy.py` | `tests/architecture tests/core tests/features/account tests/features/chat tests/features/profile tests/features/student_portal tests/research tests/scripts` |
 | `app/config.py` | `tests/architecture tests/core tests/features/library tests/features/student_portal tests/research tests/e2e/profile tests/scripts` |
 | `app/core/database.py` | `tests/core tests/features/account tests/features/chat tests/features/profile tests/features/student_portal tests/features/library tests/research tests/evaluation tests/scripts` |
+| `app/core/saved_files.py` | `tests/core/test_saved_files.py tests/tools/test_offices.py tests/tools/test_scholarships.py tests/features/notices tests/features/academic_calendar` |
 | `app/core/queue.py` | `tests/features/chat` |
 | `app/core/spending.py`, `app/core/misuse.py` | `tests/core tests/features tests/research tests/e2e/chat/test_daily_limit_ui.py tests/e2e/chat/test_misuse_block_ui.py` |
 | `app/core/ai/` | `tests/research tests/features tests/tools tests/evaluation tests/scripts` |

@@ -19,6 +19,8 @@ The Korea Student Aid Foundation (한국장학재단) collects many of them in o
 7. **Every list names its day.** It also says that it misses many, and where newer ones are.
 8. **Nothing new is saved about a student.** The file comes as a whole, so nobody outside learns what was asked.
 
+**Added later on 2 January 2027: the server saves the file and renews it by itself.** Until then the first question after a start waited for it, and without the portal there was no list. Now the server loads it at the start and looks for a newer one twice a day, so a question waits only in the first moments after a start. It saves the file as it came. So a repair of the reader works at the next start, also for a file that is already there.
+
 ## Reasons
 
 These were the other choices.
@@ -35,10 +37,10 @@ These were the other choices.
 
 - **Most of what is open is not on the list.** We compared eight files of 2026 with the next one. One week after its day, a file has 59 percent of the scholarships that are open. After two weeks it has 41 percent, after four weeks 23. The average is 34. On 1 January 2027 the search page had 99 with a deadline ahead, and the file had 47. Not every organisation is in it either, as the page of the file says. So the description of the source tells the agents to search the board of BUFS as well.
 - A question about scholarships has one to three readers more, and one for each organisation that they follow. With DeepSeek, three readers of the list cost about one cent together. What they find also makes the requests to Gemini longer. The two [questions that we asked](#what-was-measured) cost 14 and 26 cents, and [six others](research-team.md) had cost 10 to 24. Without a key for DeepSeek, Gemini reads the list. We estimate up to ten cents for that.
-- The file has 2 MB and stays in memory. After a restart the first question waits for it, about two seconds.
+- The file has 2 MB. It stays in memory and in `data/public_sites/scholarships.json`. The server asks the portal at every start and twice a day, even if nobody wants a scholarship.
 - Few scholarships are for students from abroad. On 1 January 2027, two of the 44 that were open named them. In the whole file, about six in ten depend on where the student or the parents live.
 - The eleven files since December 2025 have no commas, and ten of them have no question marks. So `34학년` means the third and the fourth year. An address that needs a question mark leads to the start page of its site instead. The newest file has 75 such addresses.
-- If the portal or the file changes its form, the log of the server says so. A running server goes on with the older file. After a restart the list is missing from the answers. The twelve files that we read, from December 2024 to December 2026, had the same form.
+- If the portal or the file changes its form, the log of the server says so. The server goes on with the older file, also after a restart. The list names its day, and it gets shorter until nothing in it is open any more. The twelve files that we read, from December 2024 to December 2026, had the same form.
 
 ## What was measured
 
