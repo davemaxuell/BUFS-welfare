@@ -121,6 +121,8 @@ A new control needs nothing for this, with three exceptions. `tests/e2e/chat/tes
 - If the control needs its own shadow during the press, keep it and add `--veil`.
 - If the control has a `transition` of its own, name `box-shadow` in it. Without it the veil stops and does not fade.
 
+**A movement takes 0.2 seconds at most.** What opens or arrives takes `--regular` or `--enter`. A menu, a list or a window closes in the shorter `--state`, because nobody waits to watch it go. Where several things arrive one after another, as the cards of the notices do, the last one starts less than a tenth of a second after the first. Only the welcome tour and what runs without end, as the dots of the wait do, have a pace of their own.
+
 The times `--quick`, `--state`, `--regular` and `--enter` in `app.css` are in milliseconds. The scripts read them once through `uiMotion`. `--ease` is the curve for a change of state, `--ease-enter` for an arrival and `--ease-fold` for a panel that folds open and shut. The repeating progress indicators share `--pulse-time`, `--shimmer-time` and `--spin-time`. Check `uiMotion.allowed` before starting an animation and use `uiMotion.scroll` for scrolling. Both follow changes to reduced motion and forced colours while the page is open.
 
 `scripts/research_inspector/app.py` shows its own page with some of these files. Look at the inspector too after a change to `app/frontend/styles/app.css` or to `app/frontend/features/chat/answer-view.css`.

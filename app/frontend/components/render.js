@@ -187,7 +187,7 @@ function wirePhonePanel(panel) {
     if (!from || !height || width !== lastWidth || height === from) return;
     slide = panel.animate(
       [{ height: `${from}px`, overflow: 'clip' }, { height: `${height}px`, overflow: 'clip' }],
-      { duration: uiMotion.regular, easing: uiMotion.glide },
+      { duration: height < from ? uiMotion.state : uiMotion.regular, easing: uiMotion.glide },
     );
   });
   function watch() {
@@ -239,7 +239,7 @@ function wireSideMenu() {
       if (Math.abs(dx) > 1) {
         const slide = app.animate(
           [{ transform: `translate3d(${dx}px, 0, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
-          { duration: uiMotion.enter, easing: uiMotion.glide },
+          { duration: open ? uiMotion.enter : uiMotion.state, easing: uiMotion.glide },
         );
         menuFlipAnim = slide;
         slide.finished.catch(() => {}).finally(() => {

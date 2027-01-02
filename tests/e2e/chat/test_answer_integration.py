@@ -520,7 +520,7 @@ def progress_snapshot(tab, name):
 	folder = os.environ.get('PROGRESS_SHOTS')
 	if folder:
 		os.makedirs(folder, exist_ok=True)
-		time.sleep(0.3)  # past the 220 ms crossfade, so the shot shows the settled message
+		time.sleep(0.3)  # past the crossfade, so the shot shows the settled message
 		with open(os.path.join(folder, f'{name}.png'), 'wb') as file:
 			file.write(base64.b64decode(tab.send('Page.captureScreenshot', format='png')['data']))
 

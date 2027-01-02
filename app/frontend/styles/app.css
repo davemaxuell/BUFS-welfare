@@ -81,17 +81,17 @@
   --control: 44px;
   --inset: 7px;
 
-  /* motion: a change of state is quick, an arrival is slower and settles, and a panel that folds starts and lands softly */
+  /* motion: one movement takes 0.2 s at most. What opens or arrives takes --regular or --enter. A menu, a list or a window closes in --state, like any other change of state. */
   --quick: 120ms;
-  --state: 160ms;
-  --regular: 220ms;
-  --enter: 300ms;
+  --state: 150ms;
+  --regular: 180ms;
+  --enter: 200ms;
   --pulse-time: 1.6s;
   --shimmer-time: 1.8s;
   --spin-time: 1s;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-fold: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-fold: cubic-bezier(0.33, 0.33, 0.3, 1);
 
   color-scheme: light;
 }
@@ -901,15 +901,15 @@ dialog::backdrop { background: #00000052; }
     --dialog-time: var(--regular);
     opacity: var(--dialog-opacity);
     translate: var(--dialog-from);
-    transition: opacity var(--state) var(--ease), translate var(--dialog-time) var(--ease-enter),
-      overlay var(--dialog-time) allow-discrete, display var(--dialog-time) allow-discrete;
+    transition: opacity var(--state) var(--ease), translate var(--state) var(--ease-enter),
+      overlay var(--state) allow-discrete, display var(--state) allow-discrete;
   }
   dialog::backdrop {
     opacity: 0;
-    transition: opacity var(--state) var(--ease), overlay var(--regular) allow-discrete, display var(--regular) allow-discrete;
+    transition: opacity var(--state) var(--ease), overlay var(--state) allow-discrete, display var(--state) allow-discrete;
   }
   dialog:not([open]) { pointer-events: none; }
-  dialog[open] { opacity: 1; translate: 0 0; }
+  dialog[open] { opacity: 1; translate: 0 0; transition-duration: var(--state), var(--dialog-time); }
   dialog[open]::backdrop { opacity: 1; }
   @starting-style {
     dialog[open] { opacity: var(--dialog-opacity); translate: var(--dialog-from); }
@@ -937,8 +937,8 @@ dialog::backdrop { background: #00000052; }
   /* Arrivals. What a reopened link replays is marked quiet: it is already there, so it does not arrive. */
   /* `backwards`, not `both`: once arrived, an element is let go, so no filter or layer stays on it. */
   .feed > :not([data-quiet]), main[data-task=""] > :is(.hero, .dock, .examples), .gone > * { animation: arrive var(--enter) var(--ease-enter) backwards; }
-  main[data-task=""] > .examples, .gone > :nth-child(2) { animation-delay: 40ms; }
-  .gone > :nth-child(3) { animation-delay: 80ms; }
+  main[data-task=""] > .examples, .gone > :nth-child(2) { animation-delay: 25ms; }
+  .gone > :nth-child(3) { animation-delay: 50ms; }
   /* The search card rises into the dock's place; its gold sweep runs along its top edge while the search works. */
   .wait:not([hidden]) { animation: rise var(--enter) var(--ease-enter) backwards; }
   .wait-card::before { content: ""; position: absolute; inset: 0 auto auto 0; width: 32%; height: 2px; background: var(--accent); animation: sweep var(--shimmer-time) var(--ease) infinite; }
@@ -951,8 +951,8 @@ dialog::backdrop { background: #00000052; }
   @keyframes drawer-in { from { transform: translateX(-100%); } }
   /* Its notices rise in one after another each time the list is filled, and a note fades in. */
   .notice-list > li { animation: arrive var(--enter) var(--ease-enter) backwards; }
-  .notice-list > li:nth-child(2) { animation-delay: 30ms; }
-  .notice-list > li:nth-child(n + 3) { animation-delay: 60ms; }
+  .notice-list > li:nth-child(2) { animation-delay: 20ms; }
+  .notice-list > li:nth-child(n + 3) { animation-delay: 40ms; }
   .error, .notice-status, #notice-retry { animation: settle var(--regular) var(--ease) backwards; }
   /* Status messages fade in and out in place. */
   :is(.status, .error, .notice-status, #notice-retry) { transition: opacity var(--regular) var(--ease), display var(--regular) allow-discrete; }
@@ -973,8 +973,8 @@ dialog::backdrop { background: #00000052; }
   .feed:not([data-done], [data-disconnected]) > .steps:last-child summary::before { animation: pulse var(--pulse-time) var(--ease) infinite; }
 
   /* A log slides open and shut. Where the browser cannot, it simply opens. */
-  details::details-content { block-size: 0; overflow: clip; transition: block-size var(--regular) var(--ease-enter), content-visibility var(--regular) allow-discrete; }
-  details[open]::details-content { block-size: auto; }
+  details::details-content { block-size: 0; overflow: clip; transition: block-size var(--state) var(--ease-enter), content-visibility var(--state) allow-discrete; }
+  details[open]::details-content { block-size: auto; transition-duration: var(--regular); }
   /* A student can be sharing a running question as its answer arrives. Keep
      the height above the conversation stable while the answer scrolls in. */
   .keep::details-content { transition: none; }

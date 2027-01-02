@@ -15,7 +15,7 @@ main[data-task=""] .skill-menu { max-height: min(50dvh, var(--room, 100dvh) - va
 .skill-menu[hidden] { display: block !important; }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   /* Folding shut, the panel stays solid and keeps its names, and only the last strip of it fades. */
-  .skill-fold:has(> [hidden]) { transition: opacity var(--quick) var(--ease) calc(var(--enter) - var(--quick)), visibility var(--enter); }
+  .skill-fold:has(> [hidden]) { transition: opacity calc(0.4 * var(--state)) var(--ease) calc(0.6 * var(--state)), visibility var(--state); }
 }
 .skill-option { display: flex; align-items: center; gap: var(--s-3); box-sizing: border-box; min-height: var(--control); padding: 6px var(--s-3); border-radius: var(--r-m); font-size: var(--t-regular); line-height: 1.35; cursor: pointer; -webkit-user-select: none; user-select: none; }
 .skill-option .icon { flex: none; width: 18px; height: 18px; color: var(--ink-2); }

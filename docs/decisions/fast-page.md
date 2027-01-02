@@ -11,6 +11,7 @@ The owner wanted a page that reacts much faster. We measured it in Chrome with m
 - Each key drew the whole page again. So did each step of an answer.
 - The campus drawing kept the processor half busy while nobody touched the page.
 - None of 74 controls changed its colour under a finger or the mouse. Students could not see whether a tap had counted.
+- The lists behind `/` and `@`, the menu at the side and the profile took 0.3 seconds to open, and as long to close.
 
 ## Decision
 
@@ -20,6 +21,7 @@ The owner wanted a page that reacts much faster. We measured it in Chrome with m
 4. **All scripts are fetched at the same time**, and the server hands them out from its memory. There is still no build step.
 5. **A key changes only the chat box**, and animations without an end are left to the graphics card.
 6. **A press shows at once.** One veil lies over whatever is pressed, in the colour of its words.
+7. **A movement takes 0.2 seconds at most.** Menus, lists and windows close quicker than they open.
 
 ## Reasons
 
@@ -36,6 +38,7 @@ The old page and the new one were measured in turn, so a busy computer slowed bo
 | One key, on a slow computer and on a phone | 0.2 s on both | 0.03 s and 0.02 s |
 | Another language, on a slow computer and on a phone | 0.8 s and 0.6 s | 0.5 s and 0.3 s |
 | Controls that change their colour under a finger or the mouse | 0 of 74 | all |
+| The list behind `/`, until it is open and until it is closed | 0.3 s and 0.3 s | 0.2 s and 0.15 s |
 | Work of the page while nobody touches it, on a slow computer | 42 to 61% | 0 to 3% |
 | The same for all parts of the browser together, on the owner's computer, with and without its graphics card | 41 to 74% of one core | 16 to 27% |
 
@@ -46,6 +49,7 @@ These were the other choices.
 - **A service worker.** It would also work without a network. It is a second cache with rules of its own, and a mistake in it stays with the students.
 - **Fetching a chat before the tap**, while the pointer is over its row. The server counts a [warning](misuse-block.md) as read when it hands out the chat. A student could be blocked for a warning that they never saw.
 - **The phone's own flash on a tap.** Every phone draws it differently and over the corners of the button, and a mouse never gets it.
+- **No movement at all.** It would be the fastest. But a list that only appears does not show where it came from, and the owner wants it to fold smoothly.
 - **Opening a chat inside the page after a private card too.** What the card showed is in the memory of the page. We would have to prove for each card that nothing is left. A load is simple and sure.
 
 ## What it costs

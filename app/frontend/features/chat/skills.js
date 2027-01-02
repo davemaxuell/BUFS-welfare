@@ -152,7 +152,7 @@ const Skills = (() => {
     if (!uiMotion.allowed || from === to) return;
     folding = fold.animate(
       { height: [`${from}px`, `${to}px`] },
-      { duration: from && to ? uiMotion.regular : uiMotion.enter, easing: uiMotion.fold },
+      { duration: !to ? uiMotion.state : from ? uiMotion.regular : uiMotion.enter, easing: uiMotion.fold },
     );
   }
 

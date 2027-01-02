@@ -670,9 +670,9 @@ def test_the_list_folds_out_of_the_box_and_back_while_every_name_keeps_its_place
 		submit(tab, 'When is the fee due?')
 		answers(tab, 1)
 	wait_for(tab, SETTLED)  # a box that is still on its way into the chat would take the panel along
-	opening = [hold(tab, 0, button), hold(tab, 100), hold(tab, 200)]
+	opening = [hold(tab, 0, button), hold(tab, 60), hold(tab, 120)]
 	full = let_go(tab)
-	shutting = [hold(tab, 0, button), hold(tab, 100), hold(tab, 200)]
+	shutting = [hold(tab, 0, button), hold(tab, 45), hold(tab, 90)]
 	shut = let_go(tab)
 	heights = [one['height'] for one in (*opening, full)]
 	assert heights[0] == 0 and heights == sorted(set(heights)), heights
@@ -693,7 +693,7 @@ def test_one_list_glides_into_the_other(page):
 	language(tab, 'en')
 	hold(tab, 0, '#skill-button')
 	skills = let_go(tab)
-	way = [hold(tab, moment, '#mention-button' if not moment else None)['height'] for moment in (0, 90, 150)]
+	way = [hold(tab, moment, '#mention-button' if not moment else None)['height'] for moment in (0, 50, 100)]
 	everything = let_go(tab)
 	assert len(everything['names']) == len(SITES['en']) + len(TITLES['en']) == len(skills['names']) + 1
 	assert way[0] == skills['height'] and [*way, everything['height']] == sorted({*way, everything['height']}), way
@@ -703,8 +703,8 @@ def test_the_list_turns_around_wherever_it_is(page):
 	tab, _, _ = page
 	computer(tab)
 	hold(tab, 0, '#skill-button')
-	halfway = hold(tab, 120)['height']
-	back = [hold(tab, 0, '#skill-button')['height'], hold(tab, 120)['height'], let_go(tab)['height']]
+	halfway = hold(tab, 80)['height']
+	back = [hold(tab, 0, '#skill-button')['height'], hold(tab, 60)['height'], let_go(tab)['height']]
 	assert abs(back[0] - halfway) <= 1 and halfway > back[1] > back[2] == 0, back
 	# Two presses so close together that nothing has opened yet show nothing at all.
 	tab.js('for (const press of [1, 2]) document.querySelector("#skill-button").click()')

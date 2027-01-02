@@ -680,6 +680,7 @@ main:not([data-task=""]) .thorough-hint { --thorough-shift: 4px; inset-block: au
   }
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     .notice-panel { transition: transform var(--enter) var(--ease-enter), visibility var(--enter); }
+    body:has(#menu-toggle[aria-expanded="false"]) .notice-panel { transition-duration: var(--state); }
     #recent-disclosure { transition: max-height var(--regular) var(--ease); }
   }
   @media (forced-colors: active) {

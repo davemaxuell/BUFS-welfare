@@ -463,7 +463,7 @@ function flySent(display, again = false) {
         { opacity: 0, transform: 'translate3d(0, 8px, 0)' },
         { opacity: 1, transform: 'translate3d(0, 0, 0)' },
       ],
-      { duration: uiMotion.regular, delay: 70, easing: uiMotion.glide, fill: 'backwards' },
+      { duration: uiMotion.regular, delay: 40, easing: uiMotion.glide, fill: 'backwards' },
     );
   }
 
@@ -481,7 +481,7 @@ function flySent(display, again = false) {
     }
     for (const action of [$('#new-question'), $('#new-chat')]) {
       if (!action || action.hidden) continue;
-      action.animate([{ opacity: 0 }, { opacity: 1 }], { duration: uiMotion.regular, delay: 80, easing: uiMotion.glide, fill: 'backwards' });
+      action.animate([{ opacity: 0 }, { opacity: 1 }], { duration: uiMotion.regular, delay: 50, easing: uiMotion.glide, fill: 'backwards' });
     }
   }
 
@@ -492,7 +492,7 @@ function flySent(display, again = false) {
         { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
         { opacity: 1, transform: 'translate3d(0, 0, 0)' },
       ],
-      { duration: uiMotion.regular, delay: wasHome ? 130 : 60, easing: uiMotion.glide, fill: 'backwards' },
+      { duration: uiMotion.regular, delay: wasHome ? 80 : 40, easing: uiMotion.glide, fill: 'backwards' },
     );
   }
 }

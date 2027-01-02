@@ -1,4 +1,4 @@
-"""What a press shows, in headless Chrome."""
+"""What a press shows, and how long the page moves after it, in headless Chrome."""
 
 import base64
 import io
@@ -25,6 +25,7 @@ IN_SIGHT = f"""[...document.querySelectorAll({json.dumps(CONTROLS)})].map((el) =
 	if (!edges.every((at) => el.contains(document.elementFromPoint(...at)))) return null;
 	return {{ box: [left, top, right, bottom], name: el.id || el.className || el.textContent.trim().slice(0, 40) }};
 }})"""
+OPENS, SHUTS = 200, 150  # ms
 
 
 @pytest.fixture
@@ -189,3 +190,40 @@ def test_an_iphone_shows_a_press_too(page, address):
 	tab.goto(base + address)
 	document = tab.send('Runtime.evaluate', expression='document')['result']['objectId']
 	assert 'touchstart' in [one['type'] for one in tab.send('DOMDebugger.getEventListeners', objectId=document)['listeners']]
+
+
+@pytest.mark.parametrize('width', [390, 1280])
+def test_what_opens_is_there_in_a_fifth_of_a_second_and_shuts_even_sooner(page, width):
+	tab, base = page
+	open_page(tab, base, width)
+	# The end of the last movement that a press starts. A movement of the phone's menu begins only after the layout.
+	tab.js("""window.lasts = async (selector) => {
+		const before = new Set(document.getAnimations());
+		let end = 0;
+		[...document.querySelectorAll(selector)].find((one) => one.checkVisibility()).click();
+		for (let pictures = 0; pictures < 3; pictures++) {
+			for (const one of document.getAnimations()) {
+				const { endTime } = one.effect.getComputedTiming();
+				if (!before.has(one) && Number.isFinite(endTime)) end = Math.max(end, endTime);
+			}
+			await new Promise(requestAnimationFrame);
+		}
+		return end;
+	}; true""")
+	ways = {
+		'the skills': ('#skill-button', '#skill-button'),
+		'the sites and notices': ('#mention-button', '#mention-button'),
+		'the settings': ('#settings-toggle', '#settings-toggle'),
+		'the profile': ('#profile-toggle, #menu-profile', '#profile-close'),
+		'my tasks': ('#tasks-disclosure > summary', '#tasks-disclosure > summary'),
+	}
+	times = {}
+	for name, way in ways.items():
+		times[name] = []
+		for selector in way:
+			times[name].append(tab.js(f'lasts({json.dumps(selector)})'))
+			wait_for(tab, SETTLED)
+	if width > 960:
+		shut, opened = [(tab.js('lasts("#menu-toggle")'), wait_for(tab, SETTLED))[0] for _ in range(2)]
+		times['the menu at the side'] = [opened, shut]
+	assert all(0 < opened <= OPENS and 0 < shut <= SHUTS for opened, shut in times.values()), times
