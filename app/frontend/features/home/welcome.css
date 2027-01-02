@@ -157,19 +157,24 @@ html:has(#welcome[open]) { overflow: hidden; }
   list-style: none;
 }
 #welcome-questions li {
-  display: flex;
-  gap: .65em;
-  align-items: center;
+  --bubble-shadow: 0 2px 4px #1e3f600b, 0 9px 22px #1e3f6017;
+  position: relative;
   align-self: flex-start;
   max-width: 100%;
-  padding: .67em 1.05em .67em .76em;
-  background: var(--canvas-top);
   border-radius: 1.25em 1.25em 1.25em .28em;
-  box-shadow: 0 2px 4px #1e3f600b, 0 9px 22px #1e3f6017;
   font-size: clamp(.8rem, min(3.45cqw, 3.65cqh), 1.09rem);
   line-height: 1.3;
   font-weight: var(--w-semibold);
   word-break: keep-all;
+}
+.welcome-message {
+  display: flex;
+  gap: .65em;
+  align-items: center;
+  padding: .67em 1.05em .67em .76em;
+  background: var(--canvas-top);
+  border-radius: inherit;
+  box-shadow: var(--bubble-shadow);
 }
 #welcome-questions li:nth-child(even) { align-self: flex-end; border-radius: 1.25em 1.25em .28em; }
 #welcome-questions li:first-child { margin-left: 10%; }
@@ -207,15 +212,65 @@ html:has(#welcome[open]) { overflow: hidden; }
 #welcome [hidden] { display: none; }
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  #welcome-questions li { animation: welcome-bubble .48s var(--ease-enter) backwards; }
-  #welcome-questions li:nth-child(2) { animation-delay: .1s; }
-  #welcome-questions li:nth-child(3) { animation-delay: .2s; }
-  #welcome-questions li:nth-child(4) { animation-delay: .3s; }
-  #welcome-questions li:nth-child(5) { animation-delay: .4s; }
-  #welcome-questions li:nth-child(6) { animation-delay: .5s; }
-  .welcome-dots span { transition: width var(--regular) var(--ease); }
+  #welcome { --dialog-time: var(--enter); --dialog-from: 0 10px; }
+  #welcome[open][data-intro] .welcome-brand img {
+    animation: welcome-mark calc(var(--enter) + var(--regular)) var(--ease-enter) backwards;
+  }
+  #welcome[open][data-intro] :is(#welcome-title, #welcome-info) {
+    animation: welcome-greeting calc(var(--enter) + var(--state)) var(--ease-enter) backwards;
+  }
+  #welcome[open][data-intro] #welcome-info { animation-delay: var(--quick); }
+
+  /* Reserve each message's final space while the typing dots appear on its side. */
+  #welcome-questions li {
+    --order: 0;
+    --arrival: calc(var(--quick) + var(--order) * var(--enter));
+    --side: -12px;
+  }
+  #welcome-questions li:nth-child(2) { --order: 1; }
+  #welcome-questions li:nth-child(3) { --order: 2; }
+  #welcome-questions li:nth-child(4) { --order: 3; }
+  #welcome-questions li:nth-child(5) { --order: 4; }
+  #welcome-questions li:nth-child(6) { --order: 5; }
+  #welcome-questions li:nth-child(even) { --side: 12px; }
+  #welcome[open][data-intro] .welcome-message {
+    transform-origin: left bottom;
+    animation: welcome-message calc(var(--enter) + var(--state)) var(--ease-enter) var(--arrival) backwards;
+  }
+  #welcome[open][data-intro] li:nth-child(even) .welcome-message { transform-origin: right bottom; }
+  #welcome[open][data-intro] #welcome-questions li + li::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3.7em;
+    border-radius: inherit;
+    box-shadow: var(--bubble-shadow);
+    --dot: radial-gradient(circle, var(--ink-2) 0 .14em, transparent .17em);
+    background: var(--dot) 30% 50%, var(--dot) 50% 50%, var(--dot) 70% 50%, var(--canvas-top);
+    background-repeat: no-repeat;
+    background-size: .4em .4em;
+    opacity: 0;
+    animation: welcome-typing calc(var(--enter) + var(--quick)) ease-in-out calc(var(--arrival) - var(--enter));
+  }
+  #welcome[open][data-intro] #welcome-questions li:nth-child(even)::before { left: auto; right: 0; }
+  .welcome-dots span { transition: width var(--regular) var(--ease), opacity var(--state) var(--ease); }
 }
-@keyframes welcome-bubble { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+@keyframes welcome-mark {
+  from { opacity: 0; transform: rotate(-9deg) scale(.8); }
+  65% { transform: rotate(2deg) scale(1.045); }
+}
+@keyframes welcome-greeting { from { opacity: 0; transform: translateY(12px); } }
+@keyframes welcome-message {
+  from { opacity: 0; transform: translate(var(--side), 9px) scale(.9); }
+  70% { opacity: 1; transform: translate(0, -1px) scale(1.012); }
+}
+@keyframes welcome-typing {
+  0% { opacity: 0; transform: translateY(6px) scale(.9); }
+  25% { opacity: 1; transform: none; background-position: 30% 40%, 50% 50%, 70% 50%; }
+  45% { background-position: 30% 50%, 50% 40%, 70% 50%; }
+  65% { opacity: 1; background-position: 30% 50%, 50% 50%, 70% 40%; }
+  90% { opacity: 0; }
+}
 
 @media (max-width: 760px) and (min-height: 551px), (max-width: 559px) {
   #welcome { width: min(27rem, 100% - 24px); max-height: calc(100dvh - 24px); border-radius: 18px; }
@@ -298,12 +353,14 @@ html:has(#welcome[open]) { overflow: hidden; }
 
 @container (height < 450px) {
   #welcome-seek { bottom: 0; height: 34px; }
-  #welcome-questions li { padding: .5em .85em .5em .6em; }
+  .welcome-message { padding: .5em .85em .5em .6em; }
 }
 @container (height < 360px) {
-  #welcome-questions li { font-size: .815rem; padding: .39em .78em .39em .56em; }
+  #welcome-questions li { font-size: .815rem; }
+  .welcome-message { padding: .39em .78em .39em .56em; }
   #welcome-questions li .icon { width: 1.55em; height: 1.55em; padding: .22em; }
 }
 @container (height < 270px) {
-  #welcome-questions li { font-size: .77rem; padding: .33em .75em .33em .55em; }
+  #welcome-questions li { font-size: .77rem; }
+  .welcome-message { padding: .33em .75em .33em .55em; }
 }

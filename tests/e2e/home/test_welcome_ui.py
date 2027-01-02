@@ -51,6 +51,74 @@ def find_example(tab, feature):
 	pytest.fail(f'{feature} is missing from the demo')
 
 
+def test_the_greeting_and_messages_arrive_in_order_without_holding_up_the_controls(visit):
+	tab, base = visit
+	tab.goto(base)
+	press_escape(tab)
+	wait_for(tab, "document.activeElement.id === 'ask-text'")
+	# Replay and inspect the entrance on one browser turn so even a busy computer sees the start.
+	stages = tab.js("""(() => {
+		document.querySelector('#welcome-replay').click();
+		const dialog = document.querySelector('#welcome');
+		const title = document.querySelector('#welcome-title');
+		const info = document.querySelector('#welcome-info');
+		const bubbles = Array.from(document.querySelectorAll('#welcome-questions li'), row => row.firstElementChild);
+		const next = document.querySelector('#welcome-next');
+		const motions = dialog.getAnimations({subtree:true}).filter(a => a.animationName);
+		const sample = time => {
+			for (const a of motions) {
+				a.pause();
+				a.currentTime = time;
+			}
+			const opacity = element => Number(getComputedStyle(element).opacity);
+			return [opacity(title), opacity(info), bubbles.map(opacity), next.offsetTop, next.disabled];
+		};
+		return [sample(120), sample(900), sample(4000), sample(500)];
+	})()""")
+	early, middle, end, _ = stages
+	assert early[0] > early[1]
+	assert middle[2][0] == 1 and middle[2][-1] == 0
+	assert end[:3] == [1, 1, [1] * 6]
+	assert all(row[3:] == [early[3], False] for row in stages)
+	key(tab, 'ArrowRight', 39)
+	assert tab.js(f'{JUMP}.value') == 'ask'
+	wait_for(tab, f"!!{DEMO}?.querySelector('.composer-row')")
+	key(tab, 'Home', 36)
+	assert tab.js("document.querySelector('#welcome-questions').checkVisibility()")
+	assert tab.js("""[...document.querySelectorAll('#welcome-questions li')].every(row =>
+		!row.getAnimations({subtree:true}).length && getComputedStyle(row.firstElementChild).opacity === '1')""")
+	press_escape(tab)
+	wait_for(tab, "document.activeElement.id === 'settings-toggle'")
+
+
+def test_switching_examples_keeps_the_last_view_until_the_next_is_ready(visit):
+	tab, base = visit
+	tab.goto(base)
+	key(tab, 'ArrowRight', 39)
+	wait_for(tab, f"{DEMO}?.querySelector('.walkthrough[data-feature=ask]')?.getAnimations({{subtree:true}}).length > 0")
+	assert tab.js("""(() => {
+		const tree = document.querySelector('#welcome-demo').shadowRoot;
+		const previous = tree.querySelector('.walkthrough');
+		window.firstAnimations = previous.getAnimations({subtree:true});
+		const next = document.querySelector('#welcome-next');
+		next.click();
+		return previous.isConnected;
+	})()""")
+	key(tab, 'ArrowRight', 39)
+	key(tab, 'ArrowLeft', 37)
+	wait_for(
+		tab,
+		f"{DEMO}.querySelectorAll('.walkthrough').length === 1 && !!{DEMO}.querySelector('.walkthrough[data-feature=skills]')",
+	)
+	assert tab.js("firstAnimations.length > 0 && firstAnimations.every(a => a.playState === 'idle')")
+	tab.send('Emulation.setEmulatedMedia', features=[{'name': 'prefers-reduced-motion', 'value': 'reduce'}])
+	wait_for(tab, f"{DEMO}.querySelectorAll('.demo-scene').length === 1")
+	assert tab.js("!document.querySelector('#welcome').getAnimations({subtree:true}).length")
+	assert tab.js(f"!{DEMO}.querySelector('.walkthrough').getAnimations({{subtree:true}}).length")
+	press_escape(tab)
+	wait_for(tab, f"!{DEMO}.querySelector('.walkthrough')")
+
+
 def test_four_presses_open_one_combined_demo_that_can_be_scrubbed_or_finished_immediately(visit):
 	tab, base = visit
 	tab.goto(base)
