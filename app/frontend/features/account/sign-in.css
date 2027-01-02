@@ -2,16 +2,14 @@
 
 /* Google has rules for this button: its colors, its logo and the space around it. The text is one of those that it allows.
    https://developers.google.com/identity/branding-guidelines */
-.google-button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: var(--s-2) var(--s-3); border: 1px solid #747775; border-radius: var(--r-l); background: #ffffff; color: #1f1f1f; font-weight: var(--w-medium); text-decoration: none; }
+.google-button { display: flex; align-items: center; justify-content: center; gap: var(--x25); min-height: 52px; padding: var(--x2) var(--x3); border: 1px solid #747775; border-radius: var(--r3); background: #ffffff; color: #1f1f1f; font: var(--w-medium) var(--text-5); text-decoration: none; }
 .google-button img { flex: none; width: 20px; height: 20px; }
 @media (hover: hover) { .google-button:hover { background: #f2f2f2; color: #1f1f1f; } }
 :root[data-theme="dark"] .google-button { border-color: #8e918f; background: #131314; color: #e3e3e3; }
 @media (hover: hover) { :root[data-theme="dark"] .google-button:hover { background: #1f1f20; } }
-.paper .google-button { width: fit-content; padding-inline: var(--s-4); }
+.paper .google-button { width: fit-content; padding-inline: var(--x4); }
 
-/* The window is the profile's (student-page.css), only smaller. */
-@media (min-width: 560px) { .sign-in { width: 420px; } }
-.sign-in p { margin: 0; line-height: 1.6; }
-.sign-in .profile-body { display: grid; gap: var(--s-4); padding-bottom: max(var(--s-5), env(safe-area-inset-bottom)); }
-.sign-in-small { color: var(--ink-2); font-size: var(--t-small); }
-.sign-in-inside-app { padding: var(--s-3); border-radius: var(--r-l); background: var(--surface); font-size: var(--t-small); }
+@media (min-width: 768px) { .sign-in { width: 420px; } }
+.sign-in .window-body { display: grid; gap: var(--x4); }
+.sign-in p { margin: 0; }
+.sign-in-small { color: var(--fg-muted); font: var(--w-regular) var(--text-3); }

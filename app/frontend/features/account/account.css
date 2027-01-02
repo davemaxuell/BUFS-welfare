@@ -1,22 +1,20 @@
-/* The privacy page. It uses the styles of the chat page, and these. */
-
-.second { color: var(--ink-2); font-size: var(--t-small); }
+/* The privacy page. The bar at its top, the headings and the buttons come from styles/app.css. */
+.paper { font: var(--w-regular) var(--text-article); }
 .paper-languages { width: min(11rem, 65vw); }
-.paper-languages a { display: grid; place-items: center; text-decoration: none; }
-.paper-languages a:focus-visible { outline-offset: -2px; }
+.paper-languages a { --ring: -2px; }
 /* The address chooses the language. A link to a place inside a text keeps that text open. */
 #ko, #en { scroll-margin-top: 100vh; }
 #en { display: none; }
 #en:target, #en:has(:target) { display: block; }
 .paper:has(#en:target, #en :target) #ko { display: none; }
-.paper h2 { margin: var(--s-6) 0 var(--s-2); color: var(--ink); font-size: var(--t-large); font-weight: var(--w-semibold); }
-.paper li { margin-bottom: var(--s-2); }
+.paper h2 { margin: var(--x10) 0 var(--x3); font: var(--w-bold) var(--text-7); }
+.paper li { margin-bottom: var(--x2); }
 .paper dl { margin: 0; }
-.paper dt { font-weight: var(--w-semibold); }
-.paper dd { margin: 0 0 var(--s-3); }
-.paper-short { margin: var(--s-4) 0; padding: var(--s-4) var(--s-4) var(--s-2) calc(var(--s-4) + var(--s-5)); border-radius: var(--r-l); background: var(--panel); }
-.forget { margin-block: var(--s-4); }
-.forget button { min-height: 48px; padding: var(--s-2) var(--s-4); border: 1px solid var(--warn); border-radius: var(--r-l); background: none; color: var(--warn); font: inherit; font-weight: var(--w-semibold); cursor: pointer; }
-.forget button[data-sure] { background: var(--warn); color: var(--canvas-top); }
-.forget button:disabled { border-color: var(--line-strong); color: var(--ink-2); cursor: default; }
-.forget p { margin: var(--s-2) 0 0; min-height: 1.6em; }
+.paper dt { font-weight: var(--w-bold); }
+.paper dd { margin: var(--x05) 0 var(--x5); color: var(--fg-muted); }
+.paper-short { margin: var(--x5) 0; padding: var(--x5) var(--x5) var(--x3) var(--x10); border-radius: var(--r4); background: var(--bg-weak); }
+.second { color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
+.forget { margin-block: var(--x4); }
+.forget p { margin: var(--x2) 0 0; min-height: 1.5em; }
+/* The first press asks once more, in red. */
+.forget button[data-sure] { --face: var(--bg-critical); --face-hover: var(--bg-critical-pressed); color: var(--fg-on-critical); }

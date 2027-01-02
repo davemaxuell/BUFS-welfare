@@ -7,7 +7,7 @@ function readTheme() {
   let dark = false;
   try { dark = localStorage.getItem('playground.theme') === 'dark'; } catch {}
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#20211e' : '#ffffff';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#16171b' : '#ffffff';
 }
 readTheme();
 window.addEventListener('storage', (event) => {
