@@ -100,6 +100,40 @@ def test_a_narrow_chat_keeps_one_new_question_action_and_shows_the_whole_wait_me
 			tab.send('Emulation.clearDeviceMetricsOverride')
 
 
+def test_on_a_phone_the_waiting_card_keeps_its_height_when_it_says_what_is_read(chrome, tmp_path):
+	"""Two lines fit beside the button. A card that grows covers what the student reads meanwhile, and its copy must not jump as it fades."""
+	release = threading.Event()
+
+	async def driver(question, steps, emit):
+		await asyncio.to_thread(release.wait, 20)
+		return {'type': 'done', 'answer': 'In April.'}
+
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', driver) as base:
+		try:
+			tab.send('Emulation.setDeviceMetricsOverride', width=390, height=844, deviceScaleFactor=1, mobile=True)
+			tab.goto(base, '!!document.querySelector("#ask-text")')
+			tab.js('document.querySelector("[data-lang=en]").click()')
+			submit(tab, 'When is the festival?')
+			wait_for(tab, "document.querySelector('#stop').checkVisibility()")
+			heights = tab.js("""(() => {
+				const [card, step, detail] = ['.wait-card', '#work-label', '#work-detail'].map((part) => document.querySelector(part));
+				const high = ([line, more]) => {
+					step.textContent = line;
+					detail.textContent = more;
+					detail.hidden = !more;
+					return card.offsetHeight;
+				};
+				const seen = [['Understanding your question…', ''], ['Found 2 of the 3 things to check', 'Reading a page I found']].map(high);
+				fadeOutWait(document.querySelector('#wait'));
+				return [...seen, document.querySelector('.wait-ghost .wait-card').offsetHeight];
+			})()""")
+			assert len(set(heights)) == 1, heights
+		finally:
+			release.set()
+			tab.send('Emulation.clearDeviceMetricsOverride')
+
+
 def test_settings_fit_a_short_window_and_keep_language_first(chrome, tmp_path):
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:

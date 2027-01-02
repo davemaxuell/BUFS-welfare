@@ -288,8 +288,8 @@ main:not([data-task=""]) .ask-notices[data-empty] { margin-top: 0; }
 .dock > .wait { padding-bottom: var(--x2); }
 .wait-ghost { position: fixed; z-index: 6; margin: 0; padding: 0 0 var(--x2); pointer-events: none; }
 /* What the dock covers is still reached by the keyboard, and a new turn scrolls into view above the card. */
-html:has(main:not([data-task=""]) .dock:not([hidden])) { scroll-padding-bottom: calc(124px + var(--limit-row, 0px)); }
-html:has(main:not([data-task=""]) .dock > .wait:not([hidden])) { scroll-padding-bottom: calc(230px + var(--limit-row, 0px)); }
+html:has(main:not([data-task=""]) .dock:not([hidden])) { scroll-padding-bottom: calc(128px + var(--limit-row, 0px)); }
+html:has(main:not([data-task=""]) .dock > .wait:not([hidden])) { scroll-padding-bottom: calc(240px + var(--limit-row, 0px)); }
 
 /*
  * ── for developers. The page is the student's unless <html data-mode="developer"> is set (components/render.js, paintFrame). In the feed of

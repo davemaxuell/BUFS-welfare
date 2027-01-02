@@ -3,9 +3,20 @@
 .wait-dots span { width: 5px; height: 5px; border-radius: var(--full); background: var(--fg-neutral); }
 .wait-dots span:nth-child(2) { opacity: 0.5; }
 .wait-dots span:nth-child(3) { opacity: 0.25; }
-#work-label { min-width: 0; overflow-wrap: anywhere; }
+.wait-line > .shimmer { min-width: 0; overflow-wrap: anywhere; }
 .wait-detail { margin: var(--x05) 0 0; padding-inline-start: 31px; color: var(--fg-muted); font: var(--w-regular) var(--text-3); overflow-wrap: anywhere; }
 :root[data-mode="developer"] .wait-detail { white-space: pre-line; font-variant-numeric: tabular-nums; }
+/* In a narrow box the step has the first line for itself, and the clock stands before the detail. Two lines are no higher than the button, so
+   the card keeps its height when a detail comes. The copy that fades away is laid out the same way. */
+.dock > .wait, .wait-ghost { container: wait / inline-size; }
+@container wait (max-width: 559px) {
+  .wait-card { gap: var(--x2); padding: var(--x2) var(--x2) var(--x2) var(--x35); }
+  .wait-text { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--x05) var(--x2); }
+  .wait-line { display: contents; }
+  .wait-dots { display: none; }
+  .wait-line > .shimmer, .wait-hint { grid-column: 1 / -1; justify-self: start; }
+  .wait-clock, .wait-detail, .wait-hint { margin: 0; padding: 0; }
+}
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .wait-dots span { animation: wait-dot var(--pulse-time) var(--ease) infinite; }
   .wait-dots span:nth-child(1) { animation-delay: calc(-0.2 * var(--pulse-time)); }
