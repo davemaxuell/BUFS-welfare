@@ -80,7 +80,7 @@ const TaskDashboard = (() => {
     });
     const left = AcademicCalendar.daysUntil(day);
     const relative = (ko() ? ['오늘', '내일'] : ['Today', 'Tomorrow'])[left];
-    return h('label', { className: 'dashboard-date' }, check,
+    return h('label', { className: 'dashboard-date list-row' }, check,
       h('span', {}, h('time', { dateTime: day }, [relative, day, time].filter(Boolean).join(' · ')), h('span', {}, title),
         unconfirmed ? h('small', {}, ko() ? '마감일 확인 필요' : 'Check the deadline') : null));
   }
@@ -93,7 +93,7 @@ const TaskDashboard = (() => {
 
   function row(node, key, title, detail) {
     node.dataset.focus = key;
-    node.className = 'dashboard-link';
+    node.className = 'dashboard-link list-row';
     node.append(h('span', {}, h('strong', {}, title), h('small', {}, detail)), icon(node.target ? 'external' : 'next'));
     return node;
   }
@@ -118,7 +118,7 @@ const TaskDashboard = (() => {
     setText($('#dashboard-day'), today + (ko() ? ' · 한국 시간' : ' · Korean time (KST)'));
     $('#close-dashboard').setAttribute('aria-label', ko() ? '닫기' : 'Close');
     body.replaceChildren();
-    if (failed) body.append(h('p', { role: 'status' }, ko() ? '일부 정보를 불러오지 못했어요. 페이지를 새로 고쳐 주세요.' :
+    if (failed) body.append(h('p', { className: 'callout tone-critical', role: 'status' }, ko() ? '일부 정보를 불러오지 못했어요. 페이지를 새로 고쳐 주세요.' :
       'Some items could not be refreshed. Reload the page to retry.'));
     const reviews = [];
     const stamp = ({ due, time }) => [due, time].filter(Boolean).join(' ');
@@ -153,7 +153,7 @@ const TaskDashboard = (() => {
       matches.push(row(link, JSON.stringify([topic, notice.key]), notice.title[state.lang], topic));
     }
     section(ko() ? '새 관심 공지' : 'New topic matches', matches, 'dashboard-matches');
-    if (!body.childElementCount) body.append(h('p', { className: 'dashboard-empty' }, ko()
+    if (!body.childElementCount) body.append(h('p', { className: 'dashboard-empty empty' }, ko()
       ? '공지를 저장하거나 신청 계획을 추적하면 다가오는 마감일을 볼 수 있어요. 관심 공지 알림도 여기에 표시돼요.'
       : 'Save a notice or track an application to see upcoming deadlines. New topic matches will appear here too.'));
     dialog.querySelector('footer').hidden = dates.length === 0;

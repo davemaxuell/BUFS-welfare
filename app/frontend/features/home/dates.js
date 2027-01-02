@@ -86,9 +86,9 @@ function wireDates() {
     section.getBoundingClientRect();
     section.classList.remove('keep');
     $(`[data-calendar-day="${day}"]`).focus({ preventScroll: true });
-    // The menu scrolls on a wide screen, the page on a narrow one.
+    // Beside the chat the menu scrolls. On a phone the page does, and the calendar fills it.
     if (wide.matches) $('#notice-panel').scrollTo({ top: section.offsetTop, behavior: uiMotion.scroll });
-    else section.querySelector('summary').scrollIntoView({ block: 'nearest' });
+    else scrollTo({ top: 0, behavior: 'instant' });
   });
 
 }

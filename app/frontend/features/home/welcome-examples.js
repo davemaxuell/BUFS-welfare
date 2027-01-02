@@ -21,7 +21,7 @@ const WelcomeExamples = (() => {
   function frame(content, target) {
     const bar = h('header', { className: 'bar' },
       h('img', { src: $('.welcome-brand img').src, width: 24, height: 24, alt: '' }),
-      button('mini', icon('sidebar')), div('bar-actions', button('mini', icon('settings'))));
+      button('icon-button', icon('sidebar')), div('bar-actions', button('icon-button', icon('settings'))));
     const node = div('demo-scene', bar, div('demo-content', content));
     // A view such as an answer can come with listeners. Keep only its presentation.
     for (const link of node.querySelectorAll('a')) link.removeAttribute('href');
@@ -33,7 +33,7 @@ const WelcomeExamples = (() => {
     for (const part of row.querySelectorAll('[data-t]')) setText(part, words()[part.dataset.t]);
     row.querySelector('[type=submit]').disabled = !text;
     const field = h('textarea', { readOnly: true, rows: 2, value: text, placeholder: words().askPlaceholder });
-    const box = div('composer', field, row);
+    const box = div('composer field', field, row);
     const home = h('main', { className: 'demo-home' }, box);
     home.dataset.task = '';
     if (choice) {
@@ -146,7 +146,7 @@ const WelcomeExamples = (() => {
     const count = t('Saved (1)', '저장한 공지 1');
     const menu = tabs('notice-seg', [w.tabTop, w.tabSaved], false);
     const panel = side('notice', 'megaphone', w.noticesTitle,
-      div('notice-tabs', menu, button('notice-filter', icon('filter'))), h('ol', { className: 'notice-list' }, card));
+      div('notice-tabs', menu, button('notice-filter icon-button', icon('filter'))), h('ol', { className: 'notice-list' }, card));
     const initial = frame(panel, '.notice-save');
     paintBookmark(keep, true, w);
     setText(menu.lastChild, count);
@@ -159,38 +159,39 @@ const WelcomeExamples = (() => {
     return [initial, saved, question];
   }
 
-  const tasks = (...body) => side('tasks', 'check', t('My tasks', '내 할 일'), ...body);
+  const tasks = (...body) => side('tasks', 'tasks', t('My tasks', '내 할 일'), ...body);
 
   function watches() {
     const topic = t('Summer internships abroad', '여름 해외 인턴십');
-    const input = h('input', { value: topic });
+    const input = h('input', { id: 'watch-topic', value: topic });
     input.toggleAttribute('data-typing', true);
     const form = h('div', { id: 'watch-form' }, h('label', {}, t('Which notices are you looking for?', '어떤 공지를 찾고 있나요?')),
-      input, h('p', {}, t('Leave out personal details. Alerts appear here only.', '개인정보는 쓰지 마세요. 여기에서만 알려 드려요.')),
-      div('', h('select', {}, h('option', {}, t('30 days', '30일'))), h('button', { id: 'watch-start' }, t('Start watch', '알림 시작'))));
-    const panel = h('section', { id: 'watch-panel' }, h('h3', {}, t('Topic watches', '관심 공지 알림')), form);
+      input, h('p', { id: 'watch-info' }, t('Leave out personal details. Alerts appear here only.', '개인정보는 쓰지 마세요. 여기에서만 알려 드려요.')),
+      div('', span('select', h('select', { id: 'watch-days' }, h('option', {}, t('30 days', '30일')))),
+        h('button', { id: 'watch-start', className: 'solid' }, t('Start watch', '알림 시작'))));
+    const panel = h('section', { id: 'watch-panel', className: 'card' }, h('h3', {}, t('Topic watches', '관심 공지 알림')), form);
     const start = frame(tasks(panel), '#watch-start');
     form.replaceWith(h('article', { className: 'watch-row' },
       h('strong', {}, topic), h('p', {}, t('Through 2027-05-31', '2027-05-31까지') + ' · KST'),
-      div('watch-hit', h('a', {}, span('watch-new', t('New', '새 공지')),
-        t('Summer internship in Japan', '하계 일본 인턴십 참가자 모집'), icon('external')), button('watch-save', icon('bookmark'))),
-      div('', button('watch-stop', t('Stop watch', '알림 중지')))));
+      div('watch-hit', h('a', {}, span('watch-new badge', t('New', '새 공지')),
+        ...outward(t('Summer internship in Japan', '하계 일본 인턴십 참가자 모집'))), button('watch-save icon-button small', icon('bookmark'))),
+      div('', button('watch-stop small ghost', t('Stop watch', '알림 중지')))));
     return [start, frame(tasks(panel))];
   }
 
   function dashboard() {
-    const open = h('button', { id: 'open-dashboard' }, icon('calendar'), span('', t('Open dashboard', '내 일정 한눈에 보기')), icon('next'));
-    const plan = h('a', { className: 'plan-link' }, h('strong', {}, exchange()), span('', t('1 of 3 done', '3개 중 1개 완료')));
-    const start = frame(tasks(open, h('section', { id: 'plan-list' }, plan)), '#open-dashboard');
-    const date = (day, title) => h('label', { className: 'dashboard-date' }, h('input', { type: 'checkbox' }),
+    const open = h('button', { id: 'open-dashboard', className: 'list-row' }, icon('calendar'), span('', t('Open dashboard', '내 일정 한눈에 보기')), icon('next'));
+    const plan = h('a', { className: 'plan-link list-row' }, h('strong', {}, exchange()), span('', t('1 of 3 done', '3개 중 1개 완료')));
+    const start = frame(tasks(open, h('section', { id: 'plan-list', className: 'card' }, plan)), '#open-dashboard');
+    const date = (day, title) => h('label', { className: 'dashboard-date list-row' }, h('input', { type: 'checkbox' }),
       span('', h('time', {}, day), span('', title)));
     const dates = h('section', { className: 'dashboard-dates' },
       h('h3', {}, t('Upcoming deadlines', '다가오는 마감일'), span('', '2')),
       date('2027-03-12 · 17:00', exchange()), date('2027-03-19', t('Language scholarship', '어학 장학금 신청')));
-    const download = h('button', { id: 'download-deadlines', disabled: true }, t('Download calendar file (0)', '캘린더 파일 받기 (0)'));
+    const download = h('button', { id: 'download-deadlines', className: 'primary large', disabled: true }, t('Download calendar file (0)', '캘린더 파일 받기 (0)'));
     const view = h('div', { id: 'task-dashboard' },
-      h('header', {}, h('h2', {}, t('My tasks', '내 할 일')), icon('close')),
-      h('div', { id: 'dashboard-body' }, dates), h('footer', {}, download));
+      h('header', { className: 'window-head' }, h('h2', {}, t('My tasks', '내 할 일')), icon('close')),
+      h('div', { id: 'dashboard-body', className: 'window-body' }, dates), h('footer', {}, download));
     const before = frame(view, 'input');
     dates.querySelector('input').checked = true;
     download.disabled = false;
@@ -210,8 +211,8 @@ const WelcomeExamples = (() => {
       h('tbody', {}, ...AcademicCalendar.weeks(events, '2027-04-12', '2027-04', [])));
     const date = month.querySelector('[data-calendar-day="2027-04-19"]');
     const list = h('ul', { className: 'calendar-events' });
-    const view = div('calendar-panel',
-      div('calendar-head', h('h3', {}, t('April 2027', '2027년 4월')), button('', icon('prev')), button('', icon('next'))),
+    const view = div('calendar-panel card',
+      div('calendar-head', h('h3', {}, t('April 2027', '2027년 4월')), button('icon-button small', icon('prev')), button('icon-button small', icon('next'))),
       div('calendar-days', month), list);
     const before = frame(view, '[data-calendar-day="2027-04-19"]');
     pressed(date, true);
@@ -227,7 +228,7 @@ const WelcomeExamples = (() => {
       // Only read the public button definitions. The selected values are independent of the profile.
       const bar = $(selector);
       return div(bar.className, ...[...bar.querySelectorAll('button')].map(chip => {
-        const option = button('', w[chip.dataset.t]);
+        const option = button('chip', w[chip.dataset.t]);
         option.value = chip.value;
         return pressed(option, false);
       }));
@@ -236,8 +237,8 @@ const WelcomeExamples = (() => {
     const focus = group('.profile-focus');
     const status = h('p', { id: 'profile-status' });
     const panel = div('profile',
-      div('profile-head', h('h2', {}, w.profile), icon('close')),
-      div('profile-body', div('profile-wide', span('', w.profileYear), years), div('profile-wide', span('', w.profileFocus), focus), status));
+      div('window-head', h('h2', {}, w.profile), icon('close')),
+      div('profile-body window-body', div('profile-wide', span('', w.profileYear), years), div('profile-wide', span('', w.profileFocus), focus), status));
     const start = frame(panel, '.profile-years [value="2"]');
     pressed(years.querySelector('[value="2"]'), true);
     const selected = frame(panel, '.profile-focus [value="exchange"]');
@@ -249,16 +250,16 @@ const WelcomeExamples = (() => {
   function account() {
     const w = words();
     const sections = [['history', w.recent], ['megaphone', w.noticesTitle], ['calendar', w.calendarTitle]];
-    const profile = button('menu-profile', span('menu-face', icon('person')));
+    const profile = button('menu-profile list-row', span('menu-face', icon('person')));
     profile.append(span('menu-name', w.signIn));
     const start = frame(div('demo-sidebar',
-      ...sections.map(([symbol, title]) => div('notice-heading', span('notice-symbol', icon(symbol)), h('h2', {}, title))),
+      ...sections.map(([symbol, title]) => h('summary', { className: 'notice-heading' }, span('notice-symbol', icon(symbol)), h('h2', {}, title))),
       profile), '.menu-face');
     const google = h('a', { className: 'google-button' },
       $('#to-google img').cloneNode(), w.signInWithGoogle);
     return [start, frame(div('profile sign-in',
-      div('profile-head', h('h2', {}, w.signIn), icon('close')),
-      div('profile-body', google, h('p', { className: 'sign-in-small' }, w.signInAge, ' ', h('a', {}, w.signInPrivacy)))))];
+      div('window-head', h('h2', {}, w.signIn), icon('close')),
+      div('window-body', google, h('p', { className: 'sign-in-small' }, w.signInAge, ' ', h('a', {}, w.signInPrivacy)))))];
   }
 
   function recent() {
@@ -271,17 +272,17 @@ const WelcomeExamples = (() => {
       return row;
     });
     today.querySelector('ul').append(...rows);
-    const search = div('recent-search', icon('search'), h('input', { type: 'search', placeholder: w.searchChats }));
+    const search = div('recent-search field', icon('search'), h('input', { type: 'search', placeholder: w.searchChats }));
     const list = h('nav', { id: 'recent-list' }, today);
     const view = side('recent', 'history', w.recent, div('recent-search-bar', search), list);
     const start = frame(view, '.recent-more');
-    const pin = button('demo-pin', icon('pushpin'));
+    const pin = button('list-row demo-pin', icon('pushpin'));
     pin.append(w.pinChat);
-    const rename = button('', icon('pencil'));
+    const rename = button('list-row', icon('pencil'));
     rename.append(w.renameChat);
-    const remove = button('recent-menu-danger', icon('trash'));
+    const remove = button('list-row danger', icon('trash'));
     remove.append(w.deleteItem);
-    const menu = div('recent-menu', rename, pin, remove);
+    const menu = div('recent-menu floating', rename, pin, remove);
     view.append(menu);
     const action = frame(view, '.demo-pin');
     menu.remove();
@@ -293,9 +294,9 @@ const WelcomeExamples = (() => {
   }
 
   function privateCard(title, ...parts) {
-    return h('section', { id: 'portal-session' },
+    return h('section', { id: 'portal-session', className: 'card' },
       div('my-head', h('h2', {}, title), span('', t('Fictional example', '가상 예시')),
-        h('button', { id: 'my-close' }, t('Disconnect', '연결 해제'))),
+        h('button', { id: 'my-close', className: 'small ghost' }, t('Disconnect', '연결 해제'))),
       div('private-card', ...parts));
   }
 
@@ -311,8 +312,8 @@ const WelcomeExamples = (() => {
 
   function timetable() {
     const title = t('My timetable', '내 시간표');
-    const controls = div('my-controls', button('', t('Next class', '다음 수업')), button('', t('Today', '오늘')),
-      button('', t('Tomorrow', '내일')), button('', t('This week', '이번 주')));
+    const controls = div('my-controls', ...[t('Next class', '다음 수업'), t('Today', '오늘'), t('Tomorrow', '내일'), t('This week', '이번 주')]
+      .map(label => button('chip', label)));
     const upcoming = div('my-class', div('', h('time', {}, '10:30'), h('p', { className: 'my-day' }, t('Tuesday', '화요일'))),
       div('', h('strong', {}, 'D301'), h('p', { className: 'my-room' }, t('English conversation', '영어 회화'))));
     const card = h('article', { className: 'my-card' }, h('h3', {}, t('Next class', '다음 수업')), upcoming);
@@ -325,13 +326,13 @@ const WelcomeExamples = (() => {
   }
 
   function eclass() {
-    const row = (day, title, course, when) => h('li', {}, h('a', { className: 'eclass-row' },
-      span('eclass-left soon', day), span('eclass-what', h('strong', {}, title), h('small', {}, course)), span('eclass-when', when)));
+    const row = (day, title, course, when) => h('li', {}, h('a', { className: 'eclass-row list-row' },
+      span('eclass-left badge tone-critical', day), span('eclass-what', h('strong', {}, ...outward(title)), h('small', {}, course)), span('eclass-when', when)));
     const items = h('ul', { className: 'eclass-list' },
       row(t('Today', '오늘'), t('Essay outline', '에세이 개요'), t('English · Assignment', '영어 작문 · 과제'), t('Due Apr 12, 23:59', '4월 12일 23:59까지')),
       row(t('Tomorrow', '내일'), t('Week 6 lecture', '6주 차 강의'), t('Linguistics · Video', '언어학 · 강의 영상'), t('Due Apr 13, 18:00', '4월 13일 18:00까지')));
     const board = div('eclass-board', div('private-head', h('h3', {}, t('Your e-Class at a glance', 'e-Class 한눈에 보기'))),
-      h('section', { className: 'eclass-part' }, h('h4', {}, t('To do now', '지금 할 일'), ' ', span('private-count eclass-count', '2')), items));
+      h('section', { className: 'eclass-part' }, h('h4', {}, t('To do now', '지금 할 일'), ' ', span('private-count badge eclass-count', '2')), items));
     return [...choose('@', 'e-Class'), compose(t('@e-Class What’s due this week?', '@e-Class 이번 주에 마감하는 과제 있어?')),
       frame(privateCard('e-Class', board))];
   }
@@ -340,17 +341,20 @@ const WelcomeExamples = (() => {
     const loans = t('Loans', '대출'), study = t('Study rooms', '스터디룸');
     const bar = tabs('lib-tabs', [loans, study], rooms);
     const loan = (title, date, label) => h('li', {}, h('strong', {}, title),
-      h('p', { className: 'lib-due' }, span('lib-left soon', label), span('', date)));
+      h('p', { className: 'lib-due' }, span('lib-left badge tone-critical', icon('calendar'), label), span('', date)));
     const books = h('ul', { className: 'lib-list' },
-      loan(t('The Little Prince', '어린 왕자'), t('Due Apr 12', '반납일 4월 12일'), t('Today', '오늘')),
-      loan(t('A Room of One’s Own', '자기만의 방'), t('Due Apr 14', '반납일 4월 14일'), 'D-2'));
-    const dates = div('lib-days', ...['12', '13', '14', '15'].map((day, i) =>
-      pressed(button('', t('Apr ', '4.') + day), !i)));
+      loan(t('The Little Prince', '어린 왕자'), t('Due Apr 12', '반납일 4월 12일'), t('Due today', '오늘까지')),
+      loan(t('A Room of One’s Own', '자기만의 방'), t('Due Apr 14', '반납일 4월 14일'), t('2 days left', '2일 남음')));
+    const dates = div('lib-days', ...t('Mon Tue Wed Thu', '월 화 수 목').split(' ').map((day, i) => {
+      const choice = pressed(button('chip', span('', day)), !i);
+      choice.append(h('strong', {}, '4.' + (12 + i)));
+      return choice;
+    }));
     const room = h('ul', { className: 'lib-list lib-room-list' },
       h('li', {}, h('strong', {}, t('Study room 2', '스터디룸 2')),
         h('p', { className: 'lib-facts' }, t('3F · 3–6 people', '3층 · 3–6명')),
-        h('p', { className: 'lib-free' }, span('', '10:00–12:00'), span('', '14:00–16:00')),
-        h('a', { className: 'lib-extend' }, t('Book this room', '예약하러 가기'), icon('external'))));
+        h('p', { className: 'lib-free' }, span('badge', '10:00–12:00'), span('badge', '14:00–16:00')),
+        h('a', { className: 'lib-extend button small' }, t('Book this room', '예약하러 가기'), icon('external'))));
     const board = div('lib-board', bar, rooms ? dates : null, rooms ? room : books);
     return [...choose('@', rooms ? 'study-rooms' : 'library'),
       compose(rooms ? t('@study-rooms', '@스터디룸') : t('@library', '@도서관')),
