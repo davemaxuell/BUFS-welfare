@@ -447,7 +447,8 @@ details[open] > .notice-heading .notice-symbol { --icon-line: none; --icon-fill:
 .notice-panel .notice-list h3:has(+ .notice-step) { margin-bottom: var(--x1); }
 .notice-step:last-of-type { margin-bottom: var(--x3); }
 /* Its last line: ask about it at the left, and until when at the right. Both stand above the link that covers the card. */
-.notice-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--x2); margin-top: auto; }
+/* Where both do not fit in one line, the deadline stands above the button. */
+.notice-foot { display: flex; flex-wrap: wrap-reverse; align-items: center; justify-content: space-between; gap: var(--x2); margin-top: auto; }
 .notice-ask { --icon: 14px; z-index: 1; padding-inline: var(--x25) var(--x3); }
 .notice-ask[aria-pressed="true"] { --face: var(--bg-solid); --face-hover: var(--bg-solid); color: var(--fg-inverted); }
 .notice-change { --icon: 14px; gap: var(--x1); height: 24px; padding-inline: var(--x2); border-radius: var(--r15); font: var(--w-medium) var(--text-2); font-variant-numeric: tabular-nums; }
