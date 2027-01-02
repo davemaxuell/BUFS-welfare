@@ -9,6 +9,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from app.core.clock import seoul_now
+from app.core.developer import DeveloperLogin
 from app.core.spending import payer
 from app.core.web_policy import COOKIE
 from app.main import build_app
@@ -21,6 +22,7 @@ from tests.support.research import FARE, GOAL, READ, question
 
 MARKS = ('leftover', '남은 글')
 JSON = {'content-type': 'application/json'}
+LOGIN = {'username': 'tester', 'password': 'made-up'}
 
 
 async def thorough(asked, steps, emit):
@@ -39,7 +41,12 @@ async def thorough(asked, steps, emit):
 @pytest.fixture(params=[False, True], ids=['without accounts', 'with accounts'])
 def client(request, tmp_path):
 	google = MadeUpGoogle() if request.param else None
-	app = build_app(database=tmp_path / 'chats.sqlite3', driver=thorough, google=google and google.client())
+	app = build_app(
+		database=tmp_path / 'chats.sqlite3',
+		driver=thorough,
+		google=google and google.client(),
+		developer=DeveloperLogin(**LOGIN),
+	)
 	app.state.keepers = ()
 	app.state.made_up_google = google
 	with TestClient(app, base_url=BASE, headers={'Origin': BASE}) as client:
@@ -78,6 +85,8 @@ def new_student(client):
 	chat = client.post('/api/messages', json=question('leftover question, 남은 글')).json()
 	assert 'leftover answer' in client.get(f'/api/runs/{chat["run_id"]}/events').text
 	assert client.patch(f'/api/conversations/{chat["conversation_id"]}', json={'title': 'leftover title'}).status_code == 200
+	# Only now, because nothing of the day is noted for a student in developer mode.
+	assert client.post('/api/me/developer', json=LOGIN).status_code == 200
 	return client.cookies[COOKIE]
 
 

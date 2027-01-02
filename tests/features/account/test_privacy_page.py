@@ -5,6 +5,7 @@ import re
 import pytest
 from starlette.testclient import TestClient
 
+from app.core.developer import DeveloperLogin
 from app.features.account.privacy import PAGE, PART
 from app.main import build_app
 from tests.support.chat_page import idle_driver
@@ -61,6 +62,13 @@ def test_it_says_that_deleting_lifts_no_block_only_where_that_is_true(tmp_path):
 	for google in (None, MadeUpGoogle().client()):
 		text = page(tmp_path, google=google).text
 		assert ('제한이 풀리지 않게' in text) == ('deleting does not end the 24 hours' in text) == bool(google)
+
+
+def test_it_speaks_of_developer_mode_only_where_somebody_can_turn_it_on(tmp_path):
+	for login in (None, DeveloperLogin('tester', 'made-up')):
+		text = page(tmp_path, developer=login).text
+		assert ('<dt>개발자 모드</dt>' in text) == ('<dt>Developer mode</dt>' in text) == bool(login)
+		assert ('개발자 모드도 꺼져요' in text) == ('Developer mode is turned off' in text) == bool(login)
 
 
 def test_it_names_the_extension_only_where_students_sign_in_with_it(tmp_path):

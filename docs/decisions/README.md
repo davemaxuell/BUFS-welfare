@@ -6,6 +6,7 @@ A decision record says why the project is built the way it is. Read the record b
 
 | Record | Date | What was decided |
 | --- | --- | --- |
+| [A login for developer mode only](login-for-developer-mode.md) | 2 Jan 2027 | Everybody can open the hosted site. The password of the trial now turns on developer mode, where no limit of the day holds |
 | [Copies of public pages for a quarter of an hour](copies-of-public-pages.md) | 2 Jan 2027 | Questions share the public pages that they read, and their connections. What a student pasted stays out, and asking again loads everything anew |
 | [Saves that do not wait for the disk](saves-without-a-wait.md) | 2 Jan 2027 | A save no longer stops the whole server. A power cut can undo the last seconds, but never what a student deleted |
 | [Whom to ask when an answer is incomplete](ask-the-office.md) | 2 Jan 2027 | The model chooses a contact by its number on the university's own list and writes a short Korean message. Code supplies the office and its telephone number |
@@ -40,7 +41,7 @@ A decision record says why the project is built the way it is. Read the record b
 | [When to keep looking](research-decisions.md) | 20 Dec 2026 | Gemini follows a lead only if the missing fact could change the answer |
 | [How the notice service was designed](notice-service.md) | 19 Dec 2026 | One writer, one state file, and what is due is read from that file |
 
-[A second look](second-look.md) is about answers that leave something out. The records about signing in, accounts, the trial and the block after three refusals are about opening the service to students. The other records of 29 December describe the restructuring and older choices that nobody had written down. The three research records of 20 December were made for the single browser agent. The team replaced it for most questions two days later.
+[A second look](second-look.md) is about answers that leave something out. The records about signing in, accounts, the trial, the login for developer mode and the block after three refusals are about opening the service to students. The other records of 29 December describe the restructuring and older choices that nobody had written down. The three research records of 20 December were made for the single browser agent. The team replaced it for most questions two days later.
 
 ## Write a new record
 

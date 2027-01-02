@@ -7,7 +7,6 @@ import math
 import os
 import re
 import secrets
-from base64 import b64encode
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -20,7 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import HTTPConnection, Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response
 from starlette.staticfiles import StaticFiles
-from starlette.types import ASGIApp, Receive, Scope, Send
+from starlette.types import Receive, Scope, Send
 
 from app import config
 from app.core.spending import DailyLimits
@@ -48,37 +47,6 @@ class ServiceHosts(TrustedHostMiddleware):
 			await self.app(scope, receive, send)
 			return
 		await super().__call__(scope, receive, send)
-
-
-class TrialAccess:
-	"""One shared HTTPS challenge for testers. The cookie still separates each tester's records."""
-
-	def __init__(self, app: ASGIApp, *, expected: bytes):
-		self.app = app
-		self.expected = expected
-
-	@staticmethod
-	def credential(username: str, password: str) -> bytes:
-		# Basic authentication uses the first colon to separate the username from the password.
-		if not username.strip() or not username.isascii() or not username.isprintable() or ':' in username:
-			raise ValueError('Set a printable ASCII staging username without a colon.')
-		if not password.strip() or not password.isascii() or not password.isprintable():
-			raise ValueError('Set a printable ASCII staging password.')
-		return hashlib.sha256(b64encode(f'{username}:{password}'.encode('ascii'))).digest()
-
-	async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-		if scope['type'] == 'lifespan' or (scope['type'] == 'http' and scope['method'] == 'GET' and scope['path'] == HEALTH_PATH):
-			await self.app(scope, receive, send)
-			return
-		header = HTTPConnection(scope).headers.get('authorization', '')
-		scheme, _, token = header.partition(' ')
-		if scheme.lower() == 'basic' and secrets.compare_digest(hashlib.sha256(token.encode('latin-1')).digest(), self.expected):
-			await self.app(scope, receive, send)
-		elif scope['type'] == 'websocket':
-			await send({'type': 'websocket.close', 'code': 1008})
-		else:
-			headers = {**NO_STORE, 'WWW-Authenticate': 'Basic realm="BUFS staging"'}
-			await PlainTextResponse('Sign in to the trial.', status_code=401, headers=headers)(scope, receive, send)
 
 
 async def health(request: Request) -> Response:
@@ -184,7 +152,7 @@ class FreshStatic(StaticFiles):
 		if isinstance(response, FileResponse):
 			# From memory, because a first visit asks for all files at once. Each one from the disk takes several turns in other threads.
 			response = Response(content, status_code, {'ETag': response.headers['etag']}, response.media_type)
-		# `private`, because a trial is behind a password, and no server on the way should hand out its files.
+		# `private`, so that only the browser keeps it and no server on the way.
 		response.headers['Cache-Control'] = 'private, max-age=31536000, immutable'
 		return response
 
@@ -207,6 +175,9 @@ async def index(request: Request) -> Response:
 		page = page.replace('<html ', '<html data-hosted ', 1)
 	if request.app.state.own_chrome:
 		page = page.replace('<html ', '<html data-own-chrome ', 1)
+	if request.app.state.developer_login:
+		developer = 'on' if student in request.app.state.developers else 'off'
+		page = page.replace('<html ', f'<html data-developer="{developer}" ', 1)
 	for name in request.app.state.offers:
 		page = page.replace('<html ', f'<html data-{name} ', 1)
 	if student and (until := request.app.state.misuse.until(student)):

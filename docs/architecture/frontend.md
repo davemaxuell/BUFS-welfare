@@ -46,7 +46,7 @@ The scripts are classic scripts, not modules. They share one space of names. Two
 | Folder | What it holds |
 | --- | --- |
 | `app/frontend/features/academic_calendar/` | The monthly calendar in the menu |
-| `app/frontend/features/account/` | The window for the sign-in with Google, and the privacy page. The privacy page is not part of `app/frontend/index.html`. |
+| `app/frontend/features/account/` | The window for the sign-in with Google, the switch for [developer mode](../features/account.md#developer-mode) with its login, and the privacy page. The privacy page is not part of `app/frontend/index.html`. |
 | `app/frontend/features/chat/` | `state`, sending a question, [opening another chat](#another-chat-without-a-load), the text field, the list of [skills](../features/chat.md#skills), [sites and notices](../features/chat.md#sites-and-notices), the turns, the answers, the [roadmap](../features/roadmap.md), the wait, and the recent chats |
 | `app/frontend/features/eclass/` | The e-Class card |
 | `app/frontend/features/home/` | The [welcome tour](../features/chat.md#home-screen), greeting, example questions, campus drawing, upcoming dates and My tasks dashboard |

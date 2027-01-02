@@ -1,6 +1,6 @@
 # A trial on Railway
 
-29 December 2026. In force for the trial.
+29 December 2026. In force for the trial, except for the shared password. Since 2 January 2027 it only [turns on developer mode](login-for-developer-mode.md), and everybody can open the site.
 
 ## Situation
 

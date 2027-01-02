@@ -111,12 +111,7 @@ KEY = ['-e', 'GOOGLE_API_KEY=offline-test']
 @pytest.mark.docker
 @pytest.mark.parametrize(
 	'args, expected',
-	[
-		([], '/app/data'),
-		(DISK, 'RAILWAY_PUBLIC_DOMAIN'),
-		(DISK + DOMAIN, 'GOOGLE_API_KEY'),
-		(DISK + DOMAIN + KEY, 'BUFS_STAGING_PASSWORD'),
-	],
+	[([], '/app/data'), (DISK, 'RAILWAY_PUBLIC_DOMAIN'), (DISK + DOMAIN, 'GOOGLE_API_KEY')],
 )
 def test_bad_configuration_stops_before_starting_the_app(trial_image, args, expected):
 	result = subprocess.run([*RUN, *args, trial_image], capture_output=True, text=True, timeout=30)
@@ -154,22 +149,21 @@ def inside_image():
 	assert app.state.workers == 1 and app.state.public_origin == 'https://example.test'
 	assert app.state.database == Path('/app/data/conversations.sqlite3')
 	assert 'BUFS_STAGING_PASSWORD' not in os.environ
+	assert app.state.developer_login.fits('tester', 'fictional-trial-password')
 	origin = app.state.public_origin
-	login = ('tester', 'fictional-trial-password')
 	with TestClient(app, base_url=origin, headers={'Origin': origin}) as client:
 		assert client.get('/healthz', headers={'Host': 'healthcheck.railway.app'}).text == 'ok'
-		assert client.get('/').status_code == 401
-		client.auth = login
-		assert 'Secure' in client.get('/').headers['set-cookie']
-		# Testers sign in with their own Chrome.
-		assert 'data-own-chrome' in client.get('/').text
+		first = client.get('/')
+		assert first.status_code == 200 and 'Secure' in first.headers['set-cookie']
+		# Students sign in with their own Chrome, and the switch for developer mode asks for the login.
+		assert 'data-own-chrome' in first.text and 'data-developer="off"' in first.text
 		assert client.get('/api/conversations').json() == []
 		assert client.get('/static/features/student_portal/student-records.js').status_code == 200
 		assert client.patch('/api/profile', json={'name': 'Example'}).status_code == 200
 		cookies = client.cookies
 	assert app.state.database.is_file()
 	with TestClient(app, base_url=origin, cookies=cookies) as restarted:
-		assert restarted.get('/api/profile', auth=login).json()['name'] == 'Example'
+		assert restarted.get('/api/profile').json()['name'] == 'Example'
 	subprocess.run(['node', '--input-type=module', '-e', "import 'kordoc'"], cwd='app/tools/document_reader/node', check=True)
 	# The reader of the student portal brings no browser along, only this program that speaks with one.
 	with sync_playwright() as playwright:

@@ -138,6 +138,18 @@
 <p class="sign-in-small"><span data-t="signInAge"></span> <a class="to-privacy" href="/privacy" target="_blank" rel="noopener" data-t="signInPrivacy"></a></p>
 </div>
 </dialog>
+<template id="developer-window">
+<dialog id="developer-login" class="profile sign-in" closedby="any" aria-labelledby="developer-login-title" aria-describedby="developer-login-why">
+<div class="profile-head"><h2 id="developer-login-title" data-t="developerMode"></h2><button type="button" class="profile-close" data-t-label="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<form class="profile-body">
+<p id="developer-login-why" data-t="developerLoginWhy"></p>
+<label><span data-t="developerUsername"></span><input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200" required autofocus></label>
+<label><span data-t="developerPassword"></span><input name="password" type="password" autocomplete="current-password" maxlength="200" required></label>
+<p id="developer-login-failed" class="sign-in-failed" role="alert"></p>
+<button type="submit" data-t="developerTurnOn"></button>
+</form>
+</dialog>
+</template>
 <div id="notice-filter-menu" class="recent-menu filter-menu" popover role="menu" data-t-label="filterNotices"></div>
 <div id="recent-menu" class="recent-menu" popover role="menu" data-t-label="chatActions">
 <button type="button" role="menuitem" data-recent-act="rename"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg><span data-t="renameChat"></span></button>
@@ -1331,6 +1343,7 @@
 <script fetchpriority="high" src="/static/features/chat/turns.js"></script>
 <script fetchpriority="high" src="/static/features/profile/profile.js"></script>
 <script fetchpriority="high" src="/static/features/account/sign-in.js"></script>
+<script fetchpriority="high" src="/static/features/account/developer-mode.js"></script>
 <script fetchpriority="high" src="/static/components/render.js"></script>
 <script fetchpriority="high" src="/static/features/chat/navigation.js"></script>
 <script fetchpriority="high" src="/static/features/home/dates.js"></script>

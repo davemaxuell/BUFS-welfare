@@ -70,6 +70,7 @@ The server writes the reply from saved notes and makes no other model call. It c
 - **What counts one cent.** Every new question and every request for notice labels, before the first answer. Otherwise many of them, sent together, could all start before one has cost something. A request that is cut off counts a cent too, because Gemini never reports its cost.
 - **What does not count.** The notice service, which has 1 dollar a day of its own, and the calendar, which asks about once a month.
 - **Who a student is.** With [accounts](account.md#signing-in-with-google) it is the Google account, on all devices together. Without them it is the browser, and somebody who deletes the cookie starts again at zero. One person can have several Google accounts. So the amount for everybody is the one that always holds.
+- **Who has no amount.** Somebody in [developer mode](account.md#developer-mode), which needs the login of the owner. What they cost is added up apart and takes nothing from the amount for everybody.
 
 A student can also be blocked [after three refusals](chat.md#after-three-refusals). A new question asks for both in `Spending.may_ask`.
 

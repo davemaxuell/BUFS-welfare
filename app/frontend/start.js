@@ -10,6 +10,7 @@ wireNavigation();
 WelcomeTour.start();
 wireProfile();
 wireSignIn();
+DeveloperMode.start();
 wireNoticeFilter();
 
 setInterval(() => {

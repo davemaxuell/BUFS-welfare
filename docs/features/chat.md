@@ -165,7 +165,7 @@ On a server with an [amount for one day](research-reliability.md#the-amount-for-
 - **It is an estimate.** `USUAL_USD` in `app/core/spending.py` holds what a question costs on average. A long or [thorough](research.md#a-thorough-search) search costs more, and a [roadmap](roadmap.md#limits) about three times as much, so one answer can take away more than one question. The amount stops a question, never this number. Dollars are not shown.
 - **Whose amount it is.** The bar follows the amount that ends first. If that is the one for everybody, the words say that all students share it.
 - **When it asks again.** The page brings the first values along. Then `app/frontend/features/chat/daily-limit.js` asks `GET /api/daily-limit` after each answer, after a question that was refused, with each chat that the student opens, after each step of a private card, when the student comes back to the tab, and at midnight. If that fails, the bar keeps what it knew.
-- **Where there is none.** On a server without an amount, before the sign-in, and during a [block](#after-three-refusals). Your own computer has no amount. Start the app with `--daily-usd-per-student 1` to see the bar there.
+- **Where there is none.** On a server without an amount, before the sign-in, during a [block](#after-three-refusals), and in [developer mode](account.md#developer-mode) on a hosted server. Your own computer has no amount. Start the app with `--daily-usd-per-student 1` to see the bar there.
 
 The chat box stays open when nothing is left. `/마감` still opens My tasks, and a form in a private card can still be finished.
 
@@ -190,7 +190,7 @@ The [scope check](research.md#understand-the-goal) refuses what the assistant is
 | A question that has started, and what was begun in an open card | It is finished. |
 | Notices and their labels, the calendar, saved chats, the library, the profile | Nothing changes. |
 
-The block belongs to the student. With [accounts](account.md#signing-in-with-google) this is the Google account, so another browser, signing out and deleting everything do not lift it. Without them it is the browser, and deleting everything makes a new student of it. When the time is over, the page opens the box by itself and the count begins again at zero.
+The block belongs to the student. With [accounts](account.md#signing-in-with-google) this is the Google account, so another browser, signing out and deleting everything do not lift it. Without them it is the browser, and deleting everything makes a new student of it. When the time is over, the page opens the box by itself and the count begins again at zero. In [developer mode](account.md#developer-mode) nothing counts and no block holds.
 
 `Runs._execute` in `app/features/chat/runs.py` counts. `app/core/misuse.py` keeps the number and the time when a warning went to a page. `Spending.may_ask` in `app/core/spending.py` refuses. On your own computer `start.bat` runs without the scope check. It refuses nothing there, and a block from another start of the server does not hold.
 

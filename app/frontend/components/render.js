@@ -5,9 +5,8 @@
  * takes, and the question the reader was looking at stays where it was on screen.
  */
 function setMode(mode) {
-  if (mode === state.mode || (isHosted && mode !== 'student')) return;
+  if (mode === 'developer' && !canDevelop) return;
   state.mode = mode;
-  store.write('mode', mode);
   const barBottom = $('header.bar').getBoundingClientRect().bottom;
   const at = turnNodes.findIndex((nodes) => nodes.student.getBoundingClientRect().bottom > barBottom);
   const top = at < 0 ? 0 : turnNodes[at].student.getBoundingClientRect().top;
@@ -35,7 +34,7 @@ function paintFrame(view) {
   if (root.lang !== state.lang) root.lang = state.lang;
   root.dataset.mode = state.mode;
   root.toggleAttribute('data-blocked', isBlocked());
-  $('#developer-switch').hidden = isHosted;
+  $('#developer-switch').hidden = !canDevelop;
   $('#developer-switch').setAttribute('aria-checked', String(state.mode === 'developer'));
   for (const button of document.querySelectorAll('[data-lang]')) {
     button.setAttribute('aria-pressed', String(button.dataset.lang === state.lang));
@@ -116,7 +115,7 @@ function wireControls() {
       store.write('theme', state.theme);
       showTheme();
     } else if (target.id === 'developer-switch') {
-      setMode(state.mode === 'developer' ? 'student' : 'developer');
+      DeveloperMode.toggle();
     } else if (target.id === 'thorough-switch') {
       state.thorough = !state.thorough;
       store.write('thorough', state.thorough ? 'on' : 'off');

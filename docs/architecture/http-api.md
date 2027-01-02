@@ -4,7 +4,6 @@ All addresses are listed in [`app/main.py`](../../app/main.py). The tables name 
 
 ## Rules for every address
 
-- When `BUFS_STAGING_PASSWORD` is set, every page, file, API and WebSocket requires HTTP Basic authentication over HTTPS. Only `GET /healthz` is exempt. The password admits a tester. The browser cookie still determines which records they can see.
 - The first visit to `/` or `/t/{message_id}` sets the cookie `bufs_browser`. Addresses that read or change something of one student need it. Without it they answer 401. On a server with [accounts](../features/account.md#signing-in-with-google) they also need the sign-in with Google. Without that they answer 401 with `reason` `sign_in`. `GET /api/notices` and `GET /api/calendar` are the same for everyone and need no cookie.
 - A request that changes something must have the content type `application/json`, else it gets 415. On a server with a public origin it must also come from the site itself, else it gets 403. `POST /api/portal` checks the origin on every server.
 - An unknown address, and a question or run of another student, gets 404. Deleting is the exception. It answers 204 also when there was nothing to delete.
@@ -17,7 +16,7 @@ All addresses are listed in [`app/main.py`](../../app/main.py). The tables name 
 | Address | What it gives | File |
 | --- | --- | --- |
 | `GET /healthz` | Plain text `ok` after startup. It sets no cookie. A hosted server also accepts the host `healthcheck.railway.app` for this one request. | `app/core/web_policy.py` |
-| `GET /` | The page. For a [blocked](../features/chat.md#after-three-refusals) student `data-blocked-until` in its first tag says when the block ends. On a server with an amount for the day `data-daily-limit` there holds the same as `left` of `GET /api/daily-limit`. | `app/core/web_policy.py` |
+| `GET /` | The page. For a [blocked](../features/chat.md#after-three-refusals) student `data-blocked-until` in its first tag says when the block ends. On a server with an amount for the day `data-daily-limit` there holds the same as `left` of `GET /api/daily-limit`. On a server with a login for [developer mode](../features/account.md#developer-mode) `data-developer` says whether it is `on` or `off` for this student. | `app/core/web_policy.py` |
 | `GET /t/{message_id}` | The same page. It opens the chat of that question. | `app/core/web_policy.py` |
 | `GET /privacy` | What is saved and who receives it, in both languages. It needs no cookie and sets none. | `app/features/account/routes.py` |
 | `GET /static/…` | The files of `app/frontend/`. With `?v=` and the right [fingerprint](frontend.md#how-files-are-cached) the browser keeps the file | `app/core/web_policy.py` |
@@ -112,6 +111,10 @@ These are in [`app/features/account/routes.py`](../../app/features/account/route
 | --- | --- |
 | `DELETE /api/me` | Delete everything that is saved about this student, end the private sign-in, and delete the cookie. It answers 204, also when nothing was saved. With accounts it also signs the student out on every device, and it answers 401 with `reason` `sign_in` to a browser that is not signed in. From the first moment every other address treats the old cookies like none, also for a request that is already on its way. |
 | `DELETE /api/me/sign-in` | Sign out in this browser, end its private sign-in, and delete the cookie. It answers 204, also when nobody was signed in. |
+| `POST /api/me/developer` | Turn on [developer mode](../features/account.md#developer-mode) for this student with the `username` and the `password` of the owner. A wrong login gets 403 and never says which of the two was wrong. After too many wrong ones everybody gets 429 with `Retry-After`. A server without a login answers 404. |
+| `DELETE /api/me/developer` | Turn it off. |
+
+Both addresses for developer mode answer with what changes on the page. `on` says whether it is on, `left` is the same as in `GET /api/daily-limit`, and `blocked_until` is the end of a block, or null.
 
 ## Private cards
 

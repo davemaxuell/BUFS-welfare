@@ -202,4 +202,4 @@ A failure never costs the reply. The student then gets the link to the guide. [T
 
 ## Limits
 
-[Settings and limits](../architecture/settings-and-limits.md) lists every number with its owner. [Reliable student searches](research-reliability.md) explains what happens when a limit is reached. Turn on **Developer mode** on a local run to see live steps, tokens and estimated cost (it is hidden on hosted servers). Open **Trace** for goal, research and image usage.
+[Settings and limits](../architecture/settings-and-limits.md) lists every number with its owner. [Reliable student searches](research-reliability.md) explains what happens when a limit is reached. Turn on **Developer mode** in the settings to see live steps, tokens and estimated cost. A hosted server asks for [a login](account.md#developer-mode) first. Open **Trace** for goal, research and image usage.

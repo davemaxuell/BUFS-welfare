@@ -22,9 +22,10 @@ Each limit stands in the module that uses it. A few have a copy in the page. [Se
    | `UNDATED_DAYS` in `app/features/notices/_state.py` | `UNDATED` in `app/frontend/features/home/closing-soon.js` |
    | What a question costs, with another model, price or number of searches | `USUAL_USD` in `app/core/spending.py`. [The bar at the chat box](../features/chat.md#what-is-left-today) tells students a number of questions from it. |
    | `REFUSALS` or `DAY` in `app/core/misuse.py` | The texts `refused` and `limitMisuse` in `app/frontend/components/words.js`, and [the privacy page](../features/account.md#the-privacy-page). They name both numbers. |
+   | `DEVELOPER_SECONDS` or `WRONG_SECONDS` in `app/core/developer.py` | [The privacy page](../features/account.md#the-privacy-page), which names the 30 days, and the text `developerTooMany` in `app/frontend/components/words.js`, which names the 10 minutes. |
    | A number in a `container/` folder | The tag of the image. See [Change a container](change-a-container.md). |
 
 5. Update the list in [Settings and limits](../architecture/settings-and-limits.md).
 6. Run the tests of that folder. [Check a change](check-a-change.md) names them. A test that fails may hold the old number on purpose. Read why before you change it.
 
-More steps, sources or seconds cost more money for every question. The daily limit of the notice service is `DAILY_BUDGET_USD` in `app/features/notices/_state.py`. `--daily-usd-per-student` and `--daily-usd` limit what students can cost in a day, `--daily-roadmaps-per-student` and `--daily-usd-roadmaps` limit their [roadmaps](../features/roadmap.md#limits), and `--max-usd` limits one question. Without a public address all of them are off.
+More steps, sources or seconds cost more money for every question. The daily limit of the notice service is `DAILY_BUDGET_USD` in `app/features/notices/_state.py`. `--daily-usd-per-student` and `--daily-usd` limit what students can cost in a day, `--daily-roadmaps-per-student` and `--daily-usd-roadmaps` limit their [roadmaps](../features/roadmap.md#limits), and `--max-usd` limits one question. Without a public address all of them are off. In [developer mode](../features/account.md#developer-mode) only the last one holds.

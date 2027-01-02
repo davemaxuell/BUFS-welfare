@@ -15,6 +15,7 @@ from starlette.testclient import TestClient
 
 from app import main
 from app.core.clock import seoul_now
+from app.core.developer import DeveloperLogin
 from app.core.misuse import DAY
 from app.core.spending import DailyLimits
 from app.core.web_policy import COOKIE
@@ -370,7 +371,8 @@ def tables(client, owner=None):
 
 
 def test_what_a_browser_had_before_there_were_accounts_moves_into_the_account(serve, google):
-	without = serve(google=None)
+	login = {'username': 'tester', 'password': 'made-up'}
+	without = serve(google=None, developer=DeveloperLogin(**login))
 	without.get('/')
 	chat = ask(without, 'from before')
 	assert without.patch(f'/api/conversations/{chat["conversation_id"]}', json={'title': 'Named', 'pinned': True}).is_success
@@ -380,9 +382,10 @@ def test_what_a_browser_had_before_there_were_accounts_moves_into_the_account(se
 	cookie = without.cookies[COOKIE]
 	browser = sha256(cookie.encode()).hexdigest()
 	without.portal.call(partial(without.app.state.spending.large, browser, 0.5, began=seoul_now().date(), done=True))
+	assert without.post('/api/me/developer', json=login).is_success
 	assert tables(without, browser) == tables(without), 'a table is empty, so this test proves nothing about it'
 
-	client = serve()
+	client = serve(developer=DeveloperLogin(**login))
 	client.cookies.set(COOKIE, cookie)
 	assert titles(client) == 'sign_in'
 	sign_in(client, google)
@@ -393,6 +396,8 @@ def test_what_a_browser_had_before_there_were_accounts_moves_into_the_account(se
 	assert client.get('/api/notices/watches').json()[0]['topic'] == 'Exchange'
 	ends_by_itself = {'spending', 'large_jobs'}  # within a day
 	assert tables(client, browser) == ends_by_itself, 'something stayed behind. Hand it over in `sign_in` in app/main.py'
+	assert 'data-developer="on"' in client.get('/').text
+	assert client.request('DELETE', '/api/me/developer', headers=JSON).is_success
 	more = question('and more') | {'parent_id': chat['message_id']}
 	assert client.post('/api/messages', json=more).status_code == 429, 'the block has moved too'
 	client.app.state.misuse.clock = lambda: time.time() + DAY

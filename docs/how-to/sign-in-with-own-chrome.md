@@ -84,7 +84,7 @@ The store also wants a public sentence that says that the extension follows [its
 The trial starts with `--sample-records --own-chrome`, and all three cards are real. The sample rows only show when `--own-chrome` is taken out.
 
 1. Put the extension into your Chrome with the first three steps of [Try it on this computer](#try-it-on-this-computer).
-2. Open the address of the trial in this Chrome, and sign in to the trial.
+2. Open the address of the trial in this Chrome.
 3. Ask about your classes, your loans or your credits, and press the button for the sign-in. The rest is the same as on this computer.
 
 **Every tester needs the extension.** Until it is in the Chrome Web Store, give them the folder `app/extension` as a zip file. They unpack it and load it in the same way. Without the extension, the three cards only say that it is needed.

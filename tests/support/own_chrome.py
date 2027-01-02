@@ -24,7 +24,6 @@ from tests.support.practice import portal
 EXTENSION = config.ROOT / 'app/extension'
 TOKEN = 'fictional-token'
 TRIAL = 'https://bufs-welfare-staging.up.railway.app'
-TESTER = {'username': 'made-up', 'password': 'made-up-word'}
 PASSWORD = 'fictional-password'
 FORM = '<meta charset="utf-8"><title>로그인</title><h1>{site}</h1><form method="post"><input name="pw" type="password"><button>로그인</button></form>'
 HOME = 'https://m.bufs.ac.kr/Default.aspx'
@@ -148,7 +147,7 @@ def _served(app, certificate: str, lifespan: str) -> Iterator[int]:
 def own_chrome(driver: Playwright, folder: Path, app: Starlette) -> Iterator[tuple[BrowserContext, str, Bufs]]:
 	"""The installed Chrome with a new profile, our extension as it is, and the number that Chrome gives it. No window shows.
 
-	It finds the app at the address of the trial on Railway and behind its password, and the made-up sites at the names of BUFS.
+	It finds the app at the address of the trial on Railway, and the made-up sites at the names of BUFS.
 	"""
 	bufs, certificate = Bufs(), str(write_certificate(folder / 'made-up.pem'))
 	with _served(bufs, certificate, 'off') as theirs, _served(app, certificate, 'on') as ours:
@@ -158,7 +157,6 @@ def own_chrome(driver: Playwright, folder: Path, app: Starlette) -> Iterator[tup
 			channel='chrome',
 			headless=True,
 			chromium_sandbox=True,
-			http_credentials=TESTER,
 			ignore_default_args=['--disable-extensions'],
 			args=[
 				'--host-resolver-rules=' + ', '.join(f'MAP {name} 127.0.0.1:{port}' for name, port in rules.items()),

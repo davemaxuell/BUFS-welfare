@@ -83,7 +83,7 @@ If something fails, the student gets what is there.
 
 - **Time.** A roadmap has 6 minutes, and an ordinary question has 3 and a half. We expect 3 to 5 minutes. Nobody has measured it yet.
 - **Money.** We expect about 50 cents, about three times an ordinary answer. It counts toward [the amount for one day](research-reliability.md#the-amount-for-one-day).
-- **How many.** On a server with a public address each student can have one new roadmap a day, and all roadmaps together can cost 2.50 dollars a day. A roadmap counts for the day on which it begins. One that led to nothing does not use up the student's own. A student who has used theirs can still change it and ask everything else.
+- **How many.** On a server with a public address each student can have one new roadmap a day, and all roadmaps together can cost 2.50 dollars a day. A roadmap counts for the day on which it begins. One that led to nothing does not use up the student's own. A student who has used theirs can still change it and ask everything else. Neither of the two holds in [developer mode](account.md#developer-mode).
 - **The queue.** Roadmaps have a queue of their own. One is made at a time and four can wait. No other question waits for them.
 
 ## What it does not know

@@ -235,6 +235,16 @@ const WORDS = {
     greeting: (name) => `${name}님, `,
     developerMode: '개발자 모드',
     developerHint: '검색 과정, 토큰 사용량, 추적 기록을 표시해요.',
+    developerHintLogin: '검색 과정과 토큰 사용량이 보이고, 질문 한도가 없어요. 관리자 로그인이 필요해요.',
+    developerLoginWhy: '관리자 아이디와 비밀번호를 입력해 주세요.',
+    developerUsername: '아이디',
+    developerPassword: '비밀번호',
+    developerTurnOn: '켜기',
+    developerWrong: '아이디나 비밀번호가 맞지 않아요.',
+    developerTooMany: '잘못된 로그인이 너무 많았어요. 10분 뒤에 다시 시도해 주세요.',
+    developerFailed: '로그인을 확인하지 못했어요. 다시 시도해 주세요.',
+    developerStays: '끄지 못했어요. 다시 눌러 주세요.',
+    signInForDeveloper: '먼저 Google 계정으로 로그인하면 개발자 모드를 켤 수 있어요.',
     // One per visit (pickHero). Each line here and its line in `en` say the same thing, so a language switch keeps it.
     heroTitles: [
       '부산외대, 무엇이 궁금하세요?',
@@ -282,7 +292,7 @@ const WORDS = {
     skills: '스킬',
     mention: '사이트나 공지 고르기',
     thorough: '꼼꼼하게 찾기',
-    thoroughHint: '더 오래 걸리고, 질문 한도도 더 많이 써요.',
+    thoroughHint: '더 오래 걸리고, 비용도 더 들어요.',
     askHint: 'Google Gemini가 답변해요. 비밀번호나 개인정보는 입력하지 마세요.',
     hintPrivacy: '자세히 보기',
     hintToggle: '이용 안내',
@@ -636,6 +646,16 @@ const WORDS = {
     greeting: (name) => `Hi ${name}! `,
     developerMode: 'Developer mode',
     developerHint: 'Shows search steps, token use, and traces.',
+    developerHintLogin: 'Shows search steps and token use, with no daily limit. Needs the admin login.',
+    developerLoginWhy: 'Enter the admin username and password.',
+    developerUsername: 'Username',
+    developerPassword: 'Password',
+    developerTurnOn: 'Turn on',
+    developerWrong: 'Wrong username or password.',
+    developerTooMany: 'Too many wrong logins. Try again in 10 minutes.',
+    developerFailed: 'Couldn’t check the login. Try again.',
+    developerStays: 'Couldn’t turn it off. Try again.',
+    signInForDeveloper: 'Sign in with Google first. Then you can turn on developer mode.',
     heroTitles: [
       'Got a BUFS question?',
       'Meals? Scholarships? Buses?',
@@ -681,7 +701,7 @@ const WORDS = {
     skills: 'Skills',
     mention: 'Choose a site or a notice',
     thorough: 'Thorough search',
-    thoroughHint: 'Slower, uses more of your daily limit.',
+    thoroughHint: 'Slower, and costs more.',
     askHint: 'Answered by Google Gemini. Leave passwords and personal details out.',
     hintPrivacy: 'Read more',
     hintToggle: 'Usage note',
@@ -808,6 +828,7 @@ const WORDS = {
  */
 const PLAIN = {
   ko: {
+    thoroughHint: '더 오래 걸리고, 질문 한도도 더 많이 써요.',
     queued: '앞선 질문을 먼저 살펴보고 있어요. 차례가 되면 바로 시작할게요',
     queuePlace: (position) => `앞선 질문 ${position}건 뒤에 바로 시작할게요`,
     queueFull: '지금 질문이 많아 잠시 기다려야 해요. 조금 뒤에 다시 보내 주세요.',
@@ -823,6 +844,7 @@ const PLAIN = {
     },
   },
   en: {
+    thoroughHint: 'Slower, uses more of your daily limit.',
     queued: 'Another question is being looked at first. Yours starts as soon as it’s your turn',
     queuePlace: (position) => `${position} ahead of yours. Yours starts next`,
     queueFull: 'Busy right now. Please try again in a moment.',

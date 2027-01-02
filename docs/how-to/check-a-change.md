@@ -51,7 +51,7 @@ A feature has its tests in `tests/features/<feature>` and the tests of its part 
 | `app/core/database.py` | `tests/core tests/features/account tests/features/chat tests/features/profile tests/features/student_portal tests/features/library tests/research tests/evaluation tests/scripts` |
 | `app/core/saved_files.py` | `tests/core/test_saved_files.py tests/tools/test_offices.py tests/tools/test_scholarships.py tests/features/notices tests/features/academic_calendar` |
 | `app/core/queue.py` | `tests/features/chat` |
-| `app/core/spending.py`, `app/core/misuse.py` | `tests/core tests/features tests/research tests/e2e/chat/test_daily_limit_ui.py tests/e2e/chat/test_misuse_block_ui.py` |
+| `app/core/spending.py`, `app/core/misuse.py`, `app/core/developer.py` | `tests/core tests/features tests/research tests/e2e/chat/test_daily_limit_ui.py tests/e2e/chat/test_misuse_block_ui.py tests/e2e/account/test_developer_mode_ui.py` |
 | `app/core/ai/` | `tests/research tests/features tests/tools tests/evaluation tests/scripts` |
 | `app/core/clock.py`, `app/core/figures.py`, `app/core/dates.py` | `tests/core/test_dates.py tests/features tests/research` |
 | `app/core/personal_data.py` | `tests/features/student_portal tests/tools`. It is also in an image. See [below](#images). |

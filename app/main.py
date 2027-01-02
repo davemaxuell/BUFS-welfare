@@ -26,16 +26,26 @@ from app.core.ai.model import deepseek_enabled
 from app.core.browser.own_chrome import own_chrome_line
 from app.core.browser.viewer import private_display, viewer_page
 from app.core.database import connect, write_back
+from app.core.developer import DeveloperLogin, Developers, developer_login
 from app.core.misuse import Misuse
 from app.core.queue import validate_capacity
 from app.core.sessions import api as private_api
 from app.core.spending import HOSTED_LIMITS, DailyLimits, Spending
-from app.core.web_policy import HEALTH_PATH, FreshStatic, ServiceHosts, TrialAccess, error_response, health, index
+from app.core.web_policy import HEALTH_PATH, FreshStatic, ServiceHosts, error_response, health, index
 from app.features.academic_calendar import academic, holidays
 from app.features.academic_calendar.routes import calendar
 from app.features.account.accounts import Accounts
 from app.features.account.google import Google, google_client
-from app.features.account.routes import FROM_GOOGLE, TO_GOOGLE, forget_me, from_google, privacy, sign_out, to_google
+from app.features.account.routes import (
+	FROM_GOOGLE,
+	TO_GOOGLE,
+	developer_mode,
+	forget_me,
+	from_google,
+	privacy,
+	sign_out,
+	to_google,
+)
 from app.features.chat.conversations import Conversations, NotFound
 from app.features.chat.routes import (
 	answer_image,
@@ -88,8 +98,7 @@ PRIVATE_COMMANDS = private_api.Commands(
 def build_app(
 	*,
 	public_origin: str | None = None,
-	staging_username: str | None = None,
-	staging_password: str | None = None,
+	developer: DeveloperLogin | None = None,
 	portal_demo: bool = False,
 	sample_records: bool = False,
 	own_chrome: bool = False,
@@ -120,12 +129,6 @@ def build_app(
 			raise ValueError('Use an exact HTTPS origin, for example https://assistant.example.edu')
 		hosts = [site.hostname]
 		public_origin = f'https://{site.hostname}' + (f':{site.port}' if site.port not in (None, 443) else '')
-	middleware = [Middleware(ServiceHosts, allowed_hosts=hosts, www_redirect=False)]
-	if staging_username is not None or staging_password is not None:
-		if not public_origin or staging_password is None:
-			raise ValueError('Staging access requires an HTTPS origin and a password.')
-		username = 'tester' if staging_username is None else staging_username
-		middleware.append(Middleware(TrialAccess, expected=TrialAccess.credential(username, staging_password)))
 	# Windows takes these from the registry, where .js and .css are often text/plain, which a browser will not run or apply.
 	mimetypes.add_type('text/css', '.css')
 	mimetypes.add_type('text/javascript', '.js')
@@ -165,9 +168,10 @@ def build_app(
 			Route('/api/profile', change_profile, methods=['PATCH']),
 			Route('/api/me', forget_me, methods=['DELETE']),
 			Route('/api/me/sign-in', sign_out, methods=['DELETE']),
+			Route('/api/me/developer', developer_mode, methods=['POST', 'DELETE']),
 			Mount('/static', FreshStatic(directory=config.FRONTEND)),
 		],
-		middleware=middleware,
+		middleware=[Middleware(ServiceHosts, allowed_hosts=hosts, www_redirect=False)],
 		exception_handlers={NotFound: error_response, HTTPException: error_response},
 		lifespan=lifespan,
 	)
@@ -193,6 +197,8 @@ def build_app(
 	app.state.scope_check = scope_check
 	app.state.daily_limits = daily_limits
 	app.state.contact = contact
+	# Without one a hosted server has no developer mode, and on the owner's own computer nobody is asked.
+	app.state.developer_login = developer
 	# None is a server without accounts, where every browser is a student of its own.
 	app.state.google = google
 	# Browsers under whose cookie everything was deleted. The mark has to outlive only what is already on its way.
@@ -219,8 +225,9 @@ async def lifespan(app: Starlette):
 	with contextlib.closing(connect(app.state.database)) as db:
 		app.state.profiles = Profiles(db)
 		app.state.accounts = Accounts(db, endless=app.state.google is None)
-		app.state.misuse = Misuse(db, blocks=app.state.scope_check)
-		app.state.spending = Spending(db, app.state.daily_limits, app.state.misuse)
+		app.state.developers = Developers(db, app.state.developer_login)
+		app.state.misuse = Misuse(db, blocks=app.state.scope_check, developers=app.state.developers)
+		app.state.spending = Spending(db, app.state.daily_limits, app.state.misuse, app.state.developers)
 		app.state.watches = Watches(db, app.state.spending)
 		app.state.runs = Runs(
 			Conversations(db),
@@ -239,6 +246,7 @@ async def lifespan(app: Starlette):
 				app.state.profiles.hand_over(before, account)
 				app.state.watches.hand_over(before, account)
 				app.state.misuse.hand_over(before, account)
+				app.state.developers.hand_over(before, account)
 				app.state.accounts.sign_out(before)
 			app.state.accounts.sign_in(browser, account)
 
@@ -255,6 +263,7 @@ async def lifespan(app: Starlette):
 				# Before the wait for a running question. The student can sign in on another device and save a new profile meanwhile.
 				app.state.profiles.save(owner, Profile())
 				app.state.watches.forget(owner)
+				app.state.developers.turn_off(owner)
 				await app.state.runs.delete_all(owner)
 				app.state.accounts.sign_out(*browsers)
 				write_back(db)
@@ -361,8 +370,7 @@ def main():
 		daily_limits = DailyLimits(**usual.model_dump() | {name: limit for name, limit in chosen.items() if limit is not None})
 		app = build_app(
 			public_origin=args.public_origin,
-			staging_username=os.environ.pop('BUFS_STAGING_USERNAME', None),
-			staging_password=os.environ.pop('BUFS_STAGING_PASSWORD', None),
+			developer=developer_login(os.environ.pop('BUFS_STAGING_USERNAME', ''), os.environ.pop('BUFS_STAGING_PASSWORD', '')),
 			portal_demo=args.portal_demo,
 			sample_records=args.sample_records,
 			own_chrome=args.own_chrome,

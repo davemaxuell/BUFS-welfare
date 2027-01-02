@@ -106,6 +106,7 @@ An arrow means "uses". `app/main.py` brings the features together. The [import r
 | Add a university site with a sign-in | [Add a sign-in card](docs/how-to/add-a-sign-in-card.md) |
 | Change who counts as a student, or how they sign in | `owner` in `app/core/web_policy.py`, and `app/features/account/` |
 | Change what the AI may do in the student portal | `app/features/student_portal/container/catalog.py`, and the decisions in [its access list](docs/features/student-portal-access.md) |
+| Change who can turn on [developer mode](docs/features/account.md#developer-mode), or which limits it lifts | `app/core/developer.py` for the login, `app/core/spending.py` and `app/core/misuse.py` for the limits, and `app/frontend/features/account/developer-mode.js` for the switch |
 | Hide a kind of personal data | [Hide personal data](docs/how-to/hide-personal-data.md) |
 | Change the private permission card | `components/ui/permission-grant.tsx` for the component, `components/permission-card.tsx` for the connection to the page and `components/permission-grant.css` for styles. [Rebuild the card](#generated-files). |
 | Change what happens when a student [opens another chat](docs/architecture/frontend.md#another-chat-without-a-load) | `app/frontend/features/chat/navigation.js`, and `leaveChat` in `app/frontend/features/chat/send.js` for what the page forgets |
@@ -178,7 +179,7 @@ If the test stops you, the usual answer is to move the shared part down, or to l
 ## Privacy and safety
 
 - Never save university records on the server, log them or send them to public research. Google sign-in identifies the account by a hash of its ID. Keep names, email addresses and passwords out of the account store.
-- Students type passwords only on the site's own sign-in page. With a container, key presses pass through `app/core/browser/viewer.py`. Never inspect, log or store them. With `--own-chrome`, sign-in happens in the student's browser.
+- Students type passwords only on the site's own sign-in page. With a container, key presses pass through `app/core/browser/viewer.py`. Never inspect, log or store them. With `--own-chrome`, sign-in happens in the student's browser. The only password that our own page asks for is the owner's, for [developer mode](docs/features/account.md#developer-mode).
 - DeepSeek can only read sanitized public sources and public background jobs. Keep intake, raw messages, chat history, free-text profile notes, student-pasted URLs, personal notice matching, final answers and live signed-in sessions on Gemini. See [How we choose the model](docs/decisions/deepseek-first.md).
 - Questions share public pages for 15 minutes through `app/tools/public_sites/downloads.py`. Keep a link `private` in `LinkBook` if it comes from a student or was found on such a page. See [Copies of public pages](docs/decisions/copies-of-public-pages.md).
 - Before private text goes to Gemini, `app/core/personal_data.py` and the `hiding.py` of e-Class take out what identifies people.

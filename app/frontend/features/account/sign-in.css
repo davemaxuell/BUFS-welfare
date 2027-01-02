@@ -1,4 +1,4 @@
-/* Signing in with Google, for the chat page and the privacy page. */
+/* Signing in with Google, for the chat page and the privacy page. The login for developer mode has the same window. */
 
 /* Google has rules for this button: its colors, its logo and the space around it. The text is one of those that it allows.
    https://developers.google.com/identity/branding-guidelines */
@@ -13,5 +13,8 @@
 @media (min-width: 560px) { .sign-in { width: 420px; } }
 .sign-in p { margin: 0; line-height: 1.6; }
 .sign-in .profile-body { display: grid; gap: var(--s-4); padding-bottom: max(var(--s-5), env(safe-area-inset-bottom)); }
+.sign-in [type="submit"] { min-height: 48px; }
+.sign-in-failed { color: var(--warn); }
+.sign-in-failed:empty { display: none; }
 .sign-in-small { color: var(--ink-2); font-size: var(--t-small); }
 .sign-in-inside-app { padding: var(--s-3); border-radius: var(--r-l); background: var(--surface); font-size: var(--t-small); }

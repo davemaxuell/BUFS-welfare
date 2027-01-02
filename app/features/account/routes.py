@@ -3,12 +3,15 @@
 import logging
 import re
 import secrets
+from dataclasses import asdict
 
 from browser_use.config import CONFIG
+from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
-from starlette.responses import HTMLResponse, RedirectResponse, Response
+from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 
+from app.core.developer import WRONG_SECONDS, TooManyTries, WrongLogin
 from app.core.web_policy import (
 	COOKIE,
 	NO_STORE,
@@ -58,6 +61,7 @@ async def privacy(request: Request) -> Response:
 		'no-accounts': not accounts,
 		'must-sign-in': must_sign_in,
 		'can-delete': not must_sign_in,
+		'developer-login': request.app.state.developer_login is not None,
 	}
 	page = marked(request, with_fingerprints(privacy_page(true_here, request.app.state.contact)))
 	return HTMLResponse(page, headers={'Content-Security-Policy': PAGE_POLICY, **NO_STORE})
@@ -86,6 +90,42 @@ async def sign_out(request: Request) -> Response:
 		request.app.state.accounts.sign_out(browser(request))
 		response.delete_cookie(COOKIE, httponly=True)
 	return response
+
+
+class SentLogin(BaseModel):
+	username: str = Field(max_length=200)
+	password: str = Field(max_length=200)
+
+
+async def developer_mode(request: Request) -> Response:
+	"""Turns developer mode on for whoever knows the login of this server, or off again. The answer has all that it changes on the
+	page, so an open card can stay open."""
+	require_json(request)
+	state = request.app.state
+	if state.developer_login is None:
+		raise HTTPException(404, 'This server has no login for developer mode.')
+	if request.method == 'DELETE':
+		state.developers.turn_off(owner(request))
+	else:
+		try:
+			sent = SentLogin.model_validate_json(await request.body())
+			state.developers.turn_on(owner(request), sent.username, sent.password)
+		except WrongLogin:
+			raise HTTPException(403, 'Wrong username or password.') from None
+		except TooManyTries:
+			wait = {'Retry-After': str(WRONG_SECONDS)}
+			raise HTTPException(429, 'Too many wrong logins. Try again later.', headers=wait) from None
+		except ValueError:
+			# A validation error quotes what was sent, so it goes no further.
+			raise HTTPException(400, 'Send a username and a password.') from None
+	student = owner(request)
+	left = state.spending.left(student)
+	answer = {
+		'on': student in state.developers,
+		'left': asdict(left) if left else None,
+		'blocked_until': state.misuse.until(student),
+	}
+	return JSONResponse(answer, headers=NO_STORE)
 
 
 async def to_google(request: Request) -> Response:

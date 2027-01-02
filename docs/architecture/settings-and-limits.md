@@ -49,7 +49,7 @@ They can stand in the environment or in `.env` in the project folder. The enviro
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `app/main.py` | Both together switch the accounts on. Students then [sign in with Google](../how-to/sign-in-with-google.md) before they ask. With only one of them the server does not start. |
 | `BUFS_CONTACT` | `app/main.py` | Whom a student can ask, as the privacy page shows it. Without it the page says that there is no contact yet. |
 | `ANONYMIZED_TELEMETRY` | `app/core/ai/model.py`, `app/features/account/routes.py`, and the package browser-use | `true` lets the package send its usage data to its makers. Without a value the app sets it to `false`. The privacy page names the package only if the data is sent. |
-| `BUFS_STAGING_USERNAME`, `BUFS_STAGING_PASSWORD` | `app/main.py`, `app/core/web_policy.py` | Shared HTTPS login. The username defaults to `tester` and must use printable ASCII without a colon. The Railway image requires a password. Leave both variables unset on the local server. |
+| `BUFS_STAGING_USERNAME`, `BUFS_STAGING_PASSWORD` | `app/main.py`, `app/core/developer.py` | The login for [developer mode](../features/account.md#developer-mode). The username is `tester` if only the password is set. Both must be printable ASCII, and the username has no colon. With a username alone the server does not start. With neither, a hosted server has no developer mode, and your own computer asks nobody. |
 
 `app/core/ai/model.py` loads `.env` when the server starts. `NOTICES_HOME` and `CALENDAR_HOME` are read through `env` in `app/config.py`, because their modules can load earlier.
 
@@ -122,6 +122,15 @@ These hold only on a server with [accounts](../features/account.md#signing-in-wi
 | `SIGNED_IN_SECONDS` | 90 days until a student has to sign in again. The privacy page names it too. | `app/features/account/accounts.py`, and `app/frontend/features/account/privacy.html` |
 | `LUGGAGE_SECONDS` | 10 minutes to come back from Google. The privacy page names it too. | `app/features/account/routes.py`, and `app/frontend/features/account/privacy.html` |
 | `SECONDS` | 10 seconds for an answer of Google | `app/features/account/google.py` |
+
+## Developer mode
+
+These hold only on a server with a login for [developer mode](../features/account.md#developer-mode).
+
+| Limit | Value | Owner |
+| --- | --- | --- |
+| `DEVELOPER_SECONDS` | 30 days until it ends by itself. The privacy page names it too. | `app/core/developer.py`, and `app/frontend/features/account/privacy.html` |
+| `WRONG_LOGINS`, `WRONG_SECONDS` | 30 wrong logins within 10 minutes close the login for 10 minutes. The page names the minutes in `developerTooMany`. | `app/core/developer.py`, and `app/frontend/components/words.js` |
 
 ## Research
 

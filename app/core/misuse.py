@@ -6,7 +6,7 @@ Only a number and two times are saved, and only while they count. What somebody 
 import logging
 import sqlite3
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Container
 
 # So many refusals within a day block a student for a day.
 REFUSALS = 3
@@ -16,11 +16,20 @@ DAY = 86400.0
 class Misuse:
 	"""One row for each student with a refusal that still counts."""
 
-	def __init__(self, db: sqlite3.Connection, clock: Callable[[], float] = time.time, *, blocks: bool = True):
-		"""`blocks` is off on a server without the scope check. It refuses nobody, and an owner who tried the block can go on there."""
+	def __init__(
+		self,
+		db: sqlite3.Connection,
+		clock: Callable[[], float] = time.time,
+		*,
+		blocks: bool = True,
+		developers: Container[str] = (),
+	):
+		"""`blocks` is off on a server without the scope check. It refuses nobody, and an owner who tried the block can go on there.
+		For `developers` nothing counts and no block holds, not even one from before."""
 		self.db = db
 		self.clock = clock
 		self.blocks = blocks
+		self.developers = developers
 		self.db.execute("""
 			CREATE TABLE IF NOT EXISTS misuse (
 				owner TEXT PRIMARY KEY,
@@ -34,7 +43,7 @@ class Misuse:
 
 	def until(self, owner: str) -> float | None:
 		"""When this student can ask something new again. None for a student who can."""
-		if not self.blocks:
+		if not self.blocks or owner in self.developers:
 			return None
 		row = self.db.execute(
 			'SELECT ends_at FROM misuse WHERE owner = ? AND refusals >= ? AND ends_at > ?', (owner, REFUSALS, self.clock())
@@ -47,6 +56,8 @@ class Misuse:
 
 		It counts only if the student had got the warning before it when they sent this message. Otherwise the answer has the same
 		warning once more. So nobody is blocked who has not got both."""
+		if owner in self.developers:
+			return {}
 		now = self.clock()
 		with self.db:
 			self._remove_ended()

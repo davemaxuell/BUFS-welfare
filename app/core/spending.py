@@ -3,12 +3,14 @@
 Something new starts only while both amounts last. What has started is finished, so a day can end a little above them. A question
 also needs a student who is not blocked for misuse, so this is where every new question asks. A large job costs several times as much
 as a question. It counts toward the same amounts and has limits of its own, so that a few of them cannot use up the day.
+
+None of this holds for a student with developer mode on.
 """
 
 import logging
 import math
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Container, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -28,6 +30,8 @@ UNKNOWN_USD = 0.01
 USUAL_USD = 0.16
 # A private card can go on for an hour after its question. It stops when this many times the amount is spent.
 OPEN_CARD_TIMES = 2
+# What is asked in developer mode stands under this name. So it takes nothing from the amount of a student or of everybody.
+DEVELOPERS = 'developers'
 
 Whose = Literal['student', 'everyone', 'large_student', 'large_everyone']
 
@@ -87,10 +91,17 @@ class Left:
 class Spending:
 	"""The amounts of today. Those of an earlier day go when the next one is written."""
 
-	def __init__(self, db: sqlite3.Connection, limits: DailyLimits = DailyLimits(), misuse: Misuse | None = None):
+	def __init__(
+		self,
+		db: sqlite3.Connection,
+		limits: DailyLimits = DailyLimits(),
+		misuse: Misuse | None = None,
+		developers: Container[str] = (),
+	):
 		self.db = db
 		self.limits = limits
 		self.misuse = misuse or Misuse(db)
+		self.developers = developers
 		self.db.execute("""
 			CREATE TABLE IF NOT EXISTS spending (
 				day TEXT NOT NULL,
@@ -111,12 +122,15 @@ class Spending:
 	def today(self, owner: str) -> tuple[float, float]:
 		"""What this student has spent, and what everybody has together."""
 		row = self.db.execute(
-			'SELECT TOTAL(usd) FILTER (WHERE owner = ?) AS student, TOTAL(usd) AS everyone FROM spending WHERE day = ?',
-			(owner, str(seoul_now().date())),
+			"""SELECT TOTAL(usd) FILTER (WHERE owner = ?) AS student, TOTAL(usd) AS everyone FROM spending
+			WHERE day = ? AND owner <> ?""",
+			(owner, str(seoul_now().date()), DEVELOPERS),
 		).fetchone()
 		return row['student'], row['everyone']
 
 	def reached(self, owner: str, *, times: float = 1) -> Whose | None:
+		if owner in self.developers:
+			return None
 		student, everyone = self.today(owner)
 		if self.limits.student is not None and student >= times * self.limits.student:
 			return 'student'
@@ -125,13 +139,13 @@ class Spending:
 		return None
 
 	def left(self, owner: str) -> Left | None:
-		"""What this student can still ask, for the bar at the chat box. None if there is no amount.
+		"""What this student can still ask, for the bar at the chat box. None if there is no amount, as in developer mode.
 
 		The amount that ends first decides, and its rest is compared with the smaller amount. So the bar is full on a new day, and it
 		does not jump when the other amount becomes the one that ends first."""
 		amounts: dict[Whose, float | None] = {'student': self.limits.student, 'everyone': self.limits.everyone}
 		limits = {whose: limit for whose, limit in amounts.items() if limit is not None}
-		if not limits:
+		if not limits or owner in self.developers:
 			return None
 		spent = dict(zip(amounts, self.today(owner), strict=True))
 		rest = {whose: max(0.0, limit - spent[whose]) for whose, limit in limits.items()}
@@ -167,6 +181,8 @@ class Spending:
 
 	def may_begin_large(self, owner: str):
 		"""Ask this before a large job, besides what a question has to ask."""
+		if owner in self.developers:
+			return
 		row = self.db.execute(
 			'SELECT TOTAL(done) FILTER (WHERE owner = ?) AS own, TOTAL(usd) AS usd FROM large_jobs WHERE day = ?',
 			(owner, str(seoul_now().date())),
@@ -179,11 +195,14 @@ class Spending:
 	def large(self, owner: str, usd: float, *, began: date, done: bool):
 		"""What a large job has cost, which `add` has counted too. One that led to nothing does not use up the student's own, and one
 		that ends after midnight does not use up that of the next day."""
+		if owner in self.developers:
+			return
 		with self.db:
 			self.db.execute('INSERT INTO large_jobs VALUES (?, ?, ?, ?)', (str(began), owner, done, usd))
 
 	def add(self, owner: str, usd: float):
 		day = str(seoul_now().date())
+		owner = DEVELOPERS if owner in self.developers else owner
 		with self.db:
 			self.db.execute('DELETE FROM spending WHERE day <> ?', (day,))
 			self.db.execute('DELETE FROM large_jobs WHERE day <> ?', (day,))
@@ -192,7 +211,7 @@ class Spending:
 				(day, owner, usd),
 			)
 		limit, (_, spent) = self.limits.everyone, self.today(owner)
-		if limit is not None and spent - usd < limit <= spent:
+		if owner != DEVELOPERS and limit is not None and spent - usd < limit <= spent:
 			logging.getLogger('spending').warning('Today has cost $%.2f. Nobody can ask anything new before midnight.', spent)
 
 	@contextmanager

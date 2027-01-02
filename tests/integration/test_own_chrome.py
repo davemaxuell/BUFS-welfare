@@ -10,7 +10,7 @@ from app import main
 from app.features.notices import routes as notices_routes
 from tests.support.chat_page import visit_chat
 from tests.support.eclass import Model
-from tests.support.own_chrome import PASSWORD, TESTER, TOKEN, TRIAL, Bufs, own_chrome, token
+from tests.support.own_chrome import PASSWORD, TOKEN, TRIAL, Bufs, own_chrome, token
 
 pytestmark = pytest.mark.browser
 
@@ -68,8 +68,6 @@ def running(tmp_path_factory):
 		own_chrome=True,
 		sample_records=True,
 		public_origin=TRIAL,
-		staging_username=TESTER['username'],
-		staging_password=TESTER['password'],
 	)
 	app.state.keepers = ()
 	with pytest.MonkeyPatch.context() as patch, sync_playwright() as playwright:
@@ -183,7 +181,7 @@ def test_only_our_page_can_ask_and_only_for_the_listed_addresses(student):
 
 def test_a_student_without_the_extension_learns_what_is_missing(student):
 	# A private window has no extensions either.
-	private = student.chrome.browser.new_context(http_credentials=TESTER)
+	private = student.chrome.browser.new_context()
 	page = student.card('eclass', private)
 	page.click('#record-connect')
 	page.get_by_text('Chrome 확장 프로그램이 필요해요').wait_for()

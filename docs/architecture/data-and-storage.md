@@ -6,7 +6,7 @@ Everything that the server keeps is in the folder `data/` of the project. It hol
 
 | File | What it holds | Owner | If it is missing |
 | --- | --- | --- | --- |
-| `data/conversations.sqlite3` | Chats and their plans, pictures of answers, topic watches, profiles, who is signed in in which browser, what each student has cost today, and how often a student was refused, in SQLite | `app/core/database.py` opens it. `app/features/chat/conversations.py`, `app/features/notices/watches.py`, `app/features/profile/store.py`, `app/features/account/accounts.py`, `app/core/spending.py` and `app/core/misuse.py` own the tables. | The server makes an empty one. All chats, watches and profiles are gone, and everybody has to sign in again. |
+| `data/conversations.sqlite3` | Chats and their plans, pictures of answers, topic watches, profiles, who is signed in in which browser, what each student has cost today, how often a student was refused, and who has developer mode on, in SQLite | `app/core/database.py` opens it. `app/features/chat/conversations.py`, `app/features/notices/watches.py`, `app/features/profile/store.py`, `app/features/account/accounts.py`, `app/core/spending.py`, `app/core/misuse.py` and `app/core/developer.py` own the tables. | The server makes an empty one. All chats, watches and profiles are gone, and everybody has to sign in again. |
 | `data/conversations.sqlite3-wal` | The latest changes to the database, while the server runs | SQLite | Normal after a clean stop. After a crash it holds changes that are nowhere else. |
 | `data/notices/state.json` | The notices on the panel, those that wait, every post seen in the last 30 days, and the money spent | `app/features/notices/_state.py` | The state is empty. The next round reads all boards and **pays** again to judge the posts of the last 30 days. |
 | `data/notices/state.tmp` | A draft of that file | `app/features/notices/_state.py` | Normal |
@@ -135,6 +135,11 @@ erDiagram
         REAL ends_at
         REAL warned_at "null until the last warning has gone to a page"
     }
+    developers {
+        TEXT owner PK
+        TEXT login "cannot be turned back"
+        REAL until
+    }
     turns ||--o{ steps : "run_id"
     turns ||--o{ research_notes : "run_id"
     turns ||--o{ research_searches : "run_id"
@@ -145,6 +150,7 @@ erDiagram
     spending |o..o{ turns : "same owner, no foreign key"
     large_jobs }o..o{ turns : "same owner, no foreign key"
     misuse |o..o{ turns : "same owner, no foreign key"
+    developers |o..o{ turns : "same owner, no foreign key"
     sign_ins }o..o{ turns : "account is the owner, no foreign key"
 ```
 
@@ -157,10 +163,11 @@ erDiagram
 - `result` can include selected source passages, a proposed plan and a [roadmap](../features/roadmap.md) with its sources. The next message of the chat can change that roadmap. Tracking saves checked steps in `plan_progress`. For a step tied to a public notice, `plan_dates` keeps the notice key and the last deadline the student accepted, starting with the date in the answer and the hour in the notice. Stopping clears both columns and keeps the answer. Signing in moves them with the chat. Deleting the chat removes all three.
 - The [dashboard](../features/chat.md#my-tasks-dashboard) joins the current views in memory. The browser makes a calendar file only on request. The student controls downloaded copies and calendar imports.
 - `notice_watches` belongs to `app/features/notices/watches.py`. Each topic keeps its end date, status and, for each open notice, the key, a hash of the compared fields, match and unread flags. After failed checks it also keeps how many there were and when the next one may start. A student can stop a watch. The next check deletes expired watches. Signing in moves watches with the chats. Deleting everything removes both.
-- `spending` holds the estimated cost of the current day in Korea. The rows of an earlier day go when the next cost is written.
+- `spending` holds the estimated cost of the current day in Korea. The rows of an earlier day go when the next cost is written. What was asked in developer mode stands there under the owner `developers` and counts for nobody.
 - `large_jobs` has one row for each new [roadmap](../features/roadmap.md#limits), with the day on which it began, its cost and whether it was finished. The rows of an earlier day go together with those of `spending`. A change of a roadmap leaves no row.
 - Neither `spending` nor `large_jobs` moves into the account when a student signs in for the first time. Both end with the day.
 - `misuse` counts [refused requests](../features/chat.md#after-three-refusals). `ends_at` is 24 hours after the first one. With the third it moves to 24 hours after that one, and the student is blocked until then. A row whose time is over counts for nothing. The next refusal for misuse of anybody removes it, and so does the next start of the server.
+- `developers` has one row for each student with [developer mode](../features/account.md#developer-mode) on. `login` is a form of the username and the password that cannot be turned back. At a start with another login every row of the old one goes. `until` is 30 days after the login. A row whose time is over counts for nothing. The next time somebody turns it on removes it, and so does the next start of the server.
 
 Chats stay until the student deletes them. Deleting a chat removes its rows from every table. A profile stays until the student clears it. Pictures share 128 MiB, and the oldest galleries go first.
 
@@ -204,6 +211,7 @@ The notices can be changed from outside, for example by a scheduled job. `data/n
 | Passwords for BUFS | The student types them into the browser in the container. The server passes the keys on and does not read them. With `--own-chrome` they type them into their own Chrome, and nothing of it reaches the server. |
 | The password of a Google account, and its name and email address | The student signs in on a page of Google. The app does not ask Google for the name or the address. |
 | The number of a Google account, and the code and the token of a sign-in | They pass through the server once. Only a hash of the number stays. |
+| The login for developer mode | It passes through the server once. The database has only a form of it that cannot be turned back. |
 | Records from the student portal, e-Class, and the library | In memory, until the session ends |
 | Questions and answers inside a private card | In memory, until the session ends |
 | A timetable that was typed in | In memory, until the session ends |
@@ -221,7 +229,7 @@ A research run uses a temporary folder whose name starts with `bufs-`. It is rem
 | --- | --- | --- |
 | Cookie | `bufs_browser` | A random secret for one year. A sign-in with Google puts a new one in its place. Scripts cannot read it. |
 | Cookie | `bufs_google` | Two random values and the page to return to, while the student is at Google. It lasts 10 minutes and goes when they are back. Scripts cannot read it. |
-| localStorage | `playground.lang`, `playground.theme`, `playground.mode` | Language, light or dark, student or developer view |
+| localStorage | `playground.lang`, `playground.theme`, `playground.mode` | Language, light or dark, student or developer view. On a server with a login for developer mode the server keeps the view. |
 | localStorage | `playground.thorough` | Whether [the thorough search](../features/research.md#a-thorough-search) is switched on |
 | localStorage | `playground.welcomeSeen` | The date in Korea when the student chose **Hide for today** in the [welcome tour](../features/chat.md#home-screen). Only a match for today hides it. |
 | localStorage | `playground.examples`, `playground.hero`, `playground.intro`, `playground.scene` | What the home screen showed last, so the next visit shows something else |

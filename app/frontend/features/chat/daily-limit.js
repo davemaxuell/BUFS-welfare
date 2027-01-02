@@ -4,7 +4,8 @@
  * The bar under the chat box. It shows how much a student can still ask today, and the words beside it say the same.
  *
  * A server with an amount for the day sends what is left with the page. The bar asks again after every answer, after a question that
- * the server did not take, with every other chat, and when the day starts again. Without an amount there is no bar.
+ * the server did not take, with every other chat, and when the day starts again. Without an amount there is no bar, and in developer
+ * mode there is no amount.
  * @typedef {{whose: 'student' | 'everyone', share: number, questions: number, ends_in: number}} Left The amount that ends first: what is
  *   left of a whole day, from 1 down to 0, about how many questions that is, and the seconds until midnight in Korea.
  */
@@ -22,11 +23,14 @@ const DailyLimit = (() => {
       const response = await fetch('/api/daily-limit', { cache: 'no-store' });
       if (!response.ok) return;
       const answer = await response.json();
-      if (mine !== asked) return; // a later request knows more
-      left = answer.left;
-    } catch {
-      return; // the bar keeps what it knew
-    }
+      if (mine === asked) show(answer.left); // otherwise a later request knows more
+    } catch {} // the bar keeps what it knew
+  }
+
+  /** @param {Left | null} now */
+  function show(now) {
+    asked++; // a request that is still on its way knows less
+    left = now;
     waitForMidnight();
     paint();
   }
@@ -59,5 +63,5 @@ const DailyLimit = (() => {
     window.addEventListener('portal-composer', load);
   }
 
-  return { start, load, paint, showAmount };
+  return { start, load, show, paint, showAmount };
 })();

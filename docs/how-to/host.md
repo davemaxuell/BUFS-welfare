@@ -39,6 +39,8 @@ With this address set, the server listens on every network of the computer. It a
 
 **Let students sign in.** [Let students sign in with Google](sign-in-with-google.md) has the steps. Without it everybody who knows the address can ask, and somebody who deletes the cookie begins with a new amount for the day. With it a student needs a Google account, but it need not be one of a BUFS student. So the amount for all students together also limits what strangers can cost you. If they use it up, students must wait until midnight.
 
+**Choose a login for developer mode.** Set `BUFS_STAGING_PASSWORD` to a long random password, and `BUFS_STAGING_USERNAME` if it should not be `tester`. Whoever turns on [developer mode](../features/account.md#developer-mode) with them can ask without a limit for the day, so keep them from students. They do not close the site. Without a password nobody can turn developer mode on.
+
 **Say whom a student can ask.** Put a name and an address into `BUFS_CONTACT` in `.env`. The privacy page at `/privacy` shows it to everybody.
 
 **Run one server process only.** The process locks the database, so a second one does not start. Running questions and private sessions live in its memory. Do not start several workers of a web server, and do not open the database with another program while the server runs.

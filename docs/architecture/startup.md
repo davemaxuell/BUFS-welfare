@@ -47,7 +47,7 @@ The server never builds an image itself. See [Change a container](../how-to/chan
 
 ## On Railway
 
-The [trial image](../how-to/railway.md) uses its own startup script. It checks the disk, domain, Gemini key and trial password, gives the service account the top folder of the volume and switches to that account. It runs one server with one chat slot and fictional records. Railway checks `GET /healthz` after the server starts. If the server may sleep, [a cron job wakes it](../how-to/railway.md#let-it-sleep), because the background tasks sleep with it.
+The [trial image](../how-to/railway.md) uses its own startup script. It checks the disk, domain and Gemini key, gives the service account the top folder of the volume and switches to that account. It runs one server with one chat slot and fictional records. Railway checks `GET /healthz` after the server starts. If the server may sleep, [a cron job wakes it](../how-to/railway.md#let-it-sleep), because the background tasks sleep with it.
 
 ## Options
 

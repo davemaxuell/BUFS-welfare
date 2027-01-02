@@ -25,7 +25,13 @@
  *   languages_spoken: string[], languages_to_learn: string[], language_tests: string[], note: string | null}} Profile
  */
 const app = $('#app');
-const isHosted = 'hosted' in root.dataset;
+/** A server that others can reach has developer mode only with a login for it (DeveloperMode). */
+const canDevelop = !('hosted' in root.dataset) || 'developer' in root.dataset;
+/** Where there is a login, the server knows whether the mode is on. Elsewhere this browser remembers it. */
+function firstMode() {
+  if (root.dataset.developer) return root.dataset.developer === 'on' ? 'developer' : 'student';
+  return (canDevelop && store.read('mode', ['student', 'developer'])) || 'student';
+}
 
 /** @type {Profile} */
 const BLANK_PROFILE = {
@@ -40,7 +46,7 @@ const state = {
   lang: store.read('lang', ['ko', 'en']) ?? (navigator.language.startsWith('ko') ? 'ko' : 'en'),
   theme: root.dataset.theme,
   /** @type {Mode} */
-  mode: isHosted ? 'student' : (store.read('mode', ['student', 'developer']) ?? 'student'),
+  mode: firstMode(),
   draft: '',
   hintOpen: false,
   /** Whether the next question is searched thoroughly. The student's choice lasts on this device until they change it. */
