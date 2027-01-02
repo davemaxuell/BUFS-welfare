@@ -8,7 +8,7 @@ import pytest
 
 from app import main
 from app.features.notices import routes as notices_routes
-from tests.support.chat_page import serve_app, visit_chat
+from tests.support.chat_page import paint, serve_app, visit_chat
 from tests.support.portal import Local
 
 pytestmark = pytest.mark.browser
@@ -580,7 +580,8 @@ def test_a_failed_sign_in_warns_above_the_permission_card(card):
 	warning = page.locator('.record-warning', has_text='No report was read')
 	warning.wait_for()
 	assert warning.bounding_box()['y'] < page.locator('bufs-permission').bounding_box()['y']
-	assert warning.evaluate('el => getComputedStyle(el).borderInlineStartWidth') != '0px', 'it looks like a warning'
+	ground = warning.evaluate('el => getComputedStyle(el).backgroundColor')
+	assert ground == page.evaluate(paint('--bg-warning-weak')), 'it looks like a warning'
 
 
 def test_starting_over_keeps_the_sign_in(card):

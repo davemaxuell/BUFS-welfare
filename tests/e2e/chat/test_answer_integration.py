@@ -18,7 +18,7 @@ from app.research.agents.progress import UNCONFIRMED, ResearchAnswer
 from app.research.evidence.checks import CheckAssessment
 from app.research.limits import RunLimits, RunMeter
 from app.research.memory.notes import Note, ResearchMemory, SearchAttempt, SourceRead
-from tests.support.chat_page import local_chat, press_escape, submit, tap, wait_for
+from tests.support.chat_page import local_chat, paint, press_escape, submit, tap, wait_for
 
 pytestmark = pytest.mark.browser
 
@@ -761,7 +761,7 @@ def test_a_recent_chat_deletes_in_two_taps_and_its_neighbours_stay(chrome, tmp_p
 			assert tab.js(f"{find(delete)}.hasAttribute('data-armed')")
 			assert tab.js(f'{find(delete)}.innerText') == 'Delete this chat?'
 			assert tab.js(f'document.activeElement === {find(delete)}'), 'the armed item keeps the focus'
-			wait_for(tab, f"getComputedStyle({find(delete)}).backgroundColor === 'rgb(198, 40, 40)'")
+			wait_for(tab, f'getComputedStyle({find(delete)}).backgroundColor === {paint("--bg-critical-pressed")}')
 			assert tab.js(f'{rows}.length') == 2 and tab.js(titles) == ['Second chat', 'First chat'], 'one tap deletes nothing'
 
 			press_escape(tab)

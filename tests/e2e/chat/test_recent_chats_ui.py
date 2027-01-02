@@ -8,7 +8,7 @@ import pytest
 
 from app.features.chat import conversations
 from app.features.notices import routes as notices_routes
-from tests.support.chat_page import MENU_OPEN, local_chat, press_escape, seed, tap, wait_for
+from tests.support.chat_page import MENU_OPEN, local_chat, paint, press_escape, seed, tap, wait_for
 from tests.support.chrome import slow_motion
 
 pytestmark = pytest.mark.browser
@@ -400,7 +400,10 @@ def test_delete_all_takes_two_taps_empties_the_list_and_sends_an_open_chat_home(
 			assert tab.js("document.querySelector('#delete-all').innerText") == 'Delete all chats'
 			tap(tab, '#delete-all')
 			assert tab.js("document.querySelector('#delete-all').hasAttribute('data-armed')")
-			wait_for(tab, "getComputedStyle(document.querySelector('#delete-all')).backgroundColor === 'rgb(198, 40, 40)'")
+			wait_for(
+				tab,
+				f"getComputedStyle(document.querySelector('#delete-all')).backgroundColor === {paint('--bg-critical-pressed')}",
+			)
 			assert tab.js("document.querySelector('#delete-all').innerText") == 'Delete all chats?'
 			assert len(chats(tab)) == 2, 'one tap deletes nothing'
 			wait_for(tab, "!document.querySelector('#delete-all').hasAttribute('data-armed')")
@@ -466,7 +469,7 @@ def test_a_chat_deletes_from_its_menu_in_two_taps(chrome, tmp_path, quiet_notice
 			)
 			wait_for(
 				tab,
-				"getComputedStyle(document.querySelector('#recent-menu [data-recent-act=delete]')).backgroundColor === 'rgb(198, 40, 40)'",
+				f"getComputedStyle(document.querySelector('#recent-menu [data-recent-act=delete]')).backgroundColor === {paint('--bg-critical-pressed')}",
 			)
 			assert tab.js("document.querySelector('#recent-menu [data-recent-act=delete]').innerText") == 'Delete this chat?'
 			assert server_titles(tab) == ['Goes', 'Stays'], 'one tap deletes nothing'
