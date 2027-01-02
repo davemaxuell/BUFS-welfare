@@ -1,64 +1,57 @@
-/* A searchable field and the list under it (picker.js). Everything uses app.css's tokens. */
-.pick { position: relative; min-width: 0; color: var(--ink); }
-.pick[data-open] { z-index: 6; scroll-margin-block: var(--s-3); }
-.pick-box { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); min-height: 44px; padding: 3px 34px 3px var(--s-3); border: 1px solid var(--field-line); border-radius: var(--r-m); background: var(--surface); cursor: text; }
-.pick-box > .icon { position: absolute; inset: 14px 11px auto auto; width: 15px; height: 15px; rotate: 90deg; color: var(--ink-2); cursor: pointer; }
+/* A field that searches, and the list under it (picker.js). */
+.pick { position: relative; min-width: 0; }
+.pick[data-open] { z-index: 6; scroll-margin-block: var(--x3); }
+.pick-box { display: flex; flex-wrap: wrap; align-items: center; gap: var(--x1); padding: 3px var(--x10) 3px var(--x4); cursor: text; }
+.pick-box > .icon { --icon: 18px; position: absolute; inset: calc(var(--field) / 2 - 10px) 12px auto auto; rotate: 90deg; color: var(--fg-subtle); cursor: pointer; }
 .pick[data-open] .pick-box > .icon { rotate: -90deg; }
-/* 16px keeps iPhones from zooming in on focus. */
-.pick .pick-box input { flex: 1 1 72px; width: 0; min-width: 0; height: 36px; padding: 0; border: 0; border-radius: 0; outline: none; background: none; box-shadow: none; color: var(--ink); font: inherit; font-size: 16px; text-overflow: ellipsis; }
-.pick .pick-box input::placeholder { color: var(--ink-2); opacity: 1; }
+.pick-box input { flex: 1 1 72px; width: 0; height: calc(var(--field) - 8px); text-overflow: ellipsis; }
 .pick-lead { display: contents; }
-.pick-lead .pick-flag { margin-inline-end: var(--s-1); }
+.pick-lead .pick-flag { margin-inline-end: var(--x1); }
 
-.pick-flag { --fw: 24px; --fh: 16px; flex: none; width: var(--fw); height: var(--fh); border-radius: 3px; background: url("/static/assets/flags.webp?v=3fc2ffd3cc01") calc(var(--column) * -1 * var(--fw)) calc(var(--row) * -1 * var(--fh)) / calc(14 * var(--fw)) calc(15 * var(--fh)); box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ink) 28%, transparent); }
-.pick-flag-globe { display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink-2); }
-.pick-flag-globe .icon { width: 12px; height: 12px; }
+/* One picture holds all flags. The script says which column and row of it. */
+.pick-flag { --fw: 24px; --fh: 16px; flex: none; width: var(--fw); height: var(--fh); border-radius: var(--r05); background: url("/static/assets/flags.webp?v=3fc2ffd3cc01") calc(var(--column) * -1 * var(--fw)) calc(var(--row) * -1 * var(--fh)) / calc(14 * var(--fw)) calc(15 * var(--fh)); box-shadow: 0 0 0 1px var(--stroke-weak); }
+.pick-flag-globe { --icon: 12px; display: grid; place-items: center; background: var(--bg-alpha); color: var(--fg-muted); }
 
-.pick .pick-token { display: inline-flex; align-items: center; gap: 2px; min-width: 0; max-width: 100%; height: auto; min-height: 32px; padding: 0 6px 0 var(--s-3); border: 0; border-radius: 999px; background: var(--ink); box-shadow: none; color: var(--panel); font-size: var(--t-small); }
-.pick .pick-token:has(.pick-flag) { gap: 5px; padding-inline-start: 8px; }
-.pick-token .pick-flag { --fw: 18px; --fh: 12px; border-radius: 2px; box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--panel) 26%, transparent); }
-.pick-token .pick-flag-globe { background: color-mix(in srgb, var(--panel) 18%, transparent); color: var(--panel); }
-.pick-token .pick-flag-globe .icon { width: 10px; height: 10px; }
+/* What is chosen from a list for several: a dark pill, and a press takes it out again. */
+.pick-token { gap: var(--x1); min-width: 0; max-width: 100%; min-height: 32px; padding: 0 var(--x2) 0 var(--x3); border-radius: var(--full); font-weight: var(--w-medium); }
+.pick-token:has(.pick-flag) { padding-inline-start: var(--x25); }
+.pick-token .pick-flag { --fw: 18px; --fh: 12px; box-shadow: none; }
+.pick-token .pick-flag-globe { --icon: 10px; background: none; color: inherit; }
 .pick-token-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pick-token > .icon { flex: none; width: 14px; height: 14px; opacity: 0.7; }
-@media (hover: hover) { .pick .pick-token:hover:not(:disabled) { background: var(--ink); } .pick-token:hover > .icon { opacity: 1; } }
+.pick-token > .icon { --icon: 14px; }
 
-.pick-panel { display: none; position: absolute; inset: calc(100% + 6px) 0 auto; overflow: hidden; border-radius: var(--r-l); background: var(--surface); box-shadow: var(--menu-shadow); transform-origin: 50% 0; }
+.pick-panel { display: none; position: absolute; inset: calc(100% + var(--x15)) 0 auto; padding: 0; overflow: hidden; border-radius: var(--r4); transform-origin: 50% 0; }
 .pick[data-open] .pick-panel { display: block; }
-.pick-inline .pick-panel { position: relative; inset: auto; margin-top: 6px; box-shadow: 0 0 0 1px var(--line-strong); }
+.pick-inline .pick-panel { position: relative; inset: auto; margin-top: var(--x15); border-color: var(--stroke-weak); box-shadow: none; }
 .pick-scroll { position: relative; max-height: min(264px, 36vh); overflow: hidden auto; overscroll-behavior: contain; }
-.pick .pick-list { margin: 0; padding: var(--s-1); list-style: none; font-size: var(--t-regular); }
-.pick-group { padding: var(--s-3) var(--s-2) var(--s-1); color: var(--ink-2); font-size: var(--t-mini); font-weight: var(--w-semibold); line-height: 1.35; }
-.pick-group:first-child { padding-top: var(--s-2); }
-.pick-group:not(:first-child) { margin-top: var(--s-1); border-top: 1px solid var(--line); }
-.pick-option { position: relative; display: flex; align-items: center; gap: var(--s-2); box-sizing: border-box; min-height: 44px; padding: 6px var(--s-2); border-radius: var(--r-l); cursor: pointer; line-height: 1.35; -webkit-tap-highlight-color: transparent; }
-.pick-text { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.pick-list { margin: 0; padding: var(--x2); list-style: none; }
+.pick-group { padding: var(--x3) var(--x3) var(--x1); color: var(--fg-muted); font: var(--w-medium) var(--text-2); }
+.pick-group:first-child { padding-top: var(--x1); }
+.pick-group:not(:first-child) { margin-top: var(--x1); border-top: 1px solid var(--stroke-muted); }
+.pick-option { --face-hover: transparent; position: relative; gap: var(--x2); min-height: 44px; padding-block: var(--x15); border-radius: var(--r25); }
+.pick-text { flex: 1 1 auto; display: grid; gap: var(--x05); min-width: 0; }
 .pick-name { min-width: 0; overflow-wrap: break-word; }
-.pick-option small { min-width: 0; color: var(--ink-2); font-size: var(--t-mini); font-weight: 400; line-height: 1.3; overflow-wrap: break-word; }
+.pick-option small { min-width: 0; color: var(--fg-muted); font: var(--w-regular) var(--text-2); overflow-wrap: break-word; }
 .pick-option small:empty { display: none; }
-.pick-option > .icon { flex: none; width: 16px; height: 16px; opacity: 0; scale: 0.4; }
-.pick-option[aria-selected="true"] { font-weight: var(--w-semibold); }
+.pick-option > .icon { --icon: 18px; opacity: 0; scale: 0.4; }
+.pick-option[aria-selected="true"] { font-weight: var(--w-bold); }
 .pick-option[aria-selected="true"] > .icon { opacity: 1; scale: 1; }
-.pick[data-full] .pick-option[aria-selected="false"] { opacity: 0.45; cursor: default; }
+.pick[data-full] .pick-option[aria-selected="false"] { color: var(--fg-disabled); cursor: default; }
 /* One highlight that travels between the rows. */
-.pick-glow { position: absolute; inset: 0 var(--s-1) auto; height: var(--height, 44px); translate: 0 var(--top, 0); border-radius: var(--r-l); background: var(--panel); opacity: 0; pointer-events: none; }
+.pick-glow { position: absolute; inset: 0 var(--x2) auto; height: var(--height, 44px); translate: 0 var(--top, 0); border-radius: var(--r25); background: var(--bg-alpha); opacity: 0; pointer-events: none; }
 .pick-glow[data-on] { opacity: 1; }
-.pick .pick-none { margin: 0; padding: var(--s-3) var(--s-4) var(--s-4); color: var(--ink-2); font-size: var(--t-small); }
-.pick .pick-none:empty { display: none; }
-.pick .pick-own { display: flex; align-items: center; justify-content: flex-start; gap: var(--s-2); width: 100%; min-height: 44px; padding: var(--s-1) var(--s-3); border: 0; border-radius: 0; background: color-mix(in srgb, var(--ink) 4%, var(--surface)); box-shadow: none; color: var(--ink); font-size: var(--t-regular); text-align: start; }
-.pick .pick-own[hidden] { display: none; }
-.pick-own .icon { flex: none; width: 16px; height: 16px; color: var(--ink-2); }
+.pick-none { margin: 0; padding: var(--x3) var(--x5) var(--x4); color: var(--fg-muted); font: var(--w-regular) var(--text-4); }
+.pick-none:empty { display: none; }
+/* The last row takes what the student wrote, when the list does not have it. */
+.pick-own { padding-inline: var(--x5); border-top: 1px solid var(--stroke-muted); border-radius: 0; }
+.pick-own .icon { --icon: 18px; color: var(--fg-muted); }
 .pick-own span { min-width: 0; overflow-wrap: anywhere; }
-.pick .pick-own[data-active] { background: color-mix(in srgb, var(--ink) 10%, var(--surface)); }
-@media (hover: hover) { .pick .pick-own:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 10%, var(--surface)); } }
-:root:not([data-pointer]) .pick-token:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.pick-own[data-active] { --face: var(--bg-alpha); }
 
 @media (forced-colors: active) {
-  .pick-panel { border: 1px solid CanvasText; }
   .pick-glow { forced-color-adjust: none; background: none; outline: 2px solid Highlight; outline-offset: -2px; }
-  .pick .pick-own[data-active] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .pick-own[data-active] { outline: 2px solid Highlight; outline-offset: -2px; }
   .pick-flag { forced-color-adjust: none; }
-  .pick .pick-token { border: 1px solid ButtonText; }
 }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .pick-box > .icon { transition: rotate var(--regular) var(--ease-enter); }
@@ -70,8 +63,7 @@
   .pick-glow[data-on] { transition: opacity var(--quick) var(--ease), translate var(--state) var(--ease-enter), height var(--state) var(--ease-enter); }
   .pick-option > .icon { transition: opacity var(--quick) var(--ease), scale var(--regular) var(--ease-enter); }
   .pick-option[data-new] { animation: pick-in var(--state) var(--ease); }
-  .pick-token[data-new] { animation: pick-token var(--regular) var(--ease-enter); }
-  .pick-lead .pick-flag[data-new] { animation: pick-token var(--regular) var(--ease-enter); }
+  .pick-token[data-new], .pick-lead .pick-flag[data-new] { animation: pick-token var(--regular) var(--ease-enter); }
+  @keyframes pick-in { from { opacity: 0; translate: 0 4px; } }
+  @keyframes pick-token { from { opacity: 0; scale: 0.9; } }
 }
-@keyframes pick-in { from { opacity: 0; translate: 0 4px; } }
-@keyframes pick-token { from { opacity: 0; scale: 0.9; } }

@@ -69,7 +69,7 @@ const root = document.documentElement;
 // The head loads this script after the styles, before the body can flash in the wrong theme.
 function applyTheme(theme) {
   root.dataset.theme = theme;
-  $('meta[name="theme-color"]').content = theme === 'dark' ? '#20211e' : '#ffffff';
+  $('meta[name="theme-color"]').content = theme === 'dark' ? '#16171b' : '#ffffff';
 }
 applyTheme(store.read('theme', ['light', 'dark']) ?? 'light');
 
@@ -96,6 +96,9 @@ function h(tag, props, ...children) {
   node.append(...children.filter((child) => child != null));
   return node;
 }
+
+/** A name that leads out of the app, and the arrow that says so. The class keeps the arrow beside the last word (app.css). */
+const outward = (...name) => [h('span', { className: 'out' }, ...name), icon('external')];
 
 const setText = (node, text) => {
   if (node.textContent !== text) node.textContent = text;

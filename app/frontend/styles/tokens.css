@@ -1,0 +1,293 @@
+/*
+ * The foundations of the look, for every page of the app. Each colour, text size, space, corner, shadow and time has its value here
+ * and nowhere else. The other style sheets use the names, and tests/architecture/test_styles.py holds them to it.
+ *
+ * Names and values follow SEED Design, Karrot's design system: https://seed-design.io/foundations. Apache License 2.0, see
+ * SEED.LICENSE.txt. Karrot's orange is not ours. What SEED calls "brand" is the gold of BUFS here, always with dark words on it.
+ * docs/decisions/seed-design.md says why, and docs/architecture/frontend.md says how to use the names.
+ */
+:root {
+  color-scheme: light;
+
+  /* ── words and icons, from the strongest to the quietest. --fg-subtle is for what a student can do without. */
+  --fg-neutral: #1a1c20;
+  --fg-muted: #555d6d;
+  --fg-subtle: #868b94;
+  --fg-placeholder: #868b94;
+  --fg-disabled: #b0b3ba;
+  --fg-inverted: #ffffff;
+  --fg-on-brand: #1a1c20;
+  --fg-on-critical: #ffffff;
+  --fg-link: #2b5797; /* the navy of BUFS's admissions site */
+  --fg-positive: #00745f;
+  --fg-critical: #ca1d13;
+
+  /* ── surfaces. Each one has the colour that it takes under a pointer. */
+  --bg-basement: #f3f4f5; /* below the cards: the side menu */
+  --bg-default: #ffffff;
+  --bg-default-pressed: #f7f8f9;
+  --bg-floating: #ffffff; /* what floats: menus, lists and windows */
+  --bg-floating-pressed: #f3f4f5;
+  --bg-weak: #f3f4f5; /* quiet buttons and boxes */
+  --bg-weak-pressed: #eeeff1;
+  --bg-alpha: #14273b0d; /* the same on any ground */
+  --bg-alpha-pressed: #000f2d1a;
+  --bg-disabled: #f3f4f5;
+  --bg-track: #b0b3ba; /* a switch that is off */
+  --bg-thumb: #ffffff; /* the face that glides along a track */
+  --bg-solid: #2a3038; /* strong: what is chosen, and the action that is not the gold one */
+  --bg-solid-pressed: #555d6d;
+  --bg-brand: #ffcb05; /* gold: the one thing to do next */
+  --bg-brand-pressed: #f2bd00;
+  --bg-critical: #ca1d13;
+  --bg-critical-pressed: #921708;
+  --bg-overlay: #00000074; /* over the page, behind a window */
+  --bg-dimmed: #8b8b8b; /* --bg-default under it */
+  --bg-selection: #ffcb0566;
+
+  /* ── pale pairs: a surface and the words on it. The classes .tone-* in app.css put them together. */
+  --bg-brand-weak: #fff3c4;
+  --bg-brand-weak-fg: #4f3e1f;
+  --bg-critical-weak: #fdf0f0;
+  --bg-critical-weak-fg: #921708;
+  --bg-informative-weak: #eff6ff;
+  --bg-informative-weak-fg: #0b4596;
+  --bg-positive-weak: #edfaf6;
+  --bg-positive-weak-fg: #075445;
+  --bg-warning-weak: #fff7de;
+  --bg-warning-weak-fg: #4f3e1f;
+
+  /* ── lines */
+  --stroke-weak: #000f3323; /* around cards, fields and chips */
+  --stroke-muted: #0000000f; /* between rows */
+  --stroke-contrast: #1a1c20; /* around the field one writes in */
+  --stroke-focus: #5e98fe;
+
+  /* ── what happens on a day of the calendar. Any two kinds can meet on a day, so each pair was tested: distinct with full and with red- or
+     green-blind vision, and 3:1 on the card. SEED's own hues did not pass. A deadline stands out most and has --fg-neutral. */
+  --kind-class: #5587f7;
+  --kind-exam: #7030c8;
+  --kind-registration: #c06d08;
+  --kind-break: #36956d;
+  --kind-ceremony: #f539b2;
+  --kind-holiday: #ae001b;
+  --kind-observance: #555d6d;
+  --kind-none: #2a3038; /* only in a calendar that was saved before there were kinds */
+
+  /* ── the colours that a student can pick for the profile picture, and the words on them. Gold is --bg-brand. */
+  --pick-navy: #2b5797;
+  --pick-forest: #1c6b45;
+  --pick-terracotta: #b8532a;
+  --pick-rose: #b5486c;
+  --pick-charcoal: #2a3038;
+  --fg-on-pick: #ffffff;
+
+  /* ── shadows, only for what floats over the page */
+  --shadow-1: 0 1px 4px #00000014;
+  --shadow-2: 0 2px 10px #0000001a;
+  --shadow-3: 0 4px 16px #0000001f;
+  /* What lies over a control under a finger: a veil in the colour of its words, so a light one darkens and a dark one lightens. */
+  --veil: inset 0 0 0 100vmax color-mix(in srgb, currentColor 14%, transparent);
+  --pressed: 0 0 #0000, 0 0 #0000, var(--veil); /* the two empty shadows let the veil fade into a shadow of the control's own */
+
+  /* ── text: a size with its line and the font. `font: var(--w-bold) var(--text-5)` is the whole style of a text. */
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-bold: 700;
+  --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard, Roboto, "Noto Sans KR", "Segoe UI", "Malgun Gothic", sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --text-1: 0.6875rem / 0.9375rem var(--font);
+  --text-2: 0.75rem / 1rem var(--font);
+  --text-3: 0.8125rem / 1.125rem var(--font);
+  --text-4: 0.875rem / 1.1875rem var(--font);
+  --text-5: 1rem / 1.375rem var(--font);
+  --text-6: 1.125rem / 1.5rem var(--font);
+  --text-7: 1.25rem / 1.6875rem var(--font);
+  --text-8: 1.375rem / 1.875rem var(--font);
+  --text-9: 1.5rem / 2rem var(--font);
+  --text-10: 1.625rem / 2.1875rem var(--font);
+  --text-article: 1rem / 1.5rem var(--font); /* to read, not to scan: more room between the lines */
+  --text-article-small: 0.875rem / 1.25rem var(--font);
+  --text-code: 0.75rem / 1.125rem var(--mono);
+  --text-field: max(16px, 1rem) / 1.375rem var(--font); /* in a field: a phone zooms the page into a smaller one */
+
+  /* ── space: steps of 4 px, with a few halves. --x3 is three steps. */
+  --x05: 2px;
+  --x1: 4px;
+  --x15: 6px;
+  --x2: 8px;
+  --x25: 10px;
+  --x3: 12px;
+  --x35: 14px;
+  --x4: 16px;
+  --x5: 20px;
+  --x6: 24px;
+  --x8: 32px;
+  --x10: 40px;
+  --x12: 48px;
+  --x16: 64px;
+
+  /* ── corners */
+  --r05: 2px;
+  --r1: 4px;
+  --r15: 6px;
+  --r2: 8px;
+  --r25: 10px;
+  --r3: 12px;
+  --r4: 16px;
+  --r5: 20px;
+  --r6: 24px;
+  --full: 9999px;
+
+  /* ── sizes of the page */
+  --col: 760px; /* the reading column */
+  --control: 44px; /* a control for a finger */
+  --field: 48px; /* a field to write in */
+
+  /* ── times. Scripts read them through uiMotion in components/page.js. One movement takes 0.2 s at most. What opens or arrives takes
+     --regular or --enter. A menu, a list or a window closes in --state, like any other change of state. */
+  --quick: 100ms;
+  --state: 150ms;
+  --regular: 200ms;
+  --enter: 200ms;
+  --pulse-time: 1.6s;
+  --shimmer-time: 1.5s;
+  --spin-time: 1s;
+  --ease: cubic-bezier(0.35, 0, 0.35, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.15, 1);
+  --ease-fold: cubic-bezier(0.35, 0, 0.35, 1);
+}
+
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --fg-neutral: #f3f4f5;
+    --fg-muted: #dcdee3;
+    --fg-subtle: #b0b3ba;
+    --fg-placeholder: #b0b3ba;
+    --fg-disabled: #868b94;
+    --fg-inverted: #16171b;
+    --fg-link: #a3c9ff;
+    --fg-positive: #35ce9a;
+    --fg-critical: #ffa299;
+
+    --bg-basement: #000000;
+    --bg-default: #16171b;
+    --bg-default-pressed: #2b2e35;
+    --bg-floating: #1d2025;
+    --bg-floating-pressed: #2b2e35;
+    --bg-weak: #2b2e35;
+    --bg-weak-pressed: #393d46;
+    --bg-alpha: #c8ddff25;
+    --bg-alpha-pressed: #cfddff35;
+    --bg-disabled: #2b2e35;
+    --bg-track: #5b606a;
+    --bg-thumb: #5b606a;
+    --bg-solid: #f3f4f5;
+    --bg-solid-pressed: #dcdee3;
+    --bg-brand-pressed: #ffd84a;
+    --bg-critical: #ca2319;
+    --bg-critical-pressed: #a12621;
+    --bg-overlay: #0000009c;
+    --bg-dimmed: #09090a;
+    --bg-selection: #ffcb054d;
+
+    --bg-brand-weak: #3d3216;
+    --bg-brand-weak-fg: #f7f0cd;
+    --bg-critical-weak: #322323;
+    --bg-critical-weak-fg: #f8c5c3;
+    --bg-informative-weak: #202742;
+    --bg-informative-weak-fg: #b9d7fb;
+    --bg-positive-weak: #202926;
+    --bg-positive-weak-fg: #93e5c0;
+    --bg-warning-weak: #302819;
+    --bg-warning-weak-fg: #e5d49b;
+
+    --stroke-weak: #d0deff46;
+    --stroke-muted: #ffffff17;
+    --stroke-contrast: #f3f4f5;
+    --stroke-focus: #1e82eb;
+
+    --kind-class: #4ca2eb;
+    --kind-exam: #8f69fd;
+    --kind-registration: #ca9127;
+    --kind-break: #1cb883;
+    --kind-ceremony: #d774bf;
+    --kind-holiday: #dd504a;
+    --kind-observance: #83817c;
+    --kind-none: #c2c5cb;
+
+    --pick-charcoal: #5b606a;
+
+    --shadow-1: 0 1px 4px #00000080;
+    --shadow-2: 0 2px 10px #000000ad;
+    --shadow-3: 0 4px 16px #000000cc;
+  }
+}
+
+/* With a mouse a control can be smaller than a fingertip. */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  :root { --control: 40px; --field: 44px; }
+}
+
+/* Students who ask their device for more contrast get lines that one cannot miss, and no pale words. */
+@media (prefers-contrast: more) {
+  :root { --stroke-weak: var(--fg-muted); --stroke-muted: var(--fg-subtle); --fg-subtle: var(--fg-muted); --fg-placeholder: var(--fg-muted); --stroke-focus: var(--fg-link); }
+}
+
+/* FOR NOW: the names from before, for the style sheets that still use them. */
+:root, :root[data-theme="dark"] {
+  --canvas-top: var(--bg-default);
+  --canvas-bottom: var(--bg-default);
+  --surface: var(--bg-default);
+  --composer-bg: var(--bg-default);
+  --bar: var(--bg-default);
+  --panel: var(--bg-weak);
+  --choice-track: var(--bg-weak);
+  --bubble: var(--bg-brand-weak);
+  --ink: var(--fg-neutral);
+  --ink-2: var(--fg-muted);
+  --line: var(--stroke-muted);
+  --line-strong: var(--stroke-weak);
+  --field-line: var(--stroke-weak);
+  --field-active: var(--stroke-contrast);
+  --choice-face: var(--bg-thumb);
+  --choice-shadow: var(--shadow-1);
+  --accent: var(--bg-brand);
+  --accent-ink: var(--fg-on-brand);
+  --accent-hi: var(--bg-brand-pressed);
+  --accent-soft: var(--bg-alpha);
+  --selected-edge: var(--bg-solid);
+  --link: var(--fg-link);
+  --focus: var(--stroke-focus);
+  --good: var(--fg-positive);
+  --warn: var(--bg-warning-weak-fg);
+  --warn-bg: var(--bg-warning-weak);
+  --danger: var(--bg-critical);
+  --danger-ink: var(--fg-on-critical);
+  --danger-text: var(--fg-critical);
+  --shadow-float: var(--shadow-2);
+  --menu-shadow: var(--shadow-3);
+  --w-semibold: var(--w-bold);
+  --r-s: var(--r1);
+  --r-m: var(--r2);
+  --r-l: var(--r3);
+  --r-dialog: var(--r5);
+  --r-bubble: var(--r5);
+  --s-1: var(--x1);
+  --s-2: var(--x2);
+  --s-3: var(--x3);
+  --s-4: var(--x4);
+  --s-5: var(--x6);
+  --s-6: var(--x8);
+  --s-7: var(--x12);
+  --s-8: var(--x16);
+  --raise: 0 0 #0000;
+  --t-mini: 0.75rem;
+  --t-small: 0.8125rem;
+  --t-regular: 0.875rem;
+  --t-body: 1rem;
+  --t-large: 1rem;
+  --t-title: 1.375rem;
+  --t-display: 1.5rem;
+}
