@@ -3,12 +3,14 @@
 import asyncio
 import json
 import threading
+from datetime import date
 
 import pytest
 
 from app.features.notices import routes as notices_routes
 from app.features.timetable.calendars import public_question
 from app.features.timetable.timetable import Term
+from tests.support.calendar import written_day
 from tests.support.chat_page import assert_absent_from_disk, click, local_chat, serve_app, submit, visible, wait_for
 from tests.support.portal import Local
 from tests.support.private import Decisions
@@ -152,7 +154,7 @@ def test_sample_sections_and_ordinary_chat_remain_separate(private_page):
 	schedule(tab)
 	click(tab, '#my-confirm')
 	visible(tab, 'B204')
-	assert tab.js('document.querySelector(".my-card").innerText.includes("2026-09-15")')
+	assert written_day(date(2026, 9, 15)) in tab.js('document.querySelector(".my-card").innerText')
 	click(tab, '#my-tomorrow')
 	visible(tab, 'Online')
 	click(tab, '#my-week')
@@ -209,7 +211,8 @@ def test_private_question_followups_and_fallback_without_public_history(private_
 		wait_for(tab, "!document.querySelector('#my-text').readOnly && !!document.querySelector('.my-card')")
 
 	send('What about tomorrow? private-turn-canary')
-	visible(tab, '2026-09-16')
+	tomorrow = written_day(date(2026, 9, 16))
+	visible(tab, tomorrow)
 	send('수요일 수업이요')
 	visible(tab, 'Wed')
 	send('Where are they?')
@@ -226,7 +229,7 @@ def test_private_question_followups_and_fallback_without_public_history(private_
 	send('내일은?')
 	visible(tab, 'Questions are temporarily unavailable')
 	click(tab, '#my-retry-local')
-	wait_for(tab, "document.querySelector('.my-card:last-child')?.innerText.includes('2026-09-16')")
+	wait_for(tab, f"document.querySelector('.my-card:last-child')?.innerText.includes('{tomorrow}')")
 	assert tab.js("document.querySelectorAll('.my-question').length === 7 && !document.querySelector('#my-retry-local')")
 	click(tab, '#my-next')
 	visible(tab, 'B204')

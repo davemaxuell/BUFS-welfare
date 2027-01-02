@@ -160,7 +160,7 @@ window.openLibrary = function (ui, first = 'loans') {
 
   /** @param {Block} block */
   function blockRow({ reason, first, last }) {
-    const period = first && last ? `${day(first)} – ${day(last)}` : last ? t('Until ', '') + day(last) + t('', '까지')
+    const period = first && last ? day(first) + t(' – ', ' ~ ') + day(last) : last ? t('Until ', '') + day(last) + t('', '까지')
       : first ? t('From ', '') + day(first) + t('', '부터') : '';
     return h('li', {}, h('strong', { className: 'lib-blocked' }, icon('warning'), reason || t('Borrowing is restricted', '대출이 제한돼 있어요')),
       period ? line('lib-facts', period) : null);
@@ -187,7 +187,6 @@ window.openLibrary = function (ui, first = 'loans') {
 
   function paintLoans() {
     const { loans, holds, blocks } = shelf;
-    const taken = new Date(shelf.taken).toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     // In their own Chrome the student is signed in at the library already.
     const again = OwnChrome.offered ? '' : t(' You’ll sign in again there.', ' 거기서는 다시 로그인해야 해요.');
     const extendNote = loans?.rows.some(loan => loan.extend) ? line('my-note lib-how', t(
@@ -198,7 +197,7 @@ window.openLibrary = function (ui, first = 'loans') {
       : nothing(holds) ? t('No reservations.', '예약한 책은 없어요.')
         : nothing(blocks) ? t('No borrowing restrictions.', '대출 제한은 없어요.') : '';
     panes.loans.replaceChildren(...[
-      cards.head(headline(loans), taken),
+      cards.head(headline(loans), KOREAN_TIME.format(new Date(shelf.taken))),
       live ? null : sample(t('Demo · Fictional student', '체험용 · 가상 학생')),
       part('loans', t('Borrowed books', '빌린 책'), loans, loanRow, CHARGES,
         t('I couldn’t read the list of borrowed books.', '빌린 책 목록을 읽지 못했어요.'), extendNote),
@@ -452,11 +451,10 @@ window.openLibrary = function (ui, first = 'loans') {
       chips.dataset.days = rooms.days.join();
       chips.replaceChildren(...rooms.days.map(date => {
         const chip = button('', '', () => choose(date), 'private-switch chip');
-        const weekday = new Date(date + 'T00:00:00Z').toLocaleDateString(t('en', 'ko'), { weekday: 'short', timeZone: 'UTC' });
         chip.removeAttribute('id');
         chip.dataset.day = date;
         chip.setAttribute('aria-label', day(date));
-        chip.replaceChildren(h('span', {}, weekday), h('strong', {}, `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}`));
+        chip.replaceChildren(h('span', {}, dayText(t('en', 'ko'), localDay(date), { weekday: 'short' })), h('strong', {}, String(Number(date.slice(8)))));
         return chip;
       }));
     }
@@ -468,8 +466,7 @@ window.openLibrary = function (ui, first = 'loans') {
   }
 
   function paintRooms() {
-    const taken = new Date(rooms.taken).toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-    const header = cards.head(roomsHeadline(), taken);
+    const header = cards.head(roomsHeadline(), KOREAN_TIME.format(new Date(rooms.taken)));
     header.querySelector('h3').setAttribute('aria-live', 'polite');
     top.replaceChildren(...[
       header,

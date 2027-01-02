@@ -50,7 +50,7 @@ const NoticeWatches = (() => {
       stop.dataset.control = 'stop';
       stop.addEventListener('click', () => request('DELETE', watch.id));
       const row = h('article', { className: 'watch-row', tabIndex: -1 }, h('strong', {}, watch.topic),
-        h('p', {}, (ko ? watch.until + '까지' : 'Through ' + watch.until) + ' · KST'));
+        h('p', {}, ko ? `${dateWords.plain(watch.until)}까지` : `Until ${dateWords.plain(watch.until)}`));
       row.dataset.watch = watch.id;
       const versions = [];
       const shown = found[index];

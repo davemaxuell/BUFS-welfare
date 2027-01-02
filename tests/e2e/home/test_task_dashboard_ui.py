@@ -173,7 +173,7 @@ def test_a_tracked_step_shares_one_date_with_a_saved_notice_and_a_proposal_waits
 		item['deadline'] = '2027-01-15'
 		tab.js('loadNotices(); true')
 		wait_for(tab, "!!document.querySelector('.dashboard-changes a')")
-		assert '2027-01-10 → 2027-01-15' in tab.js("document.querySelector('.dashboard-changes a').innerText")
+		assert 'Sun, Jan 10 → Fri, Jan 15' in tab.js("document.querySelector('.dashboard-changes a').innerText")
 		assert tab.js("document.querySelector('#download-deadlines').disabled")
 		assert tab.js("document.querySelectorAll('.dashboard-date').length") == 1
 		assert tab.js("document.querySelector('.dashboard-date time').dateTime") == '2027-01-15'
@@ -197,7 +197,7 @@ def test_a_date_whose_notice_left_the_list_stays_with_a_warning_until_the_step_i
 		wait_for(tab, "document.querySelector('.dashboard-date small')?.textContent === 'Check the deadline'")
 		assert tab.js("document.querySelector('.dashboard-date time').dateTime") == '2027-01-10'
 		assert tab.js("document.querySelectorAll('.dashboard-changes a').length") == 1
-		assert 'Due 2027-01-10' in tab.js("document.querySelector('.plan-link').textContent")
+		assert 'Due Sun, Jan 10' in tab.js("document.querySelector('.plan-link').textContent")
 		assert tab.js("!!document.querySelector('.plan-alert')")
 		click(tab, '.dashboard-date input')
 		assert 'DTSTART;VALUE=DATE:20270110' in exported(tab, tmp_path)

@@ -31,13 +31,8 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
   const open = (href, text, className = '') =>
     h('a', { className: ['private-open', className].filter(Boolean).join(' '), href, target: '_blank', rel: 'noopener noreferrer' }, ...outward(text));
 
-  /** A day as '12.25 (금)' or 'Dec 25, Fri', with the year when it is not this one ('Jan 1, 2027, Fri'). */
-  function day(iso) {
-    const lang = t('en', 'ko');
-    const name = AcademicCalendar.dayName(iso.slice(0, 10), lang), year = iso.slice(0, 4);
-    if (year === AcademicCalendar.today().slice(0, 4)) return name;
-    return lang === 'ko' ? year + '.' + name : name.replace(', ', `, ${year}, `);
-  }
+  /** The day of a date that may come with an hour. */
+  const day = iso => dateWords.day(iso.slice(0, 10), t('en', 'ko'));
 
   /** Checks again. The card's main one has the card's ID. Every one of them waits while a step runs. */
   function againButton(id = `${card.name}-refresh`, look = 'small') {
@@ -46,12 +41,12 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
     return again;
   }
 
-  /** The title line of a ready view: the heading, when it was read, and the button that reads again. */
+  /** The title line of a ready view: the heading, the hour when it was read, and the button that reads again. */
   function head(heading, taken) {
     const again = againButton();
     again.prepend(icon('refresh'));
     return h('header', { className: `private-head ${card.name}-head` }, h('h3', { tabIndex: -1 }, heading),
-      line(`private-taken ${card.name}-taken`, t('Checked at ', '') + taken + t('', ' 확인')), again);
+      line(`private-taken ${card.name}-taken`, t('Checked at ', '') + dateWords.hour(taken, t('en', 'ko')) + t('', ' 확인')), again);
   }
 
   // ───────────────────────────────────────────────────────────── sign-in

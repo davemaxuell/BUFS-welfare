@@ -11,7 +11,7 @@ const ApplicationPlans = (() => {
   let unsaved = ''; // the answer whose last change did not reach the server
   let stale = '';
   const korean = () => state.lang === 'ko';
-  const when = (step) => step.due ? [step.due, step.time, 'KST'].filter(Boolean).join(' ') : '';
+  const when = (step) => step.due ? dateWords.moment(step.due, step.time) : '';
   const progress = (count, total) => korean() ? total + '개 중 ' + count + '개 완료' : count + ' of ' + total + ' done';
   /** The first steps of a roadmap can be tracked like an application. */
   const kindOf = (roadmap) => roadmap ? (korean() ? '로드맵' : 'Roadmap') : (korean() ? '신청 계획' : 'Application plan');
@@ -32,12 +32,13 @@ const ApplicationPlans = (() => {
     for (const { application, message_id, done } of plans) {
       const { title, steps } = application;
       const left = steps.filter((step, i) => !done.includes(i));
-      const due = left.filter((step) => step.due && !step.proposal).map(when).sort()[0];
+      const order = ({ due, time }) => due + (time ?? '24:00'); // a day without an hour lasts to its end
+      const next = left.filter((step) => step.due && !step.proposal).sort((a, b) => order(a).localeCompare(order(b)))[0];
       const review = left.some((step) => step.proposal || step.unconfirmed);
       list.append(h('a', { className: 'plan-link list-row', href: '/t/' + encodeURIComponent(message_id) },
         h('strong', {}, title), h('span', {}, progress(done.length, steps.length)),
         review ? h('span', { className: 'plan-alert badge tone-warning' }, ko ? '마감일 확인 필요' : 'Review deadline') : null,
-        due ? h('span', {}, (ko ? '마감 ' : 'Due ') + due) : null));
+        next ? h('span', {}, ko ? `${when(next)} 마감` : `Due ${when(next)}`) : null));
     }
   }
 
@@ -150,7 +151,8 @@ const ApplicationPlans = (() => {
       h('div', { className: 'plan-head' }, h('div', {}, h('span', { className: 'plan-progress' }), h('h3', {}, roadmap ? (ko ? '먼저 할 일' : 'First steps') : application.title)), track),
       h('p', {}, roadmap
         ? (ko ? '지금과 바로 다음 시기의 계획이에요. 체크 표시는 진행 상황만 저장해요.' : 'What is planned for now and for the next period. Ticking a step only records progress.')
-        : (ko ? '원문을 확인하고 직접 신청해 주세요. 체크 표시는 진행 상황만 저장해요.' : 'Check the original notice and apply yourself. Ticking a step only records progress.')));
+        : (ko ? '원문을 확인하고 직접 신청해 주세요. 체크 표시는 진행 상황만 저장해요.' : 'Check the original notice and apply yourself. Ticking a step only records progress.'),
+        application.steps.some((step) => step.time) ? (ko ? ' 시각은 모두 한국 시간이에요.' : ' All times are Korean time.') : null));
     box.dataset.run = runId;
     box.toggleAttribute('data-roadmap', Boolean(roadmap));
     application.steps.forEach((step, index) => {

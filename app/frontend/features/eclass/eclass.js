@@ -70,7 +70,7 @@ window.openEclass = function (ui, initial) {
   // ───────────────────────────────────────────────────────────── dates
 
   // Every time from the server is already written in Korean time.
-  const moment = iso => day(iso) + ' ' + iso.slice(11, 16);
+  const moment = iso => dateWords.moment(iso.slice(0, 10), iso.slice(11, 16), t('en', 'ko'));
 
   // ───────────────────────────────────────────────────────────── to do
 

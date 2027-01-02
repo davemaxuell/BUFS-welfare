@@ -155,7 +155,39 @@ function dayText(lang, date, options) {
   return dayFormats.get(key).format(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 }
 
-const monthDay = (iso) => dayText(state.lang, localDay(iso), { month: 'short', day: 'numeric' });
+const KOREAN_DAY = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
+const KOREAN_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+/**
+ * The one way to write a day and an hour. A day comes as 2027-01-05 and an hour as 17:00, in Korean time. The year is there only when it
+ * is not `year`, the one that the reader has in mind anyway. Where many hours stand in a column or as ranges, as in a timetable, they stay
+ * as they come.
+ */
+const dateWords = (() => {
+  const thisYear = () => KOREAN_DAY.format(new Date()).slice(0, 4);
+  const write = (iso, lang, year, more) =>
+    dayText(lang, localDay(iso), { ...(iso.startsWith(year) ? {} : { year: 'numeric' }), month: 'short', day: 'numeric', ...more });
+  /** 1월 5일, or Jan 5 */
+  const plain = (iso, lang = state.lang, year = thisYear()) => write(iso, lang, year);
+  /** 1월 5일 (화), or Tue, Jan 5 */
+  const day = (iso, lang = state.lang, year = thisYear()) => write(iso, lang, year, { weekday: 'short' });
+  /** 오후 5:00, or 5:00 PM. e-Class writes the end of a day as 24:00. */
+  function hour(time, lang = state.lang) {
+    if (time === '24:00') return lang === 'ko' ? '밤 12:00' : 'midnight';
+    const [h, m] = time.split(':');
+    const clock = `${h % 12 || 12}:${m}`;
+    return lang === 'ko' ? `${h < 12 ? '오전' : '오후'} ${clock}` : `${clock} ${h < 12 ? 'AM' : 'PM'}`;
+  }
+  /** 1월 5일 (화) 오후 5:00, or Tue, Jan 5 at 5:00 PM. Without an hour it is the day alone. */
+  const moment = (iso, time, lang = state.lang, year = thisYear()) =>
+    day(iso, lang, year) + (time ? (lang === 'ko' ? ' ' : ' at ') + hour(time, lang) : '');
+  /** 1월 11일 ~ 15일, or Jan 11 – 15. Whatever stands above it names the year. */
+  function span(first, last, lang = state.lang) {
+    const [from, to] = [first, last].map((iso) => write(iso, lang, iso.slice(0, 4)));
+    return from + (lang === 'ko' ? ' ~ ' : ' – ') + (first.slice(0, 7) === last.slice(0, 7) ? dayText(lang, localDay(last), { day: 'numeric' }) : to);
+  }
+  return { plain, day, hour, moment, span };
+})();
 
 /** Resolves once every transition running on the card has ended or been replaced. With motion off there are none, so it resolves at once. */
 const settled = (card) => Promise.allSettled(card.getAnimations().map((animation) => animation.finished));

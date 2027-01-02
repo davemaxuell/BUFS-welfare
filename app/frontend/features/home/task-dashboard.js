@@ -82,7 +82,7 @@ const TaskDashboard = (() => {
     const left = AcademicCalendar.daysUntil(day);
     const relative = (ko() ? ['오늘', '내일'] : ['Today', 'Tomorrow'])[left];
     return h('label', { className: 'dashboard-date list-row' }, check,
-      h('span', {}, h('time', { dateTime: day }, [relative, day, time].filter(Boolean).join(' · ')), h('span', {}, title),
+      h('span', {}, h('time', { dateTime: day }, [relative, dateWords.moment(day, time)].filter(Boolean).join(' · ')), h('span', {}, title),
         unconfirmed ? h('small', {}, ko() ? '마감일 확인 필요' : 'Check the deadline') : null));
   }
 
@@ -125,13 +125,13 @@ const TaskDashboard = (() => {
     const keys = new Set(dates.map(({ key }) => key));
     for (const key of selected) if (!keys.has(key)) selected.delete(key);
     setText($('#dashboard-title'), ko() ? '내 할 일' : 'My tasks');
-    setText($('#dashboard-day'), today + (ko() ? ' · 한국 시간' : ' · Korean time (KST)'));
+    setText($('#dashboard-day'), dateWords.day(today) + (ko() ? ' · 한국 시간' : ' · Korean time (KST)'));
     $('#close-dashboard').setAttribute('aria-label', ko() ? '닫기' : 'Close');
     body.replaceChildren();
     if (failed) body.append(h('div', { className: 'callout tone-warning', role: 'status' },
       h('span', {}, ko() ? '일부 정보를 불러오지 못했어요.' : 'Some items couldn’t be loaded.'), retryButton(reload, 'small')));
     const reviews = [];
-    const stamp = ({ due, time }) => [due, time].filter(Boolean).join(' ');
+    const stamp = ({ due, time }) => dateWords.moment(due, time);
     for (const plan of plans) {
       const changes = plan.application.steps.filter((step, i) => !plan.done.includes(i) && (step.proposal || step.unconfirmed));
       if (!changes.length) continue;

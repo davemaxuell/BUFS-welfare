@@ -14,11 +14,11 @@ function noticeWhen(item, t) {
   if (item.deadline) {
     if (AcademicCalendar.passed(item.deadline, item.closes_at)) return { text: t.noticeClosed, soon: false, closed: true };
     const days = AcademicCalendar.daysUntil(item.deadline);
-    const say = (name) => (item.closes_at ? t[`${name}At`].replace('{time}', item.closes_at) : t[name]);
+    const say = (name) => (item.closes_at ? t[`${name}At`].replace('{time}', dateWords.hour(item.closes_at)) : t[name]);
     if (days === 0) return { text: say('closesToday'), soon: true, near: true };
     if (days === 1) return { text: say('closesTomorrow'), soon: true, near: true };
     if (days <= SOON) return { text: say('closesSoon').replace('{n}', days), soon: true, near: days <= AcademicCalendar.NEAR };
-    return { text: say('closesOn').replace('{date}', monthDay(item.deadline)), soon: false };
+    return { text: say('closesOn').replace('{date}', dateWords.day(item.deadline)), soon: false };
   }
   if (AcademicCalendar.daysUntil(item.posted) >= -2) return { text: t.newPost, soon: false };
   return null;
@@ -28,8 +28,7 @@ function noticeWhen(item, t) {
 const datesOver = (items) => items.map((item) => AcademicCalendar.noticeDates(item).map(({ day, time }) => AcademicCalendar.passed(day, time)));
 
 function stepLine({ day, closes_at: time, what }, t) {
-  const when = time ? `${monthDay(day)}${state.lang === 'en' ? ',' : ''} ${time}` : monthDay(day);
-  const text = t.nextStep.replace('{when}', when).replace('{what}', () => what[state.lang]);
+  const text = t.nextStep.replace('{when}', dateWords.moment(day, time)).replace('{what}', () => what[state.lang]);
   return h('p', { className: 'notice-step', textContent: text });
 }
 
@@ -126,7 +125,7 @@ function noticeHistory(item) {
   if (!item.changes?.length) return null;
   const lang = state.lang;
   const ko = lang === 'ko';
-  const date = (day, hour) => day ? [day, hour].filter(Boolean).join(' ') : ko ? '마감일 미정' : 'No deadline listed';
+  const date = (day, hour) => day ? dateWords.moment(day, hour) : ko ? '마감일 미정' : 'No deadline listed';
   const deadline = (v) => date(v.deadline, v.closes_at);
   const days = (v) => v.next_steps.map((s) => date(s.day, s.closes_at)).join('\n');
   const later = (v) => v.next_steps.map((s) => s.what[lang] + ' · ' + date(s.day, s.closes_at)).join('\n');
@@ -146,7 +145,7 @@ function noticeHistory(item) {
       row.append(h('span', {}, name), h('del', {}, shown(before) || '—'), h('strong', {}, shown(after) || '—'));
     }
     if (row.childElementCount) {
-      row.prepend(h('small', {}, (ko ? '확인일 ' : 'Seen ') + on + ' · KST'));
+      row.prepend(h('small', {}, (ko ? '확인일 ' : 'Seen ') + dateWords.plain(on)));
       details.append(row);
     }
     after = before;

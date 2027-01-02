@@ -172,7 +172,7 @@ const WelcomeExamples = (() => {
     const panel = h('section', { id: 'watch-panel', className: 'card' }, h('h3', {}, t('Topic watches', '관심 공지 알림')), form);
     const start = frame(tasks(panel), '#watch-start');
     form.replaceWith(h('article', { className: 'watch-row' },
-      h('strong', {}, topic), h('p', {}, t('Through 2027-05-31', '2027-05-31까지') + ' · KST'),
+      h('strong', {}, topic), h('p', {}, t('Until May 31', '5월 31일까지')),
       div('watch-hit', h('a', {}, span('watch-new badge', t('New', '새 공지')),
         ...outward(t('Summer internship in Japan', '하계 일본 인턴십 참가자 모집'))), button('watch-save icon-button small', icon('bookmark'))),
       div('', button('watch-stop small ghost', t('Stop watch', '알림 중지')))));
@@ -187,7 +187,7 @@ const WelcomeExamples = (() => {
       span('', h('time', {}, day), span('', title)));
     const dates = h('section', { className: 'dashboard-dates' },
       h('h3', {}, t('Upcoming deadlines', '다가오는 마감일'), span('', '2')),
-      date('2027-03-12 · 17:00', exchange()), date('2027-03-19', t('Language scholarship', '어학 장학금 신청')));
+      date(t('Fri, Mar 12 at 5:00 PM', '3월 12일 (금) 오후 5:00'), exchange()), date(t('Fri, Mar 19', '3월 19일 (금)'), t('Language scholarship', '어학 장학금 신청')));
     const download = h('button', { id: 'download-deadlines', className: 'primary large', disabled: true }, t('Download calendar file (0)', '캘린더 파일 받기 (0)'));
     const view = h('div', { id: 'task-dashboard' },
       h('header', { className: 'window-head' }, h('h2', {}, t('My tasks', '내 할 일')), icon('close')),
@@ -329,8 +329,8 @@ const WelcomeExamples = (() => {
     const row = (day, title, course, when) => h('li', {}, h('a', { className: 'eclass-row list-row' },
       span('eclass-left badge tone-critical', day), span('eclass-what', h('strong', {}, ...outward(title)), h('small', {}, course)), span('eclass-when', when)));
     const items = h('ul', { className: 'eclass-list' },
-      row(t('Today', '오늘'), t('Essay outline', '에세이 개요'), t('English · Assignment', '영어 작문 · 과제'), t('Due Apr 12, 23:59', '4월 12일 23:59까지')),
-      row(t('Tomorrow', '내일'), t('Week 6 lecture', '6주 차 강의'), t('Linguistics · Video', '언어학 · 강의 영상'), t('Due Apr 13, 18:00', '4월 13일 18:00까지')));
+      row(t('Today', '오늘'), t('Essay outline', '에세이 개요'), t('English · Assignment', '영어 작문 · 과제'), t('Due Mon, Apr 12 at 11:59 PM', '4월 12일 (월) 오후 11:59까지')),
+      row(t('Tomorrow', '내일'), t('Week 6 lecture', '6주 차 강의'), t('Linguistics · Video', '언어학 · 강의 영상'), t('Due Tue, Apr 13 at 6:00 PM', '4월 13일 (화) 오후 6:00까지')));
     const board = div('eclass-board', div('private-head', h('h3', {}, t('Your e-Class at a glance', 'e-Class 한눈에 보기'))),
       h('section', { className: 'eclass-part' }, h('h4', {}, t('To do now', '지금 할 일'), ' ', span('private-count badge eclass-count', '2')), items));
     return [...choose('@', 'e-Class'), compose(t('@e-Class What’s due this week?', '@e-Class 이번 주에 마감하는 과제 있어?')),
@@ -343,11 +343,11 @@ const WelcomeExamples = (() => {
     const loan = (title, date, label) => h('li', {}, h('strong', {}, title),
       h('p', { className: 'lib-due' }, span('lib-left badge tone-critical', icon('calendar'), label), span('', date)));
     const books = h('ul', { className: 'lib-list' },
-      loan(t('The Little Prince', '어린 왕자'), t('Due Apr 12', '반납일 4월 12일'), t('Due today', '오늘까지')),
-      loan(t('A Room of One’s Own', '자기만의 방'), t('Due Apr 14', '반납일 4월 14일'), t('2 days left', '2일 남음')));
+      loan(t('The Little Prince', '어린 왕자'), t('Due Mon, Apr 12', '반납일 4월 12일 (월)'), t('Due today', '오늘까지')),
+      loan(t('A Room of One’s Own', '자기만의 방'), t('Due Wed, Apr 14', '반납일 4월 14일 (수)'), t('2 days left', '2일 남음')));
     const dates = div('lib-days', ...t('Mon Tue Wed Thu', '월 화 수 목').split(' ').map((day, i) => {
       const choice = pressed(button('chip', span('', day)), !i);
-      choice.append(h('strong', {}, '4.' + (12 + i)));
+      choice.append(h('strong', {}, String(12 + i)));
       return choice;
     }));
     const room = h('ul', { className: 'lib-list lib-room-list' },

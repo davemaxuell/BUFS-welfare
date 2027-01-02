@@ -12,19 +12,11 @@ function formatTurnTime(ms, lang, t) {
   const now = new Date();
   const dayOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const diffDays = Math.round((dayOf(now) - dayOf(date)) / DAY_MS);
-  const h12 = date.getHours() % 12 || 12;
-  const mm = String(date.getMinutes()).padStart(2, '0');
-  const am = date.getHours() < 12;
-  let day;
-  if (t && diffDays === 0) day = t.recentToday;
-  else if (t && diffDays === 1) day = t.recentYesterday;
-  else if (lang === 'ko') day = date.getFullYear() === now.getFullYear()
-    ? `${date.getMonth() + 1}월 ${date.getDate()}일`
-    : `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
-  else day = dayText(lang, date, date.getFullYear() === now.getFullYear()
-    ? { month: 'short', day: 'numeric' }
-    : { year: 'numeric', month: 'short', day: 'numeric' });
-  return lang === 'ko' ? `${day} ${am ? '오전' : '오후'} ${h12}:${mm}` : `${day} at ${h12}:${mm} ${am ? 'AM' : 'PM'}`;
+  const day = t && diffDays === 0 ? t.recentToday
+    : t && diffDays === 1 ? t.recentYesterday
+    : dateWords.plain(date.toLocaleDateString('sv-SE'), lang, String(now.getFullYear()));
+  const time = [date.getHours(), date.getMinutes()].map((n) => String(n).padStart(2, '0')).join(':');
+  return day + (lang === 'ko' ? ' ' : ' at ') + dateWords.hour(time, lang);
 }
 
 /** The nodes of one turn. They are made once and updated in place, so a log left open stays open and an arrival animates once. */

@@ -734,7 +734,7 @@ const WORDS = {
     closesTodayAt: 'Closes today at {time}',
     closesTomorrowAt: 'Closes tomorrow at {time}',
     closesSoonAt: '{n} days left · {time}',
-    closesOnAt: 'Closes {date}, {time}',
+    closesOnAt: 'Closes {date} at {time}',
     nextStep: 'If you applied, by {when}: {what}',
     newPost: 'New',
     officialSites: 'Official BUFS sites',

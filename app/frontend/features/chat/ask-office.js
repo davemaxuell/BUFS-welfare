@@ -98,9 +98,8 @@ const AskOffice = (() => {
         copyButton(ask.message, t),
       );
     }
-    const day = dayText(state.lang, localDay(ask.checked), { year: 'numeric', month: 'short', day: 'numeric' });
     const link = outside(ask.url, t.source);
-    box.append(h('p', { className: 'office-note' }, t.checked(day), ' ', link));
+    box.append(h('p', { className: 'office-note' }, t.checked(dateWords.plain(ask.checked)), ' ', link));
     return box;
   }
 

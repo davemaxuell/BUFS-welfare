@@ -57,9 +57,6 @@ const AcademicCalendar = (() => {
     date.setDate(date.getDate() + 1);
     return isoOf(date);
   }
-  // Each redraw asks for the day and the hour many times, so these formats are made once (see dayText in page.js).
-  const KOREAN_DAY = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
-  const KOREAN_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const inKorea = (time) => KOREAN_DAY.format(time);
   const today = () => inKorea(new Date());
   /** Whole days from today in Korea to a day, wherever the student is: 0 is today, 1 tomorrow, and a past day is negative. */
@@ -198,31 +195,20 @@ const AcademicCalendar = (() => {
     return Array.from({ length: cells.length / 7 }, (_, i) => el('tr', {}, ...cells.slice(i * 7, i * 7 + 7)));
   }
 
-  const short = (lang, date) => (lang === 'ko' ? `${date.getMonth() + 1}.${date.getDate()}` : dayText(lang, date, { month: 'short', day: 'numeric' }));
-
-  /** '12.23 (수)' or 'Dec 23, Wed'. */
-  function dayName(day, lang) {
-    const date = dayOf(day), weekday = dayText(lang, date, { weekday: 'short' });
-    return lang === 'ko' ? `${short(lang, date)} (${weekday})` : `${short(lang, date)}, ${weekday}`;
-  }
-
-  function when({ first, last }) {
-    if (first === last) return dayName(first, lang);
-    const a = dayOf(first), b = dayOf(last);
-    return `${short(lang, a)} – ${lang === 'en' && first.slice(0, 7) === last.slice(0, 7) ? b.getDate() : short(lang, b)}`;
-  }
+  /** The days of an event, or its one day and the hour. The month above the list names the year. */
+  const when = ({ first, last, time }) => (first === last ? dateWords.moment(first, time, lang, first.slice(0, 4)) : dateWords.span(first, last, lang));
 
   function row(event, today) {
     const t = TEXT[lang];
     const days = daysUntil(event.first);
-    const { url, unconfirmed, time } = event;
+    const { url, unconfirmed } = event;
     const over = event.over || event.last < today;
     const tag = url ? t.closes(over ? -1 : days) : event.last < today ? '' : days > 0 ? t.until(days) : event.first === event.last ? t.today : t.now;
     const item = el(
       'li',
       {},
       url ? icon('bookmark-fill') : el('span', { className: 'calendar-dot' }),
-      el('span', { className: 'calendar-when', textContent: time ? `${when(event)} ${time}` : when(event) }),
+      el('span', { className: 'calendar-when', textContent: when(event) }),
       el(
         'span',
         { className: 'calendar-what' },
@@ -437,5 +423,5 @@ const AcademicCalendar = (() => {
     load();
   }
 
-  return { NEAR, paint, start, retry, show, events, failed, today, daysUntil, dayName, passed, noticeDates, weeks };
+  return { NEAR, paint, start, retry, show, events, failed, today, daysUntil, passed, noticeDates, weeks };
 })();

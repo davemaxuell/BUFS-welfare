@@ -292,14 +292,14 @@ window.openTimetable = function (ui, entries) {
     const prefix = weekdays.includes(result.action) ? weekdayName(result.action) + ' · ' : '';
     const view = h('article', { className: 'my-card' }, h('h3', {}, prefix + heading));
     for (const item of result.classes) {
-      const day = (result.date ? result.date + ' · ' : '') + days()[item.weekday] + t('', '요일');
+      const day = result.date ? dateWords.day(result.date, t('en', 'ko')) : days()[item.weekday] + t('', '요일');
       const where = item.online ? t('Online', '온라인') : item.room || t('Room unconfirmed', '강의실 미확인');
       const section = item.section ? t(' · Section ', ' · ') + item.section + t('', '분반') : '';
       view.append(h('div', { className: 'my-class' },
         h('div', {}, h('time', {}, item.start), line('my-day', day)),
         h('div', {}, h('strong', {}, where), line('my-room', item.title + section))));
     }
-    if (result.date && !result.classes.length) view.append(line('my-note', result.date));
+    if (result.date && !result.classes.length) view.append(line('my-note', dateWords.day(result.date, t('en', 'ko'))));
     if (result.classes.some(row => !row.room && !row.online)) {
       view.append(line('my-note', t('Verify the room in Classes → Personal Timetable.', '수업 → 개인시간표 조회에서 강의실을 확인하세요.')));
     }
@@ -308,9 +308,9 @@ window.openTimetable = function (ui, entries) {
     const meta = h('footer', { className: 'my-meta' },
       line('', result.year + ' ' + terms()[result.season] + ' · ' +
         (source === 'manual' ? t('My entries', '직접 입력') : t('Sample clock', '예시 기준')) +
-        ' · ' + result.checked_at.slice(0, 16).replace('T', ' ') + ' KST'));
+        ' · ' + dateWords.moment(result.checked_at.slice(0, 10), result.checked_at.slice(11, 16), t('en', 'ko'))));
     if (result.calendar) meta.append(line('', link(result.calendar.url, t('BUFS calendar', '학사일정')),
-      t(' checked ', ' 확인일 ') + result.calendar.checked));
+      t(' checked ', ' 확인일 ') + dateWords.plain(result.calendar.checked, t('en', 'ko'))));
     view.append(meta);
     if (result.public_questions) view.append(ui.publicSearch(session, t(result.public_questions.en, result.public_questions.ko)));
     return view;

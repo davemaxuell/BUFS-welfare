@@ -9,6 +9,7 @@ import pytest
 from app.features.academic_calendar import academic
 from app.features.notices import _state
 from app.features.notices import routes as notices_routes
+from tests.support.calendar import written_day
 from tests.support.chat_page import idle_driver, local_chat, open_home, submit, tap, wait_for
 from tests.support.notices import freeze, notice
 
@@ -25,8 +26,7 @@ def ahead(days):
 
 
 def name(days):
-	day = TODAY + timedelta(days=days)
-	return f'{day:%b} {day.day}, {day:%a}'
+	return written_day(TODAY + timedelta(days=days))
 
 
 def event(title, first, last, day_off=False):
@@ -379,7 +379,7 @@ def test_dismissing_hides_the_strip_through_reloads_until_tomorrow_in_korea(chro
 			})()""")
 			wait_for(tab, seen)
 			assert tab.js("document.querySelector('#closing-dismiss').getAttribute('aria-label')") == '곧 마감 닫기'
-			assert tab.js(ROWS) == [f'오늘 | Exams (ko) | {tab.js("AcademicCalendar.dayName('" + ahead(1) + "', 'ko')")}까지']
+			assert tab.js(ROWS) == [f'오늘 | Exams (ko) | {tab.js("dateWords.day('" + ahead(1) + "', 'ko')")}까지']
 		finally:
 			tab.send('Emulation.clearDeviceMetricsOverride')
 
@@ -483,27 +483,27 @@ def test_an_hour_closes_a_notice_and_its_next_step_stays(chrome, tmp_path, monke
 		wait_for(tab, f'!!{card}')
 		freeze(tab, CARREL_DAY, 9, 59)
 		assert tab.js(ROWS) == [
-			'Today | Study room draw | Closes Dec 28, Mon, 10:00',
-			f'2 days | {step} | Closes Dec 30, Wed, 13:00',
+			'Today | Study room draw | Closes Mon, Dec 28 at 10:00 AM',
+			f'2 days | {step} | Closes Wed, Dec 30 at 1:00 PM',
 		]
-		assert tab.js(foot) == 'Closes today at 10:00'
-		assert tab.js(lines) == ['If you applied, by Dec 30, 13:00: Pay the fee, hand in the form']
+		assert tab.js(foot) == 'Closes today at 10:00 AM'
+		assert tab.js(lines) == ['If you applied, by Wed, Dec 30 at 1:00 PM: Pay the fee, hand in the form']
 		tab.js("document.querySelector('[data-lang=ko]').click()")
-		wait_for(tab, f"{foot} === '오늘 10:00 마감'")
-		assert tab.js(ROWS)[0] == '오늘 | Study room draw (ko) | 12.28 (월) 10:00 마감'
-		assert tab.js(lines) == ['신청했다면 12월 30일 13:00까지: 이용료 입금, 신청서 제출']
+		wait_for(tab, f"{foot} === '오늘 오전 10:00 마감'")
+		assert tab.js(ROWS)[0] == '오늘 | Study room draw (ko) | 12월 28일 (월) 오전 10:00 마감'
+		assert tab.js(lines) == ['신청했다면 12월 30일 (수) 오후 1:00까지: 이용료 입금, 신청서 제출']
 		tab.js("document.querySelector('[data-lang=en]').click()")
-		wait_for(tab, f"{foot} === 'Closes today at 10:00'")
+		wait_for(tab, f"{foot} === 'Closes today at 10:00 AM'")
 
 		freeze(tab, CARREL_DAY - timedelta(days=1), 12)
-		assert tab.js(foot) == 'Closes tomorrow at 10:00'
+		assert tab.js(foot) == 'Closes tomorrow at 10:00 AM'
 		freeze(tab, CARREL_DAY - timedelta(days=5), 12)
-		assert tab.js(foot) == '5 days left · 10:00'
+		assert tab.js(foot) == '5 days left · 10:00 AM'
 		freeze(tab, CARREL_DAY - timedelta(days=20), 12)
-		assert tab.js(foot) == 'Closes Dec 28, 10:00'
+		assert tab.js(foot) == 'Closes Mon, Dec 28 at 10:00 AM'
 
 		freeze(tab, CARREL_DAY, 10)  # the hour passes while the page is open
-		assert tab.js(ROWS) == [f'2 days | {step} | Closes Dec 30, Wed, 13:00']
+		assert tab.js(ROWS) == [f'2 days | {step} | Closes Wed, Dec 30 at 1:00 PM']
 		assert tab.js(foot) == 'Closed' and len(tab.js(lines)) == 1
 		freeze(tab, CARREL_DAY + timedelta(days=2), 13)
 		assert tab.js(ROWS) == [] and tab.js(lines) == []
@@ -525,4 +525,4 @@ def test_a_dismissed_strip_comes_back_when_the_hour_of_a_next_step_moves(chrome,
 		assert not tab.js(seen)
 		script(monkeypatch, items=[carrel(register_at='11:00')])
 		tab.js('loadNotices(); true')
-		wait_for(tab, f"{seen} && {ROWS}[0].endsWith('Closes Dec 30, Wed, 11:00')")
+		wait_for(tab, f"{seen} && {ROWS}[0].endsWith('Closes Wed, Dec 30 at 11:00 AM')")

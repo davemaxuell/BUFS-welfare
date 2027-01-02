@@ -12,13 +12,23 @@ AFTER = LAST + timedelta(days=1)
 SOURCE = 'https://www.bufs.ac.kr/bbs/board.php?bo_table=gjb_schedule&wr_id=2'
 
 
-def private_day(day: date, language: str, this_year: int) -> str:
-	"""Private cards put the year before the weekday, as in Jan 1, 2027, Fri."""
+def written_day(day: date, language: str = 'en', this_year: int = TODAY.year) -> str:
+	"""A day as the page writes it: 1월 5일 (화), or Tue, Jan 5. The year is there when it is not this one."""
 	if language == 'ko':
-		prefix = '' if day.year == this_year else f'{day.year}.'
-		return f'{prefix}{day.month}.{day.day} ({"월화수목금토일"[day.weekday()]})'
-	year = '' if day.year == this_year else f', {day.year}'
-	return f'{day:%b} {day.day}{year}, {day:%a}'
+		year = '' if day.year == this_year else f'{day.year}년 '
+		return f'{year}{day.month}월 {day.day}일 ({"월화수목금토일"[day.weekday()]})'
+	return f'{day:%a}, {day:%b} {day.day}' + ('' if day.year == this_year else f', {day.year}')
+
+
+def written_hour(clock: str, language: str = 'en') -> str:
+	"""An hour as the page writes it: 오후 5:00, or 5:00 PM."""
+	hour, minute = map(int, clock.split(':'))
+	shown = f'{hour % 12 or 12}:{minute:02}'
+	return f'{"오전" if hour < 12 else "오후"} {shown}' if language == 'ko' else f'{shown} {"AM" if hour < 12 else "PM"}'
+
+
+def written_moment(day: date, clock: str, language: str = 'en', this_year: int = TODAY.year) -> str:
+	return written_day(day, language, this_year) + (' ' if language == 'ko' else ' at ') + written_hour(clock, language)
 
 
 def event(title, first, last, day_off=False, kind='class'):

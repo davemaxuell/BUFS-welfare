@@ -12,7 +12,7 @@ from starlette.routing import Route
 
 from app import main
 from app.features.notices import routes as notices_routes
-from tests.support.calendar import private_day
+from tests.support.calendar import written_day, written_hour
 from tests.support.chat_page import click, serve_app, submit, visible, wait_for
 
 pytestmark = pytest.mark.browser
@@ -31,8 +31,8 @@ def on(days):
 
 
 def written(days, language):
-	"""A day as the page writes it, such as 3.11 (수) or Mar 11, Wed."""
-	return private_day(on(days), language, on(0).year)
+	"""A day as the page writes it, such as 3월 11일 (수) or Wed, Mar 11."""
+	return written_day(on(days), language, on(0).year)
 
 
 def loan(title, days, **facts):
@@ -253,7 +253,7 @@ def test_after_consent_and_sign_in_the_loans_appear_and_closing_forgets_them(car
 	assert tab.js('document.activeElement.textContent') == first
 	assert [op for op in library.asked if op not in ('progress', 'status')] == ['start_library', 'connect', 'resume']
 	# 14:20 UTC is 23:20 in Korea.
-	assert '23:20' in text(tab, '.library-taken')
+	assert written_hour('23:20', language) in text(tab, '.library-taken')
 	click(tab, '#my-close')
 	wait_for(tab, '!!document.querySelector(".portal-reopen") && !document.querySelector(".lib-board")')
 	wait_for(tab, f'document.querySelector(".portal-reopen").textContent === {json.dumps(reopen)}')
@@ -300,7 +300,7 @@ def test_reservations_and_restrictions_are_listed_and_every_link_opens_the_libra
 	tab, _ = card()
 	sign_in(tab)
 	assert '대출 대기 · 대기 순번 1번' in text(tab, '#lib-holds') and f'{written(3, "ko")}까지' in text(tab, '#lib-holds')
-	assert '연체' in text(tab, '#lib-blocks') and f'{written(-3, "ko")} – {written(6, "ko")}' in text(tab, '#lib-blocks')
+	assert '연체' in text(tab, '#lib-blocks') and f'{written(-3, "ko")} ~ {written(6, "ko")}' in text(tab, '#lib-blocks')
 	assert text(tab, '.lib-quiet') is None
 	links = tab.js('[...document.querySelectorAll("#portal-session a")].map(a => [a.href, a.target, a.rel])')
 	assert {tuple(link) for link in links} == {

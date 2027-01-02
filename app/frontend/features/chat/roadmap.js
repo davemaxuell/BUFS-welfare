@@ -46,7 +46,7 @@ const Roadmap = (() => {
   }
 
   function when({ due, usual }) {
-    const day = (due || usual) && monthDay(due ?? `2000-${usual}`).replace(' ', '\u00a0');
+    const day = (due ? dateWords.day(due) : usual && dateWords.plain(`2000-${usual}`, state.lang, '2000'))?.replaceAll(' ', '\u00a0');
     if (due) return say(`${day}까지`, `by ${day}`);
     return usual && say(`보통 ${day}쯤 마감`, `usually due around ${day}`);
   }

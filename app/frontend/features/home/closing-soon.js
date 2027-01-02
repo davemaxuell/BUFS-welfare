@@ -106,7 +106,7 @@ const ClosingSoon = (() => {
 
   function line({ day, time, says, title, url, unconfirmed }, lang) {
     const days = AcademicCalendar.daysUntil(day);
-    const date = AcademicCalendar.dayName(day, lang) + (time ? `${lang === 'en' ? ',' : ''} ${time}` : '');
+    const date = dateWords.moment(day, time, lang);
     const row = url
       ? h('a', { className: 'closing-row list-row', href: url, target: '_blank', rel: 'noopener noreferrer' })
       : h('button', { className: 'closing-row list-row', type: 'button' });
