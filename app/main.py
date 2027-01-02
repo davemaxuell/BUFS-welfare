@@ -72,8 +72,9 @@ from app.features.timetable.language import GeminiInterpreter, Interpreter
 from app.research.limits import RunLimits
 from app.research.run import drive
 from app.research.skills import offers_roadmap
-from app.tools.public_sites import offices
+from app.tools.public_sites import offices, scholarships
 from app.tools.public_sites.downloads import Downloads
+from app.tools.public_sites.sources import public_bytes
 
 PRIVATE_COMMANDS = private_api.Commands(
 	private_api.COMMANDS,
@@ -198,8 +199,16 @@ def build_app(
 	app.state.forgotten = deque(maxlen=1000)
 	app.state.workers = workers
 	app.state.queue_size = queue_size
+	lists = config.DATA / 'public_sites'
 	# The first two and the last make paid requests and all use the network, so tests put () here.
-	app.state.keepers = (keep_notices, academic.keep, holidays.keep, offices.keep, lambda: app.state.watches.keep())
+	app.state.keepers = (
+		keep_notices,
+		academic.keep,
+		holidays.keep,
+		partial(offices.keep, lists / 'offices.json'),
+		partial(scholarships.keep, public_bytes, lists / 'scholarships.json'),
+		lambda: app.state.watches.keep(),
+	)
 	app.state.notice_background = notice_background
 	app.state.matcher = Matcher()
 	return app

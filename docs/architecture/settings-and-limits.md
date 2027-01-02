@@ -182,7 +182,7 @@ These are in `app/tools/public_sites/scholarships.py`, for the list of [scholars
 
 | Limit | Value |
 | --- | --- |
-| `KEPT` | The file stays in memory. After 12 hours the next question asks whether there is a newer one. |
+| `KEPT` | After 12 hours the server asks whether there is a newer file. A question asks only if the server has not. |
 | `REST` | If that fails, the older file has to do, and the app asks again after one hour. |
 | `SHOWN` | 20 scholarships on the page of one name |
 
@@ -190,8 +190,7 @@ These are in `app/tools/public_sites/offices.py`, for the [guide to the offices]
 
 | Limit | Value |
 | --- | --- |
-| `FRESH` | The guide stays in memory and is read again after a day. |
-| `REST` | If that fails, the older one has to do, and the app tries again after 30 minutes. |
+| `LOOK_EVERY` | Every 30 minutes the server looks whether its guide is from today. If not, it reads the guide again. If that fails, the older one has to do. |
 | `AT_ONCE` | 2 requests at the same time, so that the readers of a question find a free place at the site |
 | `ABOUT_CHARS`, `TASK_CHARS` | 160 characters for what an office is for, and 200 for one task |
 

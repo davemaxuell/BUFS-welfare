@@ -43,6 +43,7 @@ flowchart TB
 | `app/config.py` | Where the project's folders and files are |
 | `app/core/web_policy.py` | Who a browser is, which requests are accepted, what the page may load |
 | `app/core/database.py` | The one connection to the SQLite file. Each feature creates its own tables. |
+| `app/core/saved_files.py` | Reading and replacing a JSON file that outlives a restart |
 | `app/core/queue.py` | Which job works now and which one waits |
 | `app/core/spending.py` | What each student and everybody together has cost today, and when new questions end |
 | `app/core/misuse.py` | How often a student was refused, and who can ask nothing new for a day |
@@ -123,7 +124,7 @@ The other cards differ after the sign-in. For e-Class, Gemini also answers quest
 
 ## Background tasks
 
-The server starts five tasks, listed in `app.state.keepers` in `app/main.py`. They keep the [notices](../features/notices.md), the academic dates and the [public holidays](../features/academic-calendar.md) current. The fourth reads the [guide to the offices](../features/research.md#naming-an-office). The fifth checks [topic watches](../features/notices.md#topic-watches). **The first two and any active watches can make paid requests.** Tests put an empty tuple there. [Start of the server](startup.md#background-tasks) says when each one works.
+The server starts six tasks, listed in `app.state.keepers` in `app/main.py`. They keep the [notices](../features/notices.md), the academic dates and the [public holidays](../features/academic-calendar.md) current. The fourth reads the [guide to the offices](../features/research.md#naming-an-office), and the fifth loads the [scholarships from outside BUFS](../decisions/outside-scholarships.md). The sixth checks [topic watches](../features/notices.md#topic-watches). **The first two and any active watches can make paid requests.** Tests put an empty tuple there. [Start of the server](startup.md#background-tasks) says when each one works.
 
 ## The other architecture pages
 

@@ -2,7 +2,7 @@
 
 The guide has a page for each part of the university. Behind most offices stands a table of who answers for what. Only the task
 and its number are taken from it. The names of staff are never a field. `keep` reads the guide once a day, so no question waits
-for it, and BUFS does not learn from these requests what a student asked.
+for it, and BUFS does not learn from these requests what a student asked. It saves the guide too, so a restart loses nothing.
 """
 
 from __future__ import annotations
@@ -13,13 +13,16 @@ import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
+from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
 
 import lxml.etree
 import lxml.html
 from lxml.html import HtmlElement
+from pydantic import ValidationError
 
 from app.core.clock import seoul_now
+from app.core.saved_files import read_file, replace_file
 
 from .sources import Library, SourceError
 
@@ -30,8 +33,7 @@ BOARD = 'tmp_info_webzine'
 GUIDE = f'https://{HOST}/bbs/board.php?bo_table={BOARD}'
 STAFF = f'https://{HOST}/skin/board/info-webzine/ajax.view.skin.php'  # the site's own address of the table of one office
 
-FRESH = timedelta(days=1)
-REST = timedelta(minutes=30)  # after the guide could not be read
+LOOK_EVERY = timedelta(minutes=30)  # so a guide that could not be read is tried again soon
 AT_ONCE = 2  # so a reader of a question always finds a free place at the site
 ABOUT_CHARS = 160  # what an office is for stands in its first sentence
 TASK_CHARS = 200
@@ -101,21 +103,30 @@ def current() -> Guide | None:
 	return _guide
 
 
-async def keep() -> None:
-	"""Reads the guide now and then once a day. If that fails, the older one stays."""
+async def keep(file: Path) -> None:
+	"""Begins with the guide from before the restart and reads it once on each day. If that fails, the older one stays."""
 	global _guide
 	library = Library()
+	_guide = await asyncio.to_thread(_before, file)
 	while True:
-		pause = FRESH
-		try:
-			_guide = await read(library.markup)
-		except (SourceError, Unreadable) as error:
-			log.warning('The guide to the offices was not read (%s)', error)
-			pause = REST
-		except Exception as error:  # a page of another form must not end this for good
-			log.warning('The guide to the offices was not read (%s)', type(error).__name__)
-			pause = REST
-		await asyncio.sleep(pause.total_seconds())
+		if not _guide or _guide.day != seoul_now().date():
+			try:
+				_guide = await read(library.markup)
+				await asyncio.to_thread(replace_file, file, _guide)
+			except (SourceError, Unreadable) as error:
+				log.warning('The guide to the offices was not read (%s)', error)
+			except Exception as error:  # a page of another form or a full disk must not end this for good
+				log.warning('The guide to the offices was not read or saved (%s)', type(error).__name__)
+		await asyncio.sleep(LOOK_EVERY.total_seconds())
+
+
+def _before(file: Path) -> Guide | None:
+	"""A file that cannot be read counts as none, because the site still has the guide."""
+	try:
+		return read_file(file, Guide)
+	except (ValidationError, OSError) as error:
+		log.warning('The saved guide to the offices cannot be read (%s)', type(error).__name__)
+		return None
 
 
 async def read(get: Get) -> Guide:

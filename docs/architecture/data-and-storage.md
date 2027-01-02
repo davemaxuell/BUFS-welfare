@@ -14,8 +14,10 @@ Everything that the server keeps is in the folder `data/` of the project. It hol
 | `data/calendar/state.json` | The academic dates of each year | `app/features/academic_calendar/academic.py` | The calendar is empty. The next look makes a **paid** update. |
 | `data/calendar/previous-<date>.json` | The academic dates from before an update that changed something | `app/features/academic_calendar/academic.py` | There is no earlier version to go back to. |
 | `data/calendar/holidays.json` | The public holidays | `app/features/academic_calendar/holidays.py` | They are read again within the hour, free of charge. |
+| `data/public_sites/offices.json` | The [offices of BUFS](../features/research.md#naming-an-office) with their tasks, rooms and telephone numbers, without names of staff | `app/tools/public_sites/offices.py` | They are read again at the next start in about half a minute, free of charge. |
+| `data/public_sites/scholarships.json` | The newest file with [scholarships from outside BUFS](../decisions/outside-scholarships.md), as it came | `app/tools/public_sites/scholarships.py` | It is loaded again at the next start in about two seconds, free of charge. |
 
-`NOTICES_HOME` and `CALENDAR_HOME` put the notices and the dates into other folders. The database has no such setting.
+`NOTICES_HOME` and `CALENDAR_HOME` put the notices and the dates into other folders. The database and the two public lists have no such setting.
 
 The JSON files are written in full to a draft, which then replaces the old file. A crash leaves the old file whole.
 
@@ -26,7 +28,7 @@ A broken file is not the same as a missing one.
 - **Database.** The server does not start with a file that is not a database.
 - **Notices.** The server never guesses. `GET /api/notices` answers 500, and each round writes an error to the log.
 - **Academic dates.** The calendar fails to load, and the log says why.
-- **Holidays.** The file counts as missing.
+- **Holidays and public lists.** The file counts as missing.
 
 The command line tools of [the notices](../features/notices.md) and [the academic calendar](../features/academic-calendar.md) read these files, and can bring an earlier calendar back.
 

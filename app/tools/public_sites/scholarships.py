@@ -15,12 +15,14 @@ import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from typing import Annotated
 from urllib.parse import parse_qs, quote, urlencode, urljoin, urlsplit
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError
 
 from app.core.clock import seoul_now
+from app.core.saved_files import read_file, replace_file
 
 from .library import Entry
 
@@ -132,9 +134,20 @@ class ScholarshipPage:
 class _File:
 	number: str
 	day: date  # what was announced later is not in it
+	data: bytes
 	rows: tuple[Scholarship, ...]
 	broken: int
 	look_again: datetime
+
+
+class _Saved(BaseModel):
+	"""The file as it came. Each start reads it with the code of its own day, so a repair here does not wait for a newer file."""
+
+	model_config = ConfigDict(ser_json_bytes='base64', val_json_bytes='base64')
+
+	number: str
+	day: date
+	data: bytes
 
 
 class _Wire(BaseModel):
@@ -188,6 +201,34 @@ async def read(get: Get, url: str) -> ScholarshipPage:
 _kept: _File | None = None
 
 
+async def keep(get: Get, file: Path) -> None:
+	"""Begins with the list from before the restart, then looks twice a day for a newer one and saves it. So no question waits for
+	the portal, and a portal that fails after a restart takes nothing away."""
+	global _kept
+	_kept = await asyncio.to_thread(_before, file)
+	saved = _kept and _kept.number
+	while True:
+		try:
+			newest = await _newest(get)
+			if newest.number != saved:
+				await asyncio.to_thread(replace_file, file, _Saved(number=newest.number, day=newest.day, data=newest.data))
+				saved = newest.number
+		except Exception as error:
+			log.warning('The list of scholarships was not loaded or saved (%s)', type(error).__name__)
+		pause = _kept.look_again - seoul_now() if _kept else REST
+		await asyncio.sleep(pause.total_seconds())
+
+
+def _before(file: Path) -> _File | None:
+	"""A file that cannot be read counts as none, because the portal still has it."""
+	try:
+		if saved := read_file(file, _Saved):
+			return _File(saved.number, saved.day, saved.data, *_parsed(saved.data), look_again=seoul_now())
+	except (ValidationError, OSError, Unreadable) as error:
+		log.warning('The saved list of scholarships cannot be read (%s)', type(error).__name__)
+	return None
+
+
 async def _newest(get: Get) -> _File:
 	"""The newest file, kept in memory. While the portal does not answer, an older one has to do."""
 	global _kept
@@ -212,8 +253,9 @@ async def _load(get: Get, old: _File | None, look_again: datetime) -> _File:
 		raise Unreadable('the portal did not name its newest list in the expected form') from None
 	if old and old.number == newest.number:
 		return replace(old, look_again=look_again)
-	rows, broken = await asyncio.to_thread(_parsed, await get(f'{DOWNLOAD}{newest.number}'))
-	return _File(newest.number, newest.about.day, rows, broken, look_again)
+	data = await get(f'{DOWNLOAD}{newest.number}')
+	rows, broken = await asyncio.to_thread(_parsed, data)
+	return _File(newest.number, newest.about.day, data, rows, broken, look_again)
 
 
 def _parsed(data: bytes) -> tuple[tuple[Scholarship, ...], int]:

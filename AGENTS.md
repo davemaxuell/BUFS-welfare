@@ -86,7 +86,7 @@ An arrow means "uses". `app/main.py` brings the features together. The [import r
 | Add or change an address | `routes.py` of the feature, and its line in `app/main.py` |
 | Add a command to a private card | The table `COMMANDS` in `commands.py` of the feature |
 | Run a background job | Register the feature's async `keep` function in `app.state.keepers` in `app/main.py`. For a job that needs the database, create the object in `lifespan` and register a callable like `lambda: app.state.watches.keep()`. |
-| Save something new | A class in the feature that creates its own table, as `app/features/profile/store.py` does. [Saved data](docs/architecture/data-and-storage.md) |
+| Save something new | A class in the feature that creates its own table, as `app/features/profile/store.py` does. For public data that is the same for everybody, a JSON file with `app/core/saved_files.py`. [Saved data](docs/architecture/data-and-storage.md) |
 | Change how a public question is understood or answered | The prompts in `app/research/agents/goals.py` and `app/research/agents/team.py` |
 | Add or change a skill behind `/`, or a site behind `@` | [Add or change a skill](docs/features/chat.md#add-or-change-a-skill), [Add a site](docs/features/chat.md#add-a-site) |
 | Change a [roadmap](docs/features/roadmap.md) | `app/research/agents/roadmap.py` for the agents, `app/research/evidence/roadmap_check.py` for what code checks and `app/frontend/features/chat/roadmap.js` for the page |

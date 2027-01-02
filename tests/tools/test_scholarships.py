@@ -15,8 +15,10 @@ import httpx
 import pytest
 
 from app.core.clock import KST
+from app.core.saved_files import replace_file
 from app.tools.public_sites import scholarships
 from app.tools.public_sites.sources import LISTED, MAX_SHARES, SHARE_CHARS, Library, SourceError, for_browser
+from tests.support.background import run_until
 
 NOW = datetime(2031, 3, 10, 9, tzinfo=KST)
 NEWEST = '/tcs/dss/selectFileDataDownload.do'
@@ -356,6 +358,96 @@ async def test_an_older_file_stays_while_the_portal_fails_and_is_not_asked_for_e
 		(source,) = await portal.open()
 		assert listed([source]) and len(portal.asked) == requests
 	assert len(caplog.messages) == 2 and 'could not be renewed' in caplog.text
+
+
+async def start(monkeypatch, portal, file, ready):
+	"""The server starts and runs until `ready()`."""
+	monkeypatch.setattr(scholarships, '_kept', None)
+	await run_until(ready, scholarships.keep(portal.library.markup, file))
+
+
+def at_hand():
+	return scholarships._kept
+
+
+@run
+async def test_a_restart_keeps_the_list_even_if_the_portal_fails_from_then_on(monkeypatch, tmp_path):
+	file = tmp_path / 'public_sites' / 'scholarships.json'
+	portal = Portal(line('바다장학회'), line('산장학회', '봄'))
+	await start(monkeypatch, portal, file, file.exists)
+	before = await portal.open()
+	assert len(listed(before)) == 1 and any('could not be read' in note for note in before[0].unseen)
+	portal.about = httpx.Response(500)
+	await start(monkeypatch, portal, file, at_hand)
+	assert await portal.open() == before
+	assert portal.asked.count(FILE) == 1
+
+
+@run
+async def test_no_question_waits_for_the_portal_while_the_server_looks_for_newer_files(monkeypatch, tmp_path):
+	file = tmp_path / 'scholarships.json'
+	portal = Portal(line('바다장학회'))
+	await start(monkeypatch, portal, file, file.exists)
+	asked = list(portal.asked)
+	assert listed(await portal.open()) and portal.asked == asked == [NEWEST, FILE]
+	portal.number, portal.file = 'FILE_2', table(line('새장학회'))
+	first = file.read_bytes()
+	await start(monkeypatch, portal, file, lambda: file.read_bytes() != first)
+	assert listed(await portal.open())[0].startswith('새장학회') and portal.asked == [NEWEST, FILE] * 2
+	portal.about = httpx.Response(500)
+	await start(monkeypatch, portal, file, at_hand)
+	assert listed(await portal.open())[0].startswith('새장학회'), 'the newer file was saved'
+
+
+@run
+async def test_the_server_looks_twice_a_day_and_every_hour_after_a_failure(monkeypatch, tmp_path):
+	portal, passed, pauses, saves = Portal(line('바다장학회')), [timedelta()], [], []
+	portal.about = httpx.Response(500)
+	monkeypatch.setattr(scholarships, 'seoul_now', lambda: NOW + passed[0])
+	monkeypatch.setattr(scholarships, 'replace_file', lambda *args: saves.append(replace_file(*args)))
+
+	async def sleep(seconds):
+		pauses.append(seconds / 3600)
+		passed[0] += timedelta(seconds=seconds)
+		portal.about = httpx.Response(500) if len(pauses) == 2 else None
+		if len(pauses) >= 5:
+			raise asyncio.CancelledError
+
+	with monkeypatch.context() as patch:
+		patch.setattr(scholarships.asyncio, 'sleep', sleep)
+		for _ in range(2):  # the second time is a restart
+			with pytest.raises(asyncio.CancelledError):
+				await scholarships.keep(portal.library.markup, tmp_path / 'scholarships.json')
+	assert pauses == [1, 12, 1, 12, 12, 12]
+	assert portal.asked == [NEWEST, NEWEST, FILE, NEWEST, NEWEST, NEWEST, NEWEST] and len(saves) == 1, 'one file, one save'
+
+
+@run
+async def test_a_repair_of_the_reader_reaches_the_saved_list_at_the_next_start(monkeypatch, tmp_path):
+	file = tmp_path / 'scholarships.json'
+	portal = Portal(line('바다장학회'))
+	await start(monkeypatch, portal, file, file.exists)
+	monkeypatch.setattr(scholarships, '_plain', lambda text: f'{text} (repaired)')
+	await start(monkeypatch, portal, file, at_hand)
+	assert listed(await portal.open())[0].startswith('바다장학회 (repaired)') and portal.asked.count(FILE) == 1
+
+
+@pytest.mark.parametrize('damaged', [b'', b'{"number": "FILE_1"', b'{"number": "FILE_1", "day": "2031-03-05", "data": "MSwy"}'])
+@run
+async def test_a_damaged_copy_counts_as_none_and_is_replaced(monkeypatch, tmp_path, damaged):
+	file = tmp_path / 'scholarships.json'
+	file.write_bytes(damaged)
+	portal = Portal(line('바다장학회'))
+	await start(monkeypatch, portal, file, lambda: file.read_bytes() != damaged)
+	assert listed(await portal.open()) and portal.asked == [NEWEST, FILE]
+
+
+@run
+async def test_a_disk_that_fails_does_not_cost_the_list(monkeypatch, tmp_path, caplog):
+	portal = Portal(line('바다장학회'))  # a folder in place of the file can be neither read nor replaced
+	await start(monkeypatch, portal, tmp_path, lambda: 'loaded or saved' in caplog.text)
+	assert 'cannot be read' in caplog.text
+	assert listed(await portal.open()) and portal.asked == [NEWEST, FILE]
 
 
 @pytest.mark.parametrize(

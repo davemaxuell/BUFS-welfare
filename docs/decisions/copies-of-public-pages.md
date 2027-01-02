@@ -15,7 +15,7 @@ Every question loaded each page from its site, even if the question before had j
 5. **Asking again loads everything anew.** The student says with it that the first answer did not help.
 6. **Questions share their connections.** One that nobody uses stays open for 30 seconds. Each source still gets a client of its own, so the cookies of a notice never reach another question.
 
-Pages of the library, course plans, the dormitory and the list of scholarships are not kept. They are read from live data, and an address of the library holds the words that a student looks for.
+Pages of the library, course plans and the dormitory are not kept. They are read from live data, and an address of the library holds the words that a student looks for. The list of scholarships has [a file of its own](outside-scholarships.md).
 
 ## Reasons
 
