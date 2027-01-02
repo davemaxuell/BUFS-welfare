@@ -213,6 +213,8 @@ html:has(#welcome[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   #welcome { --dialog-time: var(--enter); --dialog-from: 0 10px; }
+  /* The opening conversation has the pace of someone who types. The shared times are for what answers a tap, as a change of slide does. */
+  #welcome[open][data-intro] { --state: 160ms; --regular: 220ms; --enter: 300ms; }
   #welcome[open][data-intro] .welcome-brand img {
     animation: welcome-mark calc(var(--enter) + var(--regular)) var(--ease-enter) backwards;
   }

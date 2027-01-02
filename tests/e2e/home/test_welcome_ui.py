@@ -1,5 +1,7 @@
 """The BUFS tour works on each visit and never operates the live controls behind its examples."""
 
+from itertools import pairwise
+
 import pytest
 
 from app.core.spending import DailyLimits
@@ -89,6 +91,25 @@ def test_the_greeting_and_messages_arrive_in_order_without_holding_up_the_contro
 		!row.getAnimations({subtree:true}).length && getComputedStyle(row.firstElementChild).opacity === '1')""")
 	press_escape(tab)
 	wait_for(tab, "document.activeElement.id === 'settings-toggle'")
+
+
+def test_the_opening_conversation_keeps_its_pace_while_a_change_of_slide_is_quick(visit):
+	"""The shared times are for what answers a tap. A conversation that took them over would rush past."""
+	tab, base = visit
+	tab.goto(base)
+	press_escape(tab)
+	wait_for(tab, "document.activeElement.id === 'ask-text'")
+	starts = tab.js("""(() => {
+		document.querySelector('#welcome-replay').click();
+		return [...document.querySelectorAll('.welcome-message')].map((one) => one.getAnimations()[0].effect.getComputedTiming().delay);
+	})()""")
+	assert [round(later - one) for one, later in pairwise(starts)] == [300] * 5
+	slides = tab.js("""(() => {
+		document.querySelector('#welcome-next').click();
+		return [...document.querySelectorAll('.welcome-copy, #welcome-demo')].flatMap((one) => one.getAnimations())
+			.map((one) => one.effect.getComputedTiming().duration);
+	})()""")
+	assert slides and max(slides) <= 200
 
 
 def test_switching_examples_keeps_the_last_view_until_the_next_is_ready(visit):
