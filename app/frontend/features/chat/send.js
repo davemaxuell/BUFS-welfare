@@ -332,6 +332,7 @@ async function showSent({ message_id, task }, again) {
     goal: null, steps: [], usage: null, result: null, stepsOpen: false, traceOpen: false,
   };
   const display = () => {
+    if (!wide.matches) foldMenu(); // a notice can be attached from a section that covers the chat on a phone
     state.turns = [...turns, turn];
     if (!again) {
       state.draft = '';

@@ -1,92 +1,81 @@
 /* The roadmap of an answer (roadmap.js). Semesters and vacations follow one another along a road: from top to bottom on a phone, from left
  * to right on a wide screen. Gold is only where the student stands now. A filled step has a source, a dashed one is a suggestion. */
-.roadmap { container: roadmap / inline-size; font-size: var(--t-regular); line-height: 1.55; }
-.roadmap p { max-width: 44rem; margin: 0 0 var(--s-2); text-wrap: pretty; }
-.roadmap :is(h3, h4) { margin: 0 0 var(--s-2); color: var(--ink); font-weight: var(--w-semibold); line-height: 1.4; }
-.roadmap h3 { font-size: 1.1875rem; }
-.roadmap h4 { font-size: var(--t-regular); }
-.roadmap strong { font-weight: var(--w-semibold); }
-.roadmap small { color: var(--ink-2); font-size: var(--t-mini); font-weight: var(--w-medium); font-variant-numeric: tabular-nums; }
-.roadmap a .icon { width: 0.85em; height: 0.85em; margin-inline-start: 0.2em; vertical-align: -0.05em; }
-.roadmap .road-note { margin-block-end: var(--s-1); color: var(--ink-2); font-size: var(--t-small); line-height: 1.5; }
-.roadmap .road-told { max-width: none; padding: var(--s-2) var(--s-3); border-radius: var(--r-m); background: var(--accent-soft); }
+.roadmap { container: roadmap / inline-size; font: var(--w-regular) var(--text-article-small); }
+.roadmap p { max-width: 44rem; margin: 0 0 var(--x2); text-wrap: pretty; }
+.roadmap h3 { margin-bottom: var(--x2); font: var(--w-bold) var(--text-7); }
+.roadmap h4 { margin-bottom: var(--x2); }
+.roadmap small { color: var(--fg-muted); font: var(--w-medium) var(--text-2); font-variant-numeric: tabular-nums; }
+.roadmap .road-note { margin-bottom: var(--x1); color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
+.roadmap .road-told { max-width: none; }
 .roadmap .road-told:empty { display: none; }
 
-.road-part { margin-block: var(--s-5); }
+.road-part { margin-block: var(--x6); }
 .road-part > ul { margin: 0; padding: 0; list-style: none; }
 .road-part > .road-ways { padding-inline-start: 1.3em; list-style: disc; }
-.road-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--s-3) var(--s-5); }
-.road-list p { margin: 0; }
-.road-have { display: flex; flex-wrap: wrap; gap: 6px; }
-.road-have > li { padding: 3px var(--s-3); border-radius: 999px; background: var(--panel); font-size: var(--t-small); }
+.road-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--x4) var(--x6); }
+.road-list p { margin: var(--x05) 0 0; }
+.road-have { display: flex; flex-wrap: wrap; gap: var(--x15); }
+.road-have > li { padding: var(--x15) var(--x3); border-radius: var(--full); background: var(--bg-weak); font: var(--w-medium) var(--text-3); }
 
-.road-fit { display: flex; gap: var(--s-2); margin-block: var(--s-3); padding: var(--s-3); border-radius: var(--r-m); background: var(--panel); }
-.road-fit > .icon { margin-block-start: 0.2em; color: var(--warn); }
-.road-enough > .icon { color: var(--good); }
-.road-too_short { background: var(--warn-bg); }
+.road-fit { display: flex; gap: var(--x25); margin-block: var(--x3); }
 .road-fit p { margin: 0; }
-.road-fit .road-part { margin-block: var(--s-3) 0; }
-.road-fit h4 { margin: 0; font-size: var(--t-small); }
+.road-fit .road-part { margin-block: var(--x3) 0; }
 
 /* The road, from top to bottom */
-.road-board { margin-block: var(--s-5) var(--s-3); }
+.road-board { margin-block: var(--x6) var(--x3); }
 .road-names { display: none; }
-.road-stop { position: relative; padding: 0 0 var(--s-5) 30px; }
-.road-stop::before { content: ''; position: absolute; inset: 12px auto -12px 9px; width: 2px; background: var(--line-strong); }
+.road-stop { position: relative; padding: 0 0 var(--x6) 30px; }
+.road-stop::before { content: ''; position: absolute; inset: 12px auto -12px 9px; width: 2px; background: var(--stroke-weak); }
 .road-stop:last-child { padding-block-end: 0; }
 .road-stop:last-child::before { display: none; }
-.road-stop > h4 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); }
-.roadmap .road-tag { padding: 1px 6px; border-radius: var(--r-s); background: var(--panel); color: var(--ink); white-space: nowrap; }
-.roadmap [data-now] > h4 > .road-tag { background: var(--accent); color: var(--accent-ink); }
-.road-dot { position: absolute; inset-block-start: 5px; inset-inline-start: 4px; box-sizing: border-box; display: grid; place-items: center; width: 12px; height: 12px; border: 2px solid var(--field-line); border-radius: 50%; background: var(--surface); }
-[data-now] > h4 > .road-dot { border-color: var(--selected-edge); background: var(--accent); color: var(--accent-ink); }
+.road-stop > h4 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--x2); }
+.roadmap .road-tag { color: var(--word); font: var(--w-bold) var(--text-1); }
+.roadmap [data-now] > h4 > .road-tag { --tint: var(--bg-brand); --word: var(--fg-on-brand); }
+.road-dot { --icon: 15px; position: absolute; inset-block-start: 5px; inset-inline-start: 4px; display: grid; place-items: center; width: 12px; height: 12px; border: 2px solid var(--bg-track); border-radius: var(--full); background: var(--bg-default); }
+[data-now] > h4 > .road-dot { border-color: var(--bg-solid); background: var(--bg-brand); color: var(--fg-on-brand); }
 [data-graduation] > h4 > .road-dot { inset-block-start: -1px; inset-inline-start: -2px; width: 24px; height: 24px; }
-.road-dot > .icon { width: 15px; height: 15px; }
-.road-lane { display: grid; gap: 6px; }
-.road-lane + .road-lane { margin-block-start: 6px; }
+.road-lane { display: grid; gap: var(--x15); }
+.road-lane + .road-lane { margin-block-start: var(--x15); }
 
-.road-step { border: 1px solid transparent; border-radius: var(--r-m); background: var(--panel); }
-.road-suggested { border: 1px dashed var(--field-line); background: none; }
-.road-step > summary { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 10px; min-height: var(--control); padding: 6px var(--s-3); border-radius: calc(var(--r-m) - 1px); line-height: 1.4; cursor: pointer; list-style: none; }
-.road-step > summary::-webkit-details-marker { display: none; }
-@media (hover: hover) { .road-step > summary:hover { background: var(--choice-track); } }
-.road-title { flex: 1 1 100%; font-weight: var(--w-medium); }
-.road-kind { display: inline-flex; align-items: center; gap: 4px; }
-.road-kind > .icon, .road-names .icon { flex: none; width: 15px; height: 15px; }
+.road-step { border: 1px solid transparent; border-radius: var(--r25); background: var(--bg-weak); }
+.road-suggested { border: 1px dashed var(--bg-track); background: none; }
+.road-step > summary { --ring: -2px; flex-wrap: wrap; align-content: center; gap: var(--x05) var(--x25); min-height: var(--control); padding: var(--x2) var(--x3); border-radius: var(--r25); }
+.road-step > summary::after { content: none; }
+@media (hover: hover) { .road-step > summary:hover { background: var(--bg-alpha); } }
+.road-title { flex: 1 1 100%; font: var(--w-medium) var(--text-article-small); }
+.road-kind { --icon: 14px; display: inline-flex; align-items: center; gap: var(--x1); }
 .road-marked:empty { display: none; }
-[data-marked] .road-title { color: var(--ink-2); text-decoration: line-through; }
-.road-more { padding: 2px var(--s-3) var(--s-3); }
-.road-marks { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: var(--s-3); }
+[data-marked] .road-title { color: var(--fg-subtle); text-decoration: line-through; }
+.road-more { padding: var(--x05) var(--x3) var(--x3); }
+.road-marks { display: flex; flex-wrap: wrap; gap: var(--x15); margin-block-start: var(--x3); }
 .roadmap:not([data-live]) .road-marks { display: none; }
-.road-marks > button { min-height: var(--control); padding: 0 var(--s-3); border: 1px solid var(--field-line); border-radius: 999px; background: var(--surface); box-shadow: none; color: var(--ink); font-size: var(--t-small); font-weight: var(--w-medium); }
-.road-marks > button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--panel); }
-.road-step > summary:focus-visible { outline-offset: -2px; } /* the edge of the board would cut it off */
+.road-marks > .chip:not([aria-pressed="true"]) { --face: var(--bg-default); --face-hover: var(--bg-default-pressed); }
 
 /* The road, from left to right. Paper cannot be scrolled sideways, so it keeps the way of a phone. */
 @media screen {
   @supports (grid-template-rows: subgrid) {
     @container roadmap (min-width: 560px) {
-      .road-board { overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: 7rem 2.5rem; padding-block-end: var(--s-2); }
+      .road-board { overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: 7rem 2.5rem; padding-block-end: var(--x2); }
       .road-grid { display: grid; grid-template: auto repeat(5, auto) / 7rem; grid-auto-columns: auto; width: max-content; min-width: 100%; }
       .road-names, .road-stop { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
-      .road-names { position: sticky; z-index: 1; inset-inline-start: 0; background: var(--surface); color: var(--ink-2); font-size: var(--t-small); font-weight: var(--w-medium); line-height: 1.4; }
-      .road-names > span { position: relative; display: flex; align-items: flex-start; gap: 6px; padding: var(--s-4) var(--s-2) var(--s-3) 0; }
-      .road-names > span::before { content: ''; position: absolute; inset: 0 auto auto 0; width: 100cqi; height: 1px; background: var(--line-strong); pointer-events: none; }
-      .road-names .icon { margin-block-start: 0.15em; }
+      .road-names { --icon: 16px; position: sticky; z-index: 1; inset-inline-start: 0; background: var(--bg-default); color: var(--fg-muted); font: var(--w-medium) var(--text-3); }
+      .road-names > span { position: relative; display: flex; align-items: flex-start; gap: var(--x15); padding: var(--x4) var(--x2) var(--x3) 0; }
+      .road-names > span::before { content: ''; position: absolute; inset: 0 auto auto 0; width: 100cqi; height: 1px; background: var(--stroke-muted); pointer-events: none; }
       .road-stop { padding: 0; }
-      .road-stop > h4 { display: block; position: relative; grid-row: 1; margin: 0; padding: 30px var(--s-3) var(--s-3) 6px; white-space: nowrap; }
+      .road-stop > h4 { display: block; position: relative; grid-row: 1; margin: 0; padding: 30px var(--x3) var(--x3) var(--x15); white-space: nowrap; }
       .road-stop > h4 > small { display: block; width: fit-content; }
-      .road-stop > h4 > .road-tag { margin-block-start: 2px; }
+      .road-stop > h4 > .road-tag { margin-block-start: var(--x1); line-height: 20px; }
       .road-stop::before { inset: 11px 0 auto; width: auto; height: 2px; }
       .road-stop:first-of-type::before { inset-inline-start: 10px; }
       .road-stop:last-child::before { display: block; inset-inline-end: calc(100% - 10px); }
       .road-dot { inset-block-start: 6px; inset-inline-start: 6px; }
       [data-graduation] > h4 > .road-dot { inset-block-start: 0; inset-inline-start: 4px; }
-      .road-lane { align-content: start; padding: var(--s-2) 3px; }
+      .road-lane { align-content: start; padding: var(--x2) 3px; }
       .road-lane + .road-lane { margin: 0; }
       .road-kind { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-      .road-step { contain: inline-size; min-width: 9rem; font-size: var(--t-small); }
-      .road-step[open] { min-width: 18rem; font-size: var(--t-regular); }
+      .road-step { contain: inline-size; min-width: 9rem; }
+      .road-step:not([open]) .road-title { font: var(--w-medium) var(--text-3); }
+      .road-step[open] { min-width: 18rem; }
       [data-lane="courses"] { grid-row: 2; }
       [data-lane="programmes"] { grid-row: 3; }
       [data-lane="skills"] { grid-row: 4; }
@@ -96,16 +85,16 @@
     /* An edge with more of the road behind it fades, as it does on a wide table (answer-view.css). */
     @supports (animation-timeline: scroll()) {
       @container roadmap (min-width: 560px) {
-        .road-board { mask-image: linear-gradient(to right, #000 calc(100% - var(--fade-end)), transparent); animation: table-edges linear both; animation-timeline: scroll(self inline); }
+        .road-board { mask-image: linear-gradient(to right, black calc(100% - var(--fade-end)), transparent); animation: table-edges linear both; animation-timeline: scroll(self inline); }
       }
     }
   }
 }
-/* A road is longer than a line of text. On a wide screen its answer takes the free room on both sides of the chat, and the chat box
+/* A road is longer than a line of text. Beside the menu its answer takes the free room on both sides of the chat, and the chat box
  * hides what scrolls behind it over the same width. */
-@media (min-width: 1100px) {
-  .chat-layout { --beside: calc(100vw - var(--menu, 0px) - clamp(var(--s-5), 4vw, var(--s-8)) - var(--s-7) - 46rem); }
-  body:has(#menu-toggle[aria-expanded="false"]) .chat-layout { --beside: calc(100vw - var(--s-7) - 46rem); }
+@media (min-width: 768px) {
+  .chat-layout { --beside: calc(100vw - var(--menu, 0px) - clamp(var(--x6), 4vw, var(--x16)) - var(--x12) - 46rem); }
+  body:has(#menu-toggle[aria-expanded="false"]) .chat-layout { --beside: calc(100vw - var(--x12) - 46rem); }
   .chat-layout > main { --wider: calc(-1 * clamp(0px, var(--beside) / 2, 14rem)); }
   .answer:has(> .roadmap) { margin-inline: var(--wider); }
   main:has(.answer > .roadmap) .dock::before { content: ''; position: absolute; z-index: -1; inset: 0 var(--wider); background: inherit; }

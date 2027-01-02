@@ -1,58 +1,48 @@
-/* The answer body. Its own file, apart from styles/student-page.css.
- * Tokens only: both themes come from app.css. Load it after student-page.css. */
+/* The answer: its text, its tables and its pictures. Loaded after styles/student-page.css. */
 
-/* Korean wraps at word boundaries; a long URL still breaks where it must. */
-.answer-body { font-size: var(--t-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+/* Korean wraps at word boundaries, in whatever language the page is. A long address still breaks where it must. */
+.answer-body { font: var(--w-regular) var(--text-article); word-break: keep-all; overflow-wrap: anywhere; }
 .answer-body[data-plain] { white-space: pre-wrap; }
 .answer-body > :first-child { margin-top: 0; }
 .answer-body > :last-child { margin-bottom: 0; }
-.answer-body p { margin: 0 0 var(--s-4); text-wrap: pretty; }
-/* A one-paragraph answer (a greeting, a refusal, a single link, most clarifying questions) keeps the look .statement gave it. */
-.answer-body > p:only-child { font-size: var(--t-large); font-weight: var(--w-semibold); line-height: 1.5; letter-spacing: -0.012em; }
+.answer-body p { margin: 0 0 var(--x4); text-wrap: pretty; }
 
-.answer-body :is(h3, h4, h5, h6) { margin: var(--s-5) 0 var(--s-2); color: var(--ink); font-weight: var(--w-semibold); line-height: 1.4; letter-spacing: 0; }
-.answer-body h3 { font-size: 1.1875rem; text-wrap: balance; }
-.answer-body h4 { font-size: var(--t-body); }
-.answer-body :is(h5, h6) { font-size: var(--t-regular); color: var(--ink-2); }
+.answer-body :is(h3, h4, h5, h6) { margin: var(--x6) 0 var(--x2); }
+.answer-body h3 { font: var(--w-bold) var(--text-6); }
+.answer-body :is(h5, h6) { color: var(--fg-muted); font: var(--w-bold) var(--text-4); }
 
-.answer-body :is(ul, ol) { margin: 0 0 var(--s-3); padding-inline-start: 1.4em; }
-.answer-body li { margin: var(--s-1) 0; padding-inline-start: 0.1em; }
-.answer-body li > :is(ul, ol) { margin: var(--s-1) 0 0; }
-.answer-body li > p { margin: 0 0 var(--s-1); }
-.answer-body strong { font-weight: var(--w-semibold); }
-.answer-body li::marker { color: var(--ink-2); font-weight: var(--w-semibold); }
-.answer-body code { padding: 0.1em 0.35em; border-radius: var(--r-s); background: var(--panel); }
-.answer-body pre { margin: 0 0 var(--s-3); padding: var(--s-3); border-radius: var(--r-m); background: var(--panel); overflow-x: auto; word-break: normal; }
+.answer-body :is(ul, ol) { margin: 0 0 var(--x4); padding-inline-start: 1.4em; }
+.answer-body li { margin: var(--x15) 0; padding-inline-start: 0.1em; }
+.answer-body li > :is(ul, ol) { margin: var(--x15) 0 0; }
+.answer-body li > p { margin: 0 0 var(--x1); }
+.answer-body li::marker { color: var(--fg-muted); }
+.answer-body ol > li::marker { font-weight: var(--w-medium); font-variant-numeric: tabular-nums; }
+.answer-body code { padding: 0.1em 0.35em; border-radius: var(--r1); background: var(--bg-weak); }
+.answer-body pre { margin: 0 0 var(--x4); padding: var(--x3) var(--x4); border-radius: var(--r3); background: var(--bg-weak); overflow-x: auto; word-break: normal; }
 .answer-body pre code { padding: 0; background: none; overflow-wrap: normal; }
-.answer-body blockquote { margin: 0 0 var(--s-3); white-space: normal; }
+.answer-body blockquote { margin: 0 0 var(--x4); white-space: normal; }
 .answer-body blockquote > :last-child { margin-bottom: 0; }
-.answer-body hr { height: 1px; margin: var(--s-4) 0; border: 0; background: var(--line-strong); }
+.answer-body hr { height: 1px; margin: var(--x5) 0; border: 0; background: var(--stroke-muted); }
 
-.answer-body a { text-decoration: underline; }
-.answer-body a .icon { width: 0.8em; height: 0.8em; margin-inline-start: 0.15em; vertical-align: -0.05em; color: var(--ink-2); }
-.answer-body a.cite {
-  white-space: nowrap; padding: 1px 4px; border-radius: var(--r-s);
-  color: var(--link); background: color-mix(in srgb, var(--link) 9%, transparent);
-  font-size: 0.875em; font-weight: var(--w-semibold); font-variant-numeric: tabular-nums; text-decoration: none;
-}
-.answer-body a.cite:is(:hover, :focus-visible) { text-decoration: underline; }
-/* A citation like [1] is a marker; its new-tab cue stays in the spoken label only. */
+.answer-body a { text-decoration: underline; text-decoration-thickness: 1px; }
+/* A citation like [1] is a marker. Its new-tab cue stays in the spoken label only. */
+.answer-body a.cite { padding: 1px var(--x1); background: var(--bg-informative-weak); color: var(--bg-informative-weak-fg); font-size: 0.875em; font-weight: var(--w-medium); font-variant-numeric: tabular-nums; text-decoration: none; white-space: nowrap; }
+.answer-body a.cite:focus-visible { text-decoration: underline; }
+@media (hover: hover) { .answer-body a.cite:hover { text-decoration: underline; } }
 .answer-body a.cite .icon { display: none; }
-:root:not([data-pointer]) .answer-body :is(a, .answer-table):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
 
-/* Keep the absolutely positioned screen-reader labels of offscreen links inside the table scroller. */
-.answer-table { position: relative; max-width: 100%; margin: 0 0 var(--s-3); overflow-x: auto; border-radius: var(--r-m); }
-.answer-table { border: 1px solid var(--line-strong); }
-.answer-table table { min-width: 100%; border-collapse: collapse; font-size: var(--t-regular); line-height: 1.55; }
-.answer-table :is(th, td) { min-width: 6em; padding: var(--s-2) var(--s-3); text-align: start; vertical-align: top; overflow-wrap: normal; }
-.answer-table th { border-bottom: 1px solid var(--line-strong); background: var(--panel); font-weight: var(--w-semibold); }
-.answer-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--panel) 45%, transparent); }
+/* A table scrolls inside its own frame. `relative` keeps the spoken labels of links out of sight in there. */
+.answer-table { position: relative; max-width: 100%; margin: 0 0 var(--x4); overflow-x: auto; border: 1px solid var(--stroke-weak); border-radius: var(--r3); }
+.answer-table table { min-width: 100%; border-collapse: collapse; font: var(--w-regular) var(--text-article-small); }
+.answer-table :is(th, td) { min-width: 6em; padding: var(--x25) var(--x4); text-align: start; vertical-align: top; overflow-wrap: normal; }
+.answer-table th { border-bottom: 1px solid var(--stroke-weak); background: var(--bg-weak); color: var(--fg-muted); font-weight: var(--w-medium); }
+.answer-table tbody tr + tr td { border-top: 1px solid var(--stroke-muted); }
 .answer-table [data-align="right"] { text-align: end; }
 .answer-table [data-align="center"] { text-align: center; }
 .answer-table a { overflow-wrap: anywhere; word-break: normal; }
 /* On a phone the table keeps its natural column widths, up to a cap, and scrolls sideways, instead of squeezing every
    column until a date like "2026. 10. 30.(금)" breaks across lines. Chrome honours max-width on cells of a max-content table. */
-@media (max-width: 599px) {
+@media (max-width: 767px) {
   .answer-table table { width: max-content; }
   .answer-table :is(th, td) { max-width: 18em; }
 }
@@ -62,11 +52,11 @@
 @property --fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @supports (animation-timeline: scroll()) {
   .answer-table {
-    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    --ring: -2px;
+    mask-image: linear-gradient(to right, transparent, black var(--fade-start), black calc(100% - var(--fade-end)), transparent);
     animation: table-edges linear both;
     animation-timeline: scroll(self inline);
   }
-  :root:not([data-pointer]) .answer-body .answer-table:focus-visible { outline-offset: -2px; }
 }
 @keyframes table-edges {
   0% { --fade-start: 0px; --fade-end: 2.5em; }
@@ -80,70 +70,46 @@
 
 @media print { .answer-table { overflow: visible; } .answer-body a .icon { display: none; } }
 
-/* Source images follow the block they support. Use the same reading surface in both themes. */
-/* answer-view.js sets each preview's size. Here it only shrinks, so at least two fit on a row, and keeps its shape. */
-.answer-visuals { --visual-gap: var(--s-3); display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-4) var(--visual-gap); margin: var(--s-3) 0 var(--s-4); }
+/*
+ * ── pictures from the sources. They follow the paragraph that they belong to. answer-view.js sets the size of each preview. Here it only
+ * shrinks, so that at least two fit on a row, and keeps its shape.
+ */
+.answer-visuals { --visual-gap: var(--x3); display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--x4) var(--visual-gap); margin: var(--x3) 0 var(--x4); }
 .answer-visuals figure { margin: 0; min-width: 8.5rem; max-width: calc(50% - var(--visual-gap) / 2); }
 .answer-visuals figure:only-child { min-width: min(100%, 20rem); max-width: 100%; }
-.visual-open {
-  display: grid; position: relative; align-items: center; width: fit-content; max-width: 100%; min-height: 48px; padding: 0;
-  background: var(--panel); color: var(--ink); border-radius: var(--r-l); box-shadow: 0 0 0 1px var(--line); cursor: zoom-in; overflow: hidden;
-}
+.visual-open { --shrink: 0.98; position: relative; display: grid; justify-content: stretch; width: fit-content; max-width: 100%; min-height: 48px; padding: 0; overflow: hidden; border: 1px solid var(--stroke-weak); border-radius: var(--r3); cursor: zoom-in; }
 .visual-open img { display: block; max-width: 100%; height: auto; }
 /* A very tall poster shows its top. The fade says that it goes on. */
-[data-tall] .visual-open img { mask-image: linear-gradient(#000 75%, #0003); }
-.visual-expand {
-  position: absolute; inset-inline-end: var(--s-2); bottom: var(--s-2); display: grid; place-items: center;
-  width: 32px; height: 32px; border-radius: var(--r-m); background: var(--surface); box-shadow: var(--raise);
-}
-.visual-open:hover .visual-expand { background: var(--accent); color: var(--accent-ink); }
-.answer-visuals figcaption, .visual-info {
-  display: flex; flex-wrap: wrap; gap: 0 var(--s-2);
-  align-items: baseline; padding-block: var(--s-2) 0; font-size: var(--t-small); line-height: 1.45; color: var(--ink-2);
-}
+[data-tall] .visual-open img { mask-image: linear-gradient(black 75%, transparent); }
+.visual-expand { position: absolute; inset-inline-end: var(--x2); bottom: var(--x2); display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--full); background: var(--bg-default); box-shadow: var(--shadow-1); }
+.answer-visuals figcaption, .visual-info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--x2); padding-top: var(--x2); color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
 /* A long caption wraps under its picture instead of widening it. */
 .answer-visuals figcaption { width: 0; min-width: 100%; }
 .answer-visuals figcaption > span, .visual-info > span { min-width: 0; text-wrap: balance; }
 .visual-info > span { flex: 1 1 7em; }
-.answer-visuals a, .visual-info a { white-space: nowrap; font-weight: var(--w-medium); }
-.answer-visuals figure[data-unavailable] figcaption { padding: var(--s-2); background: var(--panel); border-radius: var(--r-m); }
-:root:not([data-pointer]) :is(.visual-open, .visual-viewer :is(button, a, .visual-stage)):focus-visible {
-  outline: 2px solid var(--focus); outline-offset: 2px;
-}
-html:has(.visual-viewer[open]) { overflow: hidden; }
-.visual-viewer {
-  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
-  position: fixed; width: min(64rem, 96vw); height: 92dvh; max-width: none; max-height: none; padding: 0;
-  border: 0; border-radius: var(--r-l); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float);
-}
-.visual-viewer[open] { display: grid; }
-.visual-viewer::backdrop { background: rgb(16 18 13 / 68%); }
-.visual-toolbar { display: flex; align-items: center; gap: var(--s-1); padding: var(--s-2) var(--s-3); }
-.visual-toolbar button {
-  display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0;
-  background: transparent; color: inherit; border-radius: var(--r-m); cursor: pointer;
-}
+.answer-visuals a, .visual-info a { font-weight: var(--w-medium); white-space: nowrap; }
+.answer-visuals figure[data-unavailable] figcaption { padding: var(--x3); border-radius: var(--r25); background: var(--bg-weak); }
+
+/* Opened, a picture has a window of its own. */
+.visual-viewer { width: min(64rem, calc(100vw - 40px)); height: 92dvh; max-height: none; }
+.visual-viewer[open] { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.visual-toolbar { display: flex; align-items: center; gap: var(--x1); padding: var(--x2); }
 .visual-toolbar button:nth-last-child(2) { margin-inline-start: auto; }
-.visual-toolbar button:hover { background: var(--panel); }
-.visual-toolbar .icon { width: 21px; height: 21px; }
-.visual-counter { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: var(--t-regular); }
-.visual-stage { display: flex; overflow: auto; background: var(--panel); overscroll-behavior: contain; }
-.visual-stage > * { margin: auto; flex: none; }
-.visual-stage img { display: block; cursor: zoom-in; max-width: 100%; max-height: 100%; object-fit: contain; }
+.visual-counter { color: var(--fg-muted); font: var(--w-medium) var(--text-4); font-variant-numeric: tabular-nums; }
+.visual-stage { --ring: -2px; display: flex; overflow: auto; background: var(--bg-weak); overscroll-behavior: contain; }
+.visual-stage > * { flex: none; margin: auto; }
+.visual-stage img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
 .visual-stage[data-tall]:not([data-zoom]) img { width: min(100%, 40rem); max-height: none; }
 .visual-stage[data-zoom] img { max-width: none; max-height: none; min-width: 100%; cursor: zoom-out; }
-.visual-info { padding: var(--s-3) var(--s-4); font-size: var(--t-regular); max-height: 25dvh; overflow: auto; }
-.visual-info .icon { width: .9em; height: .9em; margin-inline-start: .25em; vertical-align: -.08em; }
-@media (max-width: 480px) {
-  .answer-visuals { --visual-gap: var(--s-2); }
+.visual-info { max-height: 25dvh; padding: var(--x3) var(--x5); overflow: auto; font: var(--w-regular) var(--text-article-small); }
+@media (max-width: 767px) {
+  .answer-visuals { --visual-gap: var(--x2); }
   .visual-viewer { width: 100vw; height: 100dvh; border-radius: 0; }
-  .visual-toolbar { padding-top: max(var(--s-2), env(safe-area-inset-top)); }
-  .visual-info { padding-bottom: max(var(--s-3), env(safe-area-inset-bottom)); }
+  .visual-toolbar { padding-top: max(var(--x2), env(safe-area-inset-top)); }
+  .visual-info { padding-bottom: max(var(--x3), env(safe-area-inset-bottom)); }
 }
-.clarify-choices:not([hidden]) { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-block: var(--s-3); }
-.clarify-choices button {
-  color: var(--link); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-l);
-  min-height: var(--control); padding: var(--s-1) var(--s-3); cursor: pointer; overflow-wrap: anywhere;
-}
-.clarify-choices button:hover { background: var(--accent-soft); }
-.clarify-choices small { flex-basis: 100%; color: var(--ink-2); font-size: var(--t-small); }
+
+/* ── when the assistant asks back: replies to choose from, which go into the box where they can be changed */
+.clarify-choices:not([hidden]) { display: flex; flex-wrap: wrap; gap: var(--x2); margin-block: var(--x3); }
+.clarify-choices .chip { padding-block: var(--x15); border-radius: var(--r5); text-align: start; overflow-wrap: anywhere; }
+.clarify-choices small { flex-basis: 100%; color: var(--fg-muted); font: var(--w-regular) var(--text-3); }

@@ -48,7 +48,7 @@ function arrange(parent, nodes) {
 }
 
 function recentRow() {
-  const more = h('button', { type: 'button', className: 'recent-more' }, icon('more'));
+  const more = h('button', { type: 'button', className: 'recent-more icon-button' }, icon('more'));
   more.setAttribute('aria-haspopup', 'menu');
   more.setAttribute('aria-expanded', 'false');
   return h('li', {}, h('div', { className: 'recent-row' }, h('a', {}, h('span', { className: 'recent-text' })), more));

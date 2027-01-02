@@ -32,9 +32,9 @@ const ApplicationPlans = (() => {
       const left = steps.filter((step, i) => !done.includes(i));
       const due = left.filter((step) => step.due && !step.proposal).map(when).sort()[0];
       const review = left.some((step) => step.proposal || step.unconfirmed);
-      list.append(h('a', { className: 'plan-link', href: '/t/' + encodeURIComponent(message_id) },
+      list.append(h('a', { className: 'plan-link list-row', href: '/t/' + encodeURIComponent(message_id) },
         h('strong', {}, title), h('span', {}, progress(done.length, steps.length)),
-        review ? h('span', { className: 'plan-alert' }, ko ? '마감일 확인 필요' : 'Review deadline') : null,
+        review ? h('span', { className: 'plan-alert badge tone-warning' }, ko ? '마감일 확인 필요' : 'Review deadline') : null,
         due ? h('span', {}, (ko ? '마감 ' : 'Due ') + due) : null));
     }
   }
@@ -65,7 +65,7 @@ const ApplicationPlans = (() => {
       review.append(h('span', {}, message));
       if (href) review.append(h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, ko ? '공지 확인' : 'Check notice'));
       if (step.proposal) {
-        const accept = h('button', { type: 'button', className: 'plan-accept' }, ko ? '새 마감일 적용' : 'Use new deadline');
+        const accept = h('button', { type: 'button', className: 'plan-accept small solid' }, ko ? '새 마감일 적용' : 'Use new deadline');
         accept.addEventListener('click', () => request(runId, { step: index, accept: step.proposal.version }));
         review.append(accept);
       }
@@ -135,9 +135,9 @@ const ApplicationPlans = (() => {
 
   function checklist(runId, application, evidence, sources, roadmap) {
     const ko = korean();
-    const track = h('button', { type: 'button', className: 'plan-track' });
+    const track = h('button', { type: 'button', className: 'plan-track small' });
     track.addEventListener('click', () => request(runId, { tracking: !plans.some((plan) => plan.run_id === runId) }));
-    const box = h('section', { className: 'application-plan' },
+    const box = h('section', { className: 'application-plan card' },
       h('div', { className: 'plan-head' }, h('div', {}, h('span', { className: 'plan-progress' }), h('h3', {}, roadmap ? (ko ? '먼저 할 일' : 'First steps') : application.title)), track),
       h('p', {}, roadmap
         ? (ko ? '지금과 바로 다음 시기의 계획이에요. 체크 표시는 진행 상황만 저장해요.' : 'What is planned for now and for the next period. Ticking a step only records progress.')
@@ -149,7 +149,7 @@ const ApplicationPlans = (() => {
       check.addEventListener('click', (event) => writing && event.preventDefault());
       check.addEventListener('change', () => request(runId, { step: index, done: check.checked }));
       // Advice of a roadmap can have no source.
-      const source = step.source === undefined ? null : h('button', { type: 'button', className: 'plan-source' }, (ko ? '근거 ' : 'Source ') + (step.source + 1));
+      const source = step.source === undefined ? null : h('button', { type: 'button', className: 'plan-source small ghost' }, (ko ? '근거 ' : 'Source ') + (step.source + 1));
       source?.addEventListener('click', () => {
         // Open at the final height so keyboard focus can land on any entry, even the last.
         evidence.classList.add('keep');
@@ -160,7 +160,7 @@ const ApplicationPlans = (() => {
       const date = step.due ? h('time', { dateTime: step.due }, when(step)) : null;
       if (date) Object.assign(date.dataset, { original: step.due, label: when(step) });
       box.append(h('div', { className: 'plan-step' }, h('label', {}, check, h('span', {}, step.action, date)), source));
-      if (date) box.append(h('div', { className: 'plan-review' }));
+      if (date) box.append(h('div', { className: 'plan-review callout tone-warning' }));
     });
     box.append(h('p', { role: 'status' }));
     sync(box);
@@ -173,7 +173,7 @@ const ApplicationPlans = (() => {
     const rows = sources.map(({ url, title, location, kind, excerpt }) => {
       const href = AnswerView.safeHref(url);
       const name = [title || url, location].filter(Boolean).join(' · ');
-      const link = href ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, name, icon('external')) : h('span', {}, name);
+      const link = href ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, ...outward(name)) : h('span', {}, name);
       const note = kind === 'visual' ? (ko ? '이미지에서 확인했어요. 원본을 열어 보세요.' : 'Checked in an image. Open the original to inspect it.') :
         (ko ? '정확한 인용문은 원문에서 확인해 주세요.' : 'Open the original for the exact wording.');
       return h('li', { tabIndex: -1 }, link, excerpt ? h('blockquote', {}, excerpt) : h('p', {}, note));

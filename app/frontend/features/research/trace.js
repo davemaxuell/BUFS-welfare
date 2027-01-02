@@ -194,7 +194,7 @@ const TraceView = (() => {
     const { labels, runId } = source;
     const count = el('span', { className: 'count' });
     const message = el('span', { className: 'trace-message' });
-    const retry = el('button', { type: 'button', className: 'trace-retry', textContent: labels.retry, hidden: true });
+    const retry = el('button', { type: 'button', className: 'trace-retry small', textContent: labels.retry, hidden: true });
     const notice = el('p', { className: 'trace-status', role: 'status', hidden: true }, message, retry);
     const body = el('div', { className: 'trace-panel' });
     const root = el('details', { className: 'steps trace' }, el('summary', {}, el('span', { className: 'steps-label', textContent: labels.title }), count), notice, body);

@@ -100,7 +100,7 @@ function buildAttachment(key) {
     { className: 'ask-notice' },
     h('span', { className: 'ask-notice-tile' }, icon('notices')),
     h('span', { className: 'ask-notice-text' }, h('span', { className: 'ask-notice-board' }), h('span', { className: 'ask-notice-title' })),
-    h('button', { type: 'button', className: 'ask-notice-remove' }, icon('close')),
+    h('button', { type: 'button', className: 'ask-notice-remove icon-button small' }, icon('close')),
   );
   card.dataset.cardKey = key;
   card.querySelector('button').dataset.removeNotice = key;

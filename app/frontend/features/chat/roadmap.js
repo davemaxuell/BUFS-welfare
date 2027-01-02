@@ -20,9 +20,9 @@ const Roadmap = (() => {
     fall: { months: [9, 12], ko: ['2학기', '9–12월'], en: ['Fall', 'semester, Sep–Dec'] },
   };
   const FITS = {
-    enough: { icon: 'check', ko: '시간이 충분해요.', en: 'There is enough time.' },
-    tight: { icon: 'warning', ko: '시간이 빠듯해요.', en: 'Time is tight.' },
-    too_short: { icon: 'warning', ko: '시간이 모자라요.', en: 'Time is too short.' },
+    enough: { icon: 'check', tone: 'positive', ko: '시간이 충분해요.', en: 'There is enough time.' },
+    tight: { icon: 'warning', tone: 'warning', ko: '시간이 빠듯해요.', en: 'Time is tight.' },
+    too_short: { icon: 'warning', tone: 'critical', ko: '시간이 모자라요.', en: 'Time is too short.' },
   };
   const MARKS = { done: { ko: '이미 했어요', en: 'Already done' }, no: { ko: '안 맞아요', en: 'Not for me' } };
   /** What each step is called in the chat box, in both languages. */
@@ -41,7 +41,7 @@ const Roadmap = (() => {
       const { url, title } = sources[place];
       const href = AnswerView.safeHref(url);
       const name = title || url;
-      return [i ? ', ' : null, href ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, name, icon('external')) : name];
+      return [i ? ', ' : null, href ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, ...outward(name)) : name];
     });
   }
 
@@ -93,7 +93,7 @@ const Roadmap = (() => {
     const alone = roadmap.periods.flatMap(({ items }) => items).filter(({ title }) => title === entry.title).length === 1;
     const name = Object.fromEntries(['ko', 'en'].map((lang) => [lang, alone ? entry.title : `${entry.title} (${called(period, lang)})`]));
     const buttons = Object.entries(MARKS).map(([mark, { [state.lang]: label }]) => {
-      const button = h('button', { type: 'button' }, label);
+      const button = h('button', { type: 'button', className: 'chip' }, label);
       button.dataset.mark = mark;
       button.addEventListener('click', () => toggle(name, mark));
       return button;
@@ -124,7 +124,7 @@ const Roadmap = (() => {
     const dot = h('span', { className: 'road-dot' }, graduation ? icon('site-enter') : null);
     const tag = [now && say('지금', 'Now'), graduation && say('졸업', 'Graduation')].filter(Boolean).join(' · ');
     const box = h('section', { className: 'road-stop' }, h('h4', {}, dot, h('span', {}, called(period, state.lang)), ' ',
-      h('small', {}, time), tag ? h('small', { className: 'road-tag' }, tag) : null));
+      h('small', {}, time), tag ? h('small', { className: 'road-tag badge' }, tag) : null));
     box.toggleAttribute('data-now', now);
     box.toggleAttribute('data-graduation', Boolean(graduation));
     for (const lane of Object.keys(LANES)) {
@@ -160,12 +160,12 @@ const Roadmap = (() => {
     return h('div', { className: 'roadmap' },
       h('h3', {}, roadmap.goal),
       roadmap.summary ? h('p', {}, roadmap.summary) : null,
-      h('div', { className: `road-fit road-${roadmap.fit}` }, icon(fit.icon), h('div', {},
+      h('div', { className: `road-fit callout tone-${fit.tone}` }, icon(fit.icon), h('div', {},
         h('p', {}, h('strong', {}, fit[state.lang]), ' ', roadmap.reason),
         part(say('이런 길도 있어요', 'Other ways'), 'road-ways', roadmap.other_ways))),
       part(say('출발점', 'Where you start'), 'road-have', roadmap.have),
       h('div', { className: 'road-board' }, h('div', { className: 'road-grid' }, rows(roadmap.periods), ...roadmap.periods.map((period) => stop(raw, period)))),
-      h('p', { className: 'road-told', role: 'status' }),
+      h('p', { className: 'road-told callout tone-informative', role: 'status' }),
       h('p', { className: 'road-note' }, say('과목과 프로그램은 해마다 바뀔 수 있어요. 신청할 때 다시 확인하세요.',
         'Courses and programmes can change every year. Check again when you register.')),
       part(say('이렇게 생각하고 짰어요. 다르면 알려 주세요.', 'What I assumed. Tell me if something is different.'), 'road-ways', roadmap.assumed),

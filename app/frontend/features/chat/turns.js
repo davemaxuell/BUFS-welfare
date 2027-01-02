@@ -39,7 +39,7 @@ function buildTurn(turn, quiet) {
   log.root.addEventListener('toggle', () => {
     turn.stepsOpen = log.root.open;
   });
-  const live = { text: h('span', { className: 'live-text' }) };
+  const live = { text: h('span', { className: 'live-text shimmer' }) };
   live.root = h('p', { className: 'progress live' }, live.text);
   const feed = h('div', { className: 'feed' }, log.root, live.root);
   const time = h('time', { className: 'turn-time' });
@@ -68,7 +68,7 @@ function buildClarification(turn) {
   const choices = h('div', { className: 'clarify-choices' });
   let draft = '';
   for (const choice of turn.result.raw.clarification.choices) {
-    const button = h('button', { type: 'button' }, choice);
+    const button = h('button', { type: 'button', className: 'chip' }, choice);
     button.addEventListener('click', () => {
       if (choices.hidden || turn !== lastTurn() || window.Portal.active()) return;
       // A suggestion can replace another suggestion, never the student's own draft.
@@ -346,8 +346,8 @@ function paintActions({ row, copy, again, status, copied }, turn, t) {
 /** The action row for a card that holds an answer, or null for a card that is only a note. */
 function buildActions(card, turn, t) {
   if (!card.matches('.answer:not(.portal-only)')) return null;
-  const copy = h('button', { type: 'button', className: 'answer-action answer-copy' }, icon('copy'));
-  const again = h('button', { type: 'button', className: 'answer-action answer-again' }, icon('refresh'), h('span'));
+  const copy = h('button', { type: 'button', className: 'answer-action answer-copy small ghost tip' }, icon('copy'));
+  const again = h('button', { type: 'button', className: 'answer-action answer-again small ghost' }, icon('refresh'), h('span'));
   const status = h('span', { className: 'visually-hidden' });
   status.setAttribute('role', 'status');
   /** @type {Actions} */
