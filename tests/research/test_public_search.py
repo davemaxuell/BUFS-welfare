@@ -163,7 +163,7 @@ def test_the_wider_web_rests_for_an_hour_when_its_searches_of_the_month_are_used
 
 	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up')
 	monkeypatch.setattr(public_search, 'monotonic', lambda: now[0])
-	monkeypatch.setattr(public_search, '_web_rests_until', 0.0)
+	monkeypatch.setattr(public_search, '_tavily_rests_until', 0.0)
 	monkeypatch.setattr(public_search, 'tavily_search', fake)
 	for offered in (True, False):
 		assert asyncio.run(public_search.search('job', 'Web')) == ('blocked', [])
@@ -173,6 +173,42 @@ def test_the_wider_web_rests_for_an_hour_when_its_searches_of_the_month_are_used
 	assert 'Web' not in public_search.sources() and 'BUFS' in public_search.sources()
 	now[0] += 1
 	assert 'Web' in public_search.sources() and asyncio.run(public_search.search('job', 'Web'))[0] == 'results'
+
+
+def test_our_own_search_server_answers_whatever_tavily_cannot(monkeypatch, caplog):
+	"""Tavily stays the first choice. After its last search of the month it is left alone for an hour, and the web goes on."""
+	now, asked = [5000.0], []
+	fails = {'Tavily': [SearchError('network', 'sensitive'), SearchError('used_up', 'sensitive')], 'SearXNG': []}
+
+	def service(name):
+		def answer(query, *, language):
+			asked.append((name, query, language))
+			if fails[name]:
+				raise fails[name].pop(0)
+			return found(f'From {name}')
+
+		return answer
+
+	def search():
+		asked.clear()
+		outcome, hits = asyncio.run(public_search.search('job', 'Web', language='ja'))
+		return outcome, [hit.title for hit in hits], [name for name, *words in asked if words == ['job', 'ja']]
+
+	monkeypatch.setattr(public_search, 'credentials', lambda: 'made-up')
+	monkeypatch.setenv('SEARXNG_URL', 'http://made-up:8080')
+	monkeypatch.setattr(public_search, 'monotonic', lambda: now[0])
+	monkeypatch.setattr(public_search, '_tavily_rests_until', 0.0)
+	monkeypatch.setattr(public_search, 'tavily_search', service('Tavily'))
+	monkeypatch.setattr(public_search, 'searxng_search', service('SearXNG'))
+	for reason in ('network', 'used_up'):
+		assert search() == ('results', ['From SearXNG'], ['Tavily', 'SearXNG'])
+		assert f'Tavily gave no results ({reason})' in caplog.text, 'the owner cannot see that the first choice fails'
+	assert search() == ('results', ['From SearXNG'], ['SearXNG']) and 'Web' in public_search.sources()
+	fails['SearXNG'] = [SearchError('rate_limited', 'sensitive')]
+	assert search() == ('blocked', [], ['SearXNG'])
+	assert 'SearXNG gave no results (rate_limited)' in caplog.text and 'sensitive' not in caplog.text
+	now[0] += 3600
+	assert search() == ('results', ['From Tavily'], ['Tavily'])
 
 
 def test_an_agent_names_a_language_only_where_the_wider_web_can_be_searched(monkeypatch):

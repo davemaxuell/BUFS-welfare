@@ -10,6 +10,7 @@ from app.features.account.privacy import PAGE, PART
 from app.main import build_app
 from tests.support.chat_page import idle_driver
 from tests.support.google import MadeUpGoogle
+from web_tools.searxng import ENGINES
 
 KOREAN = re.compile(r'<article id="ko" lang="ko">(.*?)</article>', re.S)
 ENGLISH = re.compile(r'<article id="en" lang="en">(.*?)</article>', re.S)
@@ -41,6 +42,18 @@ def test_it_names_the_other_companies_only_when_they_get_something(tmp_path, mon
 	both = page(tmp_path).text
 	assert both.count('<dt>DeepSeek</dt>') == 2 and 'made-up' not in both
 	assert both.count('<dt>Tavily</dt>') == 2 and both.count('<dt>browser-use</dt>') == 2
+
+
+def test_it_names_who_our_own_search_server_asks_only_where_it_can_step_in(tmp_path, monkeypatch):
+	for key, address in (('', ''), ('made-up', ''), ('', 'http://made-up:8080'), ('made-up', 'http://made-up:8080')):
+		monkeypatch.setenv('TAVILY_API_KEY', key)
+		monkeypatch.setenv('SEARXNG_URL', address)
+		text = page(tmp_path).text
+		named = re.findall(r'<dt>([^<]*)\((?:검색|web search)\)</dt>', text)
+		assert len(named) == (2 if key and address else 0) and 'made-up' not in text
+	for names in named:
+		asked = [engine.split()[0] for engine in ENGINES]
+		assert [name.lower() for name in re.findall('[A-Z][A-Za-z]+', names)] == asked, 'the page and the code name others'
 
 
 def test_it_says_what_is_noted_about_a_roadmap_only_where_one_can_be_made(tmp_path, monkeypatch):

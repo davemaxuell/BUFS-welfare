@@ -10,6 +10,7 @@ os.environ |= {
 	'DEEPSEEK_API_KEY': '',
 	'BUFS_MENU_PLAN': '',
 	'TAVILY_API_KEY': '',
+	'SEARXNG_URL': '',
 	'GOOGLE_CLIENT_ID': '',
 	'GOOGLE_CLIENT_SECRET': '',
 	'ANONYMIZED_TELEMETRY': 'false',

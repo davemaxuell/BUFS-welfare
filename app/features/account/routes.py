@@ -28,6 +28,7 @@ from app.core.web_policy import (
 	with_fingerprints,
 )
 from web_tools.search import credentials
+from web_tools.searxng import searxng_address
 
 from .accounts import account_of
 from .google import Google, SignInFailed
@@ -52,6 +53,7 @@ async def privacy(request: Request) -> Response:
 	must_sign_in = accounts and not account(request)
 	true_here = {
 		'web-search': credentials() is not None,
+		'second-search': credentials() is not None and searxng_address() is not None,
 		'deepseek': request.app.state.deepseek,
 		'helium-only': not request.app.state.deepseek,
 		'usage-data': CONFIG.ANONYMIZED_TELEMETRY,

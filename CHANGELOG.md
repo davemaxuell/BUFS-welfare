@@ -9,6 +9,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 ### Added
 
 - **Developer mode works on a hosted server.** The switch is back in the settings there and asks for the username and the password of the owner. While it is on, no limit of the day holds, and its cost takes nothing from the students. It lasts 30 days, or until the password changes. See [Developer mode](docs/features/account.md#developer-mode).
+- **The wider web can stay open after the free searches of the month.** A small SearXNG server beside the app answers when Tavily is used up or does not respond, and roadmaps go on too. Its searches are free and have no monthly limit. But its results come mostly from Google, which has not agreed to this and can stop it. It is off until `SEARXNG_URL` is set. See [Set up SearXNG](docs/how-to/set-up-searxng.md) and [the decision](docs/decisions/searxng.md).
 
 ### Changed
 

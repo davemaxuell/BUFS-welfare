@@ -231,7 +231,7 @@ def test_without_proof_of_what_the_goal_asks_for_nothing_is_drawn(monkeypatch, n
 
 def test_without_web_searches_there_is_no_new_roadmap_and_an_old_one_can_still_be_changed(monkeypatch):
 	first = Careers(monkeypatch).make()
-	monkeypatch.setattr(public_search, '_web_rests_until', math.inf)
+	monkeypatch.setattr(public_search, '_tavily_rests_until', math.inf)
 	world = Careers(monkeypatch)
 	result = world.make()
 	assert (result['answer'], result['success'], 'roadmap' in result) == (agents.NO_WEB['ko'], False, False)
@@ -243,7 +243,7 @@ def test_without_web_searches_there_is_no_new_roadmap_and_an_old_one_can_still_b
 
 def test_a_roadmap_whose_web_searches_run_out_on_the_way_says_so(monkeypatch):
 	world = Careers(monkeypatch)
-	monkeypatch.setattr(public_search, '_web_rests_until', 0.0)
+	monkeypatch.setattr(public_search, '_tavily_rests_until', 0.0)
 
 	def used_up(query, *, language):
 		raise SearchError('used_up', 'nothing is left')
@@ -251,6 +251,15 @@ def test_a_roadmap_whose_web_searches_run_out_on_the_way_says_so(monkeypatch):
 	monkeypatch.setattr(public_search, 'tavily_search', used_up)
 	world.demand = lambda text: {'needs': []}
 	assert world.make()['answer'] == agents.NO_WEB['ko'] and public_search.WEB not in public_search.sources()
+
+
+def test_a_roadmap_is_drawn_with_our_own_search_server_when_the_searches_of_the_month_are_used_up(monkeypatch):
+	world = Careers(monkeypatch)
+	monkeypatch.setattr(public_search, '_tavily_rests_until', math.inf)
+	monkeypatch.setattr(public_search, 'tavily_search', lambda *_, **__: pytest.fail('Tavily has nothing left'))
+	monkeypatch.setenv('SEARXNG_URL', 'http://made-up:8080')
+	monkeypatch.setattr(public_search, 'searxng_search', world.search_web)
+	assert 'roadmap' in world.make() and world.web == [('マーケター 新卒', 'ja')]
 
 
 def test_a_figure_that_no_finding_states_goes_back_to_the_team_once(monkeypatch):

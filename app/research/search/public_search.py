@@ -15,6 +15,7 @@ from app.research.memory.notes import Observation, PositiveID, Query, ResearchMe
 from app.tools.public_sites import library, scholarships
 from web_tools import PageError, parse_page
 from web_tools.search import Hit, SearchError, credentials, tavily_search
+from web_tools.searxng import searxng_address, searxng_search
 
 if TYPE_CHECKING:
 	from browser_use import Tools
@@ -22,8 +23,8 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 WEB = 'Web'  # everything outside BUFS, if a key is set
-WEB_RESTS = 3600.0  # seconds before the web is tried again after the last free search of the month
-_web_rests_until = 0.0  # by the clock of monotonic
+TAVILY_RESTS = 3600.0  # seconds before Tavily is tried again after its last free search of the month
+_tavily_rests_until = 0.0  # by the clock of monotonic
 
 BUFS_SEARCH = f'{SITE}/bbs/search.php'
 BOARDS_BY_NAME = {b.label.ko: b.reader.table for b in BOARDS if isinstance(b.reader, Gnuboard) and b.reader.site == SITE}
@@ -59,9 +60,31 @@ async def search_bufs(query: str, table: str, page: int) -> list[Hit]:
 	return hits
 
 
+async def search_web(query: str, language: str) -> list[Hit]:
+	"""Tavily first. What it cannot answer goes to our own SearXNG, if there is one, so the web stays open all month."""
+	global _tavily_rests_until
+	if monotonic() >= _tavily_rests_until or not searxng_address():
+		try:
+			return list((await asyncio.to_thread(tavily_search, query, language=language)).hits)
+		except SearchError as exc:
+			# Otherwise only thinner answers would show that the key is wrong or its searches are used up.
+			log.warning('Tavily gave no results (%s)', exc.kind)
+			if exc.kind == 'used_up':
+				_tavily_rests_until = monotonic() + TAVILY_RESTS
+			if not searxng_address():
+				raise
+	try:
+		return list((await asyncio.to_thread(searxng_search, query, language=language)).hits)
+	except SearchError as exc:
+		log.warning('SearXNG gave no results (%s)', exc.kind)
+		raise
+
+
 def sources() -> list[str]:
-	"""Where can be searched now. While the free searches of the month are used up, nobody is sent to the wider web in vain."""
-	return ['BUFS', *BOARDS_BY_NAME, *([WEB] if credentials() and monotonic() >= _web_rests_until else [])]
+	"""Where can be searched now. While the free searches of the month are used up and nothing else can search the wider web,
+	nobody is sent there in vain."""
+	web = credentials() and (monotonic() >= _tavily_rests_until or searxng_address())
+	return ['BUFS', *BOARDS_BY_NAME, *([WEB] if web else [])]
 
 
 async def search(
@@ -69,7 +92,6 @@ async def search(
 ) -> tuple[Literal['results', 'empty', 'blocked', 'error'], list[Hit]]:
 	"""A failed search is an outcome to report, never an exception. The library and the list of scholarships are sources for the
 	research team only. Only the wider web has a language, and it has no second page."""
-	global _web_rests_until
 	if source == library.SOURCE:
 		# The catalogue is searched when its results page is read, so this asks nothing.
 		return 'results', [Hit(f'{source}: {query}', library.results_url(query), '')]
@@ -77,18 +99,13 @@ async def search(
 		return 'results', [Hit(scholarships.TITLE, scholarships.results_url(), '')]
 	try:
 		if source == WEB:
-			hits = list((await asyncio.to_thread(tavily_search, query, language=language)).hits)
+			hits = await search_web(query, language)
 		else:
 			hits = await search_bufs(query, BOARDS_BY_NAME.get(source, ''), page)
 		return ('results' if hits else 'empty'), hits
 	except httpx.HTTPStatusError as exc:
 		return ('blocked' if exc.response.status_code in (401, 403, 429) else 'error'), []
 	except (SearchError, PageError) as exc:
-		if source == WEB:
-			# Otherwise only thinner answers would show that the key is wrong or its searches are used up.
-			log.warning('The web search gave no results (%s)', exc.kind)
-			if exc.kind == 'used_up':
-				_web_rests_until = monotonic() + WEB_RESTS
 		return ('blocked' if exc.kind in ('auth', 'rate_limited', 'used_up', 'blocked') else 'error'), []
 	except httpx.RequestError:
 		return 'error', []

@@ -1,4 +1,4 @@
-"""Offline tests for web_tools: fixture pages, fake js and http_get, a mocked Tavily API, and local pages in headless Chrome.
+"""Offline tests for web_tools: fixture pages, fake js and http_get, mocked web searches, and local pages in headless Chrome.
 
 No test reaches the internet or a paid API.
 """
@@ -6,10 +6,14 @@ No test reaches the internet or a paid API.
 import asyncio
 import json
 import re
+import socket
 import time
 import urllib.error
 import urllib.request
 from email.message import Message
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from threading import Thread
+from urllib.parse import parse_qsl
 
 import httpx
 import pytest
@@ -18,6 +22,7 @@ import web_tools as wt
 from tests.support.chrome import cp949_notice, fixture
 from web_tools import search as search_module
 from web_tools.search import SearchError, tavily_search
+from web_tools.searxng import searxng_search
 from web_tools.text import split_sections
 
 VIEW_URL = 'https://www.bufs.ac.kr/bbs/board.php?bo_table=notice_aca&wr_id=1170'
@@ -727,6 +732,138 @@ def test_search_tool_is_registered_only_with_a_key(monkeypatch):
 	assert tool.name == 'web_search'
 	assert asyncio.run(tool.function('부산외대')) == 'No web results for "부산외대".'
 	assert asyncio.run(tool.function('부산외대')) == 'Web search failed (used_up): nothing is left'
+
+
+# Web search (our own SearXNG server, mocked)
+
+
+@pytest.fixture
+def searxng(monkeypatch):
+	"""Searches with made-up answers of the server. `sent` holds the form of every request."""
+	monkeypatch.setenv('SEARXNG_URL', 'http://searxng.made-up:8080/')
+	sent = []
+
+	def search(query, *answers, **options):
+		def handler(request):
+			assert (request.method, str(request.url)) == ('POST', 'http://searxng.made-up:8080/search'), 'words in an address'
+			sent.append(dict(parse_qsl(request.content.decode())))
+			return answers[len(sent) - 1]
+
+		return searxng_search(query, client=httpx.Client(transport=httpx.MockTransport(handler)), **options)
+
+	search.sent = sent
+	return search
+
+
+def test_our_own_search_server_gets_the_words_and_returns_the_ten_best_pages(searxng):
+	pages = [
+		{
+			'title': 'マーケティング 新卒\n求める人物像',
+			'url': VIEW_URL,
+			'content': '応募資格   日本語 N1',
+			'engines': ['google cse'],
+		},
+		{'title': 'No text', 'url': 'https://made-up.example/b', 'content': None},
+		*({'title': f'Page {i}', 'url': f'https://made-up.example/{i}'} for i in range(3, 21)),
+	]
+	answer = httpx.Response(200, json={'results': pages, 'unresponsive_engines': [['duckduckgo web', 'timeout']]})
+	results = searxng('  マーケティング   新卒 ', answer, language='ja')
+	assert searxng.sent == [
+		{
+			'q': 'マーケティング 新卒',
+			'format': 'json',
+			'engines': 'google cse,duckduckgo web',
+			'safesearch': '2',
+			'language': 'ja',
+		}
+	]
+	assert str(results).splitlines()[:4] == [
+		'Web results for "マーケティング 新卒":',
+		f'1. マーケティング 新卒 求める人物像 -> {VIEW_URL}',
+		'   応募資格 日本語 N1',
+		'2. No text -> https://made-up.example/b',
+	]
+	assert [hit.title for hit in results.hits[2:]] == [f'Page {i}' for i in range(3, 11)]
+
+
+def test_our_own_search_server_is_asked_again_without_a_language_that_it_refuses(searxng):
+	answers = httpx.Response(400, json={'error': 'Invalid value'}), httpx.Response(200, json={'results': [{'url': VIEW_URL}]})
+	assert [hit.url for hit in searxng('အလုပ်', *answers, language='Burmese').hits] == [VIEW_URL]
+	assert [form.get('language') for form in searxng.sent] == ['Burmese', None]
+
+
+def test_no_match_is_told_apart_from_a_search_engine_that_refused(searxng):
+	assert searxng('인턴', httpx.Response(200, json={'results': [], 'unresponsive_engines': []})).hits == ()
+	searxng.sent.clear()
+	with pytest.raises(SearchError) as raised:
+		searxng('인턴', httpx.Response(200, json={'results': [], 'unresponsive_engines': [['google cse', 'CAPTCHA']]}))
+	assert raised.value.kind == 'rate_limited'
+
+
+@pytest.mark.parametrize(
+	('status', 'body', 'kind'),
+	[
+		(403, '<h1>Forbidden</h1>', 'not_configured'),  # its settings do not allow JSON
+		(429, 'Too Many Requests', 'rate_limited'),
+		(500, 'Made-up reason.', 'unavailable'),
+		(200, '<html>', 'unavailable'),
+		(200, {'results': ['not a page']}, 'unavailable'),
+	],
+)
+def test_errors_of_our_own_search_server_have_kinds(searxng, status, body, kind):
+	with pytest.raises(SearchError) as raised:
+		searxng('계절학기', httpx.Response(status, json=body))
+	assert raised.value.kind == kind
+
+
+@pytest.mark.parametrize(
+	('address', 'query', 'kind'),
+	[
+		('', '계절학기', 'not_configured'),
+		('http://made-up:8080', '  ', 'bad_request'),
+		('searxng.made-up:8080', '계절학기', 'network'),  # without http://
+		('http://[made-up', '계절학기', 'network'),
+	],
+)
+def test_a_missing_or_mistyped_address_of_our_own_search_server_fails_clearly(monkeypatch, address, query, kind):
+	monkeypatch.setenv('SEARXNG_URL', address)
+	with pytest.raises(SearchError) as raised:
+		searxng_search(query)
+	assert raised.value.kind == kind
+
+
+def test_a_search_waits_for_our_own_server_while_it_wakes_up(monkeypatch):
+	"""A sleeping server refuses the first requests, and they wake it."""
+
+	class Site(BaseHTTPRequestHandler):
+		def do_POST(self):
+			self.rfile.read(int(self.headers['Content-Length']))
+			body = json.dumps({'results': [{'url': VIEW_URL}]}).encode()
+			self.send_response(200)
+			self.send_header('Content-Length', str(len(body)))
+			self.end_headers()
+			self.wfile.write(body)
+
+		def log_message(self, format, *args):
+			pass
+
+	connect, refusals = socket.create_connection, [ConnectionRefusedError(), ConnectionRefusedError()]
+
+	def waking(*args, **options):
+		if refusals:
+			raise refusals.pop()
+		return connect(*args, **options)
+
+	monkeypatch.setattr(socket, 'create_connection', waking)
+	with HTTPServer(('127.0.0.1', 0), Site) as site:
+		monkeypatch.setenv('SEARXNG_URL', f'http://127.0.0.1:{site.server_address[1]}')
+		thread = Thread(target=site.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
+		thread.start()
+		try:
+			assert [hit.url for hit in searxng_search('job').hits] == [VIEW_URL] and not refusals
+		finally:
+			site.shutdown()
+			thread.join()
 
 
 def test_agent_guide_names_only_real_entry_points():

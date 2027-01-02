@@ -77,6 +77,7 @@ The app and its tools make two more folders. `data/` holds saved chats, profiles
 | `GOOGLE_API_KEY` | `.env` | The key for Gemini Helium. Required. |
 | `DEEPSEEK_API_KEY` | `.env` | Optional. Enables DeepSeek Flash for public source readers, notice processing and academic calendar updates while keeping conversations on Gemini Helium. |
 | `TAVILY_API_KEY` | `.env` | Optional. Searches the web outside BUFS through [Tavily](docs/decisions/web-search.md). 1,000 searches a month are free. |
+| `SEARXNG_URL` | `.env` | Optional, together with `TAVILY_API_KEY`. The address of [our own SearXNG server](docs/how-to/set-up-searxng.md), which goes on when Tavily cannot answer. |
 | `BUFS_PUBLIC_ORIGIN`, `PORT` | The environment | The public address and the port of a server for other people |
 | `BUFS_CONTACT` | `.env` | Whom a student can ask about their data. Optional. |
 

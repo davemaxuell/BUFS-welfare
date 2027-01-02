@@ -43,6 +43,7 @@ They can stand in the environment or in `.env` in the project folder. The enviro
 | `DEEPSEEK_API_KEY` | `app/core/ai/model.py` | Optional. Enables Flash for [public scouts, readers and scheduled notice/calendar jobs](../decisions/deepseek-first.md). Leave blank for Helium only. |
 | `BUFS_MENU_PLAN` | `app/config.py` | Optional path to a [prepared menu file](../decisions/deepseek-first.md#portal-menus). Restart after replacing it. |
 | `TAVILY_API_KEY` | `app/tools/web_tools/search.py` | Optional. Switches the [search of the wider web](../decisions/web-search.md) on. |
+| `SEARXNG_URL` | `app/tools/web_tools/searxng.py` | Optional, together with `TAVILY_API_KEY`. The address of [our own SearXNG server](../how-to/set-up-searxng.md), which searches the wider web when Tavily cannot. |
 | `NOTICES_HOME` | `app/features/notices/_state.py` | Another folder for the notices. The default is `data/notices`. |
 | `CALENDAR_HOME` | `app/features/academic_calendar/academic.py` | Another folder for the dates. The default is `data/calendar`. |
 | `PORT`, `BUFS_PUBLIC_ORIGIN`, `BUFS_PORTAL_DEMO`, `BUFS_DAILY_USD_PER_STUDENT`, `BUFS_DAILY_USD`, `BUFS_DAILY_ROADMAPS_PER_STUDENT`, `BUFS_DAILY_USD_ROADMAPS` | `app/main.py` | See the options above. |
@@ -140,7 +141,8 @@ These hold only on a server with a login for [developer mode](../features/accoun
 | `AGENTS` | 8 model requests at the same time | `app/research/agents/team.py` |
 | `USUAL`, `THOROUGH` | 8 sources between two turns of the lead agent and 5 results that one scout may choose. 16 and 10 in [a thorough search](../features/research.md#a-thorough-search). | `app/research/agents/team.py` |
 | `HOPS` | 3 links from a search result onward | `app/research/agents/team.py` |
-| `WEB_RESTS` | 1 hour without a search of the wider web, once its free searches of the month are used up | `app/research/search/public_search.py` |
+| `TAVILY_RESTS` | 1 hour until Tavily is asked again, once its free searches of the month are used up. Meanwhile [SearXNG](../decisions/searxng.md) searches the wider web, or nobody does. | `app/research/search/public_search.py` |
+| `TRIES_TO_CONNECT` | 5 new tries in about 8 seconds to reach SearXNG, which may still be waking up | `app/tools/web_tools/searxng.py` |
 | `SETTLED_GRACE` | 8 seconds for a source that is still being read when all is settled | `app/research/agents/team.py` |
 | `LOOK_SECONDS` | 20 seconds for the look at a finished reply | `app/research/agents/team.py` |
 | `BROWSER_SECONDS` | 60 seconds. With less time left, no browser agent starts. | `app/research/agents/team.py` |

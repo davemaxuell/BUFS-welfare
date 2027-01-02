@@ -26,7 +26,7 @@ Each feature has [a page of its own](features/README.md). The [decisions](decisi
 | Add something | [A feature](how-to/add-a-feature.md), [a notice board](how-to/add-a-notice-board.md), [a sign-in card](how-to/add-a-sign-in-card.md), [a profile field](how-to/add-a-profile-field.md), [a document type](how-to/read-a-new-document-type.md) |
 | Change something | [A limit](how-to/change-a-limit.md), [what is hidden](how-to/hide-personal-data.md), [a container](how-to/change-a-container.md), [the permission card](how-to/change-the-permission-card.md) |
 | Test something | [A change](how-to/check-a-change.md), [the quality of the answers](how-to/run-an-evaluation.md) |
-| Run it | [On this computer](how-to/run-locally.md), [on a server](how-to/host.md), [on Railway with fictional records](how-to/railway.md) |
+| Run it | [On this computer](how-to/run-locally.md), [on a server](how-to/host.md), [on Railway with fictional records](how-to/railway.md), and [SearXNG beside it for more web searches](how-to/set-up-searxng.md) |
 | Open it to students | [Let students sign in with Google](how-to/sign-in-with-google.md), and [with their own Chrome](how-to/sign-in-with-own-chrome.md) at the student portal, e-Class and the library |
 | Use it as a student | [Check a student record in web chat](how-to/student-records.md) |
 

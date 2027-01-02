@@ -95,7 +95,7 @@ An arrow means "uses". `app/main.py` brings the features together. The [import r
 | Change [topic watches](docs/features/notices.md#topic-watches) | `app/features/notices/watches.py` and `app/frontend/features/notices/watches.js` |
 | Change [My tasks](docs/features/chat.md#my-tasks-dashboard) or [calendar export](docs/features/academic-calendar.md#calendar-export) | `app/frontend/features/home/task-dashboard.js` and `app/frontend/features/home/deadline-calendar.js`. Check `tests/e2e/home/test_task_dashboard_ui.py`. |
 | Change [whom a student can ask](docs/features/answers.md#whom-to-ask) after an incomplete answer | `app/research/agents/office.py` for the choice and the message, `app/tools/public_sites/offices.py` for the contacts and `app/frontend/features/chat/ask-office.js` for the card |
-| Change where the AI looks | `app/research/search/` and `app/tools/public_sites/` |
+| Change where the AI looks | `app/research/search/` and `app/tools/public_sites/`. For the wider web, also `search.py` and [`searxng.py`](docs/how-to/set-up-searxng.md) in `app/tools/web_tools/` |
 | Change when a claim counts as proven | `app/research/evidence/checks.py` |
 | Change a time, step or money limit | [Change a limit](docs/how-to/change-a-limit.md) |
 | Change which refusals block a student for a day | `MISUSE` in `app/research/agents/scope_replies.py`, and [the rules](docs/features/chat.md#after-three-refusals) |

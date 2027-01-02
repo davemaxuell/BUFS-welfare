@@ -15,7 +15,7 @@ The owner wanted a search that costs nothing.
 1. **One source, `Web`, for everything outside BUFS.** Tavily answers it. Naver is gone, and its two keys are no longer read.
 2. **It is off without `TAVILY_API_KEY`.** BUFS, its boards and the library can be searched as before.
 3. **The free plan has to be enough.** It gives 1,000 searches a month and needs no card, so nothing can be charged. The app only uses the plain search, because a deeper one counts twice.
-4. **When the searches of the month are used up, the app leaves the web alone for an hour at a time.** Questions go on with BUFS pages. A new roadmap says that it has to wait for the next month. One that a chat holds already can still be changed.
+4. **When the searches of the month are used up, the app leaves the web alone for an hour at a time.** Questions go on with BUFS pages. A new roadmap says that it has to wait for the next month. One that a chat holds already can still be changed. Since 3 January 2027 [SearXNG](searxng.md) can answer in that time, if the owner has set it up.
 5. **The agent names the language of a search.** It knows which pages it wants. No rule guesses the language from the letters. Tavily refuses a few languages, such as Burmese. Then the app asks again without one, and the words themselves still find the right pages.
 6. **The app opens the pages itself.** Agents see a title, a short text and sometimes a date, and choose. Only a page that the app has read can be a source.
 

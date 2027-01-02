@@ -10,8 +10,8 @@ A student names a goal, for example `@로드맵 일본에서 마케터` or `@roa
 | Entry points | A message that begins with `@로드맵` or `@roadmap`. `wants_roadmap` in `app/research/question.py` finds the name, and `drive` in `app/research/run.py` calls `make_roadmap`. |
 | Source files | `app/research/agents/roadmap.py` holds the agents, what they are told and their order.<br>`app/research/evidence/roadmap_check.py` checks figures, days and periods and writes the text version.<br>`ROADMAP` in `app/research/skills.py` tells the intake what the student wants. |
 | Frontend files | In `app/frontend/features/chat/`:<br>`roadmap.js` and `roadmap.css` draw the road and its marks.<br>`application-plans.js` draws the first steps for My tasks.<br>`skills.js` offers the name behind `@`.<br>`wait-progress.js` says which part is under way. |
-| Dependencies | The [research team](research.md#the-team) with its readers, and [Tavily](../decisions/web-search.md) for everything outside BUFS.<br>`app/core/dates.py` reads the days and figures of a text.<br>`app/core/spending.py` for the limits of the day, `app/features/chat/runs.py` for the queue. |
-| Configuration | `TAVILY_API_KEY` switches it on.<br>`--daily-roadmaps-per-student` and `--daily-usd-roadmaps` of `app/main.py`.<br>[Settings and limits](../architecture/settings-and-limits.md#roadmaps) lists the other numbers. |
+| Dependencies | The [research team](research.md#the-team) with its readers, and [Tavily](../decisions/web-search.md) for everything outside BUFS, with [SearXNG](../decisions/searxng.md) behind it.<br>`app/core/dates.py` reads the days and figures of a text.<br>`app/core/spending.py` for the limits of the day, `app/features/chat/runs.py` for the queue. |
+| Configuration | `TAVILY_API_KEY` switches it on. `SEARXNG_URL` [keeps it going](../how-to/set-up-searxng.md) when the searches of the month are used up.<br>`--daily-roadmaps-per-student` and `--daily-usd-roadmaps` of `app/main.py`.<br>[Settings and limits](../architecture/settings-and-limits.md#roadmaps) lists the other numbers. |
 | Tests | `tests/research/test_roadmap.py` plays the whole way with scripted agents.<br>`tests/e2e/chat/test_roadmap_ui.py` needs Chrome. |
 | Extension points | A new kind of step is a new `Lane` in `app/research/evidence/roadmap_check.py`, with its words there and in `roadmap.js`.<br>What an agent is told stands in `app/research/agents/roadmap.py`. |
 
@@ -73,7 +73,7 @@ If something fails, the student gets what is there.
 | What fails | What the student gets |
 | --- | --- |
 | Nothing proves what the goal asks for | No roadmap, and the reason |
-| The [free web searches of the month](../decisions/web-search.md) are used up | No new roadmap, and the reason. One that the chat holds can still be changed |
+| The [free web searches of the month](../decisions/web-search.md) are used up | The roadmap as usual, if [SearXNG](../how-to/set-up-searxng.md) is set up. Without it no new roadmap, and the reason. One that the chat holds can still be changed |
 | One of the two BUFS teams | The roadmap, with a word about what could not be looked up |
 | The plan | The list of what the goal asks for |
 | The last look or the correction | The plan as it was before |

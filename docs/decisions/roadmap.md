@@ -34,7 +34,7 @@ These were the other choices.
 ## What it costs
 
 - About 50 cents and 3 to 5 minutes for each new roadmap. This is an estimate from the numbers of agents and tokens.
-- It needs [Tavily](web-search.md). Without the key nobody is offered a roadmap. When the free searches of a month are used up, new roadmaps wait for the next one.
+- It needs [Tavily](web-search.md). Without the key nobody is offered a roadmap. When the free searches of a month are used up, new roadmaps wait for the next one, unless [SearXNG](searxng.md) is set up.
 - The names can never change, because saved chats hold them.
 - A student who wants to change a roadmap has to keep `@로드맵` in front. The buttons on the steps write it for them.
 - Courses of the coming semester are known only from the course lists, until BUFS publishes the timetable.

@@ -49,7 +49,7 @@ Three cases of the search, `summary`, `eligible` and `checklist`, begin with a [
 
 Three more, `outside`, `outside_district` and `outside_foreign`, ask for [scholarships from outside BUFS](../decisions/outside-scholarships.md). Run them after a change in `app/tools/public_sites/scholarships.py` or of what `app/research/search/leads.py` says about this source. What is open changes, so compare each answer with the list of its own day.
 
-**An evaluation that asks for a whole answer searches the web like the app**, if `TAVILY_API_KEY` is set. It then uses some of the [free searches of the month](../decisions/web-search.md#what-it-costs), which the students need too.
+**An evaluation that asks for a whole answer searches the web like the app**, if `TAVILY_API_KEY` is set. It then uses some of the [free searches of the month](../decisions/web-search.md#what-it-costs), which the students need too. When they are used up, it goes on with [SearXNG](set-up-searxng.md), if `SEARXNG_URL` is set.
 
 There is no case for a [roadmap](../features/roadmap.md) yet. After a change in `app/research/agents/roadmap.py`, ask for some in the app as a student would. This is paid too. Choose goals that have little in common, for example a marketer in Japan, an AI engineer in Korea, a nurse in Germany and a master's degree in the UK. Read whether the plan can work, and open some of its sources.
 

@@ -76,6 +76,7 @@ A copy of `data/` holds the chats and profiles of real students. Protect it like
 - Separate the browser agent from Docker, from the keys and from private files. Its Python code can read files of the account that runs it. The app does not separate it for you.
 - Use a Gemini key of a project with billing. [Google's terms](https://aistudio.google.com/docs/terms) say only for paid use that the text does not improve their products. Without billing, people at Google may read it. The privacy page speaks of paid use.
 - With a key for Tavily, read [its terms](https://www.tavily.com/terms) and its [rules of use](https://www.tavily.com/acceptable-use-policy). Everybody who uses the app has to keep to these rules too. The app has no page yet that says so.
+- With [SearXNG](set-up-searxng.md), decide whether you accept [its risk](../decisions/searxng.md#what-it-costs). Google has not agreed to these searches.
 - Only people who are 18 or older may use it. The same terms ask for it, and they forbid an app that younger people are likely to use. Our pages say 18, but nothing checks it.
 - Set a limit for the month as well, on the Spend page of AI Studio. It reacts [after about 10 minutes](https://aistudio.google.com/docs/billing), so it is a second limit and not the first.
 - Compare a real record with the answer of the card, together with a student who agrees. See [Access and privacy](../features/student-portal-privacy.md#before-a-student-trial-with-real-records).

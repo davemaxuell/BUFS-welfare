@@ -6,6 +6,7 @@ A decision record says why the project is built the way it is. Read the record b
 
 | Record | Date | What was decided |
 | --- | --- | --- |
+| [SearXNG when Tavily cannot answer](searxng.md) | 3 Jan 2027 | A free search server of our own goes on when the searches of the month are used up. It is off until its address is set, and Google has not agreed to it |
 | [A login for developer mode only](login-for-developer-mode.md) | 2 Jan 2027 | Everybody can open the hosted site. The password of the trial now turns on developer mode, where no limit of the day holds |
 | [The look follows SEED Design](seed-design.md) | 2 Jan 2027 | One file for the values, one set of parts and the gold of BUFS, without SEED's React packages. A test keeps it |
 | [Copies of public pages for a quarter of an hour](copies-of-public-pages.md) | 2 Jan 2027 | Questions share the public pages that they read, and their connections. What a student pasted stays out, and asking again loads everything anew |
@@ -14,7 +15,7 @@ A decision record says why the project is built the way it is. Read the record b
 | [A page that answers at once](fast-page.md) | 2 Jan 2027 | A question and another chat appear without a wait, and the browser keeps each file until it changes |
 | [Scholarships from outside BUFS](outside-scholarships.md) | 2 Jan 2027 | The free monthly file of the Korea Student Aid Foundation is a source of the search. Code leaves out what has closed, and the agents judge the rest |
 | [A roadmap behind an at sign](roadmap.md) | 1 Jan 2027 | Three teams, one planner and a check draw the way to a goal. It has its own limits, and a step without a source is called a suggestion |
-| [Tavily for the wider web](web-search.md) | 1 Jan 2027 | One free search in place of Naver. It is off without a key, and while the searches of the month are used up |
+| [Tavily for the wider web](web-search.md) | 1 Jan 2027 | One free search in place of Naver. It is off without a key. When the searches of the month are used up, [SearXNG](searxng.md) can go on |
 | [Sites and notices behind an at sign](at-sign.md) | 1 Jan 2027 | `/` says what to do and `@` says what to use. A name opens a card, a title attaches a notice, and nothing is guessed |
 | [Skills behind a slash](skills.md) | 1 Jan 2027 | A name at the start of a message and a few sentences for the model. No keywords and no rules for topics |
 | [Keeping a student's deadlines current](student-deadlines.md) | 31 Dec 2026 | Ask once before an ambiguous search, propose date changes and export selected dates on the device |

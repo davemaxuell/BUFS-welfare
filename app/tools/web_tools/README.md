@@ -89,7 +89,7 @@ The key is not in the REPL worker's environment, because the worker inherits onl
 
 The worker starts with `python -P`. [`app/research/run.py`](../../research/run.py) puts `app/tools/` on the worker's `PYTHONPATH` before it starts the agent. The worker finds the readers there, and it does not find `app`. Each run keeps its own working directory.
 
-[Public search](../../research/search/public_search.py) already searches the web when `TAVILY_API_KEY` is set. Registering the standalone `web_search` action here would duplicate that route and bypass the search history.
+[Public search](../../research/search/public_search.py) already searches the web when `TAVILY_API_KEY` is set. It takes what Tavily cannot answer to our own SearXNG server, through `searxng_search` in [searxng.py](searxng.py). See [the decision](../../../docs/decisions/searxng.md). Registering the standalone `web_search` action here would duplicate that route and bypass the search history.
 
 ### Dependencies
 
