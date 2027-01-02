@@ -33,8 +33,6 @@ Each example uses made-up details. It sends no question, opens no session and sa
 
 `app/frontend/features/home/welcome.js` and `app/frontend/features/home/welcome.css` run the tour. `app/frontend/features/home/welcome-examples.js` builds each view using the page’s controls and styles. `app/frontend/features/home/welcome-player.js` plays the views inside an inert shadow tree with `app/frontend/features/home/welcome-examples.css`. The browser tests are in `tests/e2e/home/test_welcome_ui.py`.
 
-The tour's sky appears behind the campus drawing and the [My tasks heading](#my-tasks-dashboard). A lighter tint marks the student's own questions in a conversation.
-
 The question box comes before the three examples on phones and computers. Choosing an example fills the box. The student can edit it before sending. The eight campus links below the examples show their names in the current language.
 
 Clicking in the question box changes the colour of its edge without shifting the text. Pressing Tab moves the focus mark to the next control, including the buttons inside the box.

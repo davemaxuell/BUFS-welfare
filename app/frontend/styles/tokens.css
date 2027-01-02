@@ -44,7 +44,7 @@
   --bg-overlay: #00000074; /* over the page, behind a window */
   --bg-dimmed: #8b8b8b; /* --bg-default under it */
   --bg-selection: #ffcb0566;
-  --bg-campus-sky:
+  --bg-welcome:
     radial-gradient(ellipse at 14% 42%, #ffffffcf, transparent 56%),
     radial-gradient(ellipse at 96% 90%, #ffda6c, transparent 62%),
     linear-gradient(153deg, #85c8ff, #d5efff 45%, #fff4cc 78%, #ffde85);
@@ -195,7 +195,7 @@
     --bg-overlay: #0000009c;
     --bg-dimmed: #09090a;
     --bg-selection: #ffcb054d;
-    --bg-campus-sky:
+    --bg-welcome:
       radial-gradient(ellipse at 92% 98%, #ab7240, transparent 54%),
       linear-gradient(152deg, #102643, #224b72 52%, #466580);
 

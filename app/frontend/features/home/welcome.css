@@ -37,7 +37,7 @@
 #welcome[data-large] #welcome-size path:last-child, #welcome-demo[data-paused] ~ #welcome-pause path:last-child { display: block; }
 
 /* ── the stage: six questions on the first slide, then one example for each slide. What stands on it grows and shrinks with its size. */
-.welcome-stage { grid-area: stage; position: relative; overflow: hidden; container-type: size; background: var(--bg-campus-sky); }
+.welcome-stage { grid-area: stage; position: relative; overflow: hidden; container-type: size; background: var(--bg-welcome); }
 .welcome-dots { position: absolute; inset: auto 0 var(--x1); display: flex; align-items: center; justify-content: center; gap: var(--x15); height: var(--control); pointer-events: none; }
 .welcome-dots span { width: 6px; height: 6px; border-radius: var(--full); background: currentColor; opacity: 0.26; }
 .welcome-dots span[data-current] { width: 18px; opacity: 1; }

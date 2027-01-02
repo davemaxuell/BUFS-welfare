@@ -32,13 +32,7 @@ body:has(> #settings:popover-open) #settings-toggle, #profile-toggle[aria-expand
 #app { display: flex; flex-direction: column; padding-bottom: 0; }
 main[data-task=""] { padding-top: var(--x4); }
 main[data-task=""] > :is(.hero, .closing-soon, .dock, .examples, .home-sites) { width: 100%; max-width: 40rem; margin-inline: auto; }
-.hero { order: 1; display: grid; grid-template-columns: minmax(0, 1fr); isolation: isolate; margin-block: auto 0; padding-bottom: var(--x6); text-align: center; }
-/* The drawing sets the height of the sky, even when upcoming dates leave less room for it. */
-.hero::before, .campus { grid-area: 1 / 1; }
-.hero::before {
-  content: ""; z-index: -1; margin-top: calc(-1 * var(--x16)); pointer-events: none;
-  background: var(--bg-campus-sky); mask-image: radial-gradient(ellipse closest-side, black 35%, transparent);
-}
+.hero { order: 1; margin-block: auto 0; padding-bottom: var(--x6); text-align: center; }
 .hero-title { margin-bottom: var(--x2); font: var(--w-bold) var(--text-10); }
 .intro { margin: 0; color: var(--fg-muted); font: var(--w-regular) var(--text-5); text-wrap: balance; }
 
@@ -48,9 +42,6 @@ main[data-task=""] > :is(.hero, .closing-soon, .dock, .examples, .home-sites) { 
 .campus { display: block; width: min(100%, 20rem, 44svh); height: auto; margin: 0 auto var(--x5); color: var(--outline); }
 :root[data-theme="dark"] .campus { color: var(--fg-muted); }
 main:has(> .closing-soon:not([data-empty], [data-dismissed], [hidden])) .campus { width: min(100%, 13rem, 24svh); margin-bottom: var(--x3); }
-main:has(> .closing-soon:not([data-empty], [data-dismissed], [hidden])) .hero::before {
-  width: min(100%, 24rem); justify-self: center; margin: calc(-1 * var(--x2)) 0 0;
-}
 /* In the dark its lights shine: the suns, the moon, the stars, the lamps and the lit windows (class `lit`) get a warm halo. */
 @media (forced-colors: none) { :root[data-theme="dark"] .campus .lit { color: #fff1c2; filter: url(#campus-glow); } }
 /*
@@ -160,7 +151,6 @@ main:not([data-task=""]) .thorough-hint { --shift: 4px; inset: auto 0 calc(100% 
 @media (max-width: 767px) {
   .campus { width: min(85%, 18rem, 33svh); margin-bottom: var(--x4); }
   .hero { padding-bottom: var(--x4); }
-  .hero::before { margin: calc(-1 * var(--x4)) calc(-1 * var(--x4)) 0; }
   .hero-title { font: var(--w-bold) var(--text-9); }
   .hero .intro { font: var(--w-regular) var(--text-4); }
   main:has(> .closing-soon:not([data-empty], [data-dismissed], [hidden])) { padding-top: var(--x2); }
@@ -192,7 +182,7 @@ main:not([data-task=""]) .thorough-hint { --shift: 4px; inset: auto 0 calc(100% 
   .home-sites .sites { padding-block: var(--x3) 0; }
 }
 @media (max-height: 600px), (max-width: 767px) and (max-height: 650px) {
-  .campus, .hero::before { display: none; }
+  .campus { display: none; }
 }
 @media (max-width: 767px) and (max-height: 620px) {
   main[data-task=""] { padding-top: var(--x1); }
@@ -212,12 +202,7 @@ main:not([data-task=""]) .thorough-hint { --shift: 4px; inset: auto 0 calc(100% 
 .turn-time { align-self: center; margin: 0 0 var(--x3); color: var(--fg-muted); font: var(--w-regular) var(--text-2); font-variant-numeric: tabular-nums; }
 .turn-again { --icon: 14px; display: flex; align-items: center; justify-content: flex-end; gap: var(--x1); margin: 0 0 var(--x1); color: var(--fg-muted); font: var(--w-regular) var(--text-2); }
 /* The corners of the two sides are physical: a question in Arabic keeps its tight corner at the edge of the page. */
-.student {
-  --wash: color-mix(in srgb, var(--bg-default) 35%, transparent);
-  align-self: flex-end; width: fit-content; max-width: min(30em, 84%); margin: 0 0 var(--x3); padding: var(--x25) var(--x4);
-  border-radius: var(--r5) var(--r5) var(--r1) var(--r5); font: var(--w-regular) var(--text-5); white-space: pre-wrap;
-  background: linear-gradient(var(--wash), var(--wash)), var(--bg-campus-sky); background-size: 100% 160%; background-position: center;
-}
+.student { align-self: flex-end; width: fit-content; max-width: min(30em, 84%); margin: 0 0 var(--x3); padding: var(--x25) var(--x4); border-radius: var(--r5) var(--r5) var(--r1) var(--r5); background: var(--bg-brand-weak); font: var(--w-regular) var(--text-5); white-space: pre-wrap; }
 .turn-notices { display: flex; flex-direction: column; align-items: flex-end; gap: var(--x05); margin-bottom: var(--x1); }
 .turn-notice { --icon: 14px; display: inline-flex; align-items: center; gap: var(--x1); max-width: min(34em, 84%); color: var(--fg-muted); font: var(--w-regular) var(--text-3); text-decoration: none; }
 .turn-notice > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

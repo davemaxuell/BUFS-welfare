@@ -5,10 +5,7 @@
 #open-dashboard .icon:last-child { --icon: 18px; color: var(--fg-subtle); }
 
 #task-dashboard { overflow-wrap: anywhere; }
-#task-dashboard .window-head {
-  align-items: flex-start; padding-bottom: var(--x3);
-  background: linear-gradient(transparent 25%, var(--bg-floating)), var(--bg-campus-sky);
-}
+#task-dashboard .window-head { align-items: flex-start; padding-bottom: var(--x3); }
 #task-dashboard .window-head > div { padding-top: var(--x2); }
 #dashboard-day { margin: var(--x1) 0 0; color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
 #dashboard-body > * + * { margin-top: var(--x6); }
