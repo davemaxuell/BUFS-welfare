@@ -28,7 +28,7 @@ window.formWindow = function ({ h, t }, { title, told: words, ask, filled, count
   const page = h('div', { className: 'form-window-page' });
   const own = h('div', { className: 'form-window-files' });
   const close = button('record-hide', '', () => hide(), 'icon-button');
-  close.append(icon('close'));
+  close.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>';
   close.setAttribute('aria-label', t('Hide this window', '창 숨기기'));
   const back = button('record-change', aside.label, () => {
     toChat = true;

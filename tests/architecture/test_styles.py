@@ -1,4 +1,4 @@
-"""Every style sheet takes its colours, text sizes, corners, shadows and times by name from app/frontend/styles/tokens.css.
+"""Every style takes its colours, text sizes, corners, shadows and times by name from app/frontend/styles/tokens.css.
 
 So all screens look alike in both themes, and a value changes in one place. docs/architecture/frontend.md explains the names.
 """
@@ -10,7 +10,7 @@ from tests.architecture import project
 from tests.architecture.project import tree
 
 VALUES = 'app/frontend/styles/tokens.css'
-PLACES = ('app/frontend', 'components', 'scripts/research_inspector/static')
+PLACES = ('app/frontend', 'components', 'scripts/research_inspector/static', 'app/core/browser/display')
 BUILT = {'app/frontend/components/sign_in/permission-grant.css'}  # made from components/permission-grant.css
 # Where a value of its own is right: in a rule whose selector holds one of these words, or under such a name.
 OWN = {
@@ -92,6 +92,10 @@ def style_problems(folder: Path) -> tuple[list[str], set[tuple[str, str]]]:
 		for place in PLACES
 		for p in project.files(folder / place, '*.css')
 	}
+	# A small page can hold its rules itself.
+	for page in (p for place in PLACES for p in project.files(folder / place, '*.html')):
+		if own := ''.join(re.findall(r'<style>(.*?)</style>', page.read_text(encoding='utf-8'), re.S)):
+			sheets[page.relative_to(folder).as_posix()] = own
 	scripts = ''.join(
 		p.read_text(encoding='utf-8')
 		for place in PLACES
@@ -155,7 +159,15 @@ def test_a_value_that_is_written_out_is_named(tmp_path):
 		@media (max-width: 767px) { .c { box-shadow: inset 0 -1px var(--bg); font-size: 0.9em; border-radius: var(--r2) 0; } }
 		@media (max-width: 800px) { .d { box-shadow: 0 2px 9px var(--bg); color: var(--gone); } }
 	"""
-	folder = tree(tmp_path, {VALUES: ':root { --bg: #fff; --r2: 8px; }', 'app/frontend/features/a.css': sheet})
+	page = '<p style="top: 1px">red</p><style>.e { border-radius: 9px; }</style>'
+	folder = tree(
+		tmp_path,
+		{
+			VALUES: ':root { --bg: #fff; --r2: 8px; }',
+			'app/frontend/features/a.css': sheet,
+			'app/core/browser/display/index.html': page,
+		},
+	)
 	problems, _ = style_problems(folder)
 	assert [re.split(r'\. (?:Use|Screens) ', line)[0].removeprefix('app/frontend/features/a.css ') for line in problems] == [
 		'writes out a colour: .a { color: #1a1c20 }',
@@ -165,4 +177,5 @@ def test_a_value_that_is_written_out_is_named(tmp_path):
 		'writes out a shadow: .d { box-shadow: 0 2px 9px var(--bg) }',
 		'uses --gone, and nobody gives it a value.',
 		'changes at max-width 800px',
+		'app/core/browser/display/index.html writes out a corner: .e { border-radius: 9px }',
 	]
