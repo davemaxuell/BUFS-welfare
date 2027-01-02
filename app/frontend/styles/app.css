@@ -4,27 +4,31 @@
  * A part is a class in the markup, beside the class that says what the thing is: <button class="chip note-quick-btn">. The rules for
  * parts stand in :where() and weigh nothing, so one class in the style sheet of a feature is enough to change a part. A button gets its
  * colour from --face and --face-hover, never from `background`. Then the pointer, the finger and "disabled" work by themselves.
+ *
+ * The browser files a rule under the class or the tag of what it is for. It cannot do that with a list in brackets, and tries such a rule
+ * on every element of the page. So each one has a :where() of its own here, or the rarest condition, such as :active, comes first.
  */
 
 /* ── the ground */
-* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg-muted) 38%, transparent) transparent; }
+* { box-sizing: border-box; scrollbar-width: thin; }
 [hidden] { display: none !important; }
 /* A phone flashes nothing under a finger: each control answers a press itself. The page keeps room for its scrollbar, so the controls
    stay where they are when a chat grows long. */
-html { background: var(--bg-default); scroll-padding-top: 72px; scrollbar-gutter: stable; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+html { background: var(--bg-default); scrollbar-color: color-mix(in srgb, var(--fg-muted) 38%, transparent) transparent; scroll-padding-top: 72px; scrollbar-gutter: stable; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
 body {
   display: flex; flex-direction: column; min-height: 100svh; margin: 0; background: var(--bg-default); color: var(--fg-neutral);
   font: var(--w-regular) var(--text-5); line-height: 1.5; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased;
 }
-:lang(ko) { word-break: keep-all; }
+[lang] { word-break: normal; }
+[lang="ko"] { word-break: keep-all; }
 ::selection { background: var(--bg-selection); }
 
 /* ── text */
-:where(h1, h2, h3, h4, h5, h6) { margin: 0; font: var(--w-bold) var(--text-5); text-wrap: balance; }
+:where(h1), :where(h2), :where(h3), :where(h4), :where(h5), :where(h6) { margin: 0; font: var(--w-bold) var(--text-5); text-wrap: balance; }
 :where(h1) { margin-bottom: var(--x2); font: var(--w-bold) var(--text-8); }
 :where(p) { margin: 0 0 var(--x2); }
-:where(ul, ol) { padding-inline-start: var(--x6); }
-:where(strong, b) { font-weight: var(--w-bold); }
+:where(ul), :where(ol) { padding-inline-start: var(--x6); }
+:where(strong), :where(b) { font-weight: var(--w-bold); }
 :where(a) { border-radius: var(--r1); color: var(--fg-link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 /* A name that links to a notice or a file keeps its own direction, whatever sentence it stands in: its brackets and its ".pdf" stay with it. */
 a:dir(rtl) { unicode-bidi: plaintext; }
@@ -53,11 +57,11 @@ a:dir(rtl) { unicode-bidi: plaintext; }
 :where(:root[data-pointer]) :focus-visible { outline: none; }
 
 /* ── a press shows at once on everything that can be pressed, and wins over a shadow of the control's own. */
-:where(button, a, summary, [role="option"], label:has(> :is([type="checkbox"], [type="radio"]))):active:not(:disabled, [aria-disabled="true"]) { box-shadow: var(--pressed) !important; }
-:where(summary, label) { border-radius: var(--r1); }
+:active:not(:disabled, [aria-disabled="true"]):where(button, a, summary, [role="option"], label:has(> :is([type="checkbox"], [type="radio"]))) { box-shadow: var(--pressed) !important; }
+:where(summary), :where(label) { border-radius: var(--r1); }
 /* With the colours of the system no shadow is drawn, so a line marks the press. */
 @media (forced-colors: active) {
-  :where(button, a, summary, [role="option"], label:has(> :is([type="checkbox"], [type="radio"]))):active:not(:disabled, [aria-disabled="true"]) { outline: 2px solid Highlight !important; outline-offset: -2px !important; }
+  :active:not(:disabled, [aria-disabled="true"]):where(button, a, summary, [role="option"], label:has(> :is([type="checkbox"], [type="radio"]))) { outline: 2px solid Highlight !important; outline-offset: -2px !important; }
 }
 
 /*
@@ -72,7 +76,7 @@ a:dir(rtl) { unicode-bidi: plaintext; }
  *   .chip        a choice among others. The chosen one is dark.
  *   .list-row    one line of a list or a menu, as wide as the list
  */
-:where(button, .button) {
+:where(button), :where(.button) {
   --face: var(--bg-weak); --face-hover: var(--bg-weak-pressed); --icon: 18px; --shrink: 0.96;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--x15); min-height: var(--control); margin: 0; padding: 0 var(--x4);
   border: 0; border-radius: var(--r2); background: var(--face); color: var(--fg-neutral); font: var(--w-bold) var(--text-4); text-align: center; text-decoration: none; cursor: pointer;
@@ -89,13 +93,13 @@ a:dir(rtl) { unicode-bidi: plaintext; }
   display: flex; align-items: center; justify-content: flex-start; gap: var(--x3); width: 100%; min-height: 48px; padding: var(--x2) var(--x3); border-radius: var(--r3);
   background: var(--face); color: var(--fg-neutral); font: var(--w-regular) var(--text-5); text-align: start; text-decoration: none; cursor: pointer;
 }
-:where(.primary, button[type="submit"]) { --face: var(--bg-brand); --face-hover: var(--bg-brand-pressed); color: var(--fg-on-brand); }
+:where(.primary), :where(button[type="submit"]) { --face: var(--bg-brand); --face-hover: var(--bg-brand-pressed); color: var(--fg-on-brand); }
 :where(.solid) { --face: var(--bg-solid); --face-hover: var(--bg-solid-pressed); color: var(--fg-inverted); }
 :where(.ghost) { --face: transparent; --face-hover: var(--bg-alpha); color: var(--fg-muted); font-weight: var(--w-medium); }
 :where(.chip):where([aria-pressed="true"], [aria-checked="true"]) { --face: var(--bg-solid); --face-hover: var(--bg-solid); --icon-line: none; --icon-fill: inline; border-color: transparent; color: var(--fg-inverted); }
-:where(button, .button):where(:disabled, [aria-disabled="true"]) { --face: var(--bg-disabled); --face-hover: var(--bg-disabled); color: var(--fg-disabled); cursor: default; }
-:where(.ghost, .icon-button, .list-row):where(:disabled, [aria-disabled="true"]) { --face: transparent; --face-hover: transparent; }
-@media (hover: hover) { :where(button, .button, .list-row):where(:hover) { background: var(--face-hover); } }
+:where(:disabled, [aria-disabled="true"]):where(button, .button) { --face: var(--bg-disabled); --face-hover: var(--bg-disabled); color: var(--fg-disabled); cursor: default; }
+:where(:disabled, [aria-disabled="true"]):where(.ghost, .icon-button, .list-row) { --face: transparent; --face-hover: transparent; }
+@media (hover: hover) { :where(:hover):where(button, .button, .list-row) { background: var(--face-hover); } }
 @media (forced-colors: active) {
   :where(button, .button) { border: 1px solid ButtonText; }
   :where(.chip, .list-row):where([aria-pressed="true"], [aria-checked="true"]) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
@@ -111,8 +115,8 @@ a:dir(rtl) { unicode-bidi: plaintext; }
 :where(.segments) { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: var(--x1); border-radius: var(--full); background: var(--bg-alpha); }
 :where(.segments)::before { content: ""; position: absolute; z-index: -1; inset: var(--x1) auto var(--x1) var(--x1); width: calc(50% - var(--x1)); border-radius: var(--full); background: var(--bg-thumb); box-shadow: var(--shadow-1); }
 .segments:has(> :last-child:is([aria-pressed="true"], [aria-current="true"], [aria-selected="true"]))::before { translate: 100% 0; }
-:where(.segments > :is(button, a)) { --face: transparent; --face-hover: transparent; --shrink: 1; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: var(--control); padding: 0 var(--x2); border: solid transparent; border-width: var(--x1) 0; border-radius: var(--full); color: var(--fg-muted); font: var(--w-medium) var(--text-4); text-align: center; text-decoration: none; }
-:where(.segments > :is([aria-pressed="true"], [aria-current="true"], [aria-selected="true"])) { color: var(--fg-neutral); font-weight: var(--w-bold); }
+:where(.segments > button), :where(.segments > a) { --face: transparent; --face-hover: transparent; --shrink: 1; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: var(--control); padding: 0 var(--x2); border: solid transparent; border-width: var(--x1) 0; border-radius: var(--full); color: var(--fg-muted); font: var(--w-medium) var(--text-4); text-align: center; text-decoration: none; }
+:where(.segments > [aria-pressed="true"]), :where(.segments > [aria-current="true"]), :where(.segments > [aria-selected="true"]) { color: var(--fg-neutral); font-weight: var(--w-bold); }
 @media (hover: hover) { :where(.segments > :hover) { color: var(--fg-neutral); } }
 @media (forced-colors: active) {
   .segments::before { border: 1px solid ButtonText; }
@@ -140,16 +144,16 @@ a:dir(rtl) { unicode-bidi: plaintext; }
  * ── fields. The line around the one you write in turns dark, and nothing moves. The keyboard has its ring here as everywhere. A field can
  * be one element, or a box (.field) around a text and its buttons.
  */
-:where(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select, .field) {
+:where(input:not([type="checkbox"], [type="radio"], [type="range"])), :where(textarea), :where(select), :where(.field) {
   min-width: 0; min-height: var(--field); border: 1px solid var(--stroke-weak); border-radius: var(--r3); background: var(--bg-default); color: var(--fg-neutral); font: var(--w-regular) var(--text-field);
 }
-:where(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select) { width: 100%; margin: 0; padding: 0 var(--x4); -webkit-appearance: none; appearance: none; }
+:where(input:not([type="checkbox"], [type="radio"], [type="range"])), :where(textarea), :where(select) { width: 100%; margin: 0; padding: 0 var(--x4); -webkit-appearance: none; appearance: none; }
 :where(textarea) { padding-block: var(--x3); resize: none; field-sizing: content; }
-:where(input, textarea)::placeholder { color: var(--fg-placeholder); opacity: 1; }
+:where(input)::placeholder, :where(textarea)::placeholder { color: var(--fg-placeholder); opacity: 1; }
 :where(.field) { position: relative; }
-:where(.field :is(input, textarea)) { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; }
-@media (hover: hover) { :where(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select, .field):where(:hover:not(:disabled)) { border-color: var(--fg-subtle); } }
-:where(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):where(:focus), :where(.field:has(:is(input, textarea):focus)) { border-color: var(--stroke-contrast); }
+:where(.field input), :where(.field textarea) { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+@media (hover: hover) { :where(:hover:not(:disabled)):where(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select, .field) { border-color: var(--fg-subtle); } }
+:where(:focus):where(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select), :where(.field:has(:is(input, textarea):focus)) { border-color: var(--stroke-contrast); }
 :root:not([data-pointer]) .field:has(:is(input, textarea):focus-visible) { outline: 2px solid var(--stroke-focus); outline-offset: var(--ring, 2px); }
 .field :is(input, textarea):focus-visible { outline: none; }
 @media (forced-colors: active) {
@@ -176,7 +180,7 @@ a:dir(rtl) { unicode-bidi: plaintext; }
  * ── small words with a meaning. A .badge names a kind or counts days. A .callout tells something in a box of its own. Both take their
  * colour from a tone: critical for what ends soon or went wrong, brand for what is about the student, informative, positive, warning.
  */
-:where(.badge, .callout) { --tint: var(--bg-weak); --word: var(--fg-muted); background: var(--tint); color: var(--word); }
+:where(.badge), :where(.callout) { --tint: var(--bg-weak); --word: var(--fg-muted); background: var(--tint); color: var(--word); }
 :where(.badge) { --icon: 12px; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 3px; height: 20px; padding: 0 var(--x15); border-radius: var(--r1); font: var(--w-medium) var(--text-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
 :where(.callout) { --word: var(--fg-neutral); --icon: 18px; margin: 0; padding: var(--x35) var(--x4); border-radius: var(--r25); font: var(--w-regular) var(--text-article-small); }
 /* One line and the button that does something about it. */
@@ -201,8 +205,8 @@ summary::-webkit-details-marker { display: none; }
 /* ── what stands in a list before its content, or instead of it. The bones of a list that is on its way keep its place. */
 :where(.empty) { --icon: 40px; display: grid; justify-items: center; gap: var(--x1); margin: 0; padding: var(--x8) var(--x5); border-radius: var(--r4); color: var(--fg-muted); font: var(--w-regular) var(--text-article-small); text-align: center; text-wrap: balance; }
 :where(.empty > .icon) { margin-bottom: var(--x2); color: var(--fg-subtle); }
-:where(.empty > p, .empty strong) { margin: 0; color: var(--fg-neutral); font: var(--w-bold) var(--text-5); }
-:where(.empty > :is(button, .button)) { margin-top: var(--x3); }
+:where(.empty > p), :where(.empty strong) { margin: 0; color: var(--fg-neutral); font: var(--w-bold) var(--text-5); }
+:where(.empty > button), :where(.empty > .button) { margin-top: var(--x3); }
 /* They stand in the markup of a list and show while it has data-loading. What comes within a blink never shows them. */
 :where(.bones) { display: none; gap: var(--x2); margin: 0; padding: 0; list-style: none; }
 :where([data-loading] .bones) { display: grid; }
@@ -221,7 +225,8 @@ summary::-webkit-details-marker { display: none; }
 /*
  * ── windows: a card over the dimmed page with a head that stays and a body that scrolls. On a phone a .sheet comes from the bottom edge.
  */
-html:has(dialog[open]) { overflow: hidden; background: var(--bg-dimmed); } /* or the room of the scrollbar would stay bright */
+/* The form window is the only one that stands inside the page. The ground turns dark too, or the room of the scrollbar would stay bright. */
+html:has(> body > dialog[open], .form-window[open]) { overflow: hidden; background: var(--bg-dimmed); }
 :where(dialog) { width: min(540px, calc(100vw - 40px)); max-width: none; max-height: calc(100dvh - 2 * var(--x6)); flex-direction: column; margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: var(--r5); background: var(--bg-floating); color: var(--fg-neutral); box-shadow: var(--shadow-3); overscroll-behavior: contain; }
 :where(dialog[open]) { display: flex; }
 dialog::backdrop { background: var(--bg-overlay); }
@@ -256,10 +261,10 @@ main { flex: 1; width: 100%; padding: var(--x6) max(var(--x4), env(safe-area-ins
  */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   :root { interpolate-size: allow-keywords; }
-  :where(body, .card, .segments, .callout) { transition: background-color var(--state) var(--ease), border-color var(--state) var(--ease), color var(--state) var(--ease); }
-  :where(button, a, summary, label, input, textarea, select, .field, [role="option"]) { transition: background-color var(--state) var(--ease), border-color var(--state) var(--ease), color var(--state) var(--ease), box-shadow var(--state) var(--ease), opacity var(--state) var(--ease), scale var(--state) var(--ease); }
-  :where(button, .button, .list-row):active:not(:disabled, [aria-disabled="true"]) { scale: var(--shrink); }
-  :is(button, a, summary, [role="option"], label):active { transition-duration: 0s; }
+  :where(body), :where(.card), :where(.segments), :where(.callout) { transition: background-color var(--state) var(--ease), border-color var(--state) var(--ease), color var(--state) var(--ease); }
+  :where(button), :where(a), :where(summary), :where(label), :where(input), :where(textarea), :where(select), :where(.field), :where([role="option"]) { transition: background-color var(--state) var(--ease), border-color var(--state) var(--ease), color var(--state) var(--ease), box-shadow var(--state) var(--ease), opacity var(--state) var(--ease), scale var(--state) var(--ease); }
+  :active:not(:disabled, [aria-disabled="true"]):where(button, .button, .list-row) { scale: var(--shrink); }
+  :active:is(button, a, summary, [role="option"], label) { transition-duration: 0s; }
   :where(summary)::after { transition: rotate var(--state) var(--ease), margin var(--state) var(--ease); }
   :where(details[open] > summary)::after { transition-duration: var(--regular); }
   .segments::before { transition: translate var(--regular) var(--ease-enter); }
@@ -299,8 +304,8 @@ main { flex: 1; width: 100%; padding: var(--x6) max(var(--x4), env(safe-area-ins
   /* From one page to the next. */
   @view-transition { navigation: auto; }
   .bar { view-transition-name: bar; }
-  ::view-transition-group(*) { animation-duration: var(--state); animation-timing-function: var(--ease); }
-  ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--state); }
+  html::view-transition-group(*) { animation-duration: var(--state); animation-timing-function: var(--ease); }
+  html::view-transition-old(*), html::view-transition-new(*) { animation-duration: var(--state); }
 
   @keyframes arrive { from { opacity: 0; transform: translateY(5px); } }
   @keyframes settle { from { opacity: 0; } }

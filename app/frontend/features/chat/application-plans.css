@@ -2,7 +2,7 @@
 .application-plan { margin-block: var(--x4) var(--x3); overflow-wrap: anywhere; }
 .plan-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--x3); }
 .plan-head h3 { font: var(--w-bold) var(--text-6); }
-:is(.plan-track, .plan-source) { flex: none; }
+.plan-track, .plan-source { flex: none; }
 .plan-progress { color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
 .application-plan p { margin: var(--x1) 0 var(--x2); color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
 .application-plan p[role="status"] { margin: var(--x2) 0 0; color: var(--fg-critical); }

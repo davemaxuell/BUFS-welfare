@@ -90,8 +90,8 @@
 #record-display { display: block; width: 100%; aspect-ratio: 758 / 608; border: 0; }
 /* A small window gives the page of the site nearly all of its width. */
 @media (max-height: 670px), (max-width: 767px) {
-  #portal-session:has(.record-display):not(.portal-finding) { padding: var(--x2); }
-  #portal-session:has(.record-display) .my-head { margin: 0 0 var(--x1) var(--x2); }
+  #portal-session:has(.record-display):not(.portal-finding) { padding: var(--x2) var(--x4); }
+  #portal-session:has(.record-display) .my-head { margin: 0 calc(-1 * var(--x2)) var(--x1) 0; }
   .record-pane:has(.record-display) { gap: var(--x2); }
-  .record-pane:has(.record-display) > :not(.record-display) { padding-inline: var(--x2); }
+  .record-display { margin-inline: calc(-1 * var(--x2)); }
 }

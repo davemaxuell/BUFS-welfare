@@ -13,7 +13,7 @@
 .lib-due { display: flex; flex-wrap: wrap; align-items: center; gap: var(--x1) var(--x2); font: var(--w-regular) var(--text-4); font-variant-numeric: tabular-nums; }
 .lib-left { --icon: 14px; gap: var(--x1); }
 .lib-left.late { --tint: var(--bg-critical); --word: var(--fg-on-critical); }
-:is(.lib-facts, .lib-fixed) { color: var(--fg-muted); font: var(--w-regular) var(--text-3); font-variant-numeric: tabular-nums; }
+.lib-facts, .lib-fixed { color: var(--fg-muted); font: var(--w-regular) var(--text-3); font-variant-numeric: tabular-nums; }
 .lib-extend { margin-top: var(--x1); }
 .lib-blocked { --icon: 18px; display: flex; align-items: center; gap: var(--x15); color: var(--fg-critical); }
 .lib-part > .private-open { justify-self: start; }

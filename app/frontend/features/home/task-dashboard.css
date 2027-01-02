@@ -19,10 +19,9 @@
 .dashboard-link > .icon { --icon: 18px; color: var(--fg-subtle); }
 /* What is due comes first for the eye, and when it is due comes first for a screen reader. */
 .dashboard-date > span { display: flex; flex: 1; flex-direction: column-reverse; gap: var(--x05); min-width: 0; }
-.dashboard-date small { order: -1; }
-.dashboard-date small { color: var(--fg-critical); }
+.dashboard-date small { order: -1; color: var(--fg-critical); }
 .dashboard-date time { color: var(--fg-muted); font-variant-numeric: tabular-nums; }
-:is(.dashboard-link, .dashboard-date) :is(small, time) { font: var(--w-regular) var(--text-3); }
+.dashboard-link small, .dashboard-date small, .dashboard-date time { font: var(--w-regular) var(--text-3); }
 .dashboard-link small { color: var(--fg-muted); }
 .dashboard-date:has(:checked) { background: var(--bg-alpha); }
 #task-dashboard footer { flex: none; display: grid; gap: var(--x3); padding: var(--x4) var(--x6) max(var(--x5), env(safe-area-inset-bottom)); border-top: 1px solid var(--stroke-muted); }

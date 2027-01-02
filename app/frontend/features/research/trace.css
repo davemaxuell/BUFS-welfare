@@ -6,7 +6,7 @@
 
 .trace-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: var(--x1) var(--x4); margin: 0; }
 .trace-facts dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-:is(.trace-facts dt, .trace-checks th, .trace-time, .trace-check, .trace-meta) { color: var(--fg-muted); font: var(--text-code); }
+.trace-facts dt, .trace-checks th, .trace-time, .trace-check, .trace-meta { color: var(--fg-muted); font: var(--text-code); }
 
 .trace-scroll { overflow-x: auto; }
 .trace-checks { width: 100%; border-collapse: collapse; font: var(--w-regular) var(--text-2); }

@@ -65,6 +65,26 @@ def blurred(shadow: str) -> bool:
 	return len(lengths) > 2 and float(re.sub(r'[a-z]', '', lengths[2])) > 0
 
 
+def named(part: str) -> bool:
+	"""Whether a part of a selector says a class, an id, an attribute or a tag."""
+	return bool(re.search(r'[.#\[]|(?<![\w:-])[a-z]', part))
+
+
+def nameless(selector: str) -> bool:
+	"""Whether a rule is for "every other part" behind a :has(), as in `.menu:has([open]) > :not(.box)`.
+
+	The browser works such parts out again each time the :has() may have changed. It looks for them by their name. Without one it
+	takes everything, up to the whole page.
+	"""
+	plain = re.sub(r'\[[^\]]*\]', '[]', selector)
+	while bracket := re.search(r':([\w-]+)\(([^()]*)\)', plain):
+		kind, inside = bracket.groups()
+		choices = inside.split(',') if kind in ('is', 'where') else ['']
+		asks = ':has' if kind == 'has' or ':has' in inside else ''
+		plain = plain.replace(bracket[0], min(choices, key=named).strip() + asks, 1)
+	return any(':has' in ' '.join(parts[:-1]) and not named(parts[-1]) for parts in map(str.split, plain.split(',')))
+
+
 def style_problems(folder: Path) -> tuple[list[str], set[tuple[str, str]]]:
 	"""What is wrong, and the exceptions that no rule needs."""
 	sheets = {
@@ -85,6 +105,8 @@ def style_problems(folder: Path) -> tuple[list[str], set[tuple[str, str]]]:
 		if sheet in BUILT or sheet == VALUES:
 			continue
 		for selector, declared in rules(text):
+			if nameless(selector):
+				problems.append(f'{sheet} makes the browser work out the whole page again: {selector}. Name what it is for.')
 			for name, value in declared:
 				kind = problem(name, value)
 				excuses = {(kind, word) for word in OWN.get(kind, ()) if word in f'{selector} {name}'}
@@ -105,6 +127,24 @@ def test_every_style_sheet_takes_its_values_by_name():
 	problems, unused = style_problems(project.ROOT)
 	assert not problems, '\n' + '\n'.join(problems)
 	assert not unused, f'No rule needs these exceptions any more: {unused}'
+
+
+def test_a_rule_behind_has_names_what_it_is_for():
+	slow = [
+		'.menu:has([open]) > *',
+		'.menu:has(> details[open]) > main > :not(.box)',
+		'.menu:not(:has(.a)) > ::before',
+		'.a, .menu:has(.b) :is(.c, :first-child)',
+	]
+	assert [one for one in slow if not nameless(one)] == []
+	quick = [
+		'.menu:has([open]) > :is(.a, #b, nav)',
+		'.menu:has(:is(.a, .b) > *)::before',
+		'.menu:not(:has(.a)) .b:not(:has(.c, .d))',
+		'.menu:has([aria-label="a > b"]) [data-c="d e"]:first-child',
+		'.menu > *',
+	]
+	assert [one for one in quick if nameless(one)] == []
 
 
 def test_a_value_that_is_written_out_is_named(tmp_path):

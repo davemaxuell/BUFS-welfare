@@ -16,10 +16,10 @@
 .form-window-files { display: contents; }
 .form-window-side { grid-area: side; display: grid; align-content: start; gap: var(--x3); min-height: 0; padding: var(--x3) var(--x5); overflow-y: auto; overscroll-behavior: contain; }
 .form-window-told { font-weight: var(--w-bold); text-wrap: pretty; }
-:is(.form-window-unsent, .form-window-end) { color: var(--fg-critical); }
+.form-window-unsent, .form-window-end { color: var(--fg-critical); }
 .form-window-end { font-weight: var(--w-bold); }
 .form-window .record-files .record-actions button { flex: 1 1 0; }
-:is(.form-window-count, .form-window-keys) { color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
+.form-window-count, .form-window-keys { color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
 .form-window-count { margin-bottom: var(--x2); padding-top: var(--x3); border-top: 1px solid var(--stroke-muted); font-weight: var(--w-bold); }
 @media not ((hover: hover) and (pointer: fine)) { .form-window-keys { display: none; } }
 /* The button that sends the form is on the page, so no button beside it may look like the one to press. */

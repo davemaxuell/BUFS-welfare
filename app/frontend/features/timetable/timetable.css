@@ -24,7 +24,7 @@
 .my-class + .my-class { padding-top: var(--x3); border-top: 1px solid var(--stroke-muted); }
 .my-class :is(time, strong) { display: block; font: var(--w-bold) var(--text-7); }
 .my-class time { font: var(--w-bold) var(--text-10); font-variant-numeric: tabular-nums; }
-:is(.my-room, .my-day) { margin-top: var(--x05); color: var(--fg-muted); }
+.my-room, .my-day { margin-top: var(--x05); color: var(--fg-muted); }
 .my-controls { display: flex; flex-wrap: wrap; gap: var(--x2); }
 .my-controls select { min-height: var(--control); padding-inline-start: var(--x4); border-radius: var(--full); font: var(--w-medium) var(--text-field); }
 .my-follow { display: flex; align-items: end; gap: var(--x2); padding: var(--x15) var(--x15) var(--x15) var(--x4); border-radius: var(--r6); }
