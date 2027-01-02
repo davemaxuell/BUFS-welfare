@@ -21,7 +21,9 @@ A student asks, gets an answer, and finds the conversation again later.
 
 The welcome tour opens each time the student opens or refreshes the app, including a link to a conversation. Switching chats or starting a new chat within the same page does not reopen it. It leaves a restored draft or conversation in place. If a sign-in message is open, the tour waits for it to close.
 
-The tour has five slides. When it opens, the greeting and six questions appear in order, with typing dots between messages. The controls work immediately. Going back shows all six questions together. The next three follow an exchange application from a question with sources to a checklist and a calendar deadline. Choose a slide beside the slide number or use **Next** and **Back**.
+The tour has five slides. Each example appears against a blue-to-gold gradient, beside the description on a wide screen and below it on a phone.
+
+When the tour opens, the greeting and six questions appear in order, with typing dots between messages. The controls work immediately. Going back shows all six questions together. The next three slides follow an exchange application from a question with sources to a checklist and a calendar deadline. Choose a slide beside the slide number or use **Next** and **Back**.
 
 The fifth slide plays one demo of a day at BUFS. Drag the slider to pause at a feature, or press **Get started** at any time. A screen reader announces the selected scene when you move the slider. The demo includes the daily limit, roadmap and Google sign-in only where the app offers them.
 

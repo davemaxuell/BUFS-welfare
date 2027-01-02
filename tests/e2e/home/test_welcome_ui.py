@@ -53,6 +53,29 @@ def find_example(tab, feature):
 	pytest.fail(f'{feature} is missing from the demo')
 
 
+def test_the_description_sits_above_centre_and_the_tour_buttons_share_the_row(visit):
+	tab, base = visit
+	tab.goto(base)
+	background = "getComputedStyle(document.querySelector('.welcome-stage')).backgroundImage"
+	gradient = tab.js(background)
+	assert 'linear-gradient' in gradient
+	assert tab.js("""(() => {
+		const box = selector => document.querySelector(selector).getBoundingClientRect();
+		const tour = box('#welcome');
+		return box('.welcome-switch').top + box('.welcome-copy').bottom < tour.top + tour.bottom;
+	})()""")
+	key(tab, 'End', 35)
+	assert tab.js(f'{JUMP}.value') == 'overview'
+	for enlarged in (False, True):
+		if enlarged:
+			tap(tab, '#welcome-size')
+		assert tab.js(background) == gradient
+		back, forward = tab.js(
+			"[...document.querySelectorAll('.welcome-actions .large')].map(b => [b.offsetWidth, b.offsetHeight])"
+		)
+		assert back == forward
+
+
 def test_the_greeting_and_messages_arrive_in_order_without_holding_up_the_controls(visit):
 	tab, base = visit
 	tab.goto(base)
@@ -409,7 +432,13 @@ def test_the_tour_opens_on_a_chat_link_and_only_returns_after_a_full_reload(visi
 
 @pytest.mark.parametrize(
 	('lang', 'theme', 'width', 'height'),
-	[('ko', 'light', 360, 640), ('en', 'dark', 320, 568), ('en', 'light', 640, 320), ('ko', 'dark', 560, 320)],
+	[
+		('ko', 'light', 360, 640),
+		('en', 'dark', 320, 568),
+		('en', 'light', 640, 320),
+		('en', 'light', 480, 320),
+		('ko', 'dark', 560, 320),
+	],
 )
 def test_a_short_screen_keeps_every_feature_readable_without_motion(visit, lang, theme, width, height):
 	tab, base = visit
@@ -420,6 +449,11 @@ def test_a_short_screen_keeps_every_feature_readable_without_motion(visit, lang,
 	tab.goto(base)
 	assert tab.js(OPEN)
 	tab.js('document.fonts.ready.then(() => true)')
+	assert tab.js("""(() => {
+		const first = document.querySelector('.welcome-message').getBoundingClientRect();
+		const close = document.querySelector('#welcome-close').getBoundingClientRect();
+		return first.top >= close.bottom || first.right <= close.left;
+	})()""")
 	assert ('오늘 그만 보기' if lang == 'ko' else 'Hide for today') in tab.js("document.querySelector('#welcome').innerText")
 	slides = tab.js(f'[...{JUMP}.options].map(o => o.value)')
 	assert slides == SLIDES
@@ -432,6 +466,8 @@ def test_a_short_screen_keeps_every_feature_readable_without_motion(visit, lang,
 		assert tab.js("""(() => {
 			const tour = document.querySelector('#welcome');
 			const next = tour.querySelector('#welcome-next').getBoundingClientRect();
+			const back = tour.querySelector('#welcome-back').getBoundingClientRect();
+			if (Math.abs(next.width - back.width) > 0.5 || next.height !== back.height) return false;
 			const text = document.createRange();
 			for (const id of ['welcome-back', 'welcome-next']) {
 				text.selectNodeContents(document.getElementById(id));

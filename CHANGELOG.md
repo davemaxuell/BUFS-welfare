@@ -14,6 +14,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 ### Changed
 
 - **A hosted server no longer asks everybody for a password.** Whoever knows the address can open the page and ask, within the limits of the day. `BUFS_STAGING_USERNAME` and `BUFS_STAGING_PASSWORD` now only turn on developer mode. The Railway image also starts without them. See [the decision](docs/decisions/login-for-developer-mode.md).
+- The [welcome tour](docs/features/chat.md#home-screen) brings back the blue-to-yellow gradient behind the examples. The description sits a little higher on desktop, and **Back** and **Next** are the same size.
 
 ## 2027-01-02
 

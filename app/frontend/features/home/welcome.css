@@ -7,7 +7,7 @@
 .welcome-layout {
   --pad: clamp(var(--x6), 3.5vw, var(--x10));
   position: relative; display: grid; min-height: clamp(30rem, 68svh, 35rem);
-  grid-template: "brand stage" 1fr "switch stage" auto "copy stage" auto "actions stage" 1fr / 40% 60%;
+  grid-template: "brand stage" 3fr "switch stage" auto "copy stage" auto "actions stage" 4fr / 40% 60%;
 }
 .welcome-brand, .welcome-copy, .welcome-actions { margin-inline: var(--pad); }
 .welcome-brand { grid-area: brand; align-self: start; display: flex; align-items: center; gap: var(--x1); margin-top: var(--pad); font: var(--w-bold) var(--text-4); }
@@ -24,7 +24,8 @@
 #welcome-title { margin-bottom: var(--x3); font: var(--w-bold) var(--text-10); white-space: pre-line; }
 /* The longest text has four lines. With room for them on every slide, the buttons stay where they are. */
 #welcome-info { min-height: 4lh; margin: 0; color: var(--fg-muted); font: var(--w-regular) var(--text-article); text-wrap: pretty; }
-.welcome-actions { grid-area: actions; align-self: end; display: grid; grid-template-columns: 2fr 3fr; gap: var(--x2); margin-bottom: calc(var(--pad) / 2); }
+.welcome-actions { grid-area: actions; align-self: end; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--x2); margin-bottom: calc(var(--pad) / 2); }
+.welcome-actions > .large { padding-inline: var(--x3); }
 #welcome-today { grid-area: 2 / 1 / auto / -1; justify-self: center; }
 #welcome-close, #welcome-size, #welcome-pause { position: absolute; }
 #welcome-close { inset: var(--x3) var(--x3) auto auto; }
@@ -36,8 +37,7 @@
 #welcome[data-large] #welcome-size path:last-child, #welcome-demo[data-paused] ~ #welcome-pause path:last-child { display: block; }
 
 /* ── the stage: six questions on the first slide, then one example for each slide. What stands on it grows and shrinks with its size. */
-.welcome-stage { grid-area: stage; position: relative; overflow: hidden; container-type: size; background: var(--bg-brand-weak); }
-:root[data-theme="dark"] .welcome-stage { background: color-mix(in srgb, var(--bg-brand-weak) 60%, var(--bg-default)); }
+.welcome-stage { grid-area: stage; position: relative; overflow: hidden; container-type: size; background: var(--bg-welcome); }
 .welcome-dots { position: absolute; inset: auto 0 var(--x1); display: flex; align-items: center; justify-content: center; gap: var(--x15); height: var(--control); pointer-events: none; }
 .welcome-dots span { width: 6px; height: 6px; border-radius: var(--full); background: currentColor; opacity: 0.26; }
 .welcome-dots span[data-current] { width: 18px; opacity: 1; }
@@ -65,7 +65,11 @@
   .welcome-message { padding-block: var(--x1); }
   .welcome-message .icon { padding: 0.22em; }
 }
-@container (height < 270px) { #welcome-questions li { font: var(--w-medium) var(--text-2); } }
+@container (height < 270px) or (width < 270px) { #welcome-questions li { font: var(--w-medium) var(--text-2); } }
+@container (width < 300px) {
+  #welcome-questions li:first-child { margin-inline: 0 var(--control); }
+  .welcome-message { padding-inline: var(--x2); }
+}
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   #welcome { --dialog-time: var(--enter); --dialog-from: 0 10px; }
@@ -137,7 +141,8 @@
 /* ── in a low window: both stand side by side again, with less of everything */
 @media (min-width: 480px) and (max-height: 550px) {
   #welcome { width: min(55rem, 100% - 16px); max-height: calc(100dvh - 16px); }
-  .welcome-layout { --pad: var(--x4); min-height: min(26rem, 100dvh - 16px); grid-template: "brand stage" auto "switch stage" auto "copy stage" 1fr "actions stage" auto / 42% 58%; }
+  /* Keep enough room for “Get started” on one line beside Back. */
+  .welcome-layout { --pad: var(--x4); min-height: min(26rem, 100dvh - 16px); grid-template: "brand stage" auto "switch stage" auto "copy stage" 1fr "actions stage" auto / minmax(14rem, 42%) 1fr; }
   .welcome-brand { margin-top: var(--x25); }
   .welcome-brand img { width: 22px; height: 22px; }
   .welcome-switch { min-height: 28px; margin-top: var(--x1); }
@@ -167,6 +172,6 @@
 }
 @media (max-width: 479px) and (min-height: 551px) { #welcome[data-large] #welcome-demo { --example-width: 360px; --example-height: 414px; } }
 @media (min-width: 480px) and (min-height: 551px) {
-  #welcome[data-large] .welcome-actions { grid-template-columns: 1fr 7rem 9rem; align-items: center; margin: var(--x3) var(--x4); }
+  #welcome[data-large] .welcome-actions { grid-template-columns: 1fr repeat(2, 8rem); align-items: center; margin: var(--x3) var(--x4); }
   #welcome[data-large] #welcome-today { grid-area: 1 / 1; justify-self: start; }
 }
