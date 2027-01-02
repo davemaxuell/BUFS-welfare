@@ -156,7 +156,7 @@ body {
 h1, h2, h3 { text-wrap: balance; }
 h1 { margin: 0 0 var(--s-2); font-size: var(--t-title); font-weight: var(--w-semibold); line-height: 1.3; letter-spacing: -0.012em; }
 /* A section's name, and a card's: small and quiet, so the content under it leads. */
-h2, h3, .key { margin: 0; font-size: var(--t-small); font-weight: var(--w-medium); line-height: 1.5; letter-spacing: 0; color: var(--ink-2); }
+h2, h3 { margin: 0; font-size: var(--t-small); font-weight: var(--w-medium); line-height: 1.5; letter-spacing: 0; color: var(--ink-2); }
 h2 { margin: var(--s-6) 0 var(--s-2); }
 h3 { margin-bottom: var(--s-1); }
 p { margin: 0 0 var(--s-2); }
@@ -178,7 +178,7 @@ code { font-family: var(--mono); font-size: var(--t-small); overflow-wrap: anywh
 .icon { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ── layout: a wider bar frames the narrow reading column */
-.bar, main, .foot { padding-inline: max(var(--s-4), env(safe-area-inset-left), calc((100% - var(--col)) / 2 + var(--s-4))) max(var(--s-4), env(safe-area-inset-right), calc((100% - var(--col)) / 2 + var(--s-4))); }
+.bar, main { padding-inline: max(var(--s-4), env(safe-area-inset-left), calc((100% - var(--col)) / 2 + var(--s-4))) max(var(--s-4), env(safe-area-inset-right), calc((100% - var(--col)) / 2 + var(--s-4))); }
 /* The bar floats over what scrolls under it, so it alone is translucent and blurs what is behind. */
 .bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 56px; background: var(--bar); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-bottom: 1px solid var(--line); }
 body:has(.chat-layout) .bar { --col: 1040px; }
@@ -192,50 +192,28 @@ body:has(.chat-layout) .bar { --col: 1040px; }
   .bar { background: var(--canvas-top); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 main { width: 100%; flex: 1; padding-block: var(--s-5) var(--s-7); }
-.foot { width: 100%; padding-block: var(--s-3) max(var(--s-3), env(safe-area-inset-bottom)); border-top: 1px solid var(--line); color: var(--ink-2); font-size: var(--t-small); letter-spacing: 0; }
 .sites { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); margin: 0; padding: 0; list-style: none; }
 .sites a { display: inline-flex; align-items: center; min-width: 44px; min-height: var(--control); color: var(--ink-2); }
 
 /* ── the brand: the university's logo as drawn, then what this site is */
 .brand { display: inline-flex; align-items: center; gap: var(--s-3); min-height: 44px; min-width: 44px; color: var(--ink); text-decoration: none; }
 .brand img { display: block; height: 32px; width: auto; }
-.brand-text { display: grid; line-height: 1.25; white-space: nowrap; }
-.brand-label { font-size: var(--t-regular); font-weight: var(--w-semibold); letter-spacing: -0.012em; }
-.tag { color: var(--ink-2); font-size: var(--t-mini); letter-spacing: 0; }
 .bar-actions { display: flex; align-items: center; gap: var(--s-2); }
-#recent-toggle:not([hidden]) + .brand { margin-inline-end: auto; }
-.bar .theme-switch::before { background: transparent; border: 0; box-shadow: none; }
-.theme-switch .icon { width: 18px; height: 18px; }
-.theme-switch[aria-pressed="true"] .icon { fill: var(--accent); stroke: var(--accent); }
-@media (min-width: 680px) {
-  .brand-text { display: flex; align-items: baseline; gap: var(--s-2); }
-  .brand-label { font-size: var(--t-body); }
-  .tag { font-size: var(--t-small); }
-}
 @media (max-width: 440px) {
   .bar { flex-wrap: wrap; gap: var(--s-1); padding-inline: var(--s-2); }
   .bar-actions { gap: var(--s-1); }
   .bar .brand { gap: var(--s-2); }
   .brand img { height: 28px; }
   .bar-actions { flex-wrap: wrap; justify-content: flex-end; margin-inline-start: auto; }
-  .bar .theme-switch { padding-inline: 0; }
 }
 .lang button { white-space: nowrap; }
 @media (max-width: 365px) {
-  .bar .brand-label { font-size: var(--t-small); }
   .bar .brand { gap: var(--s-1); }
   .bar .lang button { padding-inline: var(--s-1); }
-  .bar:has([data-new]:not([hidden])) .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
-@media (max-width: 479px) {
-  .bar:has([data-new]:not([hidden])) #recent-toggle:not([hidden]) + .brand .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
-@media (max-width: 379px) {
-  #recent-toggle:not([hidden]) + .brand .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 /* ── controls */
-button, .download a, a.primary {
+button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -255,16 +233,16 @@ button, .download a, a.primary {
   text-decoration: none;
   cursor: pointer;
 }
-@media (hover: hover) { button:hover:not(:disabled), .download a:hover { background: var(--panel); } }
+@media (hover: hover) { button:hover:not(:disabled) { background: var(--panel); } }
 button:disabled { opacity: 0.5; cursor: default; }
 /* BUFS gold identifies the primary action. */
-button[type="submit"], a.primary { padding-inline: var(--s-4); border-color: transparent; background: var(--accent); box-shadow: none; color: var(--accent-ink); font-weight: var(--w-semibold); }
-@media (hover: hover) { button[type="submit"]:hover:not(:disabled), a.primary:hover { background: var(--accent-hi); color: var(--accent-ink); } }
+button[type="submit"] { padding-inline: var(--s-4); border-color: transparent; background: var(--accent); box-shadow: none; color: var(--accent-ink); font-weight: var(--w-semibold); }
+@media (hover: hover) { button[type="submit"]:hover:not(:disabled) { background: var(--accent-hi); color: var(--accent-ink); } }
 /* A small control: its box is a full target, its painted part sits inside. */
 .mini { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-1); min-width: 44px; min-height: var(--control); padding: 0 var(--s-2); border: 0; background: none; box-shadow: none; color: var(--ink); font-size: var(--t-small); font-weight: var(--w-medium); text-decoration: none; }
 @media (hover: hover) { .mini:hover:not(:disabled) { background: none; color: var(--ink); } }
 .mini::before { content: ""; position: absolute; inset: var(--inset) 0; z-index: -1; border: 1px solid var(--line-strong); border-radius: var(--r-m); background: linear-gradient(var(--tint), var(--tint)), var(--surface); box-shadow: var(--raise); }
-@media (hover: hover) { .mini:hover::before, .bar .theme-switch:hover::before { background: var(--panel); } }
+@media (hover: hover) { .mini:hover::before { background: var(--panel); } }
 /* A press shows at once on everything that can be pressed, and wins over the shadow that the control has of its own. */
 :where(button, a, summary, [role="option"], label:has(> :is([type="checkbox"], [type="radio"]))):active:not(:disabled, [aria-disabled="true"]) { box-shadow: var(--pressed) !important; }
 :where(a, summary, label) { border-radius: var(--r-s); }
@@ -275,12 +253,6 @@ button[type="submit"], a.primary { padding-inline: var(--s-4); border-color: tra
 /* With the colours of the system no shadow is drawn, so a line marks the press. */
 @media (forced-colors: active) {
   :where(button, a, summary, [role="option"], label:has(> :is([type="checkbox"], [type="radio"]))):active:not(:disabled, [aria-disabled="true"]) { outline: 2px solid Highlight !important; outline-offset: -2px !important; }
-}
-@media (max-width: 599px) {
-  .wide-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-@media (min-width: 600px) and (max-width: 679px) {
-  #recent-toggle:not([hidden]) ~ .bar-actions .wide-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 /* A shared track for mutually exclusive choices. The two-way switch follows
    aria-pressed. Wider profile grids position the same tile at the chosen cell. */
@@ -331,10 +303,6 @@ button[type="submit"], a.primary { padding-inline: var(--s-4); border-color: tra
   .segments::before, .chip-pick::before { border: 1px solid ButtonText; }
   .segments > :is(button, a):is([aria-pressed="true"], [aria-current="true"]) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
-
-/* ── notes: something to be careful about, or something that went wrong */
-.error, .progress[data-line="trouble"] { border-radius: var(--r-m); background: var(--warn-bg); color: var(--warn); font-size: var(--t-regular); }
-.error { margin: var(--s-2) 0 0; padding: var(--s-2) var(--s-3); }
 
 /*
  * The home screen groups the welcome, public question and examples.
@@ -425,7 +393,7 @@ main:not([data-task=""]) .send-label { position: absolute; width: 1px; height: 1
 }
 /* The greeting asks and the placeholder shows how, so the label is kept for a screen reader. */
 .composer label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.composer textarea, .reply textarea { display: block; width: 100%; min-height: 3lh; field-sizing: content; resize: none; background: transparent; color: var(--ink); font: inherit; font-size: max(var(--t-body), 16px); letter-spacing: inherit; }
+.composer textarea { display: block; width: 100%; min-height: 3lh; field-sizing: content; resize: none; background: transparent; color: var(--ink); font: inherit; font-size: max(var(--t-body), 16px); letter-spacing: inherit; }
 .composer textarea { max-height: 45svh; padding: var(--s-1) var(--s-1) var(--s-2); border: 0; outline: 0; }
 textarea::placeholder { color: var(--ink-2); opacity: 1; }
 .composer-row { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-3); }
@@ -476,8 +444,7 @@ textarea::placeholder { color: var(--ink-2); opacity: 1; }
   main[data-task=""] .composer button[type="submit"] { padding: 0; }
   #ask-hint { gap: var(--s-1); font-size: var(--t-mini); }
   main[data-task=""] .send-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  /* Make room for an error without shrinking the question or the controls. */
-  main:has(#ask-error:not([hidden])) .campus { width: min(65%, 13rem, 25svh); margin-bottom: var(--s-2); }
+
   .chat-layout:has(.notice-panel > details[open]) .campus { display: none; }
   .chat-layout:has(.notice-panel > details[open]) .hero { margin-block: var(--s-3); padding-bottom: 0; }
 }
@@ -489,11 +456,6 @@ textarea::placeholder { color: var(--ink-2); opacity: 1; }
 @media (max-width: 599px) and (max-height: 650px), (max-width: 365px) and (max-height: 670px) {
   .campus { display: none; }
 }
-
-/* A list: rows in one bordered box, divided by hairlines. */
-.posts { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--r-l); background: radial-gradient(ellipse 60% 140px at 0 0, var(--edge), transparent), linear-gradient(var(--tint), var(--tint)), var(--surface); box-shadow: var(--raise); overflow: hidden; }
-.posts li + li { border-top: 1px solid var(--line); }
-.posts li { padding: var(--s-3) var(--s-4); }
 
 /* ── the conversation: what the student wrote sits on their side of the page, in a bubble; the assistant's side is the page itself */
 .chat-layout { flex: 1; min-width: 0; }
@@ -509,7 +471,6 @@ textarea::placeholder { color: var(--ink-2); opacity: 1; }
 .notice-body { padding-block: var(--s-2) var(--s-3); }
 .notice-status { font-size: var(--t-regular); line-height: 1.55; }
 .notice-status { margin: 0; color: var(--ink-2); }
-#notice-retry { margin-block-start: var(--s-2); }
 .notice-list { margin: 0; padding: 0; list-style: none; }
 .notice-list li { padding-block: var(--s-3); border-top: 1px solid var(--line); }
 .notice-list li:first-child { padding-top: var(--s-1); border-top: 0; }
@@ -518,50 +479,23 @@ textarea::placeholder { color: var(--ink-2); opacity: 1; }
 .notice-link { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); color: var(--ink); text-decoration: none; line-height: 1.4; font-size: var(--t-body); font-weight: var(--w-semibold); }
 .notice-link .icon { align-self: start; margin-top: 0.14em; color: var(--ink-2); }
 @media (hover: hover) { .notice-link:hover { text-decoration: underline; color: var(--link); } }
-/* A card is what a student acts on: its kind, the notice, and when it closes. The rest waits behind the deadline line. */
 .notice-change { color: var(--link); font-weight: var(--w-semibold); }
 .notice-change::before { content: "·"; margin-inline: 0.4em; color: var(--ink-2); font-weight: 400; }
-.notice-left { font-weight: var(--w-semibold); }
-.notice-left.soon { color: var(--warn); }
-.check-poster, .notice-original { font-size: var(--t-small); }
-.check-poster { margin: 0; color: var(--warn); }
-.notice-original { display: inline-block; margin-block-start: var(--s-1); }
-.notice-fact { margin-block: var(--s-3); }
-.notice-fact input { display: block; width: 100%; padding: var(--s-2); margin-block: var(--s-1); border: 1px solid var(--field-line); border-radius: var(--r-s); color: var(--ink); background: var(--surface); font: inherit; }
-.notice-fact blockquote { color: var(--ink-2); font-size: var(--t-small); margin-bottom: var(--s-1); }
-.notice-evidence summary, .notice-profile summary, .claim-source summary { width: fit-content; min-height: var(--control); align-content: center; color: var(--ink-2); font-size: var(--t-small); }
-.claim-source summary { cursor: pointer; font-weight: var(--w-medium); color: var(--link); }
-.claim-source[open] summary { margin-bottom: var(--s-1); }
-@media (hover: hover) { .claim-source summary:hover .source-name { color: var(--link); text-decoration: underline; } }
+.notice-evidence summary { width: fit-content; min-height: var(--control); align-content: center; color: var(--ink-2); font-size: var(--t-small); }
 /*
  * A disclosure ends in the same chevron as the step log, never the browser's triangle. Closed, it points the way
  * the line goes on: right, or left in a turn that reads right to left. Open, it points down either way.
  */
-:is(.claim-source, .notice-profile, .notice-evidence) > summary { display: flex; align-items: center; gap: var(--s-2); max-width: 100%; list-style: none; }
-:is(.claim-source, .notice-profile, .notice-evidence) > summary::-webkit-details-marker { display: none; }
-:is(.claim-source, .notice-profile, .notice-evidence) > summary::after { content: ""; flex: none; width: 6px; height: 6px; margin: 0 var(--s-1); border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
-:is(.claim-source, .notice-profile, .notice-evidence) > summary:dir(rtl)::after { transform: rotate(135deg); }
-:is(.claim-source, .notice-profile, .notice-evidence)[open] > summary::after { transform: rotate(45deg); }
-/* Each statement names the notice it rests on without being opened, so the source is in sight, not behind a click. */
-.source-key { flex: none; }
-.source-key::after { content: "·"; margin-inline-start: var(--s-2); }
-.source-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; color: var(--ink-2); font-weight: 400; }
-.claim-source[open] .source-name { white-space: normal; }
+.notice-evidence > summary { display: flex; align-items: center; gap: var(--s-2); max-width: 100%; list-style: none; }
+.notice-evidence > summary::-webkit-details-marker { display: none; }
+.notice-evidence > summary::after { content: ""; flex: none; width: 6px; height: 6px; margin: 0 var(--s-1); border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+.notice-evidence > summary:dir(rtl)::after { transform: rotate(135deg); }
+.notice-evidence[open] > summary::after { transform: rotate(45deg); }
+
 .notice-evidence blockquote { margin: 0; padding: var(--s-2) var(--s-3); background: var(--panel); border-radius: var(--r-s); font-size: var(--t-small); }
-.notice-profile { border-top: 1px solid var(--line); margin-top: var(--s-4); }
-.notice-profile > summary { width: 100%; min-height: 44px; font-size: var(--t-regular); color: var(--ink); font-weight: var(--w-medium); }
-.notice-profile > summary::after { margin-inline-start: auto; }
-.notice-profile > summary .icon { width: 18px; height: 18px; }
 @media (hover: hover) {
-  .notice-profile > summary:hover, .notice-heading:hover h2, .notice-evidence > summary:hover { color: var(--link); }
+  .notice-heading:hover h2, .notice-evidence > summary:hover { color: var(--link); }
 }
-.notice-list:not(:empty) + .notice-profile { margin-top: 0; }
-.notice-profile label { font-size: var(--t-small); font-weight: var(--w-medium); }
-.notice-profile textarea { display: block; width: 100%; min-height: 4.5em; resize: vertical; padding: var(--s-2); margin-block: var(--s-1); background: var(--surface); border: 1px solid var(--field-line); border-radius: var(--r-m); font: inherit; color: var(--ink); }
-#profile-hint { margin: var(--s-2) 0; color: var(--ink-2); font-size: var(--t-small); line-height: 1.5; }
-.profile-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.profile-actions button { font-size: var(--t-small); }
-.profile-actions button[type="submit"] { color: var(--ink); background: var(--surface); border-color: var(--line-strong); box-shadow: var(--raise); }
 @media (max-width: 959px) {
   .notice-panel { order: -1; background: var(--canvas-top); }
   .notice-body { max-height: min(44dvh, 24rem); overflow: hidden auto; padding-inline: var(--s-1); }
@@ -575,17 +509,6 @@ textarea::placeholder { color: var(--ink-2); opacity: 1; }
   .notice-heading h2 { font-size: var(--t-large); }
 }
 
-/* History has its own scroll area. Keep the headings and controls out of
- * the way of the questions and let the selected conversation carry the gold. */
-.recent { display: flex; flex-direction: column; min-width: 0; }
-.recent-head { display: flex; align-items: center; gap: var(--s-2); min-height: 44px; padding-inline-start: var(--s-2); container-type: inline-size; }
-.recent-head h2 { margin: 0; color: var(--ink); font-size: var(--t-large); font-weight: var(--w-semibold); }
-@container (max-width: 10rem) {
-  .recent-head .notice-symbol { display: none; }
-}
-.recent-action { flex: none; min-width: var(--control); padding-inline: var(--s-2); border: 0; background: none; box-shadow: none; }
-.recent-action .icon { width: 20px; height: 20px; }
-#recent-close { margin-inline-start: auto; }
 #recent-list { position: relative; flex: 1; min-height: 0; margin-top: var(--s-2); padding-block: var(--s-2); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; border-bottom: 1px solid var(--line); }
 #recent-list h3 { margin: 0 var(--s-2) var(--s-1); font-weight: var(--w-semibold); }
 #recent-list ul { list-style: none; padding: 0; margin: 0; }
@@ -595,49 +518,7 @@ textarea::placeholder { color: var(--ink-2); opacity: 1; }
 @media (hover: hover) { #recent-list a:hover { background: var(--panel); } }
 #recent-list a[aria-current] { background: var(--bubble); font-weight: var(--w-semibold); }
 .recent-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#recent-clear { align-self: flex-start; margin-top: var(--s-2); color: var(--ink-2); font-size: var(--t-small); }
-#recent-clear .icon { width: 16px; height: 16px; }
 
-/* On a phone or tablet the navigation opens over the page, so even a full
- * history leaves the composer in place. */
-#recent-drawer { position: fixed; inset: 0 auto 0 0; margin: 0; padding: 0; width: min(22rem, 100% - var(--s-7)); max-width: none; height: 100dvh; max-height: none; border: 0; background: var(--canvas-top); color: var(--ink); }
-#recent-drawer::backdrop { background: #00000052; }
-html:has(#recent-drawer[open]) { overflow: hidden; }
-#recent-drawer .recent { height: 100%; padding: max(var(--s-3), env(safe-area-inset-top)) var(--s-3) max(var(--s-3), env(safe-area-inset-bottom)) max(var(--s-3), env(safe-area-inset-left)); }
-#recent-drawer #recent-list a { padding-block: var(--s-2); }
-#recent-drawer .recent-text { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-
-/* The navigation stands beside the chat only when there is space for both it and the
- * optional notices column. */
-@media screen {
-  body:has(.chat-layout > .recent) { --history-width: 1120px; }
-  body:has(.chat-layout > .recent):has(.notice-panel:not([hidden])) { --history-width: 1440px; }
-  /* The toggle stays under the pointer when the sidebar collapses. */
-  body:has(.chat-layout > .recent) .bar:has(#recent-toggle:not([hidden])) { --col: var(--history-width); }
-  .chat-layout:has(> .recent:not([hidden])) {
-    display: grid;
-    grid-template-columns: minmax(248px, 24%) minmax(0, 1fr);
-    gap: var(--s-6);
-    width: min(100%, var(--history-width));
-    margin-inline: auto;
-    padding-inline: var(--s-4);
-  }
-  .chat-layout:has(> .recent:not([hidden])):has(.notice-panel:not([hidden])) { grid-template-columns: clamp(232px, 21%, 288px) minmax(0, 1fr) minmax(264px, 23%); }
-  .chat-layout:has(> .recent:not([hidden])) main { grid-column: 2; grid-row: 1; min-width: 0; padding-inline: 0; }
-  .chat-layout:has(> .recent:not([hidden])) .notice-panel { grid-column: 3; }
-  .chat-layout > .recent { grid-column: 1; grid-row: 1; position: sticky; top: calc(56px + var(--s-5)); align-self: start; height: calc(100dvh - 56px - var(--s-7)); margin-block: var(--s-5); padding-inline-end: var(--s-4); border-inline-end: 1px solid var(--line-strong); }
-  .chat-layout > .recent .recent-head { padding-bottom: var(--s-1); }
-  .chat-layout > .recent #recent-close { display: none; }
-}
-/* Above the conversation, apart from it: the link that brings the student back. */
-/* min-width: 0 down the line: the long link must shrink inside the column, not widen it past the screen. */
-.keep { margin-bottom: var(--s-2); color: var(--ink-2); font-size: var(--t-small); }
-.keep summary { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--control); padding-inline: var(--s-1); cursor: pointer; list-style: none; font-weight: var(--w-medium); }
-.keep summary::-webkit-details-marker { display: none; }
-.keep summary::after { content: ""; width: 6px; height: 6px; margin-inline: var(--s-1); border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.keep[open] summary::after { transform: rotate(225deg); }
-.keep[open] { padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); }
-.keep p { max-width: 64ch; margin-block: var(--s-1); }
 .turn { display: flex; flex-direction: column; min-width: 0; padding-top: var(--s-3); }
 .turn + .turn { padding-top: var(--s-7); }
 .feed { min-width: 0; }
@@ -646,11 +527,8 @@ html:has(#recent-drawer[open]) { overflow: hidden; }
  * that reads right to left. So the corners that mark them are physical: a question or reply in Arabic keeps its
  * tight corner on the page's edge, and the answer its own on the left.
  */
-.student, .progress[data-line="reply"], .progress[data-line="update"] { align-self: flex-end; width: fit-content; max-width: min(34em, 85%); margin: 0; padding: var(--s-2) var(--s-4); border-radius: var(--r-bubble); border-top-right-radius: var(--r-s); background: var(--bubble); color: var(--ink); font-size: var(--t-body); line-height: 1.5; white-space: pre-wrap; }
+.student { align-self: flex-end; width: fit-content; max-width: min(34em, 85%); margin: 0; padding: var(--s-2) var(--s-4); border-radius: var(--r-bubble); border-top-right-radius: var(--r-s); background: var(--bubble); color: var(--ink); font-size: var(--t-body); line-height: 1.5; white-space: pre-wrap; }
 .student { margin-bottom: var(--s-2); }
-.keep-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); min-width: 0; max-width: 100%; }
-#task-link { display: inline-flex; align-items: center; max-width: 100%; min-height: var(--control); overflow-wrap: anywhere; font-family: var(--mono); font-size: var(--t-mini); letter-spacing: 0; }
-.keep-row button { flex: none; }
 
 /* ── the feed */
 .progress { margin: 0; color: var(--ink-2); font-size: var(--t-regular); }
@@ -658,142 +536,40 @@ html:has(#recent-drawer[open]) { overflow: hidden; }
  * Steps in a row are one log. Its summary is the live line while it ends the feed of a
  * search still at work; once a question, an answer or the end follows, a label and a count.
  */
-.steps summary, details.tried summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); min-height: var(--control); width: fit-content; max-width: 100%; color: var(--ink-2); font-size: var(--t-regular); cursor: pointer; list-style: none; }
-.steps summary::-webkit-details-marker, details.tried summary::-webkit-details-marker { display: none; }
-.steps summary::after, details.tried summary::after { content: ""; flex: none; width: 6px; height: 6px; margin: 0 var(--s-1); border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
-.steps summary:dir(rtl)::after, details.tried summary:dir(rtl)::after { transform: rotate(135deg); }
-.steps[open] summary::after, details.tried[open] summary::after { transform: rotate(45deg); }
-.steps-label, details.tried summary { font-size: var(--t-small); font-weight: var(--w-medium); }
+.steps summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); min-height: var(--control); width: fit-content; max-width: 100%; color: var(--ink-2); font-size: var(--t-regular); cursor: pointer; list-style: none; }
+.steps summary::-webkit-details-marker { display: none; }
+.steps summary::after { content: ""; flex: none; width: 6px; height: 6px; margin: 0 var(--s-1); border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+.steps summary:dir(rtl)::after { transform: rotate(135deg); }
+.steps[open] summary::after { transform: rotate(45deg); }
+.steps-label { font-size: var(--t-small); font-weight: var(--w-medium); }
 .count { font-family: var(--mono); font-size: var(--t-mini); letter-spacing: 0; }
-.steps-now { display: none; }
-.feed:not([data-done], [data-disconnected]) > .steps:last-child .steps-now { display: block; }
 /* While the search runs, a gold dot leads the live line. */
 .feed:not([data-done], [data-disconnected]) > .steps:last-child summary::before { content: ""; flex: none; width: 7px; height: 7px; margin-inline-end: var(--s-1); border-radius: 50%; background: var(--accent); outline: 1px solid #0000002e; outline-offset: -1px; }
 .feed:not([data-done], [data-disconnected]) > .steps:last-child :is(.steps-label, .count) { display: none; }
-/* A search that ended on a step, with no answer after it, keeps that step in view. */
-.feed[data-done] > .steps:last-child:not([open]) .steps-now { display: block; flex-basis: 100%; order: 1; padding-bottom: var(--s-2); }
+
 .steps[open] summary + * { padding-bottom: var(--s-2); }
 /* An opened log reads as a timeline: a dot for each step on one hairline. */
 .steps .progress { position: relative; padding-block: var(--s-1); padding-inline: var(--s-5) 0; }
 .steps .progress::before { content: ""; position: absolute; inset-inline-start: 5px; top: 0.95em; width: 5px; height: 5px; border-radius: 50%; background: var(--field-line); }
 .steps .progress:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 7px; top: 1.55em; bottom: -0.65em; width: 1px; background: var(--line-strong); }
-.progress[data-line="trouble"] { display: flex; align-items: baseline; gap: var(--s-2); margin: var(--s-2) 0; padding: var(--s-2) var(--s-3); }
-.progress[data-line="trouble"]::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 1px; background: currentColor; transform: translateY(-1px) rotate(45deg); }
-/* The student's own reply, in the same bubble as their question. */
-.progress[data-line="reply"], .progress[data-line="update"] { margin: var(--s-3) 0 var(--s-3) auto; }
-/*
- * A detail added while the search ran sits in the same bubble, with a small line under it that says where it stands: a ring
- * while it is on its way, a check once the question has taken it in, a diamond when the server would not. Colour is not the
- * only sign. The saved page has the check without the script.
- */
-.update-state { display: block; margin-top: var(--s-1); color: var(--ink-2); font-size: var(--t-mini); line-height: 1.4; letter-spacing: 0; white-space: normal; }
-.update-state::before { content: ""; display: inline-block; width: 6px; height: 3px; margin-inline-end: var(--s-2); border: solid currentColor; border-width: 0 0 1.5px 1.5px; transform: translateY(-2px) rotate(-45deg); }
-.progress[data-line="update"][data-pending] .update-state::before { width: 6px; height: 6px; border: 1.5px solid currentColor; border-radius: 50%; transform: none; }
-.progress[data-line="update"][data-state="refused"] .update-state { color: var(--warn); }
-.progress[data-line="update"][data-state="refused"] .update-state::before { width: 6px; height: 6px; border: 0; border-radius: 1px; background: currentColor; transform: translateY(-1px) rotate(45deg); }
-.progress[data-line="update"] > button { margin-top: var(--s-1); }
-/*
- * Ask next: a question queued behind the one being searched waits after the conversation in a bubble of its own, drawn with a
- * dashed edge because it has not been asked yet. Its small line says where it stands, as a detail's does: a ring while it is on
- * its way or waiting, a diamond when it was handed back. Once it starts it is a turn, and this bubble is gone.
- */
-.queue { display: flex; flex-direction: column; gap: var(--s-2); margin: var(--s-4) 0 0; padding: 0; list-style: none; }
-.queue[hidden] { display: none; }
-.queued-question { align-self: flex-end; width: fit-content; max-width: min(34em, 85%); margin: 0; padding: var(--s-2) var(--s-4); border-radius: var(--r-bubble); border-top-right-radius: var(--r-s); background: var(--bubble); color: var(--ink); font-size: var(--t-body); line-height: 1.5; white-space: pre-wrap; }
-.queued-question[data-state="queued"], .queued-question[data-state="sending"] { border: 1px dashed var(--line-strong); background: transparent; }
-.queued-question[data-state="queued"] .update-state::before, .queued-question[data-state="sending"] .update-state::before { width: 6px; height: 6px; border: 1.5px solid currentColor; border-radius: 50%; transform: none; }
-.queued-question[data-state="returned"] .update-state { color: var(--warn); }
-.queued-question[data-state="returned"] .update-state::before { width: 6px; height: 6px; border: 0; border-radius: 1px; background: currentColor; transform: translateY(-1px) rotate(45deg); }
-.queued-question > button { margin-top: var(--s-1); }
-/* The composer's second action while BUFS searches: quieter than Send, beside it. */
-.ask-next { flex: none; min-height: var(--control); padding: 0 var(--s-3); border: 1px solid var(--line-strong); border-radius: calc(var(--r-bubble) - var(--s-1)); background: transparent; color: var(--ink); font-size: var(--t-small); font-weight: var(--w-medium); line-height: 1.2; white-space: nowrap; }
-.ask-next[hidden] { display: none; }
-@media (hover: hover) { .ask-next:hover:not(:disabled) { background: var(--panel); } }
-/* Once answered, a question the search asked is a line of the conversation, no longer a form in a card. */
-.question:not(:has(form)) { margin: var(--s-4) 0 var(--s-2); padding: 0; border: 0; background: none; box-shadow: none; }
-.question:not(:has(form)) .asks { margin: 0; font-size: var(--t-body); font-weight: var(--w-medium); letter-spacing: inherit; }
+
 /* The steps of a search that has answered fold into one line that says how long it worked. */
 .steps[data-worked] .count { display: none; }
-/* How long it worked heads the answer it led to, and stays in view when the answer is scrolled to. */
-.answer > .worked { display: flex; align-items: center; min-height: var(--control); margin: 0; color: var(--ink-2); font-size: var(--t-small); font-weight: var(--w-medium); }
+
 .steps[data-worked] + .answer { scroll-margin-top: calc(var(--control) + var(--s-2)); }
-.answer > h2:first-child { margin-top: 0; }
-.answer > .worked + h2 { margin-top: var(--s-2); }
 
-/* One surface per reply. Claims and next steps flow inside it. */
-.question, .answer, .sheet { margin: var(--s-3) 0; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--s-4); background: var(--surface); }
-.answer, .question { border-top-left-radius: var(--r-s); }
-.answer > .claim + .claim, .conflict + .conflict { margin-block-start: var(--s-2); border-top: 1px solid var(--line); padding-block-start: var(--s-4); }
-.next .claim { margin-bottom: var(--s-3); padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); }
-.asks { margin: 0 0 var(--s-4); font-size: var(--t-large); font-weight: var(--w-semibold); line-height: 1.45; letter-spacing: -0.012em; text-wrap: pretty; }
-.reply { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
-/* The offered answers are equals, so none of them is dressed as the one action. */
-.reply button[name="option"] { justify-self: stretch; justify-content: space-between; min-height: 44px; gap: var(--s-3); padding: var(--s-3); border-color: var(--line-strong); background: var(--surface); color: var(--ink); font-size: var(--t-body); font-weight: 400; text-align: start; line-height: 1.5; }
-.reply button[name="option"] > span { min-width: 0; text-wrap: pretty; }
-.reply button[name="option"]::after { content: ""; flex: none; width: 7px; height: 7px; margin-inline-end: var(--s-1); border: solid var(--ink-2); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
-.reply:dir(rtl) button[name="option"]::after { transform: rotate(-135deg); }
-@media (hover: hover) { .reply button[name="option"]:hover:not(:disabled) { background: var(--panel); border-color: var(--field-line); } }
-.reply textarea { padding: var(--s-2) var(--s-3); border: 1px solid var(--field-line); border-radius: var(--r-m); }
-.reply button[type="submit"] { justify-self: end; }
+.answer { margin: var(--s-3) 0; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--s-4); background: var(--surface); }
+.answer { border-top-left-radius: var(--r-s); }
 
-/* Each kind of section is told apart by the shape of its marker as well as its colour. */
-.answer > h2 { display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-3); font-size: var(--t-regular); font-weight: var(--w-semibold); color: var(--ink); }
-.answer > h2:where(:not(.conflicts))::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.answer > h2.confirmed { color: var(--good); }
-.answer > h2.conflicts { padding: var(--s-2) var(--s-3); border-radius: var(--r-m); background: var(--warn-bg); color: var(--warn); }
-.answer > h2.conflicts .icon { width: 19px; height: 19px; }
-h2.gaps::before { border: 1.5px dashed currentColor; background: none; }
-h2.related::before { border: 1.5px solid var(--good); background: none; }
-h2.todo::before { border-radius: 2px; background: var(--accent); box-shadow: inset 0 0 0 1px #0000002e; }
 .none { color: var(--ink-2); }
-/* With nothing confirmed, that is the answer's first line, said plainly rather than filed under an empty heading. */
 .answer > .none { margin-bottom: 0; color: var(--ink); font-size: var(--t-large); font-weight: var(--w-medium); }
 
-/* One proven statement. */
 .statement { margin: 0 0 var(--s-1); font-size: var(--t-large); font-weight: var(--w-semibold); line-height: 1.5; letter-spacing: -0.012em; }
-/* Where the proven date stands today: plain beside the statement, muted once it is behind us. */
-.timing { margin: 0 0 var(--s-1); font-size: var(--t-regular); font-weight: var(--w-semibold); }
-.timing.past { color: var(--ink-2); font-weight: var(--w-medium); }
-.checked, .where { margin: 0; font-size: var(--t-small); color: var(--ink-2); }
-/* Checked just now: a filled dot. Taken from an earlier copy: a ring. Told apart by shape as well as colour. */
-.checked:is(.live, .cached)::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: var(--s-2); border-radius: 50%; border: 1.5px solid currentColor; }
-.checked.live { color: var(--good); }
-.checked.live::before { background: currentColor; }
-.key { margin: var(--s-3) 0 var(--s-1); }
-.proof { display: grid; gap: var(--s-3); margin: var(--s-3) 0 0; }
-.proof .key { margin-top: 0; }
+
 blockquote { margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-m); background: var(--panel); white-space: pre-wrap; }
-/* Official wording, and words to say to an office, carry the gold rule. */
-.excerpt, .ask-exactly { border-inline-start: 2px solid var(--accent); border-start-start-radius: 0; border-end-start-radius: 0; }
-/* Official wording is Korean or English, never Arabic: in a turn that reads right to left it still keeps its order, and its bar and first word stay on the left. */
-.excerpt { direction: ltr; }
-.ask-exactly { font-weight: var(--w-medium); }
-.gloss { color: var(--ink-2); }
+
 mark { background: var(--accent-soft); color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-/* Where the wording is, as a list of properties: a quiet name, then its value. */
-dl.source { margin: var(--s-4) 0 0; padding-top: var(--s-3); border-top: 1px solid var(--line); font-size: var(--t-regular); }
-dl.source dt { margin-top: var(--s-2); font-size: var(--t-small); color: var(--ink-2); }
-dl.source dd { margin: 0; }
-.board { margin-inline-start: var(--s-2); color: var(--ink-2); font-size: var(--t-small); white-space: nowrap; }
-.kept { margin: var(--s-3) 0 0; font-size: var(--t-regular); }
-.also { margin: 0; font-size: var(--t-regular); }
-/* Both sides of a conflict answer the question named once, above them. */
-.conflict > h3 { color: var(--ink); font-size: var(--t-large); font-weight: var(--w-semibold); }
-.conflict .claim > h3 { display: none; }
-.sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); padding-top: var(--s-3); border-top: 1px solid var(--line); }
-.sides .claim + .claim { padding-top: var(--s-3); border-top: 1px solid var(--line); }
-.sides .statement { font-size: var(--t-body); font-weight: 400; }
-.sides .timing { color: var(--ink-2); font-size: var(--t-small); font-weight: 400; }
-.sides mark, .reply mark { font-weight: var(--w-semibold); }
-.resolves { margin: var(--s-1) 0 var(--s-3); font-size: var(--t-regular); }
-.next { margin-block-start: var(--s-2); }
-.next > p:first-child { margin-block-start: 0; }
-.copy-hint { margin: var(--s-1) 0; color: var(--ink-2); font-size: var(--t-small); }
-.missing, .tried { color: var(--ink-2); }
-.missing strong { color: var(--ink); font-weight: var(--w-semibold); }
-.tools { display: flex; justify-content: flex-end; margin: var(--s-1) 0 var(--s-3); }
-.tools .mini { padding-inline: var(--s-3); }
-details.tried { margin: var(--s-4) 0 var(--s-2); }
+
 .answer > button { margin-top: var(--s-2); }
 .turn:not(:last-child) [data-action="retry"] { display: none; }
 
@@ -805,15 +581,11 @@ details.tried { margin: var(--s-4) 0 var(--s-2); }
 .dock { position: sticky; bottom: 0; z-index: 5; padding: var(--s-4) 0 max(var(--s-1), env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--canvas-top) var(--s-4)); }
 main:not([data-task=""]) .dock { margin-top: auto; }
 .dock .sites { justify-content: center; gap: 0 var(--s-4); margin-top: var(--s-1); font-size: var(--t-small); line-height: 2; }
-/* Words in a line, not buttons: each still takes a press 24 px high (WCAG 2.2, 2.5.8). */
 .dock .sites a { display: inline; padding-block: var(--s-1); }
-.dock .sites .account-link { display: inline-flex; min-height: 44px; align-items: center; }
 main:not([data-task=""]) .composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 var(--s-2); padding: var(--s-1) var(--s-1) var(--s-1) var(--s-4); }
 main:not([data-task=""]) .composer textarea { min-height: max(var(--control), calc(1lh + var(--s-4))); max-height: 30svh; padding: var(--s-2) 0; }
 main:not([data-task=""]) .composer-row { margin: 0; }
-main:not([data-task=""]) .composer .error { grid-column: 1 / -1; margin-bottom: var(--s-2); }
-/* While BUFS searches, the box says which question the text will be added to: one line over the box, cut where it runs out. */
-main:not([data-task=""]) .ask-target { grid-column: 1 / -1; margin: 0; padding: var(--s-1) var(--s-3) 0 0; overflow: hidden; color: var(--ink-2); font-size: var(--t-mini); line-height: 1.4; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
+
 /* Keep the question and Send together on the shortest screens. */
 @media (max-width: 599px) and (max-height: 620px) {
   main[data-task=""] { padding-top: var(--s-1); }
@@ -843,53 +615,12 @@ main:not([data-task=""]) .ask-target { grid-column: 1 / -1; margin: 0; padding: 
 /* What the dock covers is still reachable by keyboard; and a floating message clears it. */
 html:has(main:not([data-task=""]) .dock:not([hidden])) { scroll-padding-bottom: calc(120px + var(--limit-row, 0px)); }
 html:has(.wait:not([hidden])) { scroll-padding-bottom: 150px; }
-.wait:not([hidden]) ~ .status { bottom: calc(max(var(--s-3), env(safe-area-inset-bottom)) + 120px); }
-@media (max-width: 599px) and (max-height: 620px) {
-  /* Keep the shared URL and its actions readable when text is enlarged on a short phone. */
-  main:has(.keep[open]) .wait { position: static; }
-}
-main:not([data-task=""]) .dock:not([hidden]) ~ .status { bottom: calc(max(var(--s-1), env(safe-area-inset-bottom)) + 96px); }
-main:not([data-task=""]) .dock:not([hidden]):has(.wait:not([hidden])) ~ .status { bottom: calc(max(var(--s-1), env(safe-area-inset-bottom)) + 132px); }
-
-@media (min-width: 560px) {
-  dl.source { display: grid; grid-template-columns: minmax(7em, max-content) 1fr; gap: var(--s-2) var(--s-4); align-items: baseline; }
-  dl.source dt { margin: 0; }
-  /* Half a column is too narrow for a name beside its value: there a value sits under its name. */
-  .sides dl.source { display: block; }
-  .sides dl.source dt { margin-top: var(--s-2); }
-}
-@media (min-width: 900px) {
-  .proof:has(.gloss), .sides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sides { gap: var(--s-5); }
-  .sides .proof { grid-template-columns: minmax(0, 1fr); }
-  .sides .claim + .claim { padding-top: 0; padding-inline-start: var(--s-5); border-top: 0; border-inline-start: 1px solid var(--line); }
-}
-
-/* ── a message that floats over the page */
-.status { position: fixed; inset-inline: var(--s-4); bottom: max(var(--s-4), env(safe-area-inset-bottom)); z-index: 20; width: fit-content; max-width: calc(100% - var(--s-6)); margin: 0 auto; padding: var(--s-2) var(--s-3); border: 1px solid var(--line-strong); border-radius: var(--r-l); background: var(--surface); box-shadow: var(--shadow-float); color: var(--ink); font-size: var(--t-regular); }
-
-/* ── a link that leads nowhere */
-.gone { display: grid; justify-items: start; align-content: start; gap: var(--s-4); padding-top: var(--s-8); }
-.gone h1 { margin: 0; }
-.gone-hint { margin: 0; max-width: 34em; color: var(--ink-2); }
-
-/* ── the reviewer page */
-.review > h1 { margin: var(--s-2) 0 var(--s-4); }
-.sheet h2 { margin-top: 0; }
-.sheet .excerpt { font-size: var(--t-large); }
-.sheet .where { margin-top: var(--s-3); }
-.download { margin: var(--s-5) 0 var(--s-2); }
-.download a { justify-content: flex-start; padding-block: var(--s-2); text-align: start; }
-.fingerprint, .own-text { margin: var(--s-3) 0; color: var(--ink-2); font-size: var(--t-small); }
-.fingerprint summary { width: fit-content; min-height: var(--control); align-content: center; cursor: pointer; }
-.fingerprint code { display: block; overflow-wrap: anywhere; }
 
 @media print {
-  .bar, .dock, .wait, .recent, .status, .tools, .keep button, .answer button, .foot, .notice-panel { display: none !important; }
+  .bar, .dock, .wait, .answer button, .notice-panel { display: none !important; }
   .chat-layout:has(.notice-panel:not([hidden])) { display: block; }
   html, body { background: none; }
-  .answer, .sheet, .posts { border-color: #999999; }
-  .claim, .conflict, .next, .sheet, .posts { break-inside: avoid; }
+  .answer { border-color: #999999; }
 }
 
 /* Native dialogs share one entrance and exit. Bottom sheets keep their slide on short screens. */
@@ -927,7 +658,7 @@ dialog::backdrop { background: #00000052; }
     transition: background-color var(--state) var(--ease), border-color var(--state) var(--ease), color var(--state) var(--ease), filter var(--state) var(--ease), box-shadow var(--state) var(--ease), transform var(--state) var(--ease), opacity var(--state) var(--ease);
   }
   [role="option"], label { transition: box-shadow var(--state) var(--ease); }
-  button:active:not(:disabled), a.primary:active, .download a:active { transform: scale(0.98); }
+  button:active:not(:disabled) { transform: scale(0.98); }
   /* Down at once, and softly back. */
   :is(button, a, summary, [role="option"], label):active, .mini:active::before, .notice-link:active::after { transition-duration: 0s; }
   .composer, .recent-search, .pick-box, input, select, textarea {
@@ -936,40 +667,30 @@ dialog::backdrop { background: #00000052; }
 
   /* Arrivals. What a reopened link replays is marked quiet: it is already there, so it does not arrive. */
   /* `backwards`, not `both`: once arrived, an element is let go, so no filter or layer stays on it. */
-  .feed > :not([data-quiet]), main[data-task=""] > :is(.hero, .dock, .examples), .gone > * { animation: arrive var(--enter) var(--ease-enter) backwards; }
-  main[data-task=""] > .examples, .gone > :nth-child(2) { animation-delay: 25ms; }
-  .gone > :nth-child(3) { animation-delay: 50ms; }
+  .feed > :not([data-quiet]), main[data-task=""] > :is(.hero, .dock, .examples) { animation: arrive var(--enter) var(--ease-enter) backwards; }
+  main[data-task=""] > .examples { animation-delay: 25ms; }
   /* The search card rises into the dock's place; its gold sweep runs along its top edge while the search works. */
   .wait:not([hidden]) { animation: rise var(--enter) var(--ease-enter) backwards; }
   .wait-card::before { content: ""; position: absolute; inset: 0 auto auto 0; width: 32%; height: 2px; background: var(--accent); animation: sweep var(--shimmer-time) var(--ease) infinite; }
-  .status { animation: surface var(--regular) var(--ease-enter) backwards; }
   /* The notices panel slides in from its side. */
   .notice-panel { animation: drop var(--enter) var(--ease-enter) backwards; }
   @media (min-width: 960px) { .notice-panel { animation-name: from-side; } }
-  #recent-drawer[open] { animation: drawer-in var(--regular) var(--ease-enter); }
-  #recent-drawer[open]::backdrop { animation: settle var(--state) var(--ease); }
   @keyframes drawer-in { from { transform: translateX(-100%); } }
   /* Its notices rise in one after another each time the list is filled, and a note fades in. */
   .notice-list > li { animation: arrive var(--enter) var(--ease-enter) backwards; }
   .notice-list > li:nth-child(2) { animation-delay: 20ms; }
   .notice-list > li:nth-child(n + 3) { animation-delay: 40ms; }
-  .error, .notice-status, #notice-retry { animation: settle var(--regular) var(--ease) backwards; }
+  .notice-status { animation: settle var(--regular) var(--ease) backwards; }
   /* Status messages fade in and out in place. */
-  :is(.status, .error, .notice-status, #notice-retry) { transition: opacity var(--regular) var(--ease), display var(--regular) allow-discrete; }
-  :is(.status, .error, .notice-status, #notice-retry)[hidden] { opacity: 0; }
+  .notice-status { transition: opacity var(--regular) var(--ease), display var(--regular) allow-discrete; }
+  .notice-status[hidden] { opacity: 0; }
   /* The live line gives way to how long the search worked, as the answer rises under it. */
   .steps[data-worked]:not([data-quiet]) .steps-label { animation: settle var(--regular) var(--ease) backwards; }
   /* The dock rises into place with the first turn. */
   main:not([data-task=""]) .dock:not([data-quiet]) { animation: rise var(--enter) var(--ease-enter) backwards; }
 
   /* The search at work. */
-  .feed:not([data-done], [data-disconnected]) > .steps:last-child .steps-now {
-    background: linear-gradient(90deg, var(--ink-2) 0%, var(--ink-2) 38%, var(--ink) 50%, var(--ink-2) 62%, var(--ink-2) 100%) 150% 0 / 220% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: shimmer var(--shimmer-time) linear infinite;
-  }
+
   .feed:not([data-done], [data-disconnected]) > .steps:last-child summary::before { animation: pulse var(--pulse-time) var(--ease) infinite; }
 
   /* A log slides open and shut. Where the browser cannot, it simply opens. */

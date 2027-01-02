@@ -325,7 +325,7 @@ svg.campus[hidden] { display: none; }
   @starting-style { #hint-text:not([hidden]) { max-width: 0; opacity: 0; } }
 }
 
-.question, .answer, .sheet { border-radius: var(--r-l); }
+.answer { border-radius: var(--r-l); }
 
 /*
  * In a conversation the official sites are one row of icons. Each name shows centred above its icon on keyboard focus, and on hover
@@ -693,26 +693,17 @@ html { scrollbar-gutter: stable; }
 * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink-2) 38%, transparent) transparent; }
 
 /* Cards are separated by their surfaces. Interactive fields keep their own edges. */
-.bar, .foot, .notice-panel, .chat-layout > .recent, #recent-list, .notice-profile, .keep[open],
-button, .download a, a.primary, .mini::before, .ask-next, .examples button, .reply button[name="option"],
-.notice-fact input, .notice-profile textarea, .reply textarea,
-.posts, .question, .answer, .sheet, .wait-card, .status,
-.queued-question[data-state="queued"], .queued-question[data-state="sending"],
-.posts li + li, .notice-list li, .answer > .claim + .claim, .conflict + .conflict, .next .claim,
-dl.source, .sides, .sides .claim + .claim, .excerpt, .ask-exactly {
+.bar, .notice-panel, #recent-list, button, .mini::before, .examples button, .answer, .wait-card, .notice-list li {
   border: 0;
 }
-.excerpt, .ask-exactly { border-radius: var(--r-m); }
 .feed:not([data-done], [data-disconnected]) > .steps:last-child summary::before { outline: none; }
-h2.todo::before { box-shadow: none; }
 @media (hover: hover) {
-  .examples button:hover:not(:disabled),
-  .reply button[name="option"]:hover:not(:disabled) {
+  .examples button:hover:not(:disabled) {
     border-color: transparent;
   }
 }
 @media print {
-  .answer, .sheet, .posts { border: 0; }
+  .answer { border: 0; }
 }
 
 /* With a mouse or touchpad the recent chats bounce at their ends themselves (components/gestures.js, bounceAtEnds), so the browser's
@@ -990,7 +981,6 @@ html:has(.profile[open]) { overflow: hidden; }
   .avatar-swatch .icon { transition: opacity var(--state) var(--ease), scale var(--regular) var(--ease-enter); }
   .profile-nationality > *, .profile-fold > * { transition: overflow var(--regular) allow-discrete; }
   .profile-nationality, .profile-fold { transition: grid-template-rows var(--regular) var(--ease-enter), margin-top var(--regular) var(--ease-enter), opacity var(--state) var(--ease), visibility var(--regular); }
-
 }
 
 /*
