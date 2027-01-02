@@ -47,6 +47,7 @@ const WaitProgress = (() => {
       offers: '도움이 될 수업과 학교 프로그램을 찾고 있어요',
       plan: '로드맵을 그리고 한 번 더 확인하고 있어요',
       minutes: '로드맵은 몇 분 걸려요. 창을 닫아도 계속 만들어요',
+      office: '확인하지 못한 내용을 물어볼 부서를 찾고 있어요',
       quote: (text) => `‘${text}’`,
     },
     en: {
@@ -66,6 +67,7 @@ const WaitProgress = (() => {
       offers: 'Looking for courses and programmes that help',
       plan: 'Drawing your roadmap and checking it once more',
       minutes: 'A roadmap takes a few minutes. It goes on if you close this page',
+      office: 'Finding the office that can answer the rest',
       quote: (text) => `‘${text}’`,
     },
   };
@@ -91,6 +93,9 @@ const WaitProgress = (() => {
     'Roadmap: what BUFS offers for it': 'offers',
     'Roadmap: the plan': 'plan',
   };
+
+  /** The last step of an answer that stayed incomplete (app/research/run.py). */
+  const OFFICE = 'Office: whom the student can ask about the rest';
 
   /** Collapses whitespace and control characters, then keeps about CLIP characters. */
   function clip(value) {
@@ -154,6 +159,7 @@ const WaitProgress = (() => {
     const view = (stage, line, ...details) => ({ stage, line, detail: details.filter(Boolean).join(' · ') });
 
     if (!wire?.goal) return view('understanding', text.reading, slow);
+    if (steps.at(-1) === OFFICE) return view('writing', text.office, slow);
     const doing = latest && action(latest, text, lang);
     const part = ROADMAP[steps.findLast((step) => Object.hasOwn(ROADMAP, step))];
     if (part === 'plan') return view('writing', text.plan, text.minutes);
