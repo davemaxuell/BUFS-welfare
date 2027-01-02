@@ -40,7 +40,7 @@ const AskOffice = (() => {
       meaning: 'What it means',
       copy: 'Copy message',
       copied: 'Copied',
-      failed: 'Could not copy',
+      failed: 'Couldn’t copy',
       checked: (day) => `Checked in the university’s office guide on ${day}.`,
       source: 'See it in the guide',
       guide: 'The university’s office guide lists the phone number and room of every office. It is in Korean.',

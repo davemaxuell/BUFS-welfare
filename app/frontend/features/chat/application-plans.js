@@ -68,7 +68,7 @@ const ApplicationPlans = (() => {
     if (step?.proposal || step?.unconfirmed || step?.revised) {
       const href = AnswerView.safeHref(step.source_url);
       const message = step.proposal ? (ko ? '공지의 새 마감일' : 'New deadline in the notice') + ' · ' + when(step.proposal)
-        : step.unconfirmed ? (ko ? '현재 마감일을 확인할 수 없어요.' : 'The current deadline could not be confirmed.')
+        : step.unconfirmed ? (ko ? '현재 마감일을 확인할 수 없어요.' : 'The current deadline couldn’t be confirmed.')
           : step.due === date.dataset.original ? (ko ? '마감 시각은 공지에서 가져왔어요.' : 'The hour comes from the notice.')
             : (ko ? '공지에 따라 마감일을 변경했어요.' : 'Deadline updated from the notice.');
       review.append(h('span', {}, message));
@@ -96,8 +96,8 @@ const ApplicationPlans = (() => {
       reviewDate(check.closest('.plan-step'), plan?.application.steps[index], index, box.dataset.run);
     });
     pause(box);
-    setText(box.querySelector('[role=status]'), failed && !plan ? (ko ? '저장한 진행 상황을 불러오지 못했어요.' : 'Could not load your progress.') :
-      unsaved === box.dataset.run ? (ko ? '저장하지 못했어요.' : 'Could not save changes.') :
+    setText(box.querySelector('[role=status]'), failed && !plan ? (ko ? '저장한 진행 상황을 불러오지 못했어요.' : 'Couldn’t load your progress.') :
+      unsaved === box.dataset.run ? (ko ? '저장하지 못했어요.' : 'Couldn’t save your changes.') :
         stale === box.dataset.run ? (ko ? '마감일이 다시 바뀌었어요. 확인해 주세요.' : 'The deadline changed again. Please review it.') : '');
   }
 

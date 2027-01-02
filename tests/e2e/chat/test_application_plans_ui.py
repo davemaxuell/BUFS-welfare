@@ -138,6 +138,6 @@ def test_progress_that_could_not_be_loaded_is_not_shown_as_lost(chrome, tmp_path
 		with monkeypatch.context() as patch:
 			patch.setattr(Conversations, 'plans', broken)
 			tab.goto(tab.js('location.href'))
-			wait_for(tab, f"document.querySelector('.application-plan') && {note} === 'Could not load your progress.'")
+			wait_for(tab, f"document.querySelector('.application-plan') && {note} === 'Couldn’t load your progress.'")
 		click(tab, '.plan-track')
 		wait_for(tab, f"document.querySelector('.plan-progress').textContent === '1 of 2 done' && {note} === ''")

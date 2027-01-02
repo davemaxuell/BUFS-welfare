@@ -25,7 +25,7 @@ const NoticeWatches = (() => {
     setText($('#watch-label'), ko ? '어떤 공지를 찾고 있나요?' : 'Which notices are you looking for?');
     topic.placeholder = ko ? '예: 여름 해외 인턴십' : 'Summer internships abroad';
     setText($('#watch-info'), ko ?
-      '개인정보는 쓰지 마세요. Gemini가 자리를 비운 동안에도 주제와 공개 공지의 제목·대상을 비교합니다. 일일 한도의 절반까지만 쓰며 여기에서만 알려 드려요.' :
+      '개인정보는 쓰지 마세요. 자리를 비운 동안에도 Gemini가 이 주제를 공개 공지의 제목·대상과 비교해요. 하루 한도의 절반까지만 쓰고, 여기에서만 알려 드려요.' :
       'Leave out personal details. Gemini compares your topic with public notice titles and audiences, even while you’re away. Checks use up to half of your daily limit. Alerts appear here only.');
     days.setAttribute('aria-label', ko ? '알림 기간' : 'Watch duration');
     for (const option of days.options) setText(option, option.value + (ko ? '일' : ' days'));

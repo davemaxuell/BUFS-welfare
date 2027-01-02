@@ -866,12 +866,12 @@ window.openStudentRecords = function (ui, initial) {
       signed_out: t('Sign in again to continue.', '계속하려면 다시 로그인해 주세요.'),
       size: t('Choose fewer or shorter rows to review together.', '함께 검토할 항목을 줄여 주세요.'),
       browser: OwnChrome.offered ? notReached
-        : live ? t('The private browser could not reach BUFS. Try again or use the optional report entry below.',
+        : live ? t('The private browser couldn’t reach BUFS. Try again or use the optional report entry below.',
         '비공개 브라우저에서 부산외대 로그인 화면을 열지 못했어요. 다시 시도하거나 아래에 기록을 입력할 수 있어요.')
         : t('The demo is unavailable. You can still enter report lines below.', '체험용 포털을 열지 못했어요. 필요한 기록을 직접 입력할 수 있어요.'),
       guide: t('No verified public guidance was attached.', '출처가 확인된 공개 안내를 가져오지 못했어요.'),
       empty: t('I couldn’t find a visible table for this report. You can enter the relevant rows below.', '해당 기록의 표를 찾지 못했어요. 필요한 항목만 아래에 직접 입력해 주세요.'),
-      login: t('Sign-in closed or timed out. No report was read. Try again when ready.', '로그인 창이 닫혔거나 시간이 초과됐어요. 기록을 읽지 않았어요. 다시 시도하세요.'),
+      login: t('Sign-in closed or timed out. No report was read. Try again when ready.', '로그인 창이 닫혔거나 시간이 초과됐어요. 기록을 읽지 않았어요. 다시 시도해 주세요.'),
     }[data.issue];
     if (problem) {
       const note = warning(problem);

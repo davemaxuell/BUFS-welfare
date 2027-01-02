@@ -90,7 +90,7 @@ window.openTimetable = function (ui, entries) {
         400: t('Check the course names, days and start times.', '과목명, 요일, 시작 시간을 확인해 주세요.'),
         404: t('Student records are unavailable. Refresh this page or try again later.', '지금은 학사 기록을 확인할 수 없어요. 페이지를 새로고침하거나 잠시 후 다시 시도해 주세요.'),
       };
-      session.status.textContent = errors[error.message] || t('Could not open the timetable. Please try again.', '시간표를 열지 못했어요. 다시 시도해 주세요.');
+      session.status.textContent = errors[error.message] || t('Couldn’t open the timetable. Please try again.', '시간표를 열지 못했어요. 다시 시도해 주세요.');
     }
   });
   panel.scrollTop = 0;
@@ -249,7 +249,7 @@ window.openTimetable = function (ui, entries) {
       if (!isCurrent() || session.pending !== data) return;
       if (error.message === '401') return ui.expired(session);
       if (error.limit) return void (session.status.textContent = limitNote(error));
-      session.status.replaceChildren(t('Could not finish. ', '답변을 확인하지 못했어요. '),
+      session.status.replaceChildren(t('Couldn’t finish. ', '답변을 확인하지 못했어요. '),
         button('my-retry', t('Try again', '다시 시도'), () => ask(data), 'small'));
     } finally {
       if (isCurrent() && session.pending === data) {

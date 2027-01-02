@@ -336,7 +336,7 @@ def test_a_failed_load_disables_the_fields_and_sends_nothing(chrome, tmp_path, m
 	with serve_app(app) as base:
 		load(tab, base)
 		tap_profile(tab)
-		wait_for(tab, f"{find('#profile-status')}.textContent === 'Could not load your profile.'")
+		wait_for(tab, f"{find('#profile-status')}.textContent === 'Couldn’t load your profile.'")
 		assert tab.js(find(field('name')) + ".matches(':disabled')")
 		assert tab.js(find(chip('year_of_study', '1')) + ".matches(':disabled')")
 		tab.js(f'{find("#profile")}.close()')
@@ -376,7 +376,7 @@ def test_a_failed_save_keeps_what_was_typed_and_the_next_close_sends_it(chrome, 
 			"window.real = window.fetch; window.fetch = (url, options) => options?.method === 'PATCH' ? Promise.reject(new Error('offline')) : window.real(url, options); true"
 		)
 		type_into(tab, field('name'), 'Haneul')
-		wait_for(tab, f"{find('#profile-status')}.textContent === 'Could not save. Please try again shortly.'")
+		wait_for(tab, f"{find('#profile-status')}.textContent === 'Couldn’t save. Please try again in a moment.'")
 		assert tab.js(find(field('name')) + '.value') == 'Haneul'
 		tab.js('window.fetch = window.real; true')
 		tab.js(f'{find("#profile")}.close()')
