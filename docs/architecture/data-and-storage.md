@@ -19,6 +19,8 @@ Everything that the server keeps is in the folder `data/` of the project. It hol
 
 The JSON files are written in full to a draft, which then replaces the old file. A crash leaves the old file whole.
 
+The database does not wait for the disk after each save, because every other student would wait too. So a power cut can undo the last seconds. It cannot damage the file, and a crash of the server alone loses nothing. See [Saves that do not wait for the disk](../decisions/saves-without-a-wait.md).
+
 A broken file is not the same as a missing one.
 
 - **Database.** The server does not start with a file that is not a database.
@@ -166,7 +168,7 @@ A student can delete all of this at once. [Deleting everything](../features/acco
 
 ### Deleted text
 
-SQLite normally only marks the place of a deleted row as free. The text stays in the file until something else needs the place. `connect` therefore sets `secure_delete`, which overwrites the text with zeros. The log beside the file can still hold the text until the log is emptied. That happens when the server stops. After a student deleted everything it happens at once, through `write_back`.
+SQLite normally only marks the place of a deleted row as free. The text stays in the file until something else needs the place. `connect` therefore sets `secure_delete`, which overwrites the text with zeros. The log beside the file can still hold the text until the log is emptied. That happens when the server stops. After a student deleted something it happens at once, through `for_good`. So not even a power cut brings it back.
 
 Two places can still hold old text.
 

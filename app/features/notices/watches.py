@@ -13,6 +13,7 @@ from uuid import uuid4
 from pydantic import BaseModel, Field
 
 from app.core.clock import seoul_now
+from app.core.database import for_good
 from app.core.spending import UNKNOWN_USD, Spending
 
 from ._match import Ask, ask_gemini
@@ -100,11 +101,11 @@ class Watches:
 			return True
 
 	def remove(self, owner: str, watch_id: str) -> bool:
-		with self.db:
+		with for_good(self.db):
 			return bool(self.db.execute('DELETE FROM notice_watches WHERE owner = ? AND id = ?', (owner, watch_id)).rowcount)
 
 	def forget(self, owner: str):
-		with self.db:
+		with for_good(self.db):
 			self.db.execute('DELETE FROM notice_watches WHERE owner = ?', (owner,))
 
 	def hand_over(self, before: str, account: str):

@@ -1,6 +1,7 @@
 """The saved profile: its API and storage, and the one place it reaches a model. No Chrome and no paid requests."""
 
 import json
+from contextlib import closing
 
 import pytest
 from pydantic_ai.models.function import FunctionModel
@@ -9,8 +10,10 @@ from app.core import web_policy
 from app.core.database import connect
 from app.features.chat.conversations import Conversations
 from app.features.profile.profiles import Profile
+from app.features.profile.store import Profiles
 from app.research.agents.goals import browser_task, understand_goal
 from app.research.question import Question
+from tests.support.chat_page import assert_absent_from_disk
 from tests.support.profile import assistant
 from tests.support.research import (
 	SHUTTLE,
@@ -102,6 +105,14 @@ def test_a_profile_is_private_to_its_browser_and_survives_a_restart_until_cleare
 	store = Conversations(connect(database))
 	assert store.db.execute('SELECT COUNT(*) FROM profiles').fetchone()[0] == 0
 	store.close()
+
+
+def test_a_cleared_profile_is_off_the_disk_at_once(tmp_path):
+	with closing(connect(tmp_path / 'chat.sqlite3')) as db:
+		profiles = Profiles(db)
+		profiles.save('o', Profile(note='지울 메모'))
+		profiles.save('o', Profile())
+		assert_absent_from_disk(tmp_path, '지울 메모'.encode())
 
 
 def test_text_is_tidied_and_only_the_named_fields_change(tmp_path):

@@ -87,7 +87,7 @@ A trigger runs through `_keeper.py`, then `_sources.py` or `_judge.py`, then `_s
 - `lineup`: judged picks, most important first.
 - `judge`: rest, spend and the daily cap.
 
-Unknown keys are refused (`extra='forbid'`), so the old `notices.json` can never parse as an empty state. Every change is a pure method on `State`. `Writer.apply(State.took, ...)` is the only write, and it takes a step, never a finished state, so a stale copy cannot be written back.
+Unknown keys are refused (`extra='forbid'`), so the old `notices.json` can never parse as an empty state. Every change is a pure method on `State`. `await writer.apply(State.took, ...)` is the only write, and it takes a step, never a finished state, so a stale copy cannot be written back. A thread waits for the disk, one save after another, and the server goes on meanwhile.
 
 **The cursor is `seen`, a set of keys with their posted dates.** A post is new when its key is not in `seen` and it was posted within 30 days.
 - A key enters `seen` in the same commit that puts its lead in the inbox, so a crash leaves both or neither, and no post is skipped or repeated.

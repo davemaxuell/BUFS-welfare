@@ -11,6 +11,7 @@ from functools import lru_cache
 from typing import Any, TypedDict
 from uuid import uuid4
 
+from app.core.database import for_good
 from app.features.profile.store import Profiles
 from app.research.agents.scope_replies import PRIVATE_OFFERS
 from app.research.evidence.answer_images import MAX_IMAGES, AnswerImage, AnswerImages
@@ -617,7 +618,7 @@ class Conversations:
 		# `scope` is a fragment written in this class. Nothing a client sent is ever part of the SQL text.
 		where = f'WHERE owner = ?{scope}'
 		doomed = f'SELECT run_id FROM turns {where}'
-		with self.db:
+		with for_good(self.db):
 			run_ids = [row['run_id'] for row in self.db.execute(doomed, (owner, *args))]
 			conversation_ids = [
 				row[0] for row in self.db.execute(f'SELECT DISTINCT conversation_id FROM turns {where}', (owner, *args))

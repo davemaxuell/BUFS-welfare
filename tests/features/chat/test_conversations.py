@@ -21,6 +21,7 @@ from app.research.agents.goals import RETRY_NOTE, Goal, browser_task
 from app.research.evidence.answer_images import AnswerImage
 from app.research.memory.notes import ResearchBatch, SearchAttempt
 from app.research.question import Question
+from tests.support.chat_page import assert_absent_from_disk
 from tests.support.research import FARE, GOAL, READ, question
 
 
@@ -482,6 +483,19 @@ def test_deleting_a_conversation_removes_everything_saved_for_it_and_nothing_els
 		assert store.delete('o', first.conversation_id) == []
 		with pytest.raises(NotFound):
 			store.submit('o', 'late', 'a2', 'follow-up to a deleted chat', 10)
+	finally:
+		store.close()
+
+
+def test_a_deleted_chat_is_off_the_disk_at_once(tmp_path):
+	store = Conversations(connect(tmp_path / 'gone.db'))
+	try:
+		gone = store.submit('o', 'm1', None, '지울 질문', 10)
+		store.submit('o', 'm2', None, '남는 질문', 10)
+		assert '지울 질문'.encode() in (tmp_path / 'gone.db-wal').read_bytes()
+		store.delete('o', gone.conversation_id)
+		assert_absent_from_disk(tmp_path, '지울 질문'.encode())
+		assert [chat['message_id'] for chat in store.recent('o')] == ['m2']
 	finally:
 		store.close()
 

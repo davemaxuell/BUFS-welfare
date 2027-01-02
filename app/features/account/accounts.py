@@ -6,6 +6,8 @@ import sqlite3
 import time
 from collections.abc import Callable
 
+from app.core.database import for_good
+
 # Then the student signs in again, so a sign-in that somebody forgot on a shared computer does not stay for ever.
 SIGNED_IN_SECONDS = 90 * 86400
 
@@ -56,7 +58,7 @@ class Accounts:
 			self.db.execute('INSERT INTO sign_ins VALUES (?, ?, ?)', (browser, account, self.clock() + SIGNED_IN_SECONDS))
 
 	def sign_out(self, *browsers: str):
-		with self.db:
+		with for_good(self.db):
 			self.db.executemany('DELETE FROM sign_ins WHERE browser = ?', [(browser,) for browser in browsers])
 
 	def _remove_ended(self):
