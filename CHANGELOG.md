@@ -4,11 +4,20 @@ What changed for students, for the owner and for developers, newest first. The p
 
 Write one line for each change under the day, in one of the groups Added, Changed, Fixed and Removed. Say what is different now, and link the page that explains it. A change that nobody notices belongs into the commit message only.
 
-## 2027-01-02
+## 2027-01-03
 
 ### Added
 
 - **Developer mode works on a hosted server.** The switch is back in the settings there and asks for the username and the password of the owner. While it is on, no limit of the day holds, and its cost takes nothing from the students. It lasts 30 days, or until the password changes. See [Developer mode](docs/features/account.md#developer-mode).
+
+### Changed
+
+- **A hosted server no longer asks everybody for a password.** Whoever knows the address can open the page and ask, within the limits of the day. `BUFS_STAGING_USERNAME` and `BUFS_STAGING_PASSWORD` now only turn on developer mode. The Railway image also starts without them. See [the decision](docs/decisions/login-for-developer-mode.md).
+
+## 2027-01-02
+
+### Added
+
 - **[A tour of the BUFS assistant](docs/features/chat.md#home-screen)** opens on every visit or refresh. The greeting and six questions appear in sequence. The previews fade into each other without labels above them. Four slides lead to one demo you can pause or explore with a slider. Choose **오늘 그만 보기** to hide the tour until midnight in Korea. Settings can reopen it at any time.
 - **Whom to ask when an answer is incomplete.** If the app could not confirm everything, the answer now names the BUFS office for the rest, with its task, room and telephone number. Below it stands a short Korean message that the student can copy, say on the phone or show at the desk, and what it means in the student's language. The contacts come from the university's own guide. See [Whom to ask](docs/features/answers.md#whom-to-ask).
 - **Scholarships from outside BUFS.** A question such as `지금 신청할 수 있는 교외 장학금 있어?` can now be answered from a list of the Korea Student Aid Foundation. It has what each scholarship pays, who can apply, who must recommend the student, the deadline and a link. The list comes out once a month and misses many newer ones. The source under the answer shows its day, and the link leads to the newest list. See [Reading sources](docs/features/research.md#reading-sources) and [the decision](docs/decisions/outside-scholarships.md).
@@ -16,7 +25,13 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Changed
 
-- **A hosted server no longer asks everybody for a password.** Whoever knows the address can open the page and ask, within the limits of the day. `BUFS_STAGING_USERNAME` and `BUFS_STAGING_PASSWORD` now only turn on developer mode. The Railway image also starts without them. See [the decision](docs/decisions/login-for-developer-mode.md).
+- **A new look on every screen.** It follows the foundations of [SEED Design](https://seed-design.io/foundations) with the gold of BUFS: white and grey surfaces, larger text, and one kind of button, label, card, field and icon everywhere, in light and dark. At most one button in a view is gold, and that is the next step. See [the decision](docs/decisions/seed-design.md).
+- **On a phone, an open section of the menu fills the screen.** Chats, Tasks, Notices and Calendar used to share it with the chat. See [Home screen](docs/features/chat.md#home-screen).
+- **Lists show their shape while they load.** When a list is empty or does not come, it says what the student can do, and a button asks again.
+- **Days and hours look the same everywhere**, such as `1월 5일 (화) 오후 5:00` and `Tue, Jan 5 at 5:00 PM`. The year shows only if it is another one.
+- **Phones and Macs load no font any more.** They use their own, which saves 500 KB on the first visit. Other computers load Pretendard.
+- The app speaks in one friendly tone in both languages, and the campus drawing on the home screen moves for two seconds and then rests.
+- For developers, colours, sizes and times have names in `app/frontend/styles/tokens.css`, and a test refuses others. See [Styles](docs/architecture/frontend.md#styles).
 - **Hosted student polish.** Hosted servers (`BUFS_PUBLIC_ORIGIN`) hide **Developer mode** in settings and omit extension-only examples on mobile or browsers without the extension. The page title now reads **BUFS 학생 도우미** / **BUFS Student Assistant**, internal token/cost/quota/queue/extension jargon is replaced with plain student wording across chat, notices, [calendar export](docs/features/academic-calendar.md#calendar-export), [topic watches](docs/features/notices.md#topic-watches), and private cards, and the unused **Unread** badge on the usage note is removed.
 - **A restart keeps the offices of BUFS and the scholarships from outside.** Both are saved now. Until now an answer could not name an office in the first half minute after every start, and the first question about scholarships waited two seconds. BUFS also gets fewer requests, because the guide to its offices is read once a day and no longer at every start. See [Saved data](docs/architecture/data-and-storage.md).
 - **A follow-up question opens its pages faster.** Public pages that were read in the last 15 minutes come from memory, in the middle after 0.06 seconds instead of 0.6. A notice with long scans took 2.4 seconds instead of 9.8. Asking again still loads everything anew, and what a student pasted is never kept. See [the decision](docs/decisions/copies-of-public-pages.md).
@@ -29,6 +44,8 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Fixed
 
+- **The chat box stays in its place when the first question of a chat is refused at once.** It used to jump up for a moment, and a quick tap on **Send** could miss it.
+- **The words in the sign-in window can be read while it connects.** They were dark on a dark ground. This and the button to connect again now look like the rest of the page.
 - Removed the "The calendar is being prepared." notice from the [academic calendar](docs/features/academic-calendar.md) when no university dates are loaded yet, and fixed e-Class and library `--own-chrome` error messages that still referred to a private server browser.
 - In the [profile](docs/features/profile.md), **Major** and **Double major / minor** open across both columns on wide screens and stack college and division labels below each option name so English entries no longer wrap into narrow vertical columns.
 - **No wait for a page that the browser agent may not open.** The lead could hand it a page of the library, and Chrome then refused the address. Now a reader opens the page, or the answer comes right away from what was found.

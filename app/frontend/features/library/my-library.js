@@ -21,7 +21,7 @@
  * @param {'loans' | 'rooms'} [first] the tab that the chat's offer asked for
  */
 window.openLibrary = function (ui, first = 'loans') {
-  const { session, h, t, line, button } = ui;
+  const { session, h, t, line, button, warning, sample } = ui;
   const { frame } = session;
   const CHARGES = 'https://library.bufs.ac.kr/mylibrary/charge/charges';
   const HOLDS = 'https://library.bufs.ac.kr/mylibrary/charge/holds';
@@ -40,9 +40,8 @@ window.openLibrary = function (ui, first = 'loans') {
 
   const panes = { loans: h('div', { className: 'lib-pane lib-loans' }), rooms: h('div', { className: 'lib-pane lib-rooms' }) };
   const tabButtons = [['loans', t('Loans', '대출')], ['rooms', t('Study rooms', '스터디룸')]].map(([name, label]) => {
-    const tabButton = button('', label, () => show(/** @type {'loans' | 'rooms'} */ (name)));
+    const tabButton = button('', label, () => show(/** @type {'loans' | 'rooms'} */ (name)), 'private-switch');
     tabButton.removeAttribute('id');
-    tabButton.className = 'private-switch';
     tabButton.dataset.tab = name;
     return tabButton;
   });
@@ -77,7 +76,7 @@ window.openLibrary = function (ui, first = 'loans') {
         : action === 'resume' ? t('Signed in. ', '로그인했어요. ') + looking(tab) : looking(action),
     consent, ready,
   });
-  const { send, icon, open, day, againButton } = cards;
+  const { send, open, day, againButton } = cards;
 
   // ───────────────────────────────────────────────────────────── the one sentence
 
@@ -118,15 +117,15 @@ window.openLibrary = function (ui, first = 'loans') {
     if (days === null) return null;
     const words = days < 0 ? t(`${daysWord(-days)} late`, `${-days}일 늦음`) : days === 0 ? t('Due today', '오늘까지')
       : t(`${daysWord(days)} left`, `${days}일 남음`);
-    return h('span', { className: 'lib-left' + (days < 0 ? ' late' : days <= 2 ? ' soon' : '') },
-      icon(days <= 0 ? 'i-warning' : 'i-calendar'), words);
+    return h('span', { className: 'lib-left badge' + (days < 0 ? ' late' : days <= 2 ? ' tone-critical' : '') },
+      icon(days <= 0 ? 'warning' : 'calendar'), words);
   }
 
   /** The reason is named only where the data shows one. @param {Loan} loan @param {string} titleId */
   function extension({ extend, days, extended, waiting }, titleId) {
     if (extend === null) return null;
     if (extend) {
-      const link = open(CHARGES, t('Extend at the library', '도서관에서 연장하기'), 'lib-extend');
+      const link = open(CHARGES, t('Extend at the library', '도서관에서 연장하기'), 'lib-extend button small');
       link.setAttribute('aria-describedby', titleId);
       return link;
     }
@@ -161,23 +160,23 @@ window.openLibrary = function (ui, first = 'loans') {
 
   /** @param {Block} block */
   function blockRow({ reason, first, last }) {
-    const period = first && last ? `${day(first)} – ${day(last)}` : last ? t('Until ', '') + day(last) + t('', '까지')
+    const period = first && last ? day(first) + t(' – ', ' ~ ') + day(last) : last ? t('Until ', '') + day(last) + t('', '까지')
       : first ? t('From ', '') + day(first) + t('', '부터') : '';
-    return h('li', {}, h('strong', { className: 'lib-blocked' }, icon('i-warning'), reason || t('Borrowing is restricted', '대출이 제한돼 있어요')),
+    return h('li', {}, h('strong', { className: 'lib-blocked' }, icon('warning'), reason || t('Borrowing is restricted', '대출이 제한돼 있어요')),
       period ? line('lib-facts', period) : null);
   }
 
-  const incomplete = (href) => line('record-warning', t('This list may be incomplete. ', '목록이 다 안 보일 수 있어요. '),
+  const incomplete = (href) => warning(t('This list may be incomplete. ', '목록이 다 안 보일 수 있어요. '),
     open(href, t('Check at the library', '도서관에서 확인하기')));
 
-  const unread = text => h('div', { className: 'lib-unread' }, line('record-warning', text), againButton(''));
+  const unread = text => h('div', { className: 'lib-unread' }, warning(text), againButton(''));
 
   /** A list with something to say. An empty, complete list gets no section. */
   function part(id, label, list, row, href, failed, ...after) {
     if (list && list.whole && !list.rows.length) return null;
     const rows = list?.rows ?? [];
     return h('section', { id: 'lib-' + id, className: 'lib-part' },
-      h('h4', {}, label, rows.length ? ' ' : null, rows.length ? h('span', { className: 'private-count' }, String(rows.length)) : null),
+      h('h4', {}, label, rows.length ? ' ' : null, rows.length ? h('span', { className: 'private-count badge' }, String(rows.length)) : null),
       list ? null : unread(failed),
       list && !list.whole ? incomplete(href) : null,
       rows.length ? h('ul', { className: 'lib-list' }, ...rows.map(row)) : null,
@@ -188,7 +187,6 @@ window.openLibrary = function (ui, first = 'loans') {
 
   function paintLoans() {
     const { loans, holds, blocks } = shelf;
-    const taken = new Date(shelf.taken).toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     // In their own Chrome the student is signed in at the library already.
     const again = OwnChrome.offered ? '' : t(' You’ll sign in again there.', ' 거기서는 다시 로그인해야 해요.');
     const extendNote = loans?.rows.some(loan => loan.extend) ? line('my-note lib-how', t(
@@ -199,8 +197,8 @@ window.openLibrary = function (ui, first = 'loans') {
       : nothing(holds) ? t('No reservations.', '예약한 책은 없어요.')
         : nothing(blocks) ? t('No borrowing restrictions.', '대출 제한은 없어요.') : '';
     panes.loans.replaceChildren(...[
-      cards.head(headline(loans), taken),
-      live ? null : line('record-sample', t('Demo · Fictional student', '체험용 · 가상 학생')),
+      cards.head(headline(loans), KOREAN_TIME.format(new Date(shelf.taken))),
+      live ? null : sample(t('Demo · Fictional student', '체험용 · 가상 학생')),
       part('loans', t('Borrowed books', '빌린 책'), loans, loanRow, CHARGES,
         t('I couldn’t read the list of borrowed books.', '빌린 책 목록을 읽지 못했어요.'), extendNote),
       part('holds', t('Reservations', '예약한 책'), holds, holdRow, HOLDS,
@@ -296,6 +294,7 @@ window.openLibrary = function (ui, first = 'loans') {
       narrow();
     });
     choice.removeAttribute('id');
+    choice.className = 'chip';
     choice.dataset.hours = String(n);
     return choice;
   });
@@ -350,7 +349,7 @@ window.openLibrary = function (ui, first = 'loans') {
   function myBookings() {
     const { mine } = rooms;
     if (!mine) {
-      return h('section', { id: 'lib-mine', className: 'lib-part' }, line('record-warning', t('I couldn’t read your room bookings. ', '내 예약은 읽지 못했어요. '),
+      return h('section', { id: 'lib-mine', className: 'lib-part' }, warning(t('I couldn’t read your room bookings. ', '내 예약은 읽지 못했어요. '),
         open(BOOKINGS, t('Check at the library', '도서관에서 확인하기'))));
     }
     return part('mine', t('My bookings', '내 예약'), mine, bookingRow, BOOKINGS, '',
@@ -361,11 +360,11 @@ window.openLibrary = function (ui, first = 'loans') {
   function roomRow({ room, free }) {
     const id = 'lib-room-' + room.id;
     const size = room.least !== null && room.most !== null ? t(`${room.least}–${room.most} people`, `${room.least}–${room.most}명`) : '';
-    const link = open(`${ROOMS}/${room.id}/${rooms.day}`, t('Book this room', '예약하러 가기'), 'lib-extend');
+    const link = open(`${ROOMS}/${room.id}/${rooms.day}`, t('Book this room', '예약하러 가기'), 'lib-extend button small');
     link.setAttribute('aria-describedby', id);
     return h('li', {}, h('strong', { id }, room.name),
       line('lib-facts', [room.floor, size].filter(Boolean).join(' · ')),
-      h('p', { className: 'lib-free' }, ...free.map(each => h('span', {}, span(each.first, each.last)))),
+      h('p', { className: 'lib-free' }, ...free.map(each => h('span', { className: 'badge' }, span(each.first, each.last)))),
       link);
   }
 
@@ -382,9 +381,8 @@ window.openLibrary = function (ui, first = 'loans') {
   /** The nearest thing that would fit, computed from what is known. */
   function instead() {
     const offer = (text, act) => {
-      const choice = button('', text, act);
+      const choice = button('', text, act, 'lib-instead private-switch');
       choice.removeAttribute('id');
-      choice.className = 'lib-instead private-switch';
       return choice;
     };
     const holding = rooms.rows.filter(room => seats(room, people));
@@ -422,7 +420,7 @@ window.openLibrary = function (ui, first = 'loans') {
   function paintList() {
     const found = offered();
     bottom.replaceChildren(...[
-      rooms.whole ? null : line('record-warning', t('Some rooms couldn’t be read. ', '읽지 못한 방이 있어요. '),
+      rooms.whole ? null : warning(t('Some rooms couldn’t be read. ', '읽지 못한 방이 있어요. '),
         open(ROOMS, t('Check at the library', '도서관에서 확인하기'))),
       found.length ? beforeBooking() : null,
       found.length ? h('ul', { className: 'lib-list lib-room-list' }, ...found.map(roomRow)) : instead(),
@@ -452,13 +450,11 @@ window.openLibrary = function (ui, first = 'loans') {
     if (chips.dataset.days !== rooms.days.join()) {
       chips.dataset.days = rooms.days.join();
       chips.replaceChildren(...rooms.days.map(date => {
-        const chip = button('', '', () => choose(date));
-        const weekday = new Date(date + 'T00:00:00Z').toLocaleDateString(t('en', 'ko'), { weekday: 'short', timeZone: 'UTC' });
+        const chip = button('', '', () => choose(date), 'private-switch chip');
         chip.removeAttribute('id');
-        chip.className = 'private-switch';
         chip.dataset.day = date;
         chip.setAttribute('aria-label', day(date));
-        chip.replaceChildren(h('span', {}, weekday), h('strong', {}, `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}`));
+        chip.replaceChildren(h('span', {}, dayText(t('en', 'ko'), localDay(date), { weekday: 'short' })), h('strong', {}, String(Number(date.slice(8)))));
         return chip;
       }));
     }
@@ -470,12 +466,11 @@ window.openLibrary = function (ui, first = 'loans') {
   }
 
   function paintRooms() {
-    const taken = new Date(rooms.taken).toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-    const header = cards.head(roomsHeadline(), taken);
+    const header = cards.head(roomsHeadline(), KOREAN_TIME.format(new Date(rooms.taken)));
     header.querySelector('h3').setAttribute('aria-live', 'polite');
     top.replaceChildren(...[
       header,
-      live ? null : line('record-sample', t('Demo · Fictional student', '체험용 · 가상 학생')),
+      live ? null : sample(t('Demo · Fictional student', '체험용 · 가상 학생')),
       myBookings(),
     ].filter(Boolean));
     paintChips();
@@ -508,15 +503,15 @@ window.openLibrary = function (ui, first = 'loans') {
       cards.unread(panes.rooms, { has: true, stale: stale() });
     } else {
       top.replaceChildren(h('header', { className: 'private-head library-head' }, h('h3', { tabIndex: -1 }, day(want))));
-      bottom.replaceChildren(line('record-warning', t('I couldn’t read this day. ', '이 날은 읽지 못했어요. ')),
-        h('div', { className: 'record-actions' }, againButton(), open(ROOMS, t('Open the library', '도서관 열기'))));
+      bottom.replaceChildren(warning(t('I couldn’t read this day. ', '이 날은 읽지 못했어요. ')),
+        h('div', { className: 'record-actions' }, againButton(undefined, 'solid'), open(ROOMS, t('Open the library', '도서관 열기'), 'button')));
     }
   }
 
   // ───────────────────────────────────────────────────────────── consent
 
   function consent(issue) {
-    const warning = issue ? {
+    const problem = issue ? {
       browser: OwnChrome.offered
         ? t('Couldn’t open the library in Chrome. Please try again in a moment.', 'Chrome에서 도서관을 열지 못했어요. 잠시 후 다시 시도해 주세요.')
         : t('The private browser couldn’t open the library. Please try again in a moment.', '비공개 브라우저에서 도서관을 열지 못했어요. 잠시 후 다시 시도해 주세요.'),
@@ -545,7 +540,7 @@ window.openLibrary = function (ui, first = 'loans') {
       duration: t('Everything is forgotten when you close this card, or after 15 minutes without use.',
         '이 창을 닫으면 모두 잊어요. 15분 동안 쓰지 않아도 닫혀요.'),
       grant: t('Sign in to the library', '도서관 로그인'),
-    }, warning && line('record-warning', warning, ...(issue === 'unfinished' ? [' ', open(SIGN_IN, t('Open the library sign-in', '도서관 로그인 페이지 열기'))] : [])));
+    }, problem && warning(problem, ...(issue === 'unfinished' ? [' ', open(SIGN_IN, t('Open the library sign-in', '도서관 로그인 페이지 열기'))] : [])));
   }
 
   consent();

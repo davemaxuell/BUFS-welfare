@@ -1,49 +1,54 @@
 /* The buttons for "/" and "@" look like the switch beside them, and the list stands where the note of that switch stands: below the
  * box on the home screen, above it in a chat. The class `thorough` in index.html gives the buttons their look. */
-main[data-task=""] .skill-button { margin-inline-end: calc(var(--s-2) * -1); }
+main[data-task=""] .skill-button { margin-inline-end: 0; }
 #ask[data-private] .skill-button { display: none; }
 /* The panel folds out of the box and back into it, see `glide` in skills.js. The list in it keeps its whole height and stands at the
- * side of the box, so the names stay in their place and only the far edge moves. */
-.skill-fold { position: absolute; z-index: 3; inset-inline: 0; inset-block-start: calc(100% + var(--s-2)); display: flex; flex-direction: column; overflow: clip; border-radius: var(--r-l); background: var(--panel); color: var(--ink); box-shadow: var(--menu-shadow); }
-main:not([data-task=""]) .skill-fold { inset-block: auto calc(100% + var(--s-2)); justify-content: flex-end; }
+ * side of the box, so the names stay in their place and only the far edge moves. Shut, the panel has no height, so its line is a shadow. */
+.skill-fold { position: absolute; z-index: 3; inset-inline: 0; inset-block-start: calc(100% + var(--x2)); display: flex; flex-direction: column; overflow: clip; border-radius: var(--r5); background: var(--bg-floating); box-shadow: var(--shadow-3), 0 0 0 1px var(--stroke-muted); }
+main:not([data-task=""]) .skill-fold { inset-block: auto calc(100% + var(--x2)); justify-content: flex-end; }
 .skill-fold:has(> [hidden]) { height: 0; opacity: 0; visibility: hidden; pointer-events: none; }
 .skill-fold:has(> :not([hidden])) ~ .thorough-hint { display: none; }
-.skill-menu { flex: none; max-height: 50dvh; padding: var(--s-1); overflow-y: auto; overscroll-behavior: contain; }
+.skill-menu { flex: none; max-height: 50dvh; padding: var(--x2); overflow-y: auto; overscroll-behavior: contain; }
 /* At home the list ends where the page does. A longer one would make the page grow, and the box would jump away from the pointer. */
-main[data-task=""] .skill-menu { max-height: min(50dvh, var(--room, 100dvh) - var(--s-2)); }
+main[data-task=""] .skill-menu { max-height: min(50dvh, var(--room, 100dvh) - var(--x2)); }
 /* The panel hides the list, because the names have to stay until it is shut. Not every browser can hold on to `display` that long. */
 .skill-menu[hidden] { display: block !important; }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   /* Folding shut, the panel stays solid and keeps its names, and only the last strip of it fades. */
   .skill-fold:has(> [hidden]) { transition: opacity calc(0.4 * var(--state)) var(--ease) calc(0.6 * var(--state)), visibility var(--state); }
 }
-.skill-option { display: flex; align-items: center; gap: var(--s-3); box-sizing: border-box; min-height: var(--control); padding: 6px var(--s-3); border-radius: var(--r-m); font-size: var(--t-regular); line-height: 1.35; cursor: pointer; -webkit-user-select: none; user-select: none; }
-.skill-option .icon { flex: none; width: 18px; height: 18px; color: var(--ink-2); }
-.skill-option[aria-selected="true"] { background: var(--surface); }
-.skill-name { flex: none; min-width: 7em; font-weight: var(--w-semibold); }
-.skill-does { min-width: 0; color: var(--ink-2); font-size: var(--t-small); }
+.skill-option { min-height: 44px; padding-block: var(--x15); font: var(--w-regular) var(--text-4); -webkit-user-select: none; user-select: none; }
+.skill-option .icon { color: var(--fg-muted); }
+.skill-option[aria-selected="true"] { background: var(--bg-alpha); }
+.skill-name { flex: none; min-width: 7em; font-weight: var(--w-bold); }
+.skill-does { min-width: 0; color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
 /* The title of a notice can be long. Its board never is. */
 .skill-notice .skill-name { flex: 1; min-width: 0; font-weight: var(--w-medium); overflow-wrap: anywhere; }
 .skill-notice .skill-does { flex: none; }
-@media (max-width: 599px) {
+@container dock (max-width: 559px) {
   /* Three buttons close together leave the text half of the box. A fourth has no room there, and the list behind "/" leads to "@". */
   main:not([data-task=""]) #mention-button { display: none; }
   main:not([data-task=""]) .composer:not([data-private]) { grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 0; }
-  main:not([data-task=""]) .composer:not([data-private]) :is(.skill-button, button[type="submit"]) { margin-inline: var(--s-1) 0; }
-  .skill-option { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s-3); padding-block: 5px; }
+}
+@media (max-width: 767px) {
+  .skill-option { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--x3); min-height: 52px; }
   .skill-option .icon { grid-row: span 2; }
+  .skill-name { font: var(--w-bold) var(--text-5); }
+  .skill-notice .skill-name { font: var(--w-medium) var(--text-5); }
 }
-/* On narrow phones the row at home has no room for two names beside Send, in English sooner than in Korean. The narrowest have none for "@". */
-@media (max-width: 389px) {
-  main[data-task=""] #skill-button:lang(en) { padding: 0; }
-  main[data-task=""] #skill-button:lang(en) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* A narrow phone has no room for two names beside Send, in English sooner than in Korean. The narrowest has none for "@". The row knows
+   its own width, and the rest of the page does not matter for that. */
+main[data-task=""] .composer-row { container: ask-row / inline-size; }
+@container ask-row (max-width: 345px) {
+  #skill-button:lang(en) { padding: 0; }
+  #skill-button:lang(en) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-@media (max-width: 359px) {
-  main[data-task=""] #mention-button { display: none; }
-  main[data-task=""] #skill-button { padding: 0; }
-  main[data-task=""] #skill-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container ask-row (max-width: 302px) {
+  #mention-button { display: none; }
+  #skill-button { padding: 0; }
+  #skill-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (forced-colors: active) {
-  .skill-fold { border: 1px solid CanvasText; }
+  .skill-fold:not(:has(> [hidden])) { border: 1px solid CanvasText; }
   .skill-option[aria-selected="true"], .skill-option[aria-selected="true"] :is(.skill-does, .icon) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }

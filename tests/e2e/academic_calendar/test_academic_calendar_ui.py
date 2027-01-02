@@ -13,7 +13,7 @@ from app import main
 from app.core.clock import KST
 from app.features.academic_calendar import academic, holidays
 from app.features.notices import routes as notices_routes
-from tests.support.calendar import AFTER, FIRST, LAST, SOURCE, TODAY, event, feed
+from tests.support.calendar import AFTER, FIRST, LAST, SOURCE, TODAY, event, feed, written_moment
 from tests.support.chat_page import idle_driver, local_chat, open_home, tap, wait_for
 from tests.support.notices import freeze, notice
 
@@ -433,14 +433,14 @@ def test_a_next_step_is_on_its_day_and_a_passed_hour_is_closed(chrome, tmp_path,
 		freeze(tab, TODAY, 9)
 		tab.js(f"AcademicCalendar.show('{TODAY.isoformat()}')")
 		((when, what, tag),) = tab.js(mine)
-		assert when.endswith(' 10:00') and what.startswith('Study room draw') and tag == 'Closes today'
+		assert when == written_moment(TODAY, '10:00') and what.startswith('Study room draw') and tag == 'Closes today'
 		freeze(tab, TODAY, 10)
 		((_, _, tag),) = tab.js(mine)
 		assert tag == 'Closed' and tab.js("document.querySelector('#calendar-events li').hasAttribute('data-past')")
 		tab.js(f"AcademicCalendar.show('{later.isoformat()}')")
 		((when, what, tag),) = tab.js(mine)
 		assert (
-			when.endswith(' 13:00')
+			when == written_moment(later, '13:00', this_year=later.year)
 			and what.startswith('If you applied: Register · Study room draw')
 			and tag == 'Closes in 2 days'
 		)

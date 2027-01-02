@@ -12,19 +12,11 @@ function formatTurnTime(ms, lang, t) {
   const now = new Date();
   const dayOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const diffDays = Math.round((dayOf(now) - dayOf(date)) / DAY_MS);
-  const h12 = date.getHours() % 12 || 12;
-  const mm = String(date.getMinutes()).padStart(2, '0');
-  const am = date.getHours() < 12;
-  let day;
-  if (t && diffDays === 0) day = t.recentToday;
-  else if (t && diffDays === 1) day = t.recentYesterday;
-  else if (lang === 'ko') day = date.getFullYear() === now.getFullYear()
-    ? `${date.getMonth() + 1}월 ${date.getDate()}일`
-    : `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
-  else day = dayText(lang, date, date.getFullYear() === now.getFullYear()
-    ? { month: 'short', day: 'numeric' }
-    : { year: 'numeric', month: 'short', day: 'numeric' });
-  return lang === 'ko' ? `${day} ${am ? '오전' : '오후'} ${h12}:${mm}` : `${day} at ${h12}:${mm} ${am ? 'AM' : 'PM'}`;
+  const day = t && diffDays === 0 ? t.recentToday
+    : t && diffDays === 1 ? t.recentYesterday
+    : dateWords.plain(date.toLocaleDateString('sv-SE'), lang, String(now.getFullYear()));
+  const time = [date.getHours(), date.getMinutes()].map((n) => String(n).padStart(2, '0')).join(':');
+  return day + (lang === 'ko' ? ' ' : ' at ') + dateWords.hour(time, lang);
 }
 
 /** The nodes of one turn. They are made once and updated in place, so a log left open stays open and an arrival animates once. */
@@ -39,7 +31,7 @@ function buildTurn(turn, quiet) {
   log.root.addEventListener('toggle', () => {
     turn.stepsOpen = log.root.open;
   });
-  const live = { text: h('span', { className: 'live-text' }) };
+  const live = { text: h('span', { className: 'live-text shimmer' }) };
   live.root = h('p', { className: 'progress live' }, live.text);
   const feed = h('div', { className: 'feed' }, log.root, live.root);
   const time = h('time', { className: 'turn-time' });
@@ -68,7 +60,7 @@ function buildClarification(turn) {
   const choices = h('div', { className: 'clarify-choices' });
   let draft = '';
   for (const choice of turn.result.raw.clarification.choices) {
-    const button = h('button', { type: 'button' }, choice);
+    const button = h('button', { type: 'button', className: 'chip' }, choice);
     button.addEventListener('click', () => {
       if (choices.hidden || turn !== lastTurn() || window.Portal.active()) return;
       // A suggestion can replace another suggestion, never the student's own draft.
@@ -82,7 +74,7 @@ function buildClarification(turn) {
   }
   if (choices.childElementCount) choices.append(h('small', {}, state.lang === 'ko'
     ? '답변을 골라 수정하거나 아래에 직접 입력하세요.' : 'Choose a reply to edit, or write your own below.'));
-  return h('div', {}, h('p', { className: 'statement answer-text' }, turn.result.answer), choices);
+  return h('div', {}, h('p', { className: 'answer-text' }, turn.result.answer), choices);
 }
 
 function buildCard(t, turn, quiet) {
@@ -97,7 +89,7 @@ function buildCard(t, turn, quiet) {
   if (result.kind === 'done') {
     if (result.raw.clarification) card.append(buildClarification(turn));
     else if (!result.answer) card.append(h('p', { className: 'none' }, t.noAnswer));
-    else if (typeof AnswerView === 'undefined') card.append(h('p', { className: 'statement answer-text' }, result.answer));
+    else if (typeof AnswerView === 'undefined') card.append(h('p', { className: 'answer-text' }, result.answer));
     else if (result.raw.roadmap) card.append(Roadmap.render(result.raw));
     else card.append(AnswerView.render(result.answer, {
       labels: t.answerView, icon, runId: turn.runId, images: result.raw.images,
@@ -346,8 +338,8 @@ function paintActions({ row, copy, again, status, copied }, turn, t) {
 /** The action row for a card that holds an answer, or null for a card that is only a note. */
 function buildActions(card, turn, t) {
   if (!card.matches('.answer:not(.portal-only)')) return null;
-  const copy = h('button', { type: 'button', className: 'answer-action answer-copy' }, icon('copy'));
-  const again = h('button', { type: 'button', className: 'answer-action answer-again' }, icon('refresh'), h('span'));
+  const copy = h('button', { type: 'button', className: 'answer-action answer-copy small ghost tip' }, icon('copy'));
+  const again = h('button', { type: 'button', className: 'answer-action answer-again small ghost' }, icon('refresh'), h('span'));
   const status = h('span', { className: 'visually-hidden' });
   status.setAttribute('role', 'status');
   /** @type {Actions} */

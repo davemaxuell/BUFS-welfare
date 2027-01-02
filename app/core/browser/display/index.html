@@ -4,23 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BUFS · Sign in</title>
+<!-- The pages of the university are always light. This one is too, so it does not turn from dark to white when their picture comes. -->
+<link rel="stylesheet" href="/static/styles/tokens.css">
+<link rel="stylesheet" href="/static/styles/app.css">
 <style>
-  * { box-sizing: border-box }
-  html, body, #display { width:100%; height:100%; margin:0; overflow:hidden; background:#f6f6f2; color:#203629; font:15px system-ui,sans-serif }
-  #status { position:absolute; inset:0; display:grid; align-content:center; justify-items:center; gap:12px; text-align:center; padding:16px }
-  #status[hidden],button[hidden] { display:none }
-  #display canvas { touch-action:none }
+  html { scrollbar-gutter: auto; scroll-padding: 0; }
+  html, body, #display { width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+  /* It covers the dark ground that noVNC lays out before it has a picture. */
+  #status { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: var(--x4); padding: var(--x4); background: var(--bg-default); color: var(--fg-muted); font: var(--w-regular) var(--text-4); text-align: center; text-wrap: balance; }
+  #display canvas { touch-action: none; }
   /* noVNC draws the pointer itself on a touch screen. A finger needs none, and it would cover the words. */
-  @media (pointer:coarse) { body > canvas { display:none } }
+  @media (pointer: coarse) { body > canvas { display: none; } }
   /* Unseen, but large enough for a phone to scroll it into sight. 16px keeps an iPhone from zooming in. */
-  #typing,#secret { position:absolute; left:0; top:0; width:60px; height:24px; margin:0; padding:0; border:0; outline:0; resize:none; overflow:hidden; opacity:0; font-size:16px; pointer-events:none }
-  #open-text { position:absolute; margin:-34px 0 0 -4px; padding:2px 8px; border-radius:8px; background:#203629; color:#fff; font-size:18px; white-space:pre; pointer-events:none; box-shadow:0 2px 8px #0004 }
-  #open-text.away { left:auto!important; right:12px; top:44px!important }
-  #open-text[hidden],#tools[hidden] { display:none }
-  #tools { position:absolute; top:6px; right:6px; display:flex; gap:6px }
-  #tools button { width:38px; height:38px; padding:0; border-radius:50%; background:#fffd; display:grid; place-items:center }
-  #tools button[hidden] { display:none }
-  button { background:#fff; color:inherit; border:1px solid #8a9e91; border-radius:12px; padding:10px 16px; cursor:pointer }
+  #typing, #secret { position: absolute; left: 0; top: 0; width: 60px; height: 24px; min-height: 0; padding: 0; border: 0; outline: 0; overflow: hidden; opacity: 0; font: var(--w-regular) var(--text-field); pointer-events: none; }
+  /* The syllable that is being written, above the place where it will stand. */
+  #open-text { position: absolute; margin: calc(-1 * var(--x8)) 0 0 calc(-1 * var(--x1)); padding: var(--x05) var(--x2); border-radius: var(--r2); background: var(--bg-solid); color: var(--fg-inverted); font: var(--w-regular) var(--text-6); white-space: pre; pointer-events: none; box-shadow: var(--shadow-2); }
+  #open-text.away { left: auto !important; right: var(--x2); top: calc(var(--control) + var(--x4)) !important; }
+  #tools { position: absolute; top: var(--x2); right: var(--x2); display: flex; gap: var(--x2); }
+  #tools button { --face: var(--bg-floating); --face-hover: var(--bg-weak); --icon: 20px; border: 1px solid var(--stroke-weak); box-shadow: var(--shadow-2); }
 </style>
 </head>
 <body>
@@ -29,10 +30,10 @@
 <input id="secret" type="password" hidden tabindex="-1" aria-label="BUFS" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
 <div id="open-text" aria-hidden="true" hidden></div>
 <div id="tools" hidden>
-  <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg></button>
-  <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4zM9 12h6M12 9v6"/></svg></button>
+  <button type="button" class="icon-button"><svg class="icon i-own" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg></button>
+  <button type="button" class="icon-button"><svg class="icon i-own" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4zM9 12h6M12 9v6"/></svg></button>
 </div>
-<div id="status" role="status"><span>연결 중…</span><button type="button" hidden></button></div>
+<div id="status" role="status"><span></span><button type="button" hidden></button></div>
 <script type="module" src="/static/components/sign_in/portal-display.js"></script>
 </body>
 </html>

@@ -95,7 +95,7 @@ window.Picker = (() => {
     if (numeric) input.inputMode = 'numeric';
     for (const [name, value] of Object.entries({ role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': `${id}-list`, 'aria-haspopup': 'listbox' })) input.setAttribute(name, value);
     const lead = h('span', { className: 'pick-lead' });
-    const box = h('div', { className: 'pick-box' }, lead, input, icon('next'));
+    const box = h('div', { className: 'pick-box field' }, lead, input, icon('next'));
     const glow = h('span', { className: 'pick-glow' });
     const list = h('ul', { id: `${id}-list`, className: 'pick-list' });
     list.setAttribute('role', 'listbox');
@@ -103,8 +103,8 @@ window.Picker = (() => {
     if (own) list.setAttribute('aria-owns', `${id}-own`);
     const none = h('p', { className: 'pick-none' });
     none.setAttribute('role', 'status');
-    const write = h('button', { type: 'button', id: `${id}-own`, className: 'pick-own', tabIndex: -1, hidden: !own }, icon('pencil'), h('span', {}));
-    const panel = h('div', { className: 'pick-panel' }, h('div', { className: 'pick-scroll' }, glow, list), none, write);
+    const write = h('button', { type: 'button', id: `${id}-own`, className: 'pick-own list-row', tabIndex: -1, hidden: !own }, icon('pencil'), h('span', {}));
+    const panel = h('div', { className: 'pick-panel floating' }, h('div', { className: 'pick-scroll' }, glow, list), none, write);
     write.setAttribute('role', 'option');
     const root = h('div', { className: `pick${inline ? ' pick-inline' : ''}` }, box, panel);
     const scroller = panel.firstElementChild;
@@ -132,7 +132,7 @@ window.Picker = (() => {
     function row(option) {
       let node = rows.get(option);
       if (!node) {
-        node = h('li', { id: `${id}-${rows.size}`, className: 'pick-option' }, ...(option.flag === undefined ? [] : [flag(option)]), h('span', { className: 'pick-text' }, h('span', { className: 'pick-name' }), h('small', {})), icon('check'));
+        node = h('li', { id: `${id}-${rows.size}`, className: 'pick-option list-row' }, ...(option.flag === undefined ? [] : [flag(option)]), h('span', { className: 'pick-text' }, h('span', { className: 'pick-name' }), h('small', {})), icon('check'));
         node.setAttribute('role', 'option');
         node.addEventListener('pointermove', (event) => event.pointerType === 'mouse' && active !== option && point(option, false));
         node.addEventListener('click', () => take(option));
@@ -298,7 +298,7 @@ window.Picker = (() => {
         let node = tokens.get(value);
         if (!node) {
           const option = find(value);
-          node = h('button', { type: 'button', className: 'pick-token' }, ...(option?.flag === undefined ? [] : [flag(option)]), h('span', { className: 'pick-token-name' }), icon('close'));
+          node = h('button', { type: 'button', className: 'pick-token solid' }, ...(option?.flag === undefined ? [] : [flag(option)]), h('span', { className: 'pick-token-name' }), icon('close'));
           node.addEventListener('click', () => {
             give(view.value.filter((other) => other !== value));
             draw();

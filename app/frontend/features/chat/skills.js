@@ -12,7 +12,7 @@ const Skills = (() => {
   const SKILLS = [
     { ko: '/요약', en: '/summary', icon: 'notices', does: { ko: '공지 하나를 짧게 정리해요', en: 'Sum up one notice' } },
     { ko: '/자격', en: '/eligible', icon: 'id-card', does: { ko: '신청 조건에 내가 맞는지 확인해요', en: 'Check whether you meet the conditions' } },
-    { ko: '/준비', en: '/checklist', icon: 'check', does: { ko: '신청 순서를 체크리스트로 만들어요', en: 'Make a checklist for an application' } },
+    { ko: '/준비', en: '/checklist', icon: 'tasks', does: { ko: '신청 순서를 체크리스트로 만들어요', en: 'Make a checklist for an application' } },
     // The server does not know this one. It opens what the page keeps anyway, so there is nothing to ask.
     { ko: '/마감', en: '/deadlines', icon: 'calendar', does: { ko: '내 할 일에 모아 둔 마감을 봐요', en: 'See the deadlines you keep in My tasks' }, open: openTasks },
   ];
@@ -91,7 +91,7 @@ const Skills = (() => {
   }
 
   function label(choice) {
-    const row = h('div', { id: `skill-${choice.key ?? choice.en.slice(1)}`, className: choice.key ? 'skill-option skill-notice' : 'skill-option' },
+    const row = h('div', { id: `skill-${choice.key ?? choice.en.slice(1)}`, className: choice.key ? 'skill-option skill-notice list-row' : 'skill-option list-row' },
       icon(choice.icon), h('span', { className: 'skill-name' }, choice[state.lang]), ' ', h('span', { className: 'skill-does' }, choice.does[state.lang]));
     row.setAttribute('role', 'option');
     return row;

@@ -106,13 +106,13 @@ const ClosingSoon = (() => {
 
   function line({ day, time, says, title, url, unconfirmed }, lang) {
     const days = AcademicCalendar.daysUntil(day);
-    const date = AcademicCalendar.dayName(day, lang) + (time ? `${lang === 'en' ? ',' : ''} ${time}` : '');
+    const date = dateWords.moment(day, time, lang);
     const row = url
-      ? h('a', { className: 'closing-row', href: url, target: '_blank', rel: 'noopener noreferrer' })
-      : h('button', { className: 'closing-row', type: 'button' });
+      ? h('a', { className: 'closing-row list-row', href: url, target: '_blank', rel: 'noopener noreferrer' })
+      : h('button', { className: 'closing-row list-row', type: 'button' });
     if (!url) row.dataset.calendarShow = day;
     row.append(
-      h('span', { className: `closing-left${days <= 1 ? ' soon' : ''}`, textContent: TEXT[lang].left(days) }),
+      h('span', { className: `closing-left badge${url && days <= AcademicCalendar.NEAR ? ' tone-critical' : ''}`, textContent: TEXT[lang].left(days) }),
       h('span', { className: 'closing-what', textContent: title[lang] }),
       h('span', { className: 'closing-when', textContent: TEXT[lang][says](date) + (unconfirmed ? ` · ${TEXT[lang].unconfirmed}` : '') }),
     );
@@ -158,6 +158,7 @@ const ClosingSoon = (() => {
     const note = [all.some(({ url }) => url) && t.check, undated.length && t.undated(undated.length), failed && t.failed].filter(Boolean).join(' ');
     $('#closing-note').textContent = note;
     $('#closing-note').hidden = !note;
+    $('#closing-retry').hidden = !failed;
   }
 
   const toggle = () => { opened = !opened; };

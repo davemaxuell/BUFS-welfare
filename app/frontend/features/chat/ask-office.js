@@ -40,7 +40,7 @@ const AskOffice = (() => {
       meaning: 'What it means',
       copy: 'Copy message',
       copied: 'Copied',
-      failed: 'Could not copy',
+      failed: 'Couldn’t copy',
       checked: (day) => `Checked in the university’s office guide on ${day}.`,
       source: 'See it in the guide',
       guide: 'The university’s office guide lists the phone number and room of every office. It is in Korean.',
@@ -50,7 +50,7 @@ const AskOffice = (() => {
 
   const outside = (address, text) => {
     const href = AnswerView.safeHref(address);
-    return href ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text, icon('external')) : null;
+    return href ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, ...outward(text)) : null;
   };
 
   function copyButton(message, t) {
@@ -76,16 +76,16 @@ const AskOffice = (() => {
 
   function render(ask) {
     const t = TEXT[state.lang];
-    const box = h('section', { className: 'ask-office' }, h('h3', {}, t.title));
+    const box = h('section', { className: 'ask-office card' }, h('h3', {}, t.title));
     if (!ask.phone) {
       box.append(h('p', {}, t.guide), h('p', {}, outside(ask.guide, t.open)));
       return box;
     }
-    const call = h('a', { className: 'office-call', href: 'tel:' + ask.phone.replace(/\D/g, '') }, ask.phone);
+    const call = h('a', { className: 'office-call button solid', href: 'tel:' + ask.phone.replace(/\D/g, '') }, ask.phone);
     call.setAttribute('aria-label', t.call(ask.phone));
     const facts = [[t.place, ask.place], [t.task, ask.task]].filter(([, text]) => text);
     box.append(
-      h('p', { className: 'office-point' }, h('span', {}, t.point), ' ', ask.point),
+      h('p', { className: 'office-point callout tone-warning' }, h('span', {}, t.point), ' ', ask.point),
       h('div', { className: 'office-who' }, h('strong', { lang: 'ko' }, ask.office), call),
       h('dl', {}, ...facts.flatMap(([name, text]) => [h('dt', {}, name), h('dd', { lang: 'ko' }, text)])),
     );
@@ -98,9 +98,8 @@ const AskOffice = (() => {
         copyButton(ask.message, t),
       );
     }
-    const day = dayText(state.lang, localDay(ask.checked), { year: 'numeric', month: 'short', day: 'numeric' });
     const link = outside(ask.url, t.source);
-    box.append(h('p', { className: 'office-note' }, t.checked(day), ' ', link));
+    box.append(h('p', { className: 'office-note' }, t.checked(dateWords.plain(ask.checked)), ' ', link));
     return box;
   }
 

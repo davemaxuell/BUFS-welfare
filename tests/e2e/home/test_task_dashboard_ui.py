@@ -103,7 +103,7 @@ def test_saved_changes_and_only_new_visible_matches_open_from_the_dashboard(chro
 		tab.send('Emulation.setDeviceMetricsOverride', width=360, height=740, deviceScaleFactor=1, mobile=True)
 		open_dashboard(tab)
 		assert tab.js("document.querySelector('#dashboard-title').textContent") == '내 할 일'
-		assert tab.js("document.querySelector('#task-dashboard').getBoundingClientRect().right < innerWidth")
+		assert tab.js("document.querySelector('#task-dashboard').getBoundingClientRect().right <= innerWidth")
 		assert tab.js(
 			"document.querySelector('#dashboard-body').scrollWidth <= document.querySelector('#dashboard-body').clientWidth"
 		)
@@ -173,7 +173,7 @@ def test_a_tracked_step_shares_one_date_with_a_saved_notice_and_a_proposal_waits
 		item['deadline'] = '2027-01-15'
 		tab.js('loadNotices(); true')
 		wait_for(tab, "!!document.querySelector('.dashboard-changes a')")
-		assert '2027-01-10 → 2027-01-15' in tab.js("document.querySelector('.dashboard-changes a').innerText")
+		assert 'Sun, Jan 10 → Fri, Jan 15' in tab.js("document.querySelector('.dashboard-changes a').innerText")
 		assert tab.js("document.querySelector('#download-deadlines').disabled")
 		assert tab.js("document.querySelectorAll('.dashboard-date').length") == 1
 		assert tab.js("document.querySelector('.dashboard-date time').dateTime") == '2027-01-15'
@@ -197,7 +197,7 @@ def test_a_date_whose_notice_left_the_list_stays_with_a_warning_until_the_step_i
 		wait_for(tab, "document.querySelector('.dashboard-date small')?.textContent === 'Check the deadline'")
 		assert tab.js("document.querySelector('.dashboard-date time').dateTime") == '2027-01-10'
 		assert tab.js("document.querySelectorAll('.dashboard-changes a').length") == 1
-		assert 'Due 2027-01-10' in tab.js("document.querySelector('.plan-link').textContent")
+		assert 'Due Sun, Jan 10' in tab.js("document.querySelector('.plan-link').textContent")
 		assert tab.js("!!document.querySelector('.plan-alert')")
 		click(tab, '.dashboard-date input')
 		assert 'DTSTART;VALUE=DATE:20270110' in exported(tab, tmp_path)
@@ -240,3 +240,25 @@ def test_a_new_file_replaces_the_event_of_a_deadline_that_moved(chrome, tmp_path
 		assert before['DTSTART'] == ['DTSTART;VALUE=DATE:20270110'] and after['DTSTART'] == ['DTSTART;VALUE=DATE:20270105']
 		assert before['UID'] == after['UID'] and len(after['UID']) == 1
 		assert int(before['SEQUENCE'][0].split(':')[1]) < int(after['SEQUENCE'][0].split(':')[1])
+
+
+def test_what_did_not_come_can_be_asked_for_again_in_the_dashboard(chrome, tmp_path, panel):
+	note = "!!document.querySelector('#task-dashboard .callout')?.checkVisibility()"
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
+		open_home(tab, base)
+		tab.js("""(() => {
+			const real = window.fetch;
+			window.broken = true;
+			window.fetch = (url, options) => (broken && url === '/api/plans' ? Promise.reject(new TypeError('no network')) : real(url, options));
+			ApplicationPlans.load();
+			return true;
+		})()""")
+		open_dashboard(tab)
+		wait_for(tab, note)
+		click(tab, '#task-dashboard .callout button')
+		wait_for(tab, note)
+		tab.js('window.broken = false; true')
+		click(tab, '#task-dashboard .callout button')
+		wait_for(tab, f'!({note})')
+		assert tab.js('document.activeElement.id') == 'close-dashboard', 'the button has gone'

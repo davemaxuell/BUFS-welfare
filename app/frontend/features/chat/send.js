@@ -332,6 +332,7 @@ async function showSent({ message_id, task }, again) {
     goal: null, steps: [], usage: null, result: null, stepsOpen: false, traceOpen: false,
   };
   const display = () => {
+    if (!wide.matches) foldMenu(); // a notice can be attached from a section that covers the chat on a phone
     state.turns = [...turns, turn];
     if (!again) {
       state.draft = '';
@@ -352,6 +353,8 @@ async function showSent({ message_id, task }, again) {
     if (lastTurn() !== turn) return;
     // Only this question goes. The cards before it stay as they are, with whatever is open in them.
     if (turnNodes.length > turns.length) turnNodes.pop().root.remove();
+    // The box may still glide to the foot of the chat. Its place is the home screen again, and there it must not move under a finger.
+    for (const part of [form, $('#daily-limit')]) for (const glide of part.getAnimations()) glide.cancel();
     state.turns = turns;
     if (!again) {
       state.draft = draft;

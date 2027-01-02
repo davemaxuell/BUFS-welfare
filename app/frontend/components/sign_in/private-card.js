@@ -20,7 +20,7 @@
  * }} Card
  */
 window.privateCard = function (ui, /** @type {Card} */ card) {
-  const { panel, session, h, t, line, button, isCurrent } = ui;
+  const { panel, session, h, t, line, button, warning, isCurrent } = ui;
   const { frame, status, controller } = session;
   const closeButton = panel.querySelector('#my-close');
   let step, live = false;
@@ -28,40 +28,25 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
   frame.classList.add('my-records', 'private-card', card.name);
   ui.expiry(session, 900);
 
-  const icon = name => {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    svg.setAttribute('class', 'icon');
-    svg.setAttribute('aria-hidden', 'true');
-    use.setAttribute('href', '#' + name);
-    svg.append(use);
-    return svg;
-  };
   const open = (href, text, className = '') =>
-    h('a', { className: ['private-open', className].filter(Boolean).join(' '), href, target: '_blank', rel: 'noopener noreferrer' }, text, ' ↗');
+    h('a', { className: ['private-open', className].filter(Boolean).join(' '), href, target: '_blank', rel: 'noopener noreferrer' }, ...outward(text));
 
-  /** A day as '12.25 (금)' or 'Dec 25, Fri', with the year when it is not this one ('Jan 1, 2027, Fri'). */
-  function day(iso) {
-    const lang = t('en', 'ko');
-    const name = AcademicCalendar.dayName(iso.slice(0, 10), lang), year = iso.slice(0, 4);
-    if (year === AcademicCalendar.today().slice(0, 4)) return name;
-    return lang === 'ko' ? year + '.' + name : name.replace(', ', `, ${year}, `);
-  }
+  /** The day of a date that may come with an hour. */
+  const day = iso => dateWords.day(iso.slice(0, 10), t('en', 'ko'));
 
   /** Checks again. The card's main one has the card's ID. Every one of them waits while a step runs. */
-  function againButton(id = `${card.name}-refresh`) {
-    const again = button(id, t('Check again', '다시 확인'), () => send('refresh'));
+  function againButton(id = `${card.name}-refresh`, look = 'small') {
+    const again = button(id, t('Check again', '다시 확인'), () => send('refresh'), 'private-again ' + look);
     if (!id) again.removeAttribute('id');
-    again.className = 'private-again';
     return again;
   }
 
-  /** The title line of a ready view: the heading, when it was read, and the button that reads again. */
+  /** The title line of a ready view: the heading, the hour when it was read, and the button that reads again. */
   function head(heading, taken) {
     const again = againButton();
-    again.prepend(icon('i-refresh'));
+    again.prepend(icon('refresh'));
     return h('header', { className: `private-head ${card.name}-head` }, h('h3', { tabIndex: -1 }, heading),
-      line(`private-taken ${card.name}-taken`, t('Checked at ', '') + taken + t('', ' 확인')), again);
+      line(`private-taken ${card.name}-taken`, t('Checked at ', '') + dateWords.hour(taken, t('en', 'ko')) + t('', ' 확인')), again);
   }
 
   // ───────────────────────────────────────────────────────────── sign-in
@@ -212,7 +197,7 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
       status.append(t('No response yet. ', '응답을 받지 못했어요. '), button('record-retry', t('Try again', '다시 시도'), () => {
         retrying?.();
         send(action, data, messageId);
-      }));
+      }, 'small'));
     } finally {
       stop();
       busy.remove();
@@ -238,7 +223,7 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
       frame.replaceChildren(...[
         OwnChrome.offered ? ownWindowTitle() : null,
         h('div', { className: 'record-signin' },
-          button('record-continue', OwnChrome.offered ? t('Show the window again', '로그인 창 다시 보기') : t('Check sign-in', '로그인 확인'), checkLogin)),
+          button('record-continue', OwnChrome.offered ? t('Show the window again', '로그인 창 다시 보기') : t('Check sign-in', '로그인 확인'), checkLogin, 'small')),
         live && !OwnChrome.offered ? signInView() : null,
       ].filter(Boolean));
       queueMicrotask(() => send('resume'));
@@ -252,12 +237,15 @@ window.privateCard = function (ui, /** @type {Card} */ card) {
   function unread(board, { has, stale, title, text, home, homeLabel }) {
     if (has) {
       board.querySelector('.private-stale')?.remove();
-      board.querySelector('.private-head').after(line(`record-warning private-stale ${card.name}-stale`, stale));
+      const old = warning(stale);
+      old.classList.add('private-stale', `${card.name}-stale`);
+      board.querySelector('.private-head').after(old);
       return;
     }
+    const again = againButton(undefined, 'solid');
     board.replaceChildren(h('header', { className: `private-head ${card.name}-head` }, h('h3', { tabIndex: -1 }, title)),
-      line('my-note', text), h('div', { className: 'record-actions' }, againButton(), open(home, homeLabel)));
+      line('my-note', text), h('div', { className: 'record-actions' }, again, open(home, homeLabel, 'button')));
   }
 
-  return { send, icon, open, day, againButton, head, unread, permission };
+  return { send, open, day, againButton, head, unread, permission };
 };

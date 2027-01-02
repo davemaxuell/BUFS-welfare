@@ -7,6 +7,7 @@ import pytest
 
 from app import main
 from app.features.notices import routes as notices_routes
+from tests.support.calendar import written_moment
 from tests.support.chat_page import idle_driver, local_chat, open_home, submit, tap, wait_for
 from tests.support.notices import notice, open_panel
 
@@ -43,14 +44,15 @@ def test_saved_changes_show_the_previous_deadline_and_later_steps_even_after_lea
 		wait_for(tab, "document.getAnimations().every((a) => a.transitionProperty !== 'translate')")  # the list slides in
 		tap(tab, '.notice-history summary')
 		wait_for(tab, "!document.querySelector('#saved-tab').hasAttribute('data-changed')")
-		assert tab.js(find('.notice-history del') + '.textContent') == '2027-03-12 17:00'
-		assert tab.js(find('.notice-history strong') + '.textContent') == '2027-04-01 12:00'
+		assert tab.js(find('.notice-history del') + '.textContent') == written_moment(date(2027, 3, 12), '17:00')
+		assert tab.js(find('.notice-history strong') + '.textContent') == written_moment(date(2027, 4, 1), '12:00')
 		assert 'Register' in tab.js(find('.notice-history') + '.textContent')
 		standby[0]['closes_at'] = '11:00'
 		tab.js('loadNotices(); true')
 		wait_for(tab, "document.querySelectorAll('.notice-revision').length === 2")
 		tab.js('loadNotices(); true')
-		wait_for(tab, "document.querySelector('.notice-history strong').textContent === '2027-04-01 11:00'")
+		moved = written_moment(date(2027, 4, 1), '11:00')
+		wait_for(tab, f"document.querySelector('.notice-history strong').textContent === '{moved}'")
 		standby.clear()
 		tab.goto(base)
 		wait_for(tab, "document.querySelectorAll('.notice-revision').length === 2")
@@ -90,7 +92,7 @@ def test_a_saved_notice_reports_only_what_the_university_changed(chrome, tmp_pat
 		live['deadline'] = '2027-03-19'
 		tab.js('loadNotices(); true')
 		wait_for(tab, "document.querySelectorAll('.notice-revision').length === 2")
-		assert tab.js(values)[:2] == ['2027-03-12 17:00', '2027-03-19 17:00']
+		assert tab.js(values)[:2] == [written_moment(date(2027, 3, day), '17:00') for day in (12, 19)]
 
 
 def test_bookmarking_updates_in_place_and_switching_lists_never_replays_the_cards_arrival(chrome, tmp_path, monkeypatch):
@@ -275,7 +277,7 @@ def test_cards_not_seen_on_the_last_visit_carry_a_dot_that_stays_for_this_visit(
 		dot = find('#notice-list > li[data-unseen] .notice-new')
 		assert tab.js(f'getComputedStyle({dot}).display') == 'block'
 		assert tab.js(f'{dot}.getAttribute("aria-label")') == 'New'
-		assert tab.js(f'{dot}.nextElementSibling.className') == 'notice-category'
+		assert tab.js(f'{dot}.nextElementSibling.matches(".notice-category")')
 		assert (
 			tab.js("getComputedStyle(document.querySelector('#notice-list > li:not([data-unseen]) .notice-new')).display")
 			== 'none'

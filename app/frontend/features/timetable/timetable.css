@@ -1,44 +1,40 @@
-/* The timetable card (timetable.js). The window around it is in portal.css. */
-
+/* The timetable card (timetable.js). The window around it is in components/sign_in/portal.css. */
+.my-frame > form:not(.my-follow) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--x4); }
 #portal-session:has(.my-manual) form > h3 { display: none; }
-#portal-session:has(.my-manual) .my-tabs { margin-top: 0; }
-.my-tabs { margin: var(--s-4) 0; }
-.my-follow { display: flex; gap: 8px; align-items: end; margin-top: 12px; }
-.my-follow button { min-height: 44px; white-space: nowrap; }
-.my-sample label { margin-top: 18px; }
-.my-term > label { flex: 1; }
-.my-row { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(76px, .85fr) minmax(120px, 1fr); gap: 12px; margin-top: 18px; padding: 14px 0 6px; border-top: 1px solid var(--line-strong); align-items: end; }
-#portal-session .my-row .my-online { display: flex; align-items: center; gap: 6px; min-height: 44px; }
-.my-online input { width: 17px; height: 17px; margin: 0; }
-#my-confirm { width: 100%; margin-top: 20px; font-weight: var(--w-semibold); min-height: 44px; }
-.my-context { justify-content: space-between; font-size: var(--t-regular); color: var(--good); margin-top: -8px; }
-.my-log { scroll-padding-block: var(--s-3); display: grid; gap: 12px; max-height: 46dvh; overflow: auto; overscroll-behavior: contain; padding: 8px 2px 12px; }
-@media (min-height: 610px) {
-  .my-frame:has(.my-log) { display: flex; flex-direction: column; }
-  .my-frame:has(.my-log) { min-height: 0; }
-  .my-log { min-height: 150px; }
-  .my-frame > :is(.my-context, .my-controls, .my-follow) { flex-shrink: 0; }
+.my-sample, .my-manual { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--x4); }
+.my-term { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--x4); }
+/* One meeting of a course: its name, when and where. */
+.my-rows { display: grid; gap: var(--x4); }
+.my-row { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(88px, 0.85fr) minmax(120px, 1fr); align-items: end; gap: var(--x4) var(--x3); padding: var(--x4); border-radius: var(--r3); background: var(--bg-weak); }
+.my-row .my-online { display: flex; align-items: center; gap: var(--x2); min-height: var(--field); }
+.my-row .my-remove { justify-self: end; min-height: 44px; margin-inline-end: calc(-1 * var(--x3)); }
+#my-add { justify-self: start; }
+#my-text { max-height: 6em; }
+
+/* ── the answers: a log, buttons for the usual questions, and a field for any other one */
+.my-frame:has(.my-log) { display: flex; flex-direction: column; gap: var(--x3); min-height: 0; }
+.my-context { display: flex; align-items: center; justify-content: space-between; gap: var(--x3); color: var(--fg-positive); }
+.my-log { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--x3); max-height: 46dvh; overflow: auto; overscroll-behavior: contain; scroll-padding-block: var(--x3); }
+@media (min-height: 610px) { .my-log { min-height: 150px; } }
+.my-card { display: grid; gap: var(--x3); padding: var(--x4); border-radius: var(--r3); background: var(--bg-weak); }
+.my-card h3 { color: var(--fg-muted); font: var(--w-bold) var(--text-4); }
+.my-card blockquote { background: var(--bg-default); }
+.my-card :is(#my-retry-local, .my-calendar > button) { --face: var(--bg-alpha); --face-hover: var(--bg-alpha-pressed); justify-self: start; }
+.my-class { display: grid; grid-template-columns: minmax(124px, 0.73fr) minmax(0, 1fr); align-items: baseline; gap: var(--x4); }
+.my-class + .my-class { padding-top: var(--x3); border-top: 1px solid var(--stroke-muted); }
+.my-class :is(time, strong) { display: block; font: var(--w-bold) var(--text-7); }
+.my-class time { font: var(--w-bold) var(--text-10); font-variant-numeric: tabular-nums; }
+.my-room, .my-day { margin-top: var(--x05); color: var(--fg-muted); }
+.my-controls { display: flex; flex-wrap: wrap; gap: var(--x2); }
+.my-controls select { min-height: var(--control); padding-inline-start: var(--x4); border-radius: var(--full); font: var(--w-medium) var(--text-field); }
+.my-follow { display: flex; align-items: end; gap: var(--x2); padding: var(--x15) var(--x15) var(--x15) var(--x4); border-radius: var(--r6); }
+.my-follow textarea { flex: 1; min-height: var(--control); padding-block: calc((var(--control) - 1.375rem) / 2); }
+.my-follow button { flex: none; border-radius: var(--full); }
+.my-follow:has(textarea:placeholder-shown) button { --face: var(--bg-disabled); --face-hover: var(--bg-disabled); color: var(--fg-disabled); }
+.my-log, .my-context, .my-controls, .my-follow { flex-shrink: 0; }
+@media (max-width: 767px) {
+  .my-row { grid-template-columns: minmax(0, 1fr) minmax(128px, 1fr); }
+  .my-row > label:is(:first-child, :nth-child(4)) { grid-column: span 2; }
+  .my-class { grid-template-columns: minmax(104px, 0.8fr) minmax(0, 1fr); gap: var(--x3); }
 }
-.my-card { padding: 20px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-l); }
-#portal-session .my-card h3 { font-size: var(--t-large); color: var(--ink-2); }
-#my-retry-local { margin-top: 12px; font-size: var(--t-regular); }
-.my-class { display: grid; gap: 15px; grid-template-columns: minmax(145px, .73fr) minmax(0, 1fr); padding-top: 12px; align-items: baseline; }
-.my-class + .my-class { margin-top: 12px; border-top: 1px solid var(--line); }
-.my-class time, .my-class strong { display: block; font-weight: var(--w-semibold); font-size: var(--t-title); line-height: 1.3; }
-.my-class time { color: var(--good); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
-#portal-session .my-room, #portal-session .my-day { color: var(--ink-2); margin-top: 3px; font-size: var(--t-regular); }
-.my-controls { gap: 6px; flex-wrap: wrap; }
-.my-controls button, .my-controls select { border-radius: var(--r-m); font: inherit; font-size: var(--t-regular); padding: 7px 10px; min-height: var(--control); box-shadow: none; }
-.my-controls select { cursor: pointer; color: var(--ink); background: var(--surface); border: 1px solid var(--field-line); }
-@media (max-width: 500px) {
-  .my-row { grid-template-columns: minmax(0, 1fr) minmax(128px, 1fr); gap: 8px 12px; }
-  .my-row > label:first-child, .my-row > label:nth-child(4) { grid-column: span 2; }
-  .my-card { padding: 14px; }
-  .my-class { grid-template-columns: minmax(124px, .9fr) minmax(0, 1fr); gap: 9px; }
-  .my-controls button, .my-controls select { font-size: var(--t-small); padding: 6px 10px; min-height: 44px; }
-  .my-tabs button { min-width: 0; white-space: normal; }
-}
-@media (max-height: 570px) {
-  .my-log { max-height: 42dvh; }
-}
-#portal-session .my-follow { padding-top: 6px; }
+@media (max-height: 570px) { .my-log { max-height: 42dvh; } }

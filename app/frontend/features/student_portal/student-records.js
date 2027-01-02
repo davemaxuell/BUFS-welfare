@@ -2,13 +2,13 @@
 
 // One instance per private turn. No saved draft, cookies with records, or public transcript.
 window.openStudentRecords = function (ui, initial) {
-  const { panel, session, h, t, line, button, field, link, isCurrent } = ui;
+  const { panel, session, h, t, line, button, field, link, warning, sample, isCurrent } = ui;
   const { frame, status, controller } = session;
   const closeButton = panel.querySelector('#my-close');
   const { places, laidOut, openPlaces, answered, overview, named } = window.recordParts(ui);
   const title = text => h('h3', { tabIndex: -1 }, text);
   const note = text => line('my-note', text);
-  const action = (id, label, name) => button('record-' + id, label, () => send(name || id));
+  const action = (id, label, className) => button('record-' + id, label, () => send(id), className);
   const actions = (...items) => h('div', { className: 'record-actions' }, ...items);
   const origins = {
     sample: t('Fictional example', '가상 예시'), portal: t('Demo portal', '체험용 포털'), shared: t('Your excerpt', '직접 입력'),
@@ -226,7 +226,7 @@ window.openStudentRecords = function (ui, initial) {
         } else if (words && progress !== previous) {
           previous = progress;
           const reviewing = progress === 'reviewing';
-          const phase = (done, text) => h('span', { className: done ? 'record-done' : 'record-current' }, text);
+          const phase = (done, text) => h('span', { className: done ? 'record-done' : 'record-current' }, done ? icon('check') : null, text);
           // The assistant has the page now, so its picture goes away. Closing the card would throw its work on a form away.
           pageView?.drop();
           session.unsaved ||= !!shown?.filling;
@@ -256,13 +256,13 @@ window.openStudentRecords = function (ui, initial) {
       return thread.lastElementChild;
     }
     const form = result.stage === 'submit';
-    const box = h('div', { className: 'record-leaving' }, bubble(said),
+    const box = h('div', { className: 'record-leaving callout tone-warning' }, bubble(said),
       note(form ? t('To look into that, I have to close the form. What you typed on the page yourself would be lost. What you told me here is kept.',
         '이 질문에 답하려면 양식 화면을 닫아야 해요. 화면에 직접 입력하신 내용은 사라지고, 여기서 말씀해 주신 내용은 남아 있어요.')
         : t('To look into that, I have to close the page. What you typed on it and didn’t save would be lost.',
           '이 질문에 답하려면 열어 둔 화면을 닫아야 해요. 화면에 입력하고 저장하지 않은 내용은 사라져요.')),
-      actions(button('record-leave', form ? t('Close the form and go on', '양식을 닫고 계속하기') : t('Close it and go on', '닫고 계속하기'), () => send('leave', { text: result.leaving })),
-        button('record-stay', form ? t('Back to the form', '양식으로 돌아가기') : t('Back to the page', '화면으로 돌아가기'), () => { box.remove(); pageView?.show(true); })));
+      actions(button('record-stay', form ? t('Back to the form', '양식으로 돌아가기') : t('Back to the page', '화면으로 돌아가기'), () => { box.remove(); pageView?.show(true); }, 'solid'),
+        button('record-leave', form ? t('Close the form and go on', '양식을 닫고 계속하기') : t('Close it and go on', '닫고 계속하기'), () => send('leave', { text: result.leaving }), 'danger')));
     const end = frame.querySelector('#record-reset');
     if (end) end.before(box);
     else frame.append(box);
@@ -423,7 +423,7 @@ window.openStudentRecords = function (ui, initial) {
       } else {
         if (session.proof) lost ??= { what: name + JSON.stringify(data), payload: { action: name, step, message_id: messageId, ...data } };
         status.append(t('No response yet. ', '응답을 받지 못했어요. '),
-          button('record-retry', t('Retry', '재시도'), () => send(name, data, messageId)));
+          button('record-retry', t('Try again', '다시 시도'), () => send(name, data, messageId), 'small'));
       }
       if (!typing()) status.scrollIntoView({ block: 'nearest' });
     } finally {
@@ -452,13 +452,13 @@ window.openStudentRecords = function (ui, initial) {
       '연결된 동안 Chrome 위쪽에 확장 프로그램이 디버깅 중이라는 줄이 보여요. 거기서 ‘취소’를 누르면 연결이 끝나요.'))] : [];
 
   /** The page opens for the student alone. Nothing of it goes to Gemini, so there is nothing to agree to. */
-  const showButton = label => button('record-show', label, () => send('show'));
+  const showButton = (label, className) => button('record-show', label, () => send('show'), className);
   const viewCard = data => h('div', { className: 'record-connect-card' },
     line('record-permission', data.report.automatic
       ? t('I’ll open this page in a window for you. The assistant doesn’t read it.', '이 화면을 창으로 열어 드릴게요. AI는 읽지 않아요.')
       : t('This page holds details such as your address and phone number, so the assistant never reads it. I’ll open it in a window, where you can look at it and change it yourself.',
         '이 화면에는 주소나 연락처 같은 개인정보가 있어서 AI는 읽지 않아요. 창으로 열어 드리면 직접 보고 고칠 수 있어요.')),
-    ...ownTerms(data), actions(showButton(data.connected ? t('Open the page', '화면 열기') : t('Sign in and open the page', '로그인하고 화면 열기'))));
+    ...ownTerms(data), actions(showButton(data.connected ? t('Open the page', '화면 열기') : t('Sign in and open the page', '로그인하고 화면 열기'), 'primary')));
 
   /** The lookup ended on a printed document. It goes from the portal straight to this browser when the student asks. */
   function takeHome() {
@@ -483,7 +483,7 @@ window.openStudentRecords = function (ui, initial) {
       placeholder: t('One label and value per line', '한 줄에 항목명과 값 하나씩 입력하세요'),
     });
     const form = h('form', { autocomplete: 'off' }, field(t('Report lines only', '필요한 항목만 입력'), text),
-      h('button', { id: 'record-share', type: 'submit' }, t('Review lines', '입력 항목 검토')));
+      h('button', { id: 'record-share', type: 'submit', className: 'solid' }, t('Review lines', '입력 항목 검토')));
     form.onsubmit = event => {
       event.preventDefault();
       if (text.value.trim()) send('share', { text: text.value.trim() });
@@ -498,7 +498,7 @@ window.openStudentRecords = function (ui, initial) {
       h('input', { type: 'checkbox', value: String(i), checked: data.origin === 'sample' }), h('span', {}, text)));
     const list = h('div', { className: 'record-rows' }, ...checks);
     const selected = () => [...list.querySelectorAll('input:checked')].map(el => Number(el.value));
-    const use = button('record-approve', t('Use selected rows', '선택 항목으로 답변받기'), () => send('approve', { selected: selected() }));
+    const use = button('record-approve', t('Use selected rows', '선택 항목으로 답변받기'), () => send('approve', { selected: selected() }), 'primary');
     list.onchange = () => { use.disabled = !selected().length; };
     list.onchange();
     frame.append(note(t('Only selected rows go to Google Gemini. Exclude names, IDs and contact details.',
@@ -569,7 +569,7 @@ window.openStudentRecords = function (ui, initial) {
       : data.connected ? t('Your connection to the student portal ends then.', '그러면 학생포털 연결은 끊겨요.') : '';
     return [note((eclass ? t('Your e-Class has this.', '이건 e-Class에서 확인할 수 있어요.') : t('The library site has this.', '이건 도서관 사이트에서 확인할 수 있어요.')) + (ending && ' ' + ending)),
       actions(button('record-elsewhere', eclass ? t('Open e-Class', 'e-Class에서 확인하기') : t('Open the library', '도서관에서 확인하기'),
-        () => ui.openCard(data.site, talk.question)))];
+        () => ui.openCard(data.site, talk.question), 'primary'))];
   }
 
   function consentCard(data) {
@@ -626,8 +626,8 @@ window.openStudentRecords = function (ui, initial) {
     }
     settings.addEventListener('change', update);
     update();
-    return h('div', { className: 'record-consent' }, data.demo && !connected ? line('record-sample',
-      t('Demo · Fictional student · No credentials needed', '체험용 · 가상 학생 계정 · 로그인 정보 불필요')) : null, request);
+    return h('div', { className: 'record-consent' }, data.demo && !connected
+      ? sample(t('Demo · Fictional student · No credentials needed', '체험용 · 가상 학생 계정 · 로그인 정보 불필요')) : null, request);
   }
 
   function render(data) {
@@ -683,9 +683,8 @@ window.openStudentRecords = function (ui, initial) {
     if (stage !== 'answered' && !asking && !(live && (automatic || viewing) && (stage === 'waiting' || (stage === 'consent' && !data.connected)))) {
       frame.append(title(heading[stage]));
     }
-    if (data.demo && mode === 'portal') frame.append(line('record-sample',
-      t('Demo · Fictional records only', '체험용 · 가상 학생 기록')));
-    if (mode === 'sample') frame.append(line('record-sample', t('Fictional example · No account connected', '가상 예시 · 계정 연결 없음')));
+    if (data.demo && mode === 'portal') frame.append(sample(t('Demo · Fictional records only', '체험용 · 가상 학생 기록')));
+    if (mode === 'sample') frame.append(sample(t('Fictional example · No account connected', '가상 예시 · 계정 연결 없음')));
     if (stage === 'question' || ['clarify', 'general', 'unsupported', 'offline'].includes(stage)) {
       canAsk = true;
       if (!composer.draft && data.draft) composer.draft = data.draft;
@@ -739,8 +738,8 @@ window.openStudentRecords = function (ui, initial) {
       if (data.fields) frame.append(openPlaces(data.fields, answers => send('answer', { answers })));
       if (data.choices.length) {
         frame.append(h('div', { className: 'record-choices' },
-          ...data.choices.map((label, i) => button('record-choice-' + i, label, () => send('pick', { selected: [i] }))),
-          button('record-choice-none', noneLabel(), () => send('reply', { text: noneLabel() }))));
+          ...data.choices.map((label, i) => button('record-choice-' + i, label, () => send('pick', { selected: [i] }), 'chip')),
+          button('record-choice-none', noneLabel(), () => send('reply', { text: noneLabel() }), 'ghost')));
       }
     } else if (stage === 'submit') {
       canAsk = true;
@@ -790,11 +789,11 @@ window.openStudentRecords = function (ui, initial) {
         h('div', { className: 'record-rows record-selected' }, ...data.selected_rows.map(row =>
           line('', row.text, h('small', {}, origins[row.origin] + ' · ' + row.report)))));
       guidance(data);
-      if (data.alternate) frame.append(button('record-more', t('Review another report · ', '다른 기록 확인 · ') + data.alternate.path, () => send('next')));
+      if (data.alternate) frame.append(button('record-more', t('Review another report · ', '다른 기록 확인 · ') + data.alternate.path, () => send('next'), 'primary'));
       frame.append(action('again', t('Select rows again', '항목 다시 선택')));
     } else if (stage === 'offline_answer') {
       frame.append(note(t('Couldn’t verify the selected rows right now.', '지금은 선택한 항목을 확인하지 못했어요.')),
-        action('retry', t('Try again', '다시 시도')));
+        action('retry', t('Try again', '다시 시도'), 'solid'));
     } else {
       // Until the assistant opens something, the student can still say that they meant something else.
       canAsk = stage === 'consent';
@@ -815,7 +814,7 @@ window.openStudentRecords = function (ui, initial) {
       if (stage === 'consent') {
         if (mode === 'sample') {
           frame.append(data.sample_available
-            ? actions(action('sample', t('Review example rows', '가상 기록 확인하기')))
+            ? actions(action('sample', t('Review example rows', '가상 기록 확인하기'), 'primary'))
             : note(t('No example for this report. Try asking about graduation credits.', '이 기록의 가상 예시가 없어요. 졸업 학점에 대해 물어보세요.')));
         } else if (viewing) frame.append(viewCard(data));
         else if ((live || data.demo) && automatic) frame.append(consentCard(data));
@@ -827,7 +826,7 @@ window.openStudentRecords = function (ui, initial) {
             actions(portalLink()));
         }
         if (!mode && report?.id === 'timetable') frame.append(button('schedule-options',
-          t('Enter my timetable', '내 시간표 직접 입력'), ui.timetable));
+          t('Enter my timetable', '내 시간표 직접 입력'), ui.timetable, 'small ghost'));
         const other = live && automatic
           ? h('details', { className: 'record-alternatives' }, h('summary', {}, t('Other ways to check', '다른 방법으로 확인하기')))
           : frame;
@@ -848,10 +847,10 @@ window.openStudentRecords = function (ui, initial) {
         // The card can be drawn again while the student signs in, and that must not end the visit.
         toFront = session.lent ??= OwnChrome.lend(session);
         frame.append(title(t('Sign in using the new window', '새로 열린 창에서 로그인해 주세요')),
-          h('div', { className: 'record-signin' }, button('record-continue', t('Show the window again', '로그인 창 다시 보기'), checkLogin)));
+          h('div', { className: 'record-signin' }, button('record-continue', t('Show the window again', '로그인 창 다시 보기'), checkLogin, 'small')));
       } else if (stage === 'waiting') {
         frame.append(h('div', { className: 'record-signin' },
-          button('record-continue', live ? t('Check sign-in', '로그인 확인') : t('Check sign-in again', '로그인 상태 다시 확인'), checkLogin)));
+          button('record-continue', live ? t('Check sign-in', '로그인 확인') : t('Check sign-in again', '로그인 상태 다시 확인'), checkLogin, 'small')));
         if (live) frame.append(privateView());
       } else if (stage === 'manual') {
         frame.append(note(t('No readable rows were found. You can share selected lines if needed.', '읽을 수 있는 항목을 찾지 못했어요. 필요하면 기록을 직접 입력할 수 있어요.')),
@@ -859,7 +858,7 @@ window.openStudentRecords = function (ui, initial) {
       } else if (stage === 'review') review(data);
     }
     const notReached = t('I couldn’t reach the window of your Chrome. Please try again.', '내 Chrome의 창에 연결하지 못했어요. 다시 시도해 주세요.');
-    const warning = {
+    const problem = {
       browser_error: OwnChrome.offered ? notReached
         : t('The private browser stopped responding. Reconnect to try again.', '브라우저가 응답하지 않아요. 다시 연결해 주세요.'),
       restricted: t('The sign-in page changed unexpectedly. Reconnect to try again.', '로그인 페이지가 변경됐어요. 다시 연결해 주세요.'),
@@ -867,15 +866,15 @@ window.openStudentRecords = function (ui, initial) {
       signed_out: t('Sign in again to continue.', '계속하려면 다시 로그인해 주세요.'),
       size: t('Choose fewer or shorter rows to review together.', '함께 검토할 항목을 줄여 주세요.'),
       browser: OwnChrome.offered ? notReached
-        : live ? t('The private browser could not reach BUFS. Try again or use the optional report entry below.',
+        : live ? t('The private browser couldn’t reach BUFS. Try again or use the optional report entry below.',
         '비공개 브라우저에서 부산외대 로그인 화면을 열지 못했어요. 다시 시도하거나 아래에 기록을 입력할 수 있어요.')
         : t('The demo is unavailable. You can still enter report lines below.', '체험용 포털을 열지 못했어요. 필요한 기록을 직접 입력할 수 있어요.'),
       guide: t('No verified public guidance was attached.', '출처가 확인된 공개 안내를 가져오지 못했어요.'),
       empty: t('I couldn’t find a visible table for this report. You can enter the relevant rows below.', '해당 기록의 표를 찾지 못했어요. 필요한 항목만 아래에 직접 입력해 주세요.'),
-      login: t('Sign-in closed or timed out. No report was read. Try again when ready.', '로그인 창이 닫혔거나 시간이 초과됐어요. 기록을 읽지 않았어요. 다시 시도하세요.'),
+      login: t('Sign-in closed or timed out. No report was read. Try again when ready.', '로그인 창이 닫혔거나 시간이 초과됐어요. 기록을 읽지 않았어요. 다시 시도해 주세요.'),
     }[data.issue];
-    if (warning) {
-      const note = line('record-warning', warning);
+    if (problem) {
+      const note = warning(problem);
       // The permission card has a heading of its own, and what React drew stays as it is.
       const title = frame.querySelector(':scope > h3');
       if (title) title.after(note);
@@ -887,9 +886,9 @@ window.openStudentRecords = function (ui, initial) {
     } else if (data.later && ['consent', 'waiting'].includes(stage)) {
       frame.append(note(t('Afterwards I’ll come back to this: ', '이어서 이것도 도와드릴게요: ') + data.later));
     }
-    if (stage === 'offline') frame.append(button('schedule-options', t('Enter a timetable', '시간표 직접 입력'), ui.timetable));
-    if (data.filling && asking) frame.append(button('record-reset', stopLabel(), () => send('stop')));
-    else if (!['question', 'waiting', 'consent', 'answered', 'page'].includes(stage)) frame.append(button('record-reset', t('Start over', '처음부터'), () => send('fresh')));
+    if (stage === 'offline') frame.append(button('schedule-options', t('Enter a timetable', '시간표 직접 입력'), ui.timetable, 'small ghost'));
+    if (data.filling && asking) frame.append(button('record-reset', stopLabel(), () => send('stop'), 'small ghost'));
+    else if (!['question', 'waiting', 'consent', 'answered', 'page'].includes(stage)) frame.append(button('record-reset', t('Start over', '처음부터'), () => send('fresh'), 'small ghost'));
     panel.scrollTop = 0;
   }
 

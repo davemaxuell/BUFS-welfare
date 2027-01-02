@@ -114,6 +114,9 @@ def shown(page, wanted):
 def test_the_window_opens_by_itself_and_hides_without_losing_the_page(form):
 	page, portal = form
 	shown(page, True)
+	# The chat behind it stays where it is.
+	scrolling = 'getComputedStyle(document.documentElement).overflowY'
+	assert page.evaluate(scrolling) == 'hidden'
 	page.keyboard.press('F6')
 	for key in ('a', 'Tab', 'Escape'):
 		page.keyboard.press(key)
@@ -122,6 +125,7 @@ def test_the_window_opens_by_itself_and_hides_without_losing_the_page(form):
 	assert page.evaluate('document.activeElement.id') == 'record-change'
 	page.keyboard.press('Escape')
 	shown(page, False)
+	assert page.evaluate(scrolling) != 'hidden'
 	# The same key again in the chat does not end the session and with it the filled-in form.
 	page.keyboard.press('Escape')
 	assert page.evaluate('document.activeElement.id') == 'record-window'

@@ -59,7 +59,7 @@ def settle(tab):
 
 def tap_profile(tab):
 	"""In the side menu on a wide screen, in the bar on a narrow one."""
-	tap(tab, '#menu-profile' if tab.js('innerWidth >= 960') else '#profile-toggle')
+	tap(tab, '#menu-profile' if tab.js('innerWidth >= 768') else '#profile-toggle')
 
 
 def open_profile(tab):

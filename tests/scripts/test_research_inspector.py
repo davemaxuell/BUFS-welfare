@@ -755,7 +755,10 @@ def test_the_inspector_never_loads_the_key_file():
 def test_shared_files_are_an_exact_allowlist(roots):
 	web, _ = inspector(roots)
 	assert web.get('/shared/app.css').headers['content-type'].startswith('text/css')
-	assert web.get('/shared/answer-view.js').status_code == 200 and web.get('/shared/NanumSquareRoundR.woff2').status_code == 200
+	assert (
+		web.get('/shared/answer-view.js').status_code == 200
+		and web.get('/shared/Pretendard-Regular.subset.woff2').status_code == 200
+	)
 	for name in ('student-page.css', '..%2Fstart.js', '../start.js', 'start.js', 'fonts/fonts.css', 'conversations.py'):
 		assert web.get(f'/shared/{name}').status_code == 404, name
 

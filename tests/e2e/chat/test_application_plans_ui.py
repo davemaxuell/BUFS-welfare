@@ -1,13 +1,23 @@
 """Students can inspect the public source, track steps and return to the same answer."""
 
+from datetime import date
+
 import pytest
 
 from app.features import notices
 from app.features.chat.conversations import Conversations
 from app.features.notices import routes as notices_routes
+from tests.support.calendar import written_day, written_moment
 from tests.support.chat_page import answers, click, local_chat, open_home, submit, wait_for
 
 pytestmark = pytest.mark.browser
+
+
+@pytest.fixture(autouse=True)
+def full_size(chrome):
+	"""A test that makes the window narrow leaves it wide again. On a phone an open section covers the chat."""
+	yield
+	chrome[0].send('Emulation.clearDeviceMetricsOverride')
 
 
 async def answer(task, max_steps, emit):
@@ -46,9 +56,11 @@ def test_each_step_opens_its_evidence_and_only_tracked_steps_can_be_checked(chro
 		assert tab.js("document.querySelector('.answer-sources a').href") == 'https://www.example.org/apply'
 		assert 'image' in tab.js("document.querySelector('.answer-sources p').textContent")
 		click(tab, '.plan-track')
-		wait_for(tab, "document.querySelector('.plan-link')?.textContent.includes('16:00 KST')")
+		due = written_moment(date(2027, 2, 12), '16:00')
+		wait_for(tab, f"document.querySelector('.plan-link')?.textContent.includes('{due}')")
 		click(tab, '.plan-step input')
-		wait_for(tab, "document.querySelector('.plan-link').textContent.includes('2027-02-13')")
+		due = written_day(date(2027, 2, 13))
+		wait_for(tab, f"document.querySelector('.plan-link').textContent.includes('{due}')")
 		path = tab.js("document.querySelector('.plan-link').href")
 		assert path == tab.js('location.href')
 		tab.goto(base)
@@ -80,12 +92,14 @@ def test_changes_require_review_and_never_clear_the_students_ticks(chrome, tmp_p
 		wait_for(tab, "document.querySelector('.plan-progress').textContent === '1 of 2 done'")
 		item.update(deadline='2027-02-14')
 		click(tab, '#tasks-disclosure > summary')
-		wait_for(tab, "document.querySelector('.plan-review').innerText.includes('2027-02-14')")
+		moved = written_day(date(2027, 2, 14))
+		wait_for(tab, f"document.querySelector('.plan-review').innerText.includes('{moved}')")
 		assert tab.js("document.querySelector('.plan-step time').dateTime") == '2027-02-12'
 		assert tab.js("document.querySelector('.plan-review a').href") == item['url']
 		item.update(deadline='2027-02-15')
 		click(tab, '.plan-accept')
-		wait_for(tab, "document.querySelector('.plan-review').innerText.includes('2027-02-15')")
+		moved = written_day(date(2027, 2, 15))
+		wait_for(tab, f"document.querySelector('.plan-review').innerText.includes('{moved}')")
 		assert tab.js("document.querySelector('.plan-step time').dateTime") == '2027-02-12'
 		click(tab, '.plan-accept')
 		wait_for(tab, "document.querySelector('.plan-step time').dateTime === '2027-02-15'")
@@ -131,6 +145,6 @@ def test_progress_that_could_not_be_loaded_is_not_shown_as_lost(chrome, tmp_path
 		with monkeypatch.context() as patch:
 			patch.setattr(Conversations, 'plans', broken)
 			tab.goto(tab.js('location.href'))
-			wait_for(tab, f"document.querySelector('.application-plan') && {note} === 'Could not load your progress.'")
+			wait_for(tab, f"document.querySelector('.application-plan') && {note} === 'Couldn’t load your progress.'")
 		click(tab, '.plan-track')
 		wait_for(tab, f"document.querySelector('.plan-progress').textContent === '1 of 2 done' && {note} === ''")

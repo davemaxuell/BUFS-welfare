@@ -258,6 +258,44 @@ def test_a_browser_that_the_server_does_not_know_any_more_starts_again_with_the_
 	answers(tab, 1)
 
 
+def test_a_chat_that_does_not_come_says_so_in_its_place_and_can_be_opened_again(page):
+	tab, *_ = page
+	tab.js("""(() => {
+		const real = window.fetch;
+		window.fetch = async (url, options) => {
+			if (window.back || !String(url).startsWith('/api/messages/')) return real(url, options);
+			await new Promise((resolve) => { window.lose = resolve; });
+			throw new TypeError('no network');
+		};
+		return true;
+	})()""")
+	shapes = "[...document.querySelectorAll('#thread .bone')].filter((one) => one.checkVisibility()).length"
+	message = "document.querySelector('#message-status')"
+	tab.js(f'{link(LIBRARY[0])}.click()')
+	wait_for(tab, f'{shapes} > 0')
+	tab.js('lose(); true')
+	wait_for(tab, f"{shapes} === 0 && {message}.innerText.includes('Connection lost')")
+	above, width, height = tab.js(
+		f'(({{top, width, height}}) => [top / innerHeight, width, height])({message}.getBoundingClientRect())'
+	)
+	assert 0.2 < above < 0.6 and width > height, 'it stands where the chat would be'
+	click(tab, '#retry')
+	wait_for(tab, f'{shapes} > 0')
+	tab.js('window.back = true; lose(); true')
+	wait_for(tab, f'{shapes} === 0')
+	click(tab, '#retry')
+	shows(tab, LIBRARY)
+	assert tab.js(f'{message}.hidden && {shapes} === 0')
+
+
+def test_a_chat_that_is_gone_leads_to_a_new_question(page):
+	tab, base, _ = page
+	tab.goto(f'{base}t/00000000-0000-4000-8000-000000000000', "document.querySelector('#leave-chat')?.checkVisibility()")
+	assert 'isn’t available here' in tab.js("document.querySelector('#message-status').innerText")
+	click(tab, '#leave-chat')
+	wait_for(tab, f"location.pathname === '/' && !!({GREETING}) && document.querySelector('#message-status').hidden")
+
+
 def test_an_answer_goes_on_while_the_student_reads_another_chat(page):
 	tab, _, release = page
 	submit(tab, 'Answer this slowly')

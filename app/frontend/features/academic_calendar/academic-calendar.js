@@ -14,10 +14,11 @@
  */
 const AcademicCalendar = (() => {
   const LANES = 3; // bars drawn under one day; the list below names every event
+  const NEAR = 3; // days: from here on a date is marked as ending soon, wherever it stands on the page
   const TEXT = {
     ko: {
       loading: '학사일정을 불러오는 중…',
-      error: '학사일정을 불러오지 못했어요.',
+      error: '학사일정을 불러오지 못했어요.\n인터넷 연결을 확인하고 다시 시도해 주세요.',
       none: '이 달에는 일정이 없어요.',
       noneOnDay: '이 날에는 일정이 없어요.',
       unannounced: (year) => `${year}년 공휴일은 아직 발표 전이에요.`,
@@ -33,7 +34,7 @@ const AcademicCalendar = (() => {
     },
     en: {
       loading: 'Loading the academic calendar…',
-      error: 'Couldn’t load the academic calendar.',
+      error: 'Couldn’t load the academic calendar.\nCheck your connection and try again.',
       none: 'Nothing this month.',
       noneOnDay: 'Nothing on this day.',
       unannounced: (year) => `Public holidays for ${year} haven’t been announced yet.`,
@@ -56,9 +57,6 @@ const AcademicCalendar = (() => {
     date.setDate(date.getDate() + 1);
     return isoOf(date);
   }
-  // Each redraw asks for the day and the hour many times, so these formats are made once (see dayText in page.js).
-  const KOREAN_DAY = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
-  const KOREAN_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const inKorea = (time) => KOREAN_DAY.format(time);
   const today = () => inKorea(new Date());
   /** Whole days from today in Korea to a day, wherever the student is: 0 is today, 1 tomorrow, and a past day is negative. */
@@ -101,6 +99,7 @@ const AcademicCalendar = (() => {
   let paintedChoice = null;
   let tallest = 0; // px
   let changed = () => {};
+  let timer = 0;
 
   // The last answer is drawn at once on the next visit, so the menu below does not jump when the server answers.
   const KEPT = 'playground.calendar';
@@ -196,38 +195,27 @@ const AcademicCalendar = (() => {
     return Array.from({ length: cells.length / 7 }, (_, i) => el('tr', {}, ...cells.slice(i * 7, i * 7 + 7)));
   }
 
-  const short = (lang, date) => (lang === 'ko' ? `${date.getMonth() + 1}.${date.getDate()}` : dayText(lang, date, { month: 'short', day: 'numeric' }));
-
-  /** '12.23 (수)' or 'Dec 23, Wed'. */
-  function dayName(day, lang) {
-    const date = dayOf(day), weekday = dayText(lang, date, { weekday: 'short' });
-    return lang === 'ko' ? `${short(lang, date)} (${weekday})` : `${short(lang, date)}, ${weekday}`;
-  }
-
-  function when({ first, last }) {
-    if (first === last) return dayName(first, lang);
-    const a = dayOf(first), b = dayOf(last);
-    return `${short(lang, a)} – ${lang === 'en' && first.slice(0, 7) === last.slice(0, 7) ? b.getDate() : short(lang, b)}`;
-  }
+  /** The days of an event, or its one day and the hour. The month above the list names the year. */
+  const when = ({ first, last, time }) => (first === last ? dateWords.moment(first, time, lang, first.slice(0, 4)) : dateWords.span(first, last, lang));
 
   function row(event, today) {
     const t = TEXT[lang];
     const days = daysUntil(event.first);
-    const { url, unconfirmed, time } = event;
+    const { url, unconfirmed } = event;
     const over = event.over || event.last < today;
     const tag = url ? t.closes(over ? -1 : days) : event.last < today ? '' : days > 0 ? t.until(days) : event.first === event.last ? t.today : t.now;
     const item = el(
       'li',
       {},
       url ? icon('bookmark-fill') : el('span', { className: 'calendar-dot' }),
-      el('span', { className: 'calendar-when', textContent: time ? `${when(event)} ${time}` : when(event) }),
+      el('span', { className: 'calendar-when', textContent: when(event) }),
       el(
         'span',
         { className: 'calendar-what' },
         url ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: event.title[lang] }) : event.title[lang],
         unconfirmed && !over && el('small', { textContent: t.unconfirmed }),
       ),
-      tag && el('span', { className: 'calendar-tag', textContent: tag }),
+      tag && el('span', { className: `calendar-tag badge${over ? '' : url && days <= NEAR ? ' tone-critical' : days <= 0 ? ' tone-positive' : ''}`, textContent: tag }),
     );
     item.toggleAttribute('data-past', over);
     item.toggleAttribute('data-now', days <= 0 && !over);
@@ -280,9 +268,13 @@ const AcademicCalendar = (() => {
   function paintMonth(today) {
     const t = TEXT[lang];
     const academic = events();
-    const note = academic.length || status === 'ready' ? '' : t[status];
-    $('#calendar-status').textContent = note;
-    $('#calendar-status').hidden = !note;
+    const place = $('#calendar-status');
+    const lacking = academic.length || status === 'ready' ? '' : status;
+    $('#calendar').toggleAttribute('data-loading', lacking === 'loading');
+    place.className = lacking === 'loading' ? 'visually-hidden' : 'empty';
+    place.hidden = !lacking;
+    if (lacking === 'error') fill(place, ...instead('warning', t.error, retryButton(retry)));
+    else setText(place, lacking && t.loading);
     const first = dayOf(`${month}-01`);
     const name = dayText(lang, first, { year: 'numeric', month: 'long' });
     if ($('#calendar-month').textContent !== name) $('#calendar-month').textContent = name; // a live region: writing it is saying it
@@ -343,8 +335,10 @@ const AcademicCalendar = (() => {
     const all = inMonth([...deadlines, ...dates]); // so a deadline comes before whatever else is on its day
     const shown = chosen ? all.filter((event) => event.first <= chosen && chosen <= event.last) : all.sort((a, b) => a.first.localeCompare(b.first));
     const focused = list.contains(document.activeElement) ? document.activeElement.href : '';
+    const known = $('#calendar-status').hidden; // else nobody can say that there is nothing on these days
     list.replaceChildren(
-      ...(shown.length ? shown.map((event) => row(event, today)) : [el('li', { className: 'calendar-none', textContent: chosen ? t.noneOnDay : t.none })]),
+      ...(shown.length || !known ? shown.map((event) => row(event, today))
+        : [el('li', { className: 'calendar-none', textContent: chosen ? t.noneOnDay : t.none })]),
     );
     if (focused) [...list.querySelectorAll('a')].find((link) => link.href === focused)?.focus({ preventScroll: true });
     if (!tallest) $('#calendar').style.removeProperty('--tallest');
@@ -386,7 +380,15 @@ const AcademicCalendar = (() => {
     paint();
   }
 
+  function retry() {
+    status = 'loading';
+    paint();
+    changed();
+    load();
+  }
+
   async function load() {
+    clearTimeout(timer);
     try {
       const response = await fetch('/api/calendar', { cache: 'no-store' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -402,7 +404,7 @@ const AcademicCalendar = (() => {
     paint();
     changed();
     // A new server needs a minute for its first dates. After that they seldom change.
-    setTimeout(load, years.length && holidays.length ? 3_600_000 : 60_000);
+    timer = setTimeout(load, years.length && holidays.length ? 3_600_000 : 60_000);
   }
 
   /** @param {() => void} onChange called whenever the server has answered, for whatever else shows these dates */
@@ -421,5 +423,5 @@ const AcademicCalendar = (() => {
     load();
   }
 
-  return { paint, start, show, events, failed, today, daysUntil, dayName, passed, noticeDates, weeks };
+  return { NEAR, paint, start, retry, show, events, failed, today, daysUntil, passed, noticeDates, weeks };
 })();

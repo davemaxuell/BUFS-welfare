@@ -33,7 +33,7 @@ const DeveloperMode = (() => {
       event.preventDefault();
       turnOn(dialog);
     });
-    dialog.querySelector('.profile-close').addEventListener('click', () => dialog.close());
+    dialog.querySelector('.icon-button').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', async () => {
       await Promise.allSettled(dialog.getAnimations().map((motion) => motion.finished));
       dialog.remove();

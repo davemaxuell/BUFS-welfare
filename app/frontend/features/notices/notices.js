@@ -14,11 +14,11 @@ function noticeWhen(item, t) {
   if (item.deadline) {
     if (AcademicCalendar.passed(item.deadline, item.closes_at)) return { text: t.noticeClosed, soon: false, closed: true };
     const days = AcademicCalendar.daysUntil(item.deadline);
-    const say = (name) => (item.closes_at ? t[`${name}At`].replace('{time}', item.closes_at) : t[name]);
-    if (days === 0) return { text: say('closesToday'), soon: true };
-    if (days === 1) return { text: say('closesTomorrow'), soon: true };
-    if (days <= SOON) return { text: say('closesSoon').replace('{n}', days), soon: true };
-    return { text: say('closesOn').replace('{date}', monthDay(item.deadline)), soon: false };
+    const say = (name) => (item.closes_at ? t[`${name}At`].replace('{time}', dateWords.hour(item.closes_at)) : t[name]);
+    if (days === 0) return { text: say('closesToday'), soon: true, near: true };
+    if (days === 1) return { text: say('closesTomorrow'), soon: true, near: true };
+    if (days <= SOON) return { text: say('closesSoon').replace('{n}', days), soon: true, near: days <= AcademicCalendar.NEAR };
+    return { text: say('closesOn').replace('{date}', dateWords.day(item.deadline)), soon: false };
   }
   if (AcademicCalendar.daysUntil(item.posted) >= -2) return { text: t.newPost, soon: false };
   return null;
@@ -28,23 +28,38 @@ function noticeWhen(item, t) {
 const datesOver = (items) => items.map((item) => AcademicCalendar.noticeDates(item).map(({ day, time }) => AcademicCalendar.passed(day, time)));
 
 function stepLine({ day, closes_at: time, what }, t) {
-  const when = time ? `${monthDay(day)}${state.lang === 'en' ? ',' : ''} ${time}` : monthDay(day);
-  const text = t.nextStep.replace('{when}', when).replace('{what}', () => what[state.lang]);
+  const text = t.nextStep.replace('{when}', dateWords.moment(day, time)).replace('{what}', () => what[state.lang]);
   return h('p', { className: 'notice-step', textContent: text });
+}
+
+/** What the list says while it is on its way, when it is empty and when it could not be read. Older notices stay below such a message. */
+function paintListState(t) {
+  const { status, checking, items } = state.notices;
+  const place = $('#notice-status');
+  const failed = status === 'error';
+  const waiting = !items.length && (status === 'loading' || (checking && !failed));
+  const top = state.noticeTab === 'top';
+  $('#notice-disclosure').toggleAttribute('data-loading', waiting && top);
+  place.hidden = !top || Boolean(items.length && !failed);
+  if (place.hidden) return;
+  // The server needs a minute for its first notices. Then the words stand over the shapes, or nobody would know what takes so long.
+  place.className = waiting ? (checking ? 'list-note' : 'visually-hidden') : items.length ? 'callout tone-warning' : 'empty';
+  if (waiting) setText(place, checking ? t.noticesChecking : t.noticesLoading);
+  else if (items.length) fill(place, h('span', {}, t.noticesError.split('\n')[0]), retryButton(retryNotices, 'small'));
+  else fill(place, ...instead(failed ? 'warning' : 'megaphone', failed ? t.noticesError : t.noticesEmpty, failed ? retryButton(retryNotices) : null));
+}
+
+function retryNotices() {
+  state.notices.status = 'loading';
+  render();
+  loadNotices();
 }
 
 let paintedNotices = '';
 function paintNotices(t) {
   const notices = state.notices;
   const tab = state.noticeTab;
-  const status =
-    notices.status === 'loading' ? t.noticesLoading
-    : notices.status === 'error' ? t.noticesError
-    : notices.items.length ? ''
-    : notices.checking ? t.noticesChecking
-    : t.noticesEmpty;
-  setText($('#notice-status'), status);
-  $('#notice-status').hidden = !status || tab !== 'top';
+  paintListState(t);
   // Whole items, today's date in Korea and what is over, so an edit, a new day or a passed hour repaints a page left open.
   const painted = JSON.stringify([state.lang, AcademicCalendar.today(), notices.items, datesOver(notices.items)]);
   if (painted !== paintedNotices) {
@@ -58,7 +73,7 @@ function paintNotices(t) {
   const count = state.saved.length;
   setText($('#saved-tab'), count ? t.tabSavedCount.replace('{n}', count) : t.tabSaved);
   paintChangedBadge();
-  setText($('#saved-status'), t.savedEmpty);
+  fill($('#saved-status'), ...instead('bookmark', t.savedEmpty));
   $('#saved-status').hidden = tab !== 'saved' || count > 0;
   // Attaching, bookmarking and the new dots only update the cards in place, so the cards never replay their arrival.
   const saved = new Set(state.saved.map((notice) => notice.key));
@@ -74,6 +89,8 @@ function paintNotices(t) {
     mine.hidden = !suits;
     if (suits) {
       mine.dataset.label = suits;
+      mine.classList.toggle('tone-brand', suits === 'group');
+      mine.classList.toggle('tone-informative', suits !== 'group');
       setText(mine, suits === 'group' ? t.noticeForMe : t.noticeSuits);
     }
     const attached = state.attached.some((notice) => notice.key === key);
@@ -108,7 +125,7 @@ function noticeHistory(item) {
   if (!item.changes?.length) return null;
   const lang = state.lang;
   const ko = lang === 'ko';
-  const date = (day, hour) => day ? [day, hour].filter(Boolean).join(' ') : ko ? '마감일 미정' : 'No deadline listed';
+  const date = (day, hour) => day ? dateWords.moment(day, hour) : ko ? '마감일 미정' : 'No deadline listed';
   const deadline = (v) => date(v.deadline, v.closes_at);
   const days = (v) => v.next_steps.map((s) => date(s.day, s.closes_at)).join('\n');
   const later = (v) => v.next_steps.map((s) => s.what[lang] + ' · ' + date(s.day, s.closes_at)).join('\n');
@@ -128,7 +145,7 @@ function noticeHistory(item) {
       row.append(h('span', {}, name), h('del', {}, shown(before) || '—'), h('strong', {}, shown(after) || '—'));
     }
     if (row.childElementCount) {
-      row.prepend(h('small', {}, (ko ? '확인일 ' : 'Seen ') + on + ' · KST'));
+      row.prepend(h('small', {}, (ko ? '확인일 ' : 'Seen ') + dateWords.plain(on)));
       details.append(row);
     }
     after = before;
@@ -152,19 +169,18 @@ function noticeHistory(item) {
 function buildNotice(item, t) {
   const lang = state.lang;
   const when = noticeWhen(item, t);
-  const link = h('a', { className: 'notice-link', href: item.url, target: '_blank', rel: 'noopener noreferrer' }, h('span', { textContent: item.title[lang] }));
-  link.append(icon('external'));
-  const ask = h('button', { type: 'button', className: 'notice-ask' }, icon('plus'), h('span', { className: 'notice-ask-label' }));
+  const link = h('a', { className: 'notice-link', href: item.url, target: '_blank', rel: 'noopener noreferrer' }, ...outward(item.title[lang]));
+  const ask = h('button', { type: 'button', className: 'notice-ask small' }, icon('plus'), h('span', { className: 'notice-ask-label' }));
   ask.dataset.noticeKey = item.key;
-  const keep = h('button', { type: 'button', className: 'notice-save' }, icon('bookmark'));
+  const keep = h('button', { type: 'button', className: 'notice-save icon-button small' }, icon('bookmark'));
   keep.dataset.saveKey = item.key;
   const dot = h('span', { className: 'notice-new' });
   dot.setAttribute('role', 'img');
   dot.setAttribute('aria-label', t.unseenNotice);
   const card = h(
     'li',
-    {},
-    h('p', { className: 'notice-meta' }, dot, h('span', { className: 'notice-category', textContent: item.board[lang] }), h('span', { className: 'notice-mine', hidden: true }), keep),
+    { className: 'card' },
+    h('p', { className: 'notice-meta' }, dot, h('span', { className: 'notice-category badge', textContent: item.board[lang] }), h('span', { className: 'notice-mine badge', hidden: true }), keep),
     h('h3', {}, link),
     ...(item.next_steps ?? []).filter((step) => !AcademicCalendar.passed(step.day, step.closes_at)).map((step) => stepLine(step, t)),
     noticeHistory(item),
@@ -172,7 +188,7 @@ function buildNotice(item, t) {
       'div',
       { className: 'notice-foot' },
       ask,
-      when && h('span', { className: `notice-change${when.soon ? ' soon' : ''}${when.closed ? ' closed' : ''}` }, icon('calendar'), h('span', { textContent: when.text })),
+      when && h('span', { className: `notice-change badge${when.soon ? ' soon' : ''}${when.near ? ' tone-critical' : ''}${when.closed ? ' closed' : ''}` }, icon('calendar'), h('span', { textContent: when.text })),
     ),
   );
   card.dataset.noticeCard = item.key;
@@ -308,7 +324,7 @@ function paintFilter(t, kept) {
   none.hidden = !listed.length || count > 0;
   const { saved } = state.profile;
   const noProfile = id === 'mine' && saved !== null && factsKey(saved) === factsKey(BLANK_PROFILE);
-  setText(none.firstElementChild, none.hidden ? '' : noProfile ? t.filterNoProfile : id === 'mine' ? t.filterNoneMine : t.filterNone);
+  setText(none.querySelector('p'), none.hidden ? '' : noProfile ? t.filterNoProfile : id === 'mine' ? t.filterNoneMine : t.filterNone);
   setText($('#notice-none-act'), noProfile ? t.openProfile : t.filterShowAll);
   $('#notice-none-act').dataset.act = noProfile ? 'profile' : 'all';
 }
@@ -321,7 +337,7 @@ function fillFilterMenu() {
   if (state.noticeFilter.startsWith(BOARD)) boards.add(state.noticeFilter);
   const choice = (id) => {
     const { name, keeps } = noticeFilter(id);
-    const button = h('button', { type: 'button' }, icon('check'), h('span', { className: 'filter-name' }, name(t)), h('span', { className: 'filter-count' }, String(listed.filter((item) => keeps(item, t)).length)));
+    const button = h('button', { type: 'button', className: 'list-row' }, icon('check'), h('span', { className: 'filter-name' }, name(t)), h('span', { className: 'filter-count' }, String(listed.filter((item) => keeps(item, t)).length)));
     button.dataset.filter = id;
     button.setAttribute('role', 'menuitemradio');
     button.setAttribute('aria-checked', String(id === state.noticeFilter));
@@ -398,7 +414,9 @@ function watchSeen() {
 }
 
 
+let noticesTimer = 0;
 async function loadNotices() {
+  clearTimeout(noticesTimer);
   let checking = false;
   try {
     const response = await fetch('/api/notices', { cache: 'no-store' });
@@ -420,7 +438,7 @@ async function loadNotices() {
   watchSeen();
   loadLabels();
   // While the server is picking, look again shortly; otherwise every 10 minutes, so a page left open sees edits and closings.
-  setTimeout(loadNotices, checking ? 20_000 : 600_000);
+  noticesTimer = setTimeout(loadNotices, checking ? 20_000 : 600_000);
 }
 
 let labelsAsked = 0;

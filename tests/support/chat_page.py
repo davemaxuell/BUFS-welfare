@@ -78,6 +78,17 @@ def press_escape(tab):
 		tab.send('Input.dispatchKeyEvent', type=kind, key='Escape', code='Escape', windowsVirtualKeyCode=27)
 
 
+def paint(name):
+	"""JavaScript for the colour that a name of tokens.css has in the theme of the page, as a browser writes it."""
+	return f"""(() => {{
+		const drop = document.body.appendChild(document.createElement('i'));
+		drop.style.color = 'var({name})';
+		const {{ color }} = getComputedStyle(drop);
+		drop.remove();
+		return color;
+	}})()"""
+
+
 async def idle_driver(question, steps, emit):
 	return {'type': 'done', 'answer': 'Done.'}
 

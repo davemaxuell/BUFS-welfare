@@ -1,42 +1,44 @@
-/* A tracked application stays next to the answer and its sources. */
-.application-plan, .answer-sources { margin-block: var(--s-4) var(--s-2); font-size: var(--t-regular); overflow-wrap: anywhere; }
-.application-plan { background: var(--surface); padding: var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r-l); }
-.plan-head, .plan-step { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
-.plan-head h3 { margin: 0; font-size: var(--t-large); font-weight: var(--w-semibold); }
-.plan-progress, .plan-step time, .application-plan p, .answer-sources p { font-size: var(--t-small); color: var(--ink-2); }
-.application-plan p, .answer-sources p { margin-block: var(--s-1) var(--s-3); }
-.application-plan p[role=status] { color: var(--warn); margin: var(--s-2) 0 0; }
+/* A tracked application stays next to the answer and its sources, and the menu lists every plan. */
+.application-plan { margin-block: var(--x4) var(--x3); overflow-wrap: anywhere; }
+.plan-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--x3); }
+.plan-head h3 { font: var(--w-bold) var(--text-6); }
+.plan-track, .plan-source { flex: none; }
+.plan-progress { color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
+.application-plan p { margin: var(--x1) 0 var(--x2); color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
+.application-plan p[role="status"] { margin: var(--x2) 0 0; color: var(--fg-critical); }
 .application-plan p:empty { display: none; }
-.plan-step { border-top: 1px solid var(--line); padding-block: var(--s-1); }
-.plan-step label { display: flex; align-items: center; gap: var(--s-2); min-height: var(--control); flex: 1; }
-.plan-step input { width: 17px; height: 17px; flex-shrink: 0; accent-color: var(--good); margin: 0; }
-.plan-step input:checked + span { color: var(--ink-2); text-decoration: line-through; }
+.plan-step { display: flex; align-items: center; justify-content: space-between; gap: var(--x2); }
+:is(.plan-step, .plan-review) + .plan-step { border-top: 1px solid var(--stroke-muted); }
+.plan-step label { flex: 1; display: flex; align-items: center; gap: var(--x3); min-height: 52px; min-width: 0; padding-block: var(--x15); font: var(--w-medium) var(--text-5); }
 .plan-step label:has(:enabled) { cursor: pointer; }
-.plan-step time { display: block; font-variant-numeric: tabular-nums; }
-.application-plan button { flex-shrink: 0; border: none; background: none; color: var(--link); padding: var(--s-2); border-radius: var(--r-m); font-size: var(--t-small); font-weight: var(--w-medium); cursor: pointer; }
-.application-plan .plan-track { background: var(--panel); color: var(--ink); padding-inline: var(--s-3); }
-.application-plan button:hover { background: var(--accent-soft); }
-.answer-sources { padding-inline: var(--s-3); border-radius: var(--r-m); background: var(--panel); }
-.answer-sources[open] { padding-bottom: var(--s-1); }
-.answer-sources summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--link); font-weight: var(--w-medium); padding-block: var(--s-2); }
-.answer-sources ol { margin: var(--s-2) 0; padding-inline-start: var(--s-5); }
-.answer-sources li { margin-block: var(--s-2); padding: var(--s-3); background: var(--surface); scroll-margin-top: var(--s-8); border-radius: var(--r-s); }
-.answer-sources li:focus { background: var(--surface); outline: 2px solid var(--focus); }
-.answer-sources a { overflow-wrap: anywhere; color: var(--link); text-underline-offset: 3px; }
-.answer-sources .icon { width: 1em; height: 1em; vertical-align: middle; margin-left: var(--s-1); }
-.answer-sources blockquote { margin: var(--s-2) 0 0; color: var(--ink-2); font-size: var(--t-regular); line-height: 1.6; background: none; border-radius: 0; padding: 0 0 0 var(--s-3); border-inline-start: 2px solid var(--line-strong); }
-:root:not([data-pointer]) :is(.application-plan, .answer-sources) :is(summary, button, a, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-#plan-list { margin-block-end: var(--s-4); }
-.plan-link { display: grid; padding-block: var(--s-2); border-top: 1px solid var(--line-strong); text-decoration: none; }
-.plan-link strong { color: var(--link); font-size: var(--t-regular); font-weight: var(--w-medium); }
-.plan-link:hover strong { text-decoration: underline; }
-.plan-link span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.plan-link .plan-alert { color: var(--warn); font-weight: var(--w-medium); }
-.plan-review:not(:empty) {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); background: var(--panel);
-  border-radius: var(--r-m); padding: var(--s-2) var(--s-3); margin-bottom: var(--s-2); font-size: var(--t-small);
-}
-.plan-review span { flex-basis: 100%; font-variant-numeric: tabular-nums; }
-.plan-review a { color: var(--link); text-underline-offset: 3px; }
-.plan-review .plan-accept { margin-inline-start: auto; background: var(--accent); color: var(--accent-ink); }
-.plan-review .plan-accept:hover { background: var(--accent); text-decoration: underline; }
+.plan-step input:checked + span { color: var(--fg-subtle); text-decoration: line-through 1px; }
+.plan-step time { display: block; margin-top: var(--x05); color: var(--fg-muted); font: var(--w-regular) var(--text-3); font-variant-numeric: tabular-nums; }
+.plan-source { margin-inline-end: calc(-1 * var(--x2)); }
+/* The notice says something else than the plan: what it is, where to check it, and the button that takes it over. */
+.plan-review:empty { display: none; }
+.plan-review { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--x2); margin-bottom: var(--x3); padding-block: var(--x35); font-variant-numeric: tabular-nums; }
+.plan-review span { flex-basis: 100%; }
+.plan-review a { color: inherit; font-weight: var(--w-medium); }
+.plan-accept { margin-inline-start: auto; }
+
+/* What an answer rests on: a fold, and in it a white card for each source. */
+.answer-sources { margin-block: var(--x4) var(--x2); padding-inline: var(--x4); border-radius: var(--r3); background: var(--bg-weak); overflow-wrap: anywhere; }
+.answer-sources > summary { --ring: -2px; min-height: 48px; margin-inline: calc(-1 * var(--x4)); padding-inline: var(--x4); border-radius: var(--r3); font: var(--w-bold) var(--text-4); }
+.answer-sources > summary::after { margin-inline-start: auto; }
+.answer-sources ol { display: grid; gap: var(--x2); margin: 0; padding: 0 0 var(--x4); list-style: none; }
+.answer-sources li { padding: var(--x3) var(--x4); border-radius: var(--r25); background: var(--bg-default); scroll-margin-top: var(--x16); }
+.answer-sources li:focus { outline: 2px solid var(--stroke-focus); }
+.answer-sources a { color: var(--fg-neutral); font: var(--w-medium) var(--text-4); text-decoration: none; }
+@media (hover: hover) { .answer-sources a:hover { text-decoration: underline; } }
+.answer-sources :is(p, blockquote) { margin: var(--x15) 0 0; padding: 0; background: none; color: var(--fg-muted); font: var(--w-regular) var(--text-article-small); }
+
+/* ── in the menu */
+#plan-list > :last-child { margin-bottom: 0; }
+#plan-list > .plan-link:last-child { margin-bottom: calc(-1 * var(--x2)); }
+#plan-list > p { color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
+#plan-list > button { margin-top: var(--x2); }
+#plan-list > .bone { width: 84%; }
+#plan-list > .bone + .bone { width: 60%; margin-top: var(--x2); }
+.plan-link { display: grid; justify-items: start; gap: var(--x05); width: auto; margin-inline: calc(-1 * var(--x2)); padding: var(--x25) var(--x2); border-radius: var(--r25); }
+.plan-link strong { font: var(--w-medium) var(--text-5); }
+.plan-link > span:not(.badge) { color: var(--fg-muted); font: var(--w-regular) var(--text-3); font-variant-numeric: tabular-nums; }

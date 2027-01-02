@@ -47,6 +47,7 @@ function paintFrame(view) {
   const waitEl = $('#wait');
   if (!waitEl.hidden && view !== 'working' && view !== 'home' && uiMotion.allowed) fadeOutWait(waitEl);
   waitEl.hidden = view !== 'working';
+  app.toggleAttribute('data-loading', view === 'opening' && !state.issue && !state.turns.length);
   form.hidden = view === 'opening';
   $('#dock nav').hidden = view === 'opening';
 }
@@ -129,6 +130,9 @@ function wireControls() {
       visit('/');
     } else if (target.id === 'retry') {
       openQuestion();
+      render(); // the answer to the tap
+    } else if (target.id === 'sign-in-to-read') {
+      askToSignIn('signInToRead');
     } else if (target.id === 'stop') {
       stop();
     }
@@ -146,9 +150,9 @@ function backToHeading(section) {
   if (menu.scrollTop > section.offsetTop) menu.scrollTop = section.offsetTop;
 }
 
-// The menu's sections fold. On a wide screen each opens as the student last left it, the notices and the calendar open and
-// the recent chats folded at first; on a narrow one the shortcuts share a single open panel.
-const wide = matchMedia('(min-width: 960px)');
+// The menu's sections fold. Beside the chat each opens as the student last left it, the notices and the calendar open and the recent
+// chats folded at first. On a phone they are tabs, and the open one fills the screen.
+const wide = matchMedia('(min-width: 768px)'); // the one border between a phone and a wider page, as in student-page.css
 const MENU = {
   recent: { section: $('#recent-disclosure'), first: 'closed' },
   tasks: { section: $('#tasks-disclosure'), first: 'closed' },
@@ -169,37 +173,20 @@ const menuToggle = $('#menu-toggle');
 /** @type {Animation | null} */
 let menuFlipAnim = null;
 
-// Observe the sections at their natural size, never the panel we animate. A list
-// that arrives partway through a slide starts its next move from the visible height.
-function wirePhonePanel(panel) {
-  if (!CSS.supports('selector(details::details-content) and (width: 1cqi)')) return;
-  let width, height, slide;
-  const sections = new ResizeObserver(() => {
-    const from = slide?.playState === 'running' ? panel.offsetHeight : height;
-    const lastWidth = width;
-    slide?.cancel();
-    width = panel.offsetWidth;
-    height = panel.offsetHeight;
-    if (!from || !height || width !== lastWidth || height === from) return;
-    slide = panel.animate(
-      [{ height: `${from}px`, overflow: 'clip' }, { height: `${height}px`, overflow: 'clip' }],
-      { duration: height < from ? uiMotion.state : uiMotion.regular, easing: uiMotion.glide },
-    );
+/** On a phone a section begins at its top, and once it is closed the chat is back where the student left it. */
+function wirePhoneTabs(panel) {
+  let chatAt = 0; // px
+  panel.addEventListener('click', (event) => {
+    const section = event.target.closest('#notice-panel > details > summary')?.parentElement;
+    if (!section || wide.matches) return;
+    if (!panel.querySelector(':scope > details[open]')) chatAt = scrollY;
+    if (section.open) section.addEventListener('toggle', () => scrollTo({ top: chatAt, behavior: 'instant' }), { once: true });
+    else scrollTo({ top: 0, behavior: 'instant' });
   });
-  function watch() {
-    sections.disconnect();
-    slide?.cancel();
-    height = 0;
-    if (wide.matches || !uiMotion.allowed) return;
-    for (const { section } of Object.values(MENU)) sections.observe(section);
-  }
-  wide.addEventListener('change', watch);
-  uiMotion.media.addEventListener('change', watch);
-  watch();
 }
 
 function wireSideMenu() {
-  wirePhonePanel($('#notice-panel'));
+  wirePhoneTabs($('#notice-panel'));
   for (const [key, { section }] of Object.entries(MENU)) {
     section.addEventListener('toggle', () => {
       if (wide.matches) store.write(`menu.${key}`, section.open ? 'open' : 'closed');

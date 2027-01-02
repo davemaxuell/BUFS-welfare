@@ -7,6 +7,7 @@ A decision record says why the project is built the way it is. Read the record b
 | Record | Date | What was decided |
 | --- | --- | --- |
 | [A login for developer mode only](login-for-developer-mode.md) | 2 Jan 2027 | Everybody can open the hosted site. The password of the trial now turns on developer mode, where no limit of the day holds |
+| [The look follows SEED Design](seed-design.md) | 2 Jan 2027 | One file for the values, one set of parts and the gold of BUFS, without SEED's React packages. A test keeps it |
 | [Copies of public pages for a quarter of an hour](copies-of-public-pages.md) | 2 Jan 2027 | Questions share the public pages that they read, and their connections. What a student pasted stays out, and asking again loads everything anew |
 | [Saves that do not wait for the disk](saves-without-a-wait.md) | 2 Jan 2027 | A save no longer stops the whole server. A power cut can undo the last seconds, but never what a student deleted |
 | [Whom to ask when an answer is incomplete](ask-the-office.md) | 2 Jan 2027 | The model chooses a contact by its number on the university's own list and writes a short Korean message. Code supplies the office and its telephone number |

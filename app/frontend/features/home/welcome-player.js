@@ -107,7 +107,7 @@ const WelcomePlayer = (() => {
       );
       loop(button, [
         { offset: to - .09, boxShadow: '0 0 0 0 transparent' },
-        { offset: to - .05, boxShadow: '0 0 0 4px var(--accent-soft)' },
+        { offset: to - .05, boxShadow: '0 0 0 4px var(--bg-alpha-pressed)' },
         { offset: to, boxShadow: '0 0 0 0 transparent' },
       ]);
     });

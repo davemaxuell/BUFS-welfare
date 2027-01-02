@@ -1,6 +1,7 @@
 """Typing into the live picture: what the viewer sends for an input method, a paste and a finger, and what Chromium makes of it."""
 
 import asyncio
+import io
 import json
 import shutil
 import socket
@@ -11,6 +12,7 @@ import unicodedata
 
 import pytest
 import uvicorn
+from PIL import Image
 from starlette.applications import Starlette
 from starlette.responses import FileResponse, HTMLResponse
 from starlette.routing import Mount, Route, WebSocketRoute
@@ -33,6 +35,7 @@ addEventListener('message', event => { if (event.data === 'bufs-display-ready') 
 # The same viewer in the real window.
 WINDOW = """<!doctype html><html lang="ko" data-theme="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<link rel="stylesheet" href="/static/styles/tokens.css">
 <link rel="stylesheet" href="/static/styles/app.css"><link rel="stylesheet" href="/static/styles/student-page.css">
 <link rel="stylesheet" href="/static/components/sign_in/portal.css"><link rel="stylesheet" href="/static/features/student_portal/student-records.css">
 <link rel="stylesheet" href="/static/features/student_portal/form-window.css">
@@ -228,6 +231,27 @@ def tap(page, y, wanted):
 	page.touchscreen.tap(200, y)
 	page.wait_for_timeout(1000)
 	assert focus(page) == wanted
+
+
+def test_the_words_can_be_read_while_the_picture_is_on_its_way(chrome, site):
+	class Slow(Display):
+		async def step(self):
+			return False
+
+	base, shown = site
+	shown.update(form='false', display=Slow())
+	page = chrome.new_page(viewport={'width': 390, 'height': 700})
+	try:
+		page.goto(base)
+		view = page.frame(url='**/portal/sign-in')
+		# The viewer lays out a dark ground as soon as its line is open.
+		view.wait_for_function("document.querySelector('#display').childElementCount")
+		assert view.inner_text('#status') == '로그인 화면에 연결하고 있어요…'
+		shades = Image.open(io.BytesIO(page.locator('#view').screenshot())).convert('L').getextrema()
+		assert shades[0] < 120 and shades[1] > 240, 'dark words on a light ground'
+		assert view.evaluate('document.elementFromPoint(5, 5).id') == 'status'
+	finally:
+		page.close()
 
 
 def test_a_syllable_shows_while_it_is_open_and_goes_when_it_is_finished(viewer):

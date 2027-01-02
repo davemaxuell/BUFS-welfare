@@ -15,8 +15,12 @@
   };
   const t = (en, ko) => document.documentElement.lang === 'ko' ? ko : en;
   const line = (className, ...children) => h('p', { className }, ...children);
-  const button = (id, text, onclick) => h('button', { id, type: 'button', onclick }, text);
-  const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text, ' ↗');
+  const button = (id, text, onclick, className = '') => h('button', { id, type: 'button', className, onclick }, text);
+  const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, ...outward(text));
+  /** What went wrong, or what may be missing, in a box that says so. */
+  const warning = (...children) => line('record-warning callout tone-warning', ...children);
+  /** Says that what stands below belongs to a made-up student. */
+  const sample = text => line('record-sample badge tone-informative', text);
   const field = (label, element) => h('label', {}, h('span', {}, label), element);
   const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('portal-reset');
   let current = null;
@@ -103,12 +107,12 @@
     const stay = button('my-stay', t('Keep going', '계속 작성하기'), () => {
       ask.remove();
       panel.querySelector('#my-close').focus();
-    });
-    const ask = h('div', { id: 'my-leave', className: 'record-leaving' },
+    }, 'solid');
+    const ask = h('div', { id: 'my-leave', className: 'record-leaving callout tone-warning' },
       line('my-note', current.theirs
         ? t('Your page is still open. If you disconnect now, whatever you haven’t sent or saved on it is lost.', '아직 열어 둔 화면이 있어요. 지금 연결을 끊으면 저장하거나 신청하지 않은 내용은 사라져요.')
         : t('This form is not finished. If you disconnect now, what was filled in is lost.', '작성 중인 양식이 있어요. 지금 연결을 끊으면 채운 내용이 사라져요.')),
-      h('div', { className: 'record-actions' }, stay, button('my-leave-now', t('Disconnect', '연결 해제'), close)));
+      h('div', { className: 'record-actions' }, stay, button('my-leave-now', t('Disconnect', '연결 해제'), close, 'danger')));
     panel.querySelector('#my-leave')?.remove();
     panel.querySelector('.my-head').after(ask);
     stay.focus();
@@ -159,9 +163,10 @@
         '말씀해 주신 내용은 이 창에 남아 있어요. 다시 로그인하면 이어서 도와드릴게요.'))] : []),
       ...(draft ? [line('my-note', t('What you were still writing goes back into the message field, and only you send it.',
         '쓰고 계시던 글은 메시지 입력창에 다시 넣어 둘게요. 직접 보내기 전에는 전송되지 않아요.'))] : []),
-      button('my-restart', question ? t('Go on', '이어서 하기') : t('Start again', '다시 시작'),
-        () => open(null, session.records ? question : undefined, [...earlier, ...said], draft)),
-      button('my-close', t('Close', '닫기'), close),
+      h('div', { className: 'record-actions' },
+        button('my-restart', question ? t('Go on', '이어서 하기') : t('Start again', '다시 시작'),
+          () => open(null, session.records ? question : undefined, [...earlier, ...said], draft), 'primary'),
+        button('my-close', t('Close', '닫기'), close)),
     );
     panel.querySelector('#my-restart').focus();
   }
@@ -229,13 +234,13 @@
     const session = current = { proof: '', busy: false, ready: false, controller: new AbortController() };
     const header = h('div', { className: 'my-head' },
       h('h2', { id: 'my-title' }, site()), h('span', {}, t('Private', '비공개')),
-      button('my-close', t('Close', '닫기'), leave));
+      button('my-close', t('Close', '닫기'), leave, 'small ghost'));
     session.frame = h('section', { className: 'my-frame' });
     session.status = line('my-message');
     session.status.setAttribute('role', 'status');
     panel.append(header, session.frame, session.status);
     const ui = {
-      panel, session, h, line, button, link, field, t, request, disconnect, channel,
+      panel, session, h, line, button, link, field, warning, sample, t, request, disconnect, channel,
       isCurrent: () => current === session, expired, expiry, validate, composerChanged, publicSearch, publicAnswer,
     };
     if (recordsQuestion !== undefined) {
@@ -269,15 +274,15 @@
       }).then(checkForm).then(found => {
         if (current !== session) return;
         if (!found) return start();
-        const go = button('my-take-over', t('Go on here', '여기서 계속하기'), () => { session.frame.replaceChildren(); start(); });
-        session.frame.append(line('my-note', t('You have an unfinished form open in another tab. If you go on here, that form closes.',
-          '다른 탭에 작성 중인 양식이 있어요. 여기서 계속하면 그 양식은 닫혀요.')), h('div', { className: 'record-actions' }, go));
+        const go = button('my-take-over', t('Go on here', '여기서 계속하기'), () => { session.frame.replaceChildren(); start(); }, 'primary');
+        session.frame.append(h('div', { className: 'my-records' },
+          line('my-note', t('You have an unfinished form open in another tab. If you go on here, that form closes.',
+            '다른 탭에 작성 중인 양식이 있어요. 여기서 계속하면 그 양식은 닫혀요.')), h('div', { className: 'record-actions' }, go)));
         go.focus();
       }, () => {
         if (current !== session) return;
-        const retry = button('my-retry', t('Try again', '다시 시도'), () => open(entries, recordsQuestion, said, draft));
-        session.status.textContent = t('Couldn’t load the permission card.', '접근 권한 안내를 불러오지 못했어요.');
-        session.frame.append(h('div', { className: 'record-actions' }, retry));
+        const retry = button('my-retry', t('Try again', '다시 시도'), () => open(entries, recordsQuestion, said, draft), 'small');
+        session.status.replaceChildren(t('Couldn’t load the permission card. ', '접근 권한 안내를 불러오지 못했어요. '), retry);
         retry.focus();
       });
       return;
@@ -376,9 +381,7 @@
         slot.append(panel);
         open(null, Skills.question(turn.task));
       }
-      const retry = button('', label, begin);
-      retry.className = 'portal-reopen';
-      slot.append(retry);
+      slot.append(button('', label, begin, 'portal-reopen solid'));
       // Repainting (language / developer mode) keeps the same grant and browser.
       if (activeTurn === turn) slot.append(panel);
       // An answer from the web stays in view. The student opens the portal from there.

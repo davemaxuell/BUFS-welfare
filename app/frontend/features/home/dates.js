@@ -65,7 +65,9 @@ function wireDates() {
     render();
   });
   $('#closing-soon').addEventListener('click', (event) => {
-    if (event.target.closest('#closing-dismiss')) {
+    if (event.target.closest('#closing-retry')) {
+      AcademicCalendar.retry();
+    } else if (event.target.closest('#closing-dismiss')) {
       dismissClosingSoon();
       if (event.detail === 0 || !root.hasAttribute('data-pointer')) input.focus({ preventScroll: true });
       return;
@@ -86,9 +88,9 @@ function wireDates() {
     section.getBoundingClientRect();
     section.classList.remove('keep');
     $(`[data-calendar-day="${day}"]`).focus({ preventScroll: true });
-    // The menu scrolls on a wide screen, the page on a narrow one.
+    // Beside the chat the menu scrolls. On a phone the page does, and the calendar fills it.
     if (wide.matches) $('#notice-panel').scrollTo({ top: section.offsetTop, behavior: uiMotion.scroll });
-    else section.querySelector('summary').scrollIntoView({ block: 'nearest' });
+    else scrollTo({ top: 0, behavior: 'instant' });
   });
 
 }

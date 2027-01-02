@@ -8,7 +8,7 @@ import pytest
 
 from app.features.chat import conversations
 from app.features.notices import routes as notices_routes
-from tests.support.chat_page import MENU_OPEN, local_chat, press_escape, seed, tap, wait_for
+from tests.support.chat_page import MENU_OPEN, local_chat, paint, press_escape, seed, tap, wait_for
 from tests.support.chrome import slow_motion
 
 pytestmark = pytest.mark.browser
@@ -369,7 +369,10 @@ def test_a_search_narrows_the_list_in_place_by_title_or_any_question_and_clears_
 			tab.js("document.querySelector('#recent-search').value = ''; true")
 			tap(tab, '#recent-search')
 			tab.send('Input.insertText', text='zzz')
-			wait_for(tab, f"{ROWS}.length === 0 && document.querySelector('#recent-list').textContent === 'No matching chats'")
+			wait_for(
+				tab,
+				f"{ROWS}.length === 0 && document.querySelector('#recent-list').textContent === 'No matching chats. Try another word.'",
+			)
 
 			tab.js("document.querySelector('#recent-search').value = ''; true")
 			tab.send('Input.insertText', text='bus')
@@ -397,7 +400,10 @@ def test_delete_all_takes_two_taps_empties_the_list_and_sends_an_open_chat_home(
 			assert tab.js("document.querySelector('#delete-all').innerText") == 'Delete all chats'
 			tap(tab, '#delete-all')
 			assert tab.js("document.querySelector('#delete-all').hasAttribute('data-armed')")
-			wait_for(tab, "getComputedStyle(document.querySelector('#delete-all')).backgroundColor === 'rgb(198, 40, 40)'")
+			wait_for(
+				tab,
+				f"getComputedStyle(document.querySelector('#delete-all')).backgroundColor === {paint('--bg-critical-pressed')}",
+			)
 			assert tab.js("document.querySelector('#delete-all').innerText") == 'Delete all chats?'
 			assert len(chats(tab)) == 2, 'one tap deletes nothing'
 			wait_for(tab, "!document.querySelector('#delete-all').hasAttribute('data-armed')")
@@ -418,7 +424,7 @@ def test_delete_all_takes_two_taps_empties_the_list_and_sends_an_open_chat_home(
 			tap(tab, '#delete-all')
 			wait_for(
 				tab,
-				"location.pathname === '/' && document.querySelector('#recent-list')?.textContent === 'No conversations yet.'",
+				"location.pathname === '/' && document.querySelector('#recent-list')?.textContent === 'No conversations yet. Your questions will appear here.'",
 			)
 			assert chats(tab) == []
 		finally:
@@ -438,7 +444,8 @@ def test_delete_all_folds_every_row_away_in_place_when_no_chat_is_open(chrome, t
 			tap(tab, '#delete-all')
 			tap(tab, '#delete-all')
 			wait_for(
-				tab, f"{ROWS}.length === 0 && document.querySelector('#recent-list').textContent === 'No conversations yet.'"
+				tab,
+				f"{ROWS}.length === 0 && document.querySelector('#recent-list').textContent === 'No conversations yet. Your questions will appear here.'",
 			)
 			assert tab.js('location.pathname') == '/' and chats(tab) == []
 			assert tab.js("document.querySelectorAll('#recent-list section').length") == 0, 'no heading is left over'
@@ -462,7 +469,7 @@ def test_a_chat_deletes_from_its_menu_in_two_taps(chrome, tmp_path, quiet_notice
 			)
 			wait_for(
 				tab,
-				"getComputedStyle(document.querySelector('#recent-menu [data-recent-act=delete]')).backgroundColor === 'rgb(198, 40, 40)'",
+				f"getComputedStyle(document.querySelector('#recent-menu [data-recent-act=delete]')).backgroundColor === {paint('--bg-critical-pressed')}",
 			)
 			assert tab.js("document.querySelector('#recent-menu [data-recent-act=delete]').innerText") == 'Delete this chat?'
 			assert server_titles(tab) == ['Goes', 'Stays'], 'one tap deletes nothing'

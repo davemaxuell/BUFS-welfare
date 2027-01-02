@@ -1,71 +1,32 @@
-/* A single scrollable list keeps the selected dates and the download button together on a phone. */
-#open-dashboard {
-  display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: var(--control); margin-bottom: var(--s-4);
-  padding: var(--s-2) var(--s-3); border-radius: var(--r-m); border: 1px solid var(--line-strong); box-shadow: none;
-  font-size: var(--t-regular); font-weight: var(--w-medium); color: var(--ink); background: var(--surface); cursor: pointer;
-}
+/* My tasks: a row in the menu opens them, and a window shows them all on one page. Its foot keeps the button below the list in reach. */
+#open-dashboard { --face: var(--bg-default); --face-hover: var(--bg-default-pressed); min-height: 52px; margin-bottom: var(--x2); padding-inline: var(--x4); border-radius: var(--r4); font-weight: var(--w-bold); }
 #open-dashboard span { flex: 1; text-align: start; }
-@media (hover: hover) { #open-dashboard:hover { background: var(--bubble); } }
-#task-dashboard {
-  flex-direction: column;
-  width: min(40rem, calc(100vw - var(--s-5))); max-width: none; max-height: min(88dvh, 52rem);
-  padding: 0; border: 0; border-radius: var(--r-dialog); overflow: hidden;
-  color: var(--ink); background: var(--surface); box-shadow: var(--menu-shadow);
-  font-size: var(--t-regular); line-height: 1.5; overflow-wrap: anywhere; overscroll-behavior: contain;
-}
-#task-dashboard[open] { display: flex; }
-html:has(#task-dashboard[open]) { overflow: hidden; }
-#task-dashboard header, #task-dashboard footer {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
-  padding: var(--s-4) var(--s-5); background: var(--panel); flex: none;
-}
-#task-dashboard header { border-bottom: 1px solid var(--line); }
-#task-dashboard h2 { margin: 0; font-size: var(--t-large); color: var(--ink); font-weight: var(--w-semibold); letter-spacing: -0.02em; }
-#task-dashboard p, #task-dashboard small { margin: 0; color: var(--ink-2); font-size: var(--t-small); }
-#close-dashboard {
-  display: grid; place-items: center; width: var(--control); height: var(--control); background: none;
-  border: 0; color: var(--ink); cursor: pointer; border-radius: var(--r-m); box-shadow: none;
-}
-@media (hover: hover) { #close-dashboard:hover { background: var(--surface); color: var(--ink); } }
-@media (forced-colors: active) { #task-dashboard { border: 1px solid CanvasText; } }
-#dashboard-body { padding: var(--s-4) var(--s-5); overflow-y: auto; overscroll-behavior: contain; }
-#dashboard-body > * + * { margin-top: var(--s-5); }
-#dashboard-body h3 {
-  display: flex; align-items: baseline; gap: var(--s-2); padding-bottom: var(--s-2); border-bottom: 1px solid var(--line-strong);
-  font-size: var(--t-body); font-weight: var(--w-semibold); color: var(--ink);
-}
-#dashboard-body h3 span { font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-#dashboard-body .dashboard-changes h3, #dashboard-body [role=status] { color: var(--warn); }
-#dashboard-body .dashboard-empty { padding-block: var(--s-5); font-size: var(--t-regular); }
-.dashboard-link, .dashboard-date {
-  display: flex; align-items: center; gap: var(--s-3); width: 100%; padding: var(--s-3) var(--s-1);
-  background: none; color: var(--ink); border: 0; border-radius: 0; text-decoration: none; box-shadow: none;
-  text-align: start; font: inherit; cursor: pointer; overflow-wrap: anywhere;
-}
-.dashboard-link + .dashboard-link, .dashboard-date + .dashboard-date { border-top: 1px solid var(--line); }
-.dashboard-link > span, .dashboard-date > span { display: grid; flex: 1; min-width: 0; gap: 2px; }
-.dashboard-link strong { color: var(--link); font-weight: var(--w-medium); }
-.dashboard-link .icon { color: var(--ink-2); }
-.dashboard-link:hover strong { text-decoration: underline; text-underline-offset: 3px; }
-.dashboard-date time { font-size: var(--t-small); font-weight: var(--w-semibold); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.dashboard-date input { margin: 0; flex: none; width: 18px; height: 18px; accent-color: var(--ink); }
-.dashboard-date:hover, #close-dashboard:hover { background: var(--panel); }
-.dashboard-date:has(:checked) { background: var(--accent-soft); }
-#task-dashboard footer { border-top: 1px solid var(--line); flex-wrap: wrap; }
-#calendar-help { flex: 1 1 14rem; }
-#download-deadlines {
-  flex: auto; min-height: var(--control); border: 0; border-radius: var(--r-m); padding-inline: var(--s-4);
-  color: var(--accent-ink); background: var(--accent); font-size: var(--t-regular); font-weight: var(--w-semibold); cursor: pointer;
-}
-#download-deadlines:disabled { color: var(--ink-2); background: var(--panel); cursor: default; }
-#download-deadlines:enabled:hover { background: var(--accent-hi); }
-#download-result { flex-basis: 100%; }
+#open-dashboard .icon:first-child { --icon-line: none; --icon-fill: inline; }
+#open-dashboard .icon:last-child { --icon: 18px; color: var(--fg-subtle); }
+
+#task-dashboard { overflow-wrap: anywhere; }
+#task-dashboard .window-head { align-items: flex-start; padding-bottom: var(--x3); }
+#task-dashboard .window-head > div { padding-top: var(--x2); }
+#dashboard-day { margin: var(--x1) 0 0; color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
+#dashboard-body > * + * { margin-top: var(--x6); }
+#dashboard-body > [role="status"] { margin: 0; }
+#dashboard-body h3 { display: flex; align-items: baseline; gap: var(--x15); margin-bottom: var(--x1); }
+#dashboard-body h3 span { color: var(--fg-muted); font-weight: var(--w-medium); font-variant-numeric: tabular-nums; }
+/* A row is as wide as the window's text, and its ground reaches out to both sides. */
+.dashboard-link, .dashboard-date { width: auto; min-height: 60px; margin-inline: calc(-1 * var(--x3)); padding-block: var(--x25); font-weight: var(--w-medium); overflow-wrap: anywhere; }
+.dashboard-link > span { display: grid; flex: 1; gap: var(--x05); min-width: 0; }
+.dashboard-link strong { font-weight: var(--w-medium); }
+.dashboard-link > .icon { --icon: 18px; color: var(--fg-subtle); }
+/* What is due comes first for the eye, and when it is due comes first for a screen reader. */
+.dashboard-date > span { display: flex; flex: 1; flex-direction: column-reverse; gap: var(--x05); min-width: 0; }
+.dashboard-date small { order: -1; color: var(--fg-critical); }
+.dashboard-date time { color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.dashboard-link small, .dashboard-date small, .dashboard-date time { font: var(--w-regular) var(--text-3); }
+.dashboard-link small { color: var(--fg-muted); }
+.dashboard-date:has(:checked) { background: var(--bg-alpha); }
+#task-dashboard footer { flex: none; display: grid; gap: var(--x3); padding: var(--x4) var(--x6) max(var(--x5), env(safe-area-inset-bottom)); border-top: 1px solid var(--stroke-muted); }
+#task-dashboard footer p { margin: 0; color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
 #download-result:empty { display: none; }
-@media (max-width: 32rem), (max-height: 32rem) {
-  #task-dashboard { max-height: calc(100dvh - var(--s-5)); }
-  #task-dashboard header, #task-dashboard footer, #dashboard-body { padding: var(--s-3) var(--s-4); }
-}
-@media (max-height: 24rem) {
-  #task-dashboard { overflow-y: auto; }
-  #task-dashboard[open] { display: block; }
-}
+@media (max-width: 767px) { #task-dashboard footer { padding-inline: var(--x5); } }
+/* In a very low window the head and the foot would leave no room for the list, so all of it scrolls. */
+@media (max-height: 400px) { #task-dashboard[open] { display: block; overflow-y: auto; } }

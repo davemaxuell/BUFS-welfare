@@ -13,13 +13,13 @@ The calendar is the last section of the side menu. It shows the university's aca
 | Dependencies | `app/core/ai/model.py` and `app/core/clock.py`.<br>`app/research/search/public_search.py` to search, and `app/tools/public_sites/sources.py` to open pages.<br>Outside services are www.bufs.ac.kr, Tavily when its key is set, Gemini or DeepSeek, holidays-kr and Google's public calendar. |
 | Configuration | `CALENDAR_HOME` names the folder of the dates. Without it they are in `data/calendar`.<br>`GOOGLE_API_KEY` or `GEMINI_API_KEY` and optionally `DEEPSEEK_API_KEY` for the academic dates.<br>The times and the limits of one update are at the top of each module. |
 | Tests | `tests/features/academic_calendar/`.<br>`tests/e2e/academic_calendar/` needs Chrome. |
-| Extension points | Another page to start from belongs in `START` in `app/features/academic_calendar/academic.py`.<br>A new kind of date needs a name in `Kind` in the same file and a colour in `academic-calendar.css`.<br>Another source of holidays belongs in `app/features/academic_calendar/holidays.py`. |
+| Extension points | Another page to start from belongs in `START` in `app/features/academic_calendar/academic.py`.<br>A new kind of date needs a name in `Kind` in the same file, a colour `--kind-…` in `app/frontend/styles/tokens.css` and a rule in `academic-calendar.css`.<br>Another source of holidays belongs in `app/features/academic_calendar/holidays.py`. |
 
 This calendar is not the one that the [timetable](timetable.md) uses. The timetable has its own reviewed file of terms.
 
 The section is open at first on a wide screen, and the browser remembers when a student folds it. The menu scrolls as a whole, so an open section is never squeezed. Only the recent chats scroll inside themselves.
 
-The event name has its own line below the date. When a student selects today, a gold ring stays around the selected day.
+The event name has its own line below the date. Today is a gold disc, and the day that the student chose is a dark one. If they choose today, it stays gold and gets a dark ring.
 
 ## Academic dates
 
@@ -28,7 +28,7 @@ The event name has its own line below the date. When a student selects today, a 
 - **Checks.** Code compares each date with the weekday printed beside it. It refuses a source outside `bufs.ac.kr` or one that the agent was not shown. A saved date of a year that was read again stays until the agent reports that BUFS moved or dropped it.
 - **Saved years.** An update replaces only the years it found and never a finished one. BUFS takes down a year's page when it posts the next one.
 - **Moved dates.** BUFS does not correct the yearly calendar when a notice moves a date. An entry that follows a notice keeps that address in `notice`, and every update shows the notice to the agent again. When a saved date is missing from an answer, code asks the agent about it once. The agent then decides.
-- **Kinds.** The agent also says what each date is: `class`, `exam`, `registration`, `break`, `ceremony` or `holiday`. Each kind has a colour in `app/frontend/features/academic_calendar/academic-calendar.css`. Observances and the deadlines of saved notices have colours of their own. Any two kinds can meet on one day, so the colours were chosen to stay apart in every pair, also for people who do not see red or green well.
+- **Kinds.** The agent also says what each date is: `class`, `exam`, `registration`, `break`, `ceremony` or `holiday`. Each kind has a colour in `app/frontend/styles/tokens.css`. Observances and the deadlines of saved notices have colours of their own. Any two kinds can meet on one day, so the colours were chosen to stay apart in every pair, also for people who do not see red or green well.
 
 ## Public holidays
 

@@ -21,7 +21,7 @@
  *   plans say for this week and the next one, the days they name, and the classes whose plan or whose days could not be read.
  */
 window.openEclass = function (ui, initial) {
-  const { session, h, t, line, button, isCurrent } = ui;
+  const { session, h, t, line, button, warning, sample, isCurrent } = ui;
   const { frame, controller } = session;
   const HOME = 'https://eclass.bufs.ac.kr/';
   const note = text => line('my-note', text);
@@ -52,7 +52,7 @@ window.openEclass = function (ui, initial) {
       return () => { composer.draft = ''; };
     },
   });
-  const { send, icon, open, day } = cards;
+  const { send, open, day } = cards;
   frame.before(history);
 
   const composer = session.composer = {
@@ -70,7 +70,7 @@ window.openEclass = function (ui, initial) {
   // ───────────────────────────────────────────────────────────── dates
 
   // Every time from the server is already written in Korean time.
-  const moment = iso => day(iso) + ' ' + iso.slice(11, 16);
+  const moment = iso => dateWords.moment(iso.slice(0, 10), iso.slice(11, 16), t('en', 'ko'));
 
   // ───────────────────────────────────────────────────────────── to do
 
@@ -112,23 +112,27 @@ window.openEclass = function (ui, initial) {
     ].filter(Boolean).join(' · ');
   }
 
+  /** One line of a list. It opens the thing on e-Class. */
+  const rowTo = (href, ...children) => h('a', { className: 'eclass-row list-row', href, target: '_blank', rel: 'noopener noreferrer' }, ...children);
+  const name = text => h('strong', {}, ...outward(text));
+  const label = (text, tone = '') => h('span', { className: 'eclass-left badge' + (tone && ' tone-' + tone) }, text);
+
   /** @param {Item} item */
   function row(item) {
     const more = item.titles.length - 1;
     const soon = item.state === 'late' || (item.state === 'now' && item.days !== null && item.days <= 1);
-    return h('li', {}, h('a', { className: 'eclass-row', href: item.link, target: '_blank', rel: 'noopener noreferrer' },
-      h('span', { className: 'eclass-left' + (soon ? ' soon' : '') }, left(item)),
+    return h('li', {}, rowTo(item.link, label(left(item), soon ? 'critical' : ''),
       h('span', { className: 'eclass-what' },
-        h('strong', {}, item.titles[0] + (more ? t(` and ${more} more`, ` 외 ${more}개`) : '')), h('small', {}, details(item))),
+        name(item.titles[0] + (more ? t(` and ${more} more`, ` 외 ${more}개`) : '')), h('small', {}, details(item))),
       h('span', { className: 'eclass-when' }, when(item))));
   }
 
-  const count = number => h('span', { className: 'private-count eclass-count' }, String(number));
+  const count = number => h('span', { className: 'private-count badge eclass-count' }, String(number));
   const list = items => h('ul', { className: 'eclass-list' }, ...items.map(row));
 
   function folded(id, label, items, content = list(items), open = false) {
     if (!items.length) return null;
-    return h('details', { id: 'eclass-' + id, className: 'eclass-part', open }, h('summary', {}, label, ' ', count(items.length)), content);
+    return h('details', { id: 'eclass-' + id, className: 'eclass-part', open }, h('summary', {}, h('span', {}, label, ' ', count(items.length))), content);
   }
 
   function todo() {
@@ -161,7 +165,7 @@ window.openEclass = function (ui, initial) {
       lessons: t('lessons', '강의'), work: t('assignments', '과제'), notices: t('notices', '공지'), attendance: t('attendance', '출석'),
       timetable: t('class days', '수업 일정'),
     };
-    return line('record-warning', t('I couldn’t read some parts, so something may be missing here. Check again, or look on e-Class: ',
+    return warning(t('I couldn’t read some parts, so something may be missing here. Check again, or look on e-Class: ',
       '읽지 못한 부분이 있어 빠진 항목이 있을 수 있어요. 다시 확인하거나 e-Class에서 직접 봐 주세요: '),
       board.gaps.map(gap => gap.course + ' ' + parts[gap.part]).join(', '));
   }
@@ -172,9 +176,8 @@ window.openEclass = function (ui, initial) {
 
   /** @param {Meeting} meeting */
   function meetingRow({ course, begins, ends, planned, slots, beside, link }) {
-    return h('li', {}, h('a', { className: 'eclass-row', href: link, target: '_blank', rel: 'noopener noreferrer' },
-      h('span', { className: 'eclass-left' }, begins ?? t('Class', '수업')),
-      h('span', { className: 'eclass-what' }, h('strong', {}, course),
+    return h('li', {}, rowTo(link, label(begins ?? t('Class', '수업')),
+      h('span', { className: 'eclass-what' }, name(course),
         h('small', {}, [t('Class', '수업'), slots.map(one => slot(...one)).join(', '), begins && ends ? begins + '–' + ends : ''].filter(Boolean).join(' · ')),
         planned ? h('small', { className: 'eclass-lost' }, t('Make-up class, planned for ', '보강 · 원래 ') + day(planned)) : null,
         beside.length ? h('small', {}, t('In the same week, without a set day: ', '같은 주에 날짜 없이 들을 차시: ') + beside.map(one => one.name || slot(...one.slot)).join(', ')) : null)));
@@ -187,9 +190,8 @@ window.openEclass = function (ui, initial) {
     const add = (date, at, row) => (days[date] ??= []).push({ at, row });
     for (const meeting of board.ahead) add(meeting.day, meeting.begins ?? '', meetingRow(meeting));
     const named = ({ day: date, time, what }, from, short, course, link) => add(date, time,
-      h('li', {}, h('a', { className: 'eclass-row', href: link, target: '_blank', rel: 'noopener noreferrer' },
-        h('span', { className: 'eclass-left' }, time || short),
-        h('span', { className: 'eclass-what' }, h('strong', {}, what), h('small', {}, from + ' · ' + course)))));
+      h('li', {}, rowTo(link, label(time || short),
+        h('span', { className: 'eclass-what' }, name(what), h('small', {}, from + ' · ' + course)))));
     for (const { id, course, link } of board.notices) {
       for (const one of verdicts[id]?.dates ?? []) named(one, t('Notice', '공지'), t('Notice', '공지'), course, link);
     }
@@ -202,9 +204,8 @@ window.openEclass = function (ui, initial) {
         h('p', { className: 'eclass-date' }, ([t('Today', '오늘'), t('Tomorrow', '내일')][ahead] ?? 'D-' + ahead) + ' · ' + day(date)),
         h('ul', { className: 'eclass-list' }, ...days[date].sort((a, b) => a.at.localeCompare(b.at)).map(({ row }) => row)));
     };
-    const anytime = board.anytime.map(({ course, lessons, link }) => h('li', {}, h('a', { className: 'eclass-row', href: link, target: '_blank', rel: 'noopener noreferrer' },
-      h('span', { className: 'eclass-left' }, t('Lesson', '차시')),
-      h('span', { className: 'eclass-what' }, h('strong', {}, course),
+    const anytime = board.anytime.map(({ course, lessons, link }) => h('li', {}, rowTo(link, label(t('Lesson', '차시')),
+      h('span', { className: 'eclass-what' }, name(course),
         h('small', {}, lessons.map(one => [slot(...one.slot), one.name].filter(Boolean).join(' ')).join(', '))))));
     const [near, far] = [sorted.slice(0, 2), sorted.slice(2)];
     const part = h('section', { id: 'eclass-agenda', className: 'eclass-part', hidden: !sorted.length && !anytime.length && !board.unforeseen.length },
@@ -227,7 +228,7 @@ window.openEclass = function (ui, initial) {
     const part = (...content) => h('section', { id: 'eclass-weekly', className: 'eclass-part', hidden: !content.length }, ...content);
     if (!plans) return part();
     const row = ({ course, said, link }) => h('li', {}, h('details', { className: 'eclass-notice' },
-      h('summary', {}, h('span', { className: 'eclass-what' }, h('strong', {}, course), h('small', { className: 'eclass-begins' }, said[0][1]))),
+      h('summary', { className: 'list-row' }, h('span', { className: 'eclass-what' }, h('strong', {}, course), h('small', { className: 'eclass-begins' }, said[0][1]))),
       h('div', { className: 'eclass-body' }, line('eclass-text', said.map(([label, text]) => label + ': ' + text).join('\n')),
         open(link, t('Open the course plan', '수업계획서 보기')))));
     const half = (id, label, weeks) => folded(id, label, weeks.filter(week => week.said.length),
@@ -241,9 +242,9 @@ window.openEclass = function (ui, initial) {
       ...events.map(event => line('eclass-event', t('School calendar: ', '학사일정 · ') + event)),
       ...weeks,
       weeks.length ? note(t('A course plan is written before the semester. Changes can stand in a notice.', '수업계획서는 학기 전에 쓴 계획이에요. 바뀐 내용은 공지에 있을 수 있어요.')) : null,
-      plans.unchecked.length ? line('record-warning', t('These course plans name dates that I couldn’t check. Please look at them yourself: ',
+      plans.unchecked.length ? warning(t('These course plans name dates that I couldn’t check. Please look at them yourself: ',
         '수업계획서에 날짜가 적혀 있는데 확인하지 못했어요. 직접 봐 주세요: ') + plans.unchecked.join(', ')) : null,
-      plans.lost.length ? line('record-warning', t('I couldn’t read the course plan of: ', '수업계획서를 읽지 못한 수업이 있어요: ') + plans.lost.join(', ')) : null,
+      plans.lost.length ? warning(t('I couldn’t read the course plan of: ', '수업계획서를 읽지 못한 수업이 있어요: ') + plans.lost.join(', ')) : null,
     ].filter(Boolean));
   }
 
@@ -254,15 +255,14 @@ window.openEclass = function (ui, initial) {
   /** @param {Notice} notice */
   function noticeRow(notice) {
     const said = verdicts[notice.id];
-    const name = said ? { Act: t('Act', '할 일'), Know: t('Know', '알아두기') }[said.matters] : judging ? '' : t('Not checked', '미확인');
-    const label = name ? h('span', { className: 'eclass-left' + (said?.matters === 'Act' ? ' soon' : '') }, name) : null;
+    const matters = said ? { Act: t('Act', '할 일'), Know: t('Know', '알아두기') }[said.matters] : judging ? '' : t('Not checked', '미확인');
     const extra = [
       notice.files.length ? t('Attached: ', '첨부: ') + notice.files.join(', ') : '',
       notice.pictures ? t('This notice has pictures or embedded content. Open it to see them.', '사진이나 삽입된 화면이 있는 공지예요. 원문에서 확인해 주세요.') : '',
       notice.cut ? t('This is a long notice. The rest of it is on e-Class.', '긴 공지라서 뒷부분은 e-Class에 있어요.') : '',
     ].filter(Boolean);
     const body = h('details', { className: 'eclass-notice', open: opened.has(notice.id) },
-      h('summary', {}, label, h('span', { className: 'eclass-what' },
+      h('summary', { className: 'list-row' }, matters ? label(matters, said?.matters === 'Act' ? 'warning' : '') : null, h('span', { className: 'eclass-what' },
         h('strong', {}, notice.title),
         h('small', {}, [notice.course, day(notice.posted), notice.pictures ? t('has more than text', '글 외 내용 있음') : ''].filter(Boolean).join(' · ')),
         said?.gist ? h('span', { className: 'eclass-gist' }, said.gist) : null,
@@ -300,13 +300,13 @@ window.openEclass = function (ui, initial) {
     const part = (...content) => h('section', { id: 'eclass-messages', className: 'eclass-part', hidden: !content.length }, ...content);
     if (!mail || (!mail.gap && !mail.unread.length)) return part();
     const rows = mail.unread.map(({ title, people, course, text, sent, link }) => h('li', {},
-      h('a', { className: 'eclass-row', href: link, target: '_blank', rel: 'noopener noreferrer' }, h('span', { className: 'eclass-what' },
-        h('strong', {}, title || t('Message', '메시지')),
+      rowTo(link, h('span', { className: 'eclass-what' },
+        name(title || t('Message', '메시지')),
         h('small', {}, [people.slice(0, 3).join(', ') + (people.length > 3 ? t(` and ${people.length - 3} more`, ` 외 ${people.length - 3}명`) : ''), course, day(sent)].filter(Boolean).join(' · ')),
         text ? h('span', { className: 'eclass-gist eclass-begins' }, text) : null))));
     return part(...[
       h('h4', {}, t('Unread messages', '읽지 않은 메시지'), ' ', rows.length ? count(rows.length) : null),
-      mail.gap ? line('record-warning', t('I couldn’t read all of your messages. Please look at the inbox on e-Class yourself.',
+      mail.gap ? warning(t('I couldn’t read all of your messages. Please look at the inbox on e-Class yourself.',
         '받은 메시지를 다 읽지 못했어요. e-Class 메시지함에서 직접 확인해 주세요.')) : null,
       rows.length ? h('ul', { className: 'eclass-list' }, ...rows) : null,
     ].filter(Boolean));
@@ -344,8 +344,8 @@ window.openEclass = function (ui, initial) {
     const lessons = (lost, mark) => lost.filter(lesson => lesson.mark === mark)
       .map(({ week, lesson, day: date }) => slot(week, lesson) + (date ? ' (' + day(date) + ')' : '')).join(', ');
     const rows = board.attendance.map(({ course, counts, lost, link }) => h('li', {},
-      h('a', { className: 'eclass-row', href: link, target: '_blank', rel: 'noopener noreferrer' }, h('span', { className: 'eclass-what' },
-        h('strong', {}, course),
+      rowTo(link, h('span', { className: 'eclass-what' },
+        name(course),
         h('small', {}, Object.keys(marks).filter(mark => counts[mark]).map(mark => marks[mark] + ' ' + counts[mark]).join(' · ')
           || t('Nothing recorded yet', '아직 출석 기록이 없어요')),
         ...['absent', 'late'].filter(mark => counts[mark]).map(mark => h('small', { className: 'eclass-lost' }, marks[mark] + ': ' + lessons(lost, mark)))))));
@@ -357,7 +357,7 @@ window.openEclass = function (ui, initial) {
   function paintBoard(live) {
     overview.replaceChildren(...[
       cards.head(t('Your e-Class at a glance', 'e-Class 한눈에 보기'), board.taken.slice(11, 16)),
-      live ? null : line('record-sample', t('Demo · Fictional student', '체험용 · 가상 학생')),
+      live ? null : sample(t('Demo · Fictional student', '체험용 · 가상 학생')),
       gaps(),
       ...todo(),
       agenda(),
@@ -397,7 +397,7 @@ window.openEclass = function (ui, initial) {
         '지금은 답을 확인하지 못했어요. 아래 목록은 e-Class에서 바로 가져온 내용이라 그대로 보셔도 돼요.'),
     };
     const text = said.text || words[said.kind];
-    const unread = said.unread.length ? line('record-warning', t('I couldn’t read everything here, so this may be incomplete: ',
+    const unread = said.unread.length ? warning(t('I couldn’t read everything here, so this may be incomplete: ',
       '다 읽지 못한 부분이 있어 빠진 내용이 있을 수 있어요: '), said.unread.join(', ')) : null;
     const body = said.kind === 'answer' ? AnswerView.render(said.text, { labels: {} }) : h('div', { className: 'answer-body' }, h('p', {}, text));
     body.id = 'record-answer';
@@ -426,7 +426,7 @@ window.openEclass = function (ui, initial) {
   // ───────────────────────────────────────────────────────────── sign-in
 
   function consent(issue) {
-    const warning = {
+    const problem = {
       browser: OwnChrome.offered
         ? t('Couldn’t open e-Class in Chrome. Please try again in a moment.', 'Chrome에서 e-Class를 열지 못했어요. 잠시 후 다시 시도해 주세요.')
         : t('The private browser couldn’t open e-Class. Please try again in a moment.', '비공개 브라우저에서 e-Class를 열지 못했어요. 잠시 후 다시 시도해 주세요.'),
@@ -452,7 +452,7 @@ window.openEclass = function (ui, initial) {
       ],
       duration: t('Nothing is saved, and this closes after 15 minutes without use.', '아무것도 저장하지 않고, 15분 동안 쓰지 않으면 닫혀요.'),
       grant: t('Sign in to e-Class', 'e-Class 로그인'),
-    }, warning && line('record-warning', warning));
+    }, problem && warning(problem));
   }
 
   // ───────────────────────────────────────────────────────────── steps
@@ -467,7 +467,7 @@ window.openEclass = function (ui, initial) {
   }
 
   function placeBusy(action, busy, data) {
-    if (action !== 'ask') return void overview.querySelector('.eclass-head').after(busy);
+    if (action !== 'ask') return void overview.querySelector('.eclass-head').append(busy);
     keepLast();
     reply.replaceChildren(...[data.text === ui.initialQuestion ? null : line('my-question', data.text), busy].filter(Boolean));
     reply.scrollIntoView({ block: 'nearest' });

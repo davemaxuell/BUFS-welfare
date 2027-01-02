@@ -31,11 +31,28 @@ function groupOf(chat, now = new Date()) {
   return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days <= 7 ? 'week' : days <= 30 ? 'month' : 'older';
 }
 
-/** The list's two parts, made on the first paint: the groups, and the one line that says why there are none. */
-function recentParts() {
+/** The groups of chats, made on the first paint. Below them is the place for what stands there when there are none. */
+function recentGroups() {
   const list = $('#recent-list');
-  if (!list.firstElementChild) list.replaceChildren(h('div', { className: 'recent-groups' }), h('p', { className: 'recent-message' }));
-  return { groups: list.firstElementChild, message: list.lastElementChild };
+  if (!list.firstElementChild) list.replaceChildren(h('div', { className: 'recent-groups' }), h('div', { className: 'empty', hidden: true }));
+  return list.firstElementChild;
+}
+
+/** Says in the place of the chats why there are none, with the parts of `instead`. Without them it says nothing. */
+function recentInstead(...parts) {
+  const place = recentGroups().nextElementSibling;
+  $('#recent-disclosure').removeAttribute('data-loading');
+  place.className = 'empty';
+  place.hidden = !parts.length;
+  fill(place, ...parts);
+}
+
+function recentOnTheWay(text) {
+  const place = recentGroups().nextElementSibling;
+  $('#recent-disclosure').setAttribute('data-loading', '');
+  place.className = 'visually-hidden';
+  place.hidden = false;
+  setText(place, text);
 }
 
 /** Puts `nodes` in order under `parent`, moving only what is out of place, so a node that stays keeps its focus. */
@@ -48,7 +65,7 @@ function arrange(parent, nodes) {
 }
 
 function recentRow() {
-  const more = h('button', { type: 'button', className: 'recent-more' }, icon('more'));
+  const more = h('button', { type: 'button', className: 'recent-more icon-button' }, icon('more'));
   more.setAttribute('aria-haspopup', 'menu');
   more.setAttribute('aria-expanded', 'false');
   return h('li', {}, h('div', { className: 'recent-row' }, h('a', {}, h('span', { className: 'recent-text' })), more));
@@ -95,7 +112,7 @@ function updateRow(li, chat, t) {
  */
 function paintRecent() {
   const t = words();
-  const { groups, message } = recentParts();
+  const groups = recentGroups();
   const searching = recentQuery() !== '';
   const buckets = new Map();
   for (const chat of recentChats) {
@@ -129,7 +146,7 @@ function paintRecent() {
   arrange(groups, ordered);
   if (active && active !== document.activeElement && groups.contains(active)) active.focus({ preventScroll: true });
   if (openRow && !openRow.isConnected) openRow = null;
-  message.textContent = recentChats.length ? '' : searching ? t.noResults : t.noHistory;
+  recentInstead(...(recentChats.length ? [] : searching ? instead('search', t.noResults) : instead('history', t.noHistory)));
 
   if (!uiMotion.allowed || !before.size) return;
   for (const [node, top] of before) {
@@ -154,13 +171,10 @@ function adoptRecent(fetched) {
 async function loadRecent() {
   const t = words();
   const seq = ++recentSeq;
-  const { groups, message } = recentParts();
+  const groups = recentGroups();
   $('#recent-search').placeholder = t.searchChats;
-  if (signedOut()) {
-    message.textContent = t.signInForChats;
-    return;
-  }
-  if (!recentLoaded && !groups.firstElementChild) message.textContent = t.loadingChats;
+  if (signedOut()) return recentInstead(...instead('person', t.signInForChats, h('button', { type: 'button', onclick: () => askToSignIn() }, t.signIn)));
+  if (!recentLoaded && !groups.firstElementChild) recentOnTheWay(t.loadingChats);
   const query = recentQuery();
   try {
     const response = await fetch(`/api/conversations${query ? `?q=${encodeURIComponent(query)}` : ''}`, { cache: 'no-store' });
@@ -170,7 +184,8 @@ async function loadRecent() {
     adoptRecent(fetched);
     paintRecent();
   } catch {
-    if (seq === recentSeq && !groups.firstElementChild) message.textContent = t.disconnected;
+    if (seq !== recentSeq || groups.firstElementChild) return;
+    recentInstead(...instead('warning', t.chatsFailed, retryButton(loadRecent)));
   }
 }
 

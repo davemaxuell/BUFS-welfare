@@ -70,7 +70,7 @@ If the renderer fails to load, `.answer-text` in `app/frontend/styles/student-pa
 | `clarify` | The info icon and "추가로 확인할 내용이 있어요" or "A question for you" (class `asks`). |
 | none | "결과" or "Result". The class comes from the saved success flag, and a failed reply gets the warning icon. A reply without a flag stays neutral. |
 
-A one-paragraph answer keeps the `.statement` look it had. Longer answers use body type with headings, lists and tables.
+Every answer uses the same body type. A longer one adds headings, lists and tables.
 
 An answer that arrives while the student watches is shown as a fast stream. The server sends it once, after the evidence check, so the page plays the checked text in document order, at least 1,000 characters a second and within 1.2 seconds. Elements appear when the text reaches them. While it plays, the page follows the growing text without moving the card's top under the bar, until the student scrolls. A click, a key press or a selection inside the card shows it whole. Reopened chats, rebuilt cards and reduced motion show it whole at once. The card carries `aria-busy` while it plays.
 

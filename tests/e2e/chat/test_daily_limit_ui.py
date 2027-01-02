@@ -325,6 +325,8 @@ def test_the_bar_fits_on_every_screen_and_no_answer_ends_behind_the_box(counted)
 
 	def screen(width, height):
 		tab.send('Emulation.setDeviceMetricsOverride', width=width, height=height, deviceScaleFactor=1, mobile=width < 600)
+		# The menu folds with the first picture in the new size. A page at rest can need seconds for that picture on a busy computer.
+		tab.js('new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)))')
 
 	def on_every_screen(check):
 		for width, height in ((320, 568), (390, 844), (768, 1024), (1366, 768)):

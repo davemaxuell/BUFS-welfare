@@ -1,16 +1,13 @@
-/* What the e-Class card and the library card look alike in. The frame, the sign-in view and the buttons are in portal.css. */
-#portal-session .private-card h4 { margin: 0; color: var(--ink); font-size: var(--t-regular); font-weight: var(--w-semibold); line-height: 1.4; }
-#portal-session .private-card .my-note { font-size: var(--t-small); }
-
-.private-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); }
-.private-head h3 { flex: 1 1 auto; }
-#portal-session .private-taken { color: var(--ink-2); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
-#portal-session .private-head .private-again {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 var(--s-1); border: 0; background: none; box-shadow: none;
-  color: var(--link); font-size: var(--t-small); font-weight: var(--w-medium);
-}
-.private-again .icon { width: 14px; height: 14px; }
-
-.private-count { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--panel); color: var(--ink); font-weight: var(--w-medium); font-variant-numeric: tabular-nums; }
-.private-open { color: var(--link); font-size: var(--t-small); font-weight: var(--w-medium); text-decoration: none; }
-@media (hover: hover) { .private-open:hover { text-decoration: underline; } }
+/* What the e-Class card and the library card look alike in. The frame, the sign-in view and the progress line are in portal.css. */
+/* The heading has the whole width. Under it stand when this was read and the button that reads again. While it reads, the line of progress
+   takes the place of the time, so nothing below moves. */
+.private-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--x15) var(--x3); }
+.private-head h3 { flex: 1 1 100%; text-wrap: pretty; }
+.private-taken { margin-inline-end: auto; color: var(--fg-muted); font: var(--w-regular) var(--text-3); font-variant-numeric: tabular-nums; }
+.private-head .record-busy { order: 1; flex: 1 1 0; min-width: 0; min-height: 32px; }
+.private-head:has(.record-busy) .private-taken { display: none; }
+.private-head .private-again { order: 2; }
+.private-count { margin-inline-start: var(--x1); vertical-align: 1px; }
+/* A way to the site itself. */
+.private-open:not(.button) { color: var(--fg-link); font: var(--w-medium) var(--text-3); text-decoration: none; }
+@media (hover: hover) { .private-open:not(.button):hover { text-decoration: underline; } }

@@ -89,7 +89,7 @@
     return svg('svg', { class: 'tone-icon', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, path(RING[tone], { class: 'ring' }), path(GLYPH[tone], { class: 'glyph' }));
   }
   function chip(tone, word, title) {
-    return h('span', { class: `chip tone-${tone}`, title }, toneIcon(tone), h('span', { text: word }));
+    return h('span', { class: `badge tone-${tone}`, title }, toneIcon(tone), h('span', { text: word }));
   }
   const muted = (text = NR) => h('span', { class: 'nr', text });
   const num = (n) => (n == null ? null : Number(n).toLocaleString('en-US'));
@@ -309,7 +309,7 @@
         if (needle && !`${c.title} ${c.status}`.toLowerCase().includes(needle)) continue;
         const src = `live/${c.message_id}`;
         items.push(
-          h('li', {}, h('button', { type: 'button', class: 'rail-item', 'aria-current': S.route.src === src ? 'true' : null, onclick: () => go({ src }) },
+          h('li', {}, h('button', { type: 'button', class: 'rail-item list-row', 'aria-current': S.route.src === src ? 'true' : null, onclick: () => go({ src }) },
             h('span', { class: 'rail-title', text: c.title || '(untitled)' }),
             h('span', { class: 'rail-meta' }, chip(PHASE_TONE[c.status] ?? 'neutral', words(c.status ?? '?')))))
         );
@@ -320,7 +320,7 @@
         if (needle && !`${f.key}`.toLowerCase().includes(needle)) continue;
         const src = `files/${f.key}`;
         items.push(
-          h('li', {}, h('button', { type: 'button', class: 'rail-item', 'aria-current': S.route.src === src ? 'true' : null, onclick: () => go({ src }) },
+          h('li', {}, h('button', { type: 'button', class: 'rail-item list-row', 'aria-current': S.route.src === src ? 'true' : null, onclick: () => go({ src }) },
             h('span', { class: 'rail-title mono', text: f.name }),
             h('span', { class: 'rail-meta', text: `${f.folder} · ${(f.bytes / 1024).toFixed(f.bytes < 10240 ? 1 : 0)} KB · ${new Date(f.modified * 1000).toLocaleDateString('en-CA')}` })))
         );
@@ -340,21 +340,21 @@
   };
   function renderMain() {
     const main = $('#main');
-    if (S.loading) return main.replaceChildren(h('p', { class: 'state', role: 'status', text: 'Loading...' }));
+    if (S.loading) return main.replaceChildren(h('p', { class: 'empty', role: 'status', text: 'Loading...' }));
     if (!S.bundle) {
       return main.replaceChildren(
         S.error
-          ? h('div', { class: 'state error', role: 'alert' }, chip('critical', 'Problem'), h('p', { text: S.error }))
-          : h('div', { class: 'state' }, h('h2', { text: 'Pick a run' }), h('p', { text: 'Choose a chat under Live or a saved evaluation file under Files. Both are read-only.' }))
+          ? h('div', { class: 'notice callout tone-critical', role: 'alert' }, chip('critical', 'Problem'), h('p', { text: S.error }))
+          : h('div', { class: 'empty' }, h('h2', { text: 'Pick a run' }), h('p', { text: 'Choose a chat under Live or a saved evaluation file under Files. Both are read-only.' }))
       );
     }
     const b = S.bundle;
     const trace = traceOf();
     const parts = [bundleHeader(b)];
-    if (S.error) parts.push(h('div', { class: 'state error', role: 'alert' }, chip('warning', 'Warning'), h('p', { text: `Refresh failed: ${S.error}` })));
+    if (S.error) parts.push(h('div', { class: 'notice callout tone-warning', role: 'alert' }, chip('warning', 'Warning'), h('p', { text: `Refresh failed: ${S.error}` })));
     if (b.traces.length > 1) parts.push(suiteTable(b, trace != null));
     if (trace) parts.push(traceView(trace));
-    else if (b.traces.length > 1) parts.push(h('p', { class: 'state', text: 'Pick a run in the table to see what it did.' }));
+    else if (b.traces.length > 1) parts.push(h('p', { class: 'empty', text: 'Pick a run in the table to see what it did.' }));
     main.replaceChildren(...parts);
   }
 
@@ -432,9 +432,9 @@
         h('tbody', {}, rows), h('tfoot', {}, out)),
       rec ? (differs.length ? h('p', { class: 'differs' }, chip('warning', 'Warning'), ` The sum of the runs differs from the file's own totals: ${differs.join(', ')}.`) : h('p', { class: 'differs ok' }, chip('good', 'OK'), " The sum of the runs matches the file's own totals.")) : null,
     ];
-    if (!collapsed) return h('section', { class: 'suite', 'aria-label': 'Runs in this source' }, body);
+    if (!collapsed) return h('section', { class: 'suite card', 'aria-label': 'Runs in this source' }, body);
     const mismatch = rec && differs.length;
-    return h('details', { class: 'suite' }, h('summary', {}, `All ${traces.length} runs and their totals`, mismatch ? [' ', chip('warning', 'totals differ')] : null), body);
+    return h('details', { class: 'suite card' }, h('summary', {}, `All ${traces.length} runs and their totals`, mismatch ? [' ', chip('warning', 'totals differ')] : null), body);
   }
   function scoreChip(score) {
     const outcome = score.outcome ?? (score.passed == null ? null : score.passed ? 'pass' : 'fail');
@@ -486,7 +486,7 @@
   function sectionBody(t) {
     return { overview, timeline, records, steps, answer, raw }[S.route.sec](t);
   }
-  const empty = (text) => h('p', { class: 'empty' }, muted(text));
+  const empty = (text) => h('p', {}, muted(text));
   const card = (title, ...kids) => h('section', { class: 'card' }, h('h3', { text: title }), ...kids);
 
   /* ── overview */
@@ -528,7 +528,7 @@
       const findings = t.notes ? t.notes.filter((n) => n.check_id === c.id && n.kind === 'finding').length : null;
       const open = S.open.has(c.id);
       const main = h('tr', { 'data-ref': `check:${c.id}`, 'data-row': `check:${c.id}` },
-        h('th', { scope: 'row' }, h('button', { type: 'button', class: 'row-open', 'aria-expanded': String(open), onclick: () => { open ? S.open.delete(c.id) : S.open.add(c.id); go({ sel: `check:${c.id}` }); renderMain(); applySelection(); document.querySelector(`[data-row="check:${c.id}"] .row-open`)?.focus(); } }, icon('chevron'), `Check ${c.id}`)),
+        h('th', { scope: 'row' }, h('button', { type: 'button', class: 'row-open', 'aria-expanded': String(open), onclick: () => { open ? S.open.delete(c.id) : S.open.add(c.id); go({ sel: `check:${c.id}` }); renderMain(); applySelection(); document.querySelector(`[data-row="check:${c.id}"] .row-open`)?.focus(); } }, icon('next'), `Check ${c.id}`)),
         h('td', { lang: 'ko', class: 'text', text: c.text ?? '' }, c.text == null ? muted() : null),
         h('td', {}, c.state ? chip(STATE_TONE[c.state], words(c.state)) : muted()),
         h('td', { 'data-ref': ev ? `evidence:${c.id}` : null }, ev ? (ev.verdict ? chip(STATE_TONE[ev.verdict] ?? 'neutral', words(ev.verdict)) : muted()) : muted()),
@@ -725,7 +725,7 @@
   function readsCard(t) {
     if (!t.reads) return card('Sources opened', empty('This source did not record the sources opened.'));
     const kinds = ['all', 'page', 'document', 'image'];
-    const filter = h('div', { class: 'seg', role: 'group', 'aria-label': 'Kind of source' }, kinds.map((k) => h('button', { type: 'button', 'aria-pressed': String(S.readKind === k), onclick: () => { S.readKind = k; renderMain(); applySelection(); } }, `${k}${k === 'all' ? '' : ` (${t.reads.filter((r) => r.kind === k).length})`}`)));
+    const filter = h('div', { class: 'seg', role: 'group', 'aria-label': 'Kind of source' }, kinds.map((k) => h('button', { type: 'button', class: 'chip small', 'aria-pressed': String(S.readKind === k), onclick: () => { S.readKind = k; renderMain(); applySelection(); } }, `${k}${k === 'all' ? '' : ` (${t.reads.filter((r) => r.kind === k).length})`}`)));
     const shownReads = t.reads.filter((r) => S.readKind === 'all' || r.kind === S.readKind);
     const rows = shownReads.map((r) => {
       const { tone, word } = judge(t, `read:${r.id}`);
@@ -757,7 +757,7 @@
   function steps(t) {
     if (t.steps) {
       const modes = [['all', 'All'], ['problems', 'Errors and warnings']];
-      const filter = h('div', { class: 'seg', role: 'group', 'aria-label': 'Which step lines' }, modes.map(([id, label]) => h('button', { type: 'button', 'aria-pressed': String(S.stepFilter === id), onclick: () => { S.stepFilter = id; renderMain(); applySelection(); } }, label)));
+      const filter = h('div', { class: 'seg', role: 'group', 'aria-label': 'Which step lines' }, modes.map(([id, label]) => h('button', { type: 'button', class: 'chip small', 'aria-pressed': String(S.stepFilter === id), onclick: () => { S.stepFilter = id; renderMain(); applySelection(); } }, label)));
       const lines = t.steps.filter((s) => S.stepFilter === 'all' || s.kind === 'warning' || s.error);
       return card(`Step log (${t.steps.length} lines)`, h('p', { class: 'sub', text: 'The browser agent\u2019s log lines, in order. They carry no timestamps and no reasoning text. Research tools such as search and notes do not produce lines; they produce the records.' }), filter,
         lines.length ? h('ol', { class: 'steps' }, lines.map((s) => h('li', { class: `step ${s.error ? 'has-error' : ''}`, 'data-ref': `step:${s.seq}`, 'data-row': `step:${s.seq}` },
@@ -779,7 +779,7 @@
     const out = [];
     if (t.answer_replaced) {
       const bad = (t.evidence ?? []).filter((e) => e.issue);
-      out.push(h('div', { class: 'banner' }, chip('warning', 'Warning'), h('p', {}, 'The server replaced the agent\u2019s answer with the supported bases and a fixed "could not verify" sentence, because the assessment of ', refs(bad.map((e) => `evidence:${e.check_id}`)), ' was rejected. The agent\u2019s own draft is not stored.')));
+      out.push(h('div', { class: 'notice callout tone-warning' }, chip('warning', 'Warning'), h('p', {}, 'The server replaced the agent\u2019s answer with the supported bases and a fixed "could not verify" sentence, because the assessment of ', refs(bad.map((e) => `evidence:${e.check_id}`)), ' was rejected. The agent\u2019s own draft is not stored.')));
     }
     const meta = ['decision', 'reason', 'dropped', 'scope_checked'].filter((k) => r[k] !== undefined);
     const text = t.answer;
@@ -787,9 +787,9 @@
     if (text == null) body = empty(t.outcome.phase === 'running' || t.outcome.phase === 'queued' ? 'No answer yet.' : 'This source did not record the answer.');
     else if (text === '') body = h('p', { class: 'nr', text: 'The answer is empty.' });
     else {
-      const view = h('div', { class: 'answer-box', lang: 'ko' });
+      const view = h('div', { lang: 'ko' });
       const raw = h('pre', { class: 'raw-answer', hidden: true, text });
-      const toggle = h('button', { type: 'button', 'aria-pressed': 'false', onclick: (e) => { const on = raw.hidden; raw.hidden = !on; view.hidden = on; e.currentTarget.setAttribute('aria-pressed', String(on)); } }, 'Show raw text');
+      const toggle = h('button', { type: 'button', class: 'small', 'aria-pressed': 'false', onclick: (e) => { const on = raw.hidden; raw.hidden = !on; view.hidden = on; e.currentTarget.setAttribute('aria-pressed', String(on)); } }, 'Show raw text');
       if (typeof AnswerView === 'undefined') view.append(h('p', { text }));
       else view.append(AnswerView.render(text, { labels: { newTab: 'opens in a new tab', table: 'Table' }, icon }));
       body = h('div', {}, h('div', { class: 'toolbar' }, toggle), view, raw);
@@ -844,11 +844,11 @@
     const section = SECTION_OF[kind];
     drawer.replaceChildren(
       h('div', { class: 'drawer-head' },
-        h('button', { type: 'button', class: 'quiet icon-only', 'aria-label': 'Back', onclick: () => history.back() }, icon('back')),
+        h('button', { type: 'button', class: 'icon-button small', 'aria-label': 'Back', onclick: () => history.back() }, icon('prev')),
         h('h2', { text: refLabel(sel) }),
         tone ? chip(tone, word) : null,
-        h('button', { type: 'button', class: 'quiet icon-only', 'aria-label': 'Close the detail panel', onclick: () => go({ sel: null }) }, icon('close'))),
-      section && section !== S.route.sec ? h('p', {}, h('button', { type: 'button', onclick: () => { go({ sec: section }); } }, `Show in ${SECTIONS.find(([id]) => id === section)[1]}`)) : null,
+        h('button', { type: 'button', class: 'icon-button small', 'aria-label': 'Close the detail panel', onclick: () => go({ sel: null }) }, icon('close'))),
+      section && section !== S.route.sec ? h('p', {}, h('button', { type: 'button', class: 'small', onclick: () => { go({ sec: section }); } }, `Show in ${SECTIONS.find(([id]) => id === section)[1]}`)) : null,
       h('h3', { text: 'Fields' }), fieldList(record),
       h('h3', { text: 'Linked records' }),
       groups.size ? h('dl', { class: 'facts' }, [...groups].flatMap(([rel, to]) => [h('dt', { text: REL_LABEL[rel] ?? rel }), h('dd', {}, refs(to))])) : h('p', { class: 'nr', text: 'No other record points here or is pointed at.' }),

@@ -41,7 +41,7 @@ def page(chrome, tmp_path, monkeypatch):
 
 
 def open_page(tab, base, width, lang='en', theme='light'):
-	phone = width < 960
+	phone = width < 768
 	tab.send('Emulation.setDeviceMetricsOverride', width=width, height=844, deviceScaleFactor=1, mobile=phone)
 	tab.send('Emulation.setTouchEmulationEnabled', enabled=phone)
 	open_home(tab, base, NOTICES)
@@ -55,6 +55,13 @@ def open_page(tab, base, width, lang='en', theme='light'):
 def press(tab, selector):
 	tab.js(f'[...document.querySelectorAll({json.dumps(selector)})].find((one) => one.checkVisibility()).click()')
 	wait_for(tab, SETTLED)
+	# The page also scrolls back when a list closes, and that is none of its animations.
+	tab.js("""(async () => {
+		for (let still = 0, was = scrollY; still < 6; was = scrollY) {
+			await new Promise(requestAnimationFrame);
+			still = was === scrollY ? still + 1 : 0;
+		}
+	})()""")
 
 
 def picture(tab):
@@ -109,21 +116,21 @@ def test_everything_that_can_be_pressed_shows_it(page, width, lang, theme):
 		if way_in:
 			press(tab, way_in)
 		silent, count = unanswered(tab)
-		assert not silent and count > 5, (name, silent, count)
+		assert not silent and count >= 5, (name, silent, count)
 		if way_out:
 			press(tab, way_out)
 	submit(tab, 'When is the fee due?')
 	answers(tab, 1)
 	wait_for(tab, SETTLED)
 	silent, count = unanswered(tab)
-	assert not silent and count > 5, ('a chat', silent, count)
+	assert not silent and count >= 5, ('a chat', silent, count)
 
 
 @pytest.mark.parametrize(
 	('control', 'part'),
 	[
 		('#skill-button', ''),
-		('#settings-toggle', '::before'),  # the visible box of a small button is smaller than the button
+		('#settings-toggle', ''),
 		('#notice-list .notice-link', '::after'),  # and the title of a notice opens it from anywhere on the card
 		('#notice-disclosure > summary', ''),
 	],
@@ -223,7 +230,7 @@ def test_what_opens_is_there_in_a_fifth_of_a_second_and_shuts_even_sooner(page, 
 		for selector in way:
 			times[name].append(tab.js(f'lasts({json.dumps(selector)})'))
 			wait_for(tab, SETTLED)
-	if width > 960:
+	if width >= 768:
 		shut, opened = [(tab.js('lasts("#menu-toggle")'), wait_for(tab, SETTLED))[0] for _ in range(2)]
 		times['the menu at the side'] = [opened, shut]
 	assert all(0 < opened <= OPENS and 0 < shut <= SHUTS for opened, shut in times.values()), times

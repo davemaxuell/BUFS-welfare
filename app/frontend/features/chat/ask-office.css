@@ -1,22 +1,16 @@
-/* Whom a student can ask about what an answer left open (ask-office.js). The number is what they need first, so it is the largest. */
-.ask-office { margin-block: var(--s-4) var(--s-2); padding: var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r-l); background: var(--surface); font-size: var(--t-regular); line-height: 1.55; overflow-wrap: anywhere; }
-.ask-office :is(h3, h4) { margin: 0 0 var(--s-2); color: var(--ink); font-weight: var(--w-semibold); line-height: 1.4; }
-.ask-office h3 { font-size: var(--t-large); }
-.ask-office h4 { margin-block-start: var(--s-4); font-size: var(--t-regular); }
-.ask-office p { margin: 0 0 var(--s-2); }
-.ask-office p:last-child { margin-block-end: 0; }
-.ask-office :is(.office-point, .office-meaning) > span, .ask-office dt { color: var(--ink-2); font-size: var(--t-small); font-weight: var(--w-medium); }
-.office-who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-4); margin-block: var(--s-3) var(--s-2); padding-block: var(--s-1); border-block: 1px solid var(--line); }
-.office-who strong { font-weight: var(--w-semibold); }
-.ask-office .office-call { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); font-size: var(--t-large); font-weight: var(--w-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ask-office dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s-1) var(--s-3); align-items: baseline; margin: 0; }
+/* Whom a student can ask about what an answer left open (ask-office.js). The number is what they need first, so it is the strong button. */
+.ask-office { margin-block: var(--x4) var(--x3); font: var(--w-regular) var(--text-article-small); overflow-wrap: anywhere; }
+.ask-office h3 { margin-bottom: var(--x3); font: var(--w-bold) var(--text-6); }
+.ask-office h4 { margin: var(--x5) 0 var(--x2); }
+.ask-office p:last-child { margin-bottom: 0; }
+.ask-office .office-point > span { display: block; margin-bottom: var(--x05); font-weight: var(--w-bold); }
+.office-who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--x2) var(--x4); margin-block: var(--x4) var(--x3); }
+.office-who strong { font: var(--w-bold) var(--text-5); }
+.office-call { min-height: 44px; font: var(--w-bold) var(--text-5); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ask-office dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: var(--x15) var(--x4); margin: 0; }
 .ask-office dd { margin: 0; }
-.ask-office blockquote { margin: 0 0 var(--s-2); padding: var(--s-3); border: 0; border-radius: var(--r-m); background: var(--panel); color: var(--ink); white-space: pre-line; }
-.ask-office .office-note { color: var(--ink-2); font-size: var(--t-small); }
-.office-actions { margin-block: var(--s-2) var(--s-3); }
-.office-copy { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: var(--s-3); border: 0; border-radius: var(--r-m); background: var(--panel); color: var(--ink); font-size: var(--t-small); font-weight: var(--w-medium); cursor: pointer; }
-.office-copy .icon { width: 16px; height: 16px; }
-.ask-office a { color: var(--link); text-underline-offset: 3px; }
-.ask-office a .icon { width: 1em; height: 1em; margin-inline-start: var(--s-1); vertical-align: middle; }
-@media (hover: hover) { .office-copy:hover { background: var(--accent-soft); } }
-:root:not([data-pointer]) .ask-office :is(a, button):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ask-office :is(dt, .office-meaning > span, .office-note) { color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
+.ask-office blockquote { margin-bottom: var(--x2); font: var(--w-regular) var(--text-article); white-space: pre-line; }
+.office-actions { margin-block: var(--x3) var(--x4); }
+.office-copy { min-height: 44px; padding-inline-start: var(--x35); }
+.ask-office p > a { color: var(--fg-neutral); font-weight: var(--w-medium); }

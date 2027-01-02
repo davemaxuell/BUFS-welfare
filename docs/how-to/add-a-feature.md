@@ -114,10 +114,11 @@ async function loadShuttle() {
 }
 ```
 
-Write `app/frontend/features/shuttle/shuttle.css`. The parts of the home screen are ordered by the number in `order`. Without the first rule the section stands above the greeting and is as wide as the page.
+Write `app/frontend/features/shuttle/shuttle.css`. Colours, spaces and text sizes have names in `app/frontend/styles/tokens.css`, and `app/frontend/styles/app.css` draws the [shared parts](../architecture/frontend.md#styles), such as the white box `card`. The parts of the home screen are ordered by the number in `order`. Without the first rule the section stands above the greeting.
 
 ```css
-.shuttle { order: 1; width: 100%; max-width: 34rem; margin: 0 auto var(--s-3); }
+.shuttle { order: 1; margin-bottom: var(--x4); }
+.shuttle p { margin: var(--x1) 0 0; }
 .shuttle[data-empty] { display: none; }
 ```
 
@@ -126,7 +127,7 @@ Then connect them.
 1. In `app/frontend/index.html`, add this section above the one with `id="closing-soon"`. `data-home` shows it on the home screen only. `data-t` takes its text from the words of the page.
 
    ```html
-   <section class="shuttle" id="shuttle" aria-labelledby="shuttle-title" data-home data-empty><h2 id="shuttle-title" data-t="shuttleTitle"></h2><p></p></section>
+   <section class="shuttle card" id="shuttle" aria-labelledby="shuttle-title" data-home data-empty><h2 id="shuttle-title" data-t="shuttleTitle"></h2><p></p></section>
    ```
 
 2. In the same file, add the stylesheet after the other stylesheets.

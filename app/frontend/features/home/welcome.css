@@ -1,368 +1,172 @@
-/* Keep the controls still while the example changes. */
-html:has(#welcome[open]) { overflow: hidden; }
-#welcome {
-  width: min(62rem, 100% - 2rem);
-  max-width: none;
-  max-height: calc(100dvh - 2rem);
-  padding: 0;
-  border: 0;
-  border-radius: 24px;
-  color: var(--ink);
-  background: var(--canvas-top);
-  box-shadow: var(--menu-shadow), 0 24px 96px #11192335;
-  overscroll-behavior: contain;
-}
-#welcome::backdrop { background: #14191f75; }
+/*
+ * The welcome tour: a window with a few words at the left and an example at the right, one slide after the other. On a phone the example
+ * stands below the words. The controls keep their place while the slides change. Buttons and the window come from styles/app.css.
+ */
+#welcome { width: min(62rem, 100% - 2rem); max-height: calc(100dvh - 2rem); overflow: auto; }
+#welcome[open] { display: block; }
 .welcome-layout {
-  --pad: clamp(22px, 3.5vw, 40px);
-  position: relative;
-  display: grid;
+  --pad: clamp(var(--x6), 3.5vw, var(--x10));
+  position: relative; display: grid; min-height: clamp(30rem, 68svh, 35rem);
   grid-template: "brand stage" 1fr "switch stage" auto "copy stage" auto "actions stage" 1fr / 40% 60%;
-  min-height: clamp(29rem, 68svh, 35rem);
 }
 .welcome-brand, .welcome-copy, .welcome-actions { margin-inline: var(--pad); }
-.welcome-brand {
-  grid-area: brand;
-  align-self: start;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: var(--pad);
-  font-size: var(--t-regular);
-  font-weight: 800;
-  letter-spacing: -.02em;
-}
-.welcome-brand img { margin-right: 6px; border-radius: 7px; }
-.welcome-brand span { font-weight: var(--w-semibold); }
-.welcome-switch {
-  grid-area: switch;
-  position: relative;
-  justify-self: start;
-  margin: 8px var(--pad) 0;
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  min-height: 36px;
-  border-radius: 8px;
-  color: var(--ink-2);
-  font-size: var(--t-small);
-  font-weight: var(--w-semibold);
-}
-.welcome-switch:hover { color: var(--link); }
-.welcome-switch:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
-.welcome-switch .icon { transform: rotate(90deg); width: 14px; height: 14px; }
-#welcome-step { color: var(--ink); font-variant-numeric: tabular-nums; padding-right: 10px; border-right: 1px solid var(--line-strong); }
-#welcome-jump { position: absolute; inset: 0; width: 100%; min-height: 0; height: 100%; opacity: 0; cursor: pointer; }
-.welcome-copy { grid-area: copy; align-self: start; padding-block: 10px 16px; }
-#welcome-title {
-  margin: 0 0 var(--s-4);
-  color: var(--ink);
-  font-size: clamp(1.45rem, 3.02vw, 2rem);
-  font-weight: 800;
-  line-height: 1.24;
-  letter-spacing: -.045em;
-  white-space: pre-line;
-  word-break: keep-all;
-}
-#welcome-info {
-  margin: 0;
-  min-height: 4lh;
-  color: var(--ink-2);
-  font-size: var(--t-body);
-  line-height: 1.6;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  text-wrap: pretty;
-}
-.welcome-actions {
-  grid-area: actions;
-  align-self: end;
-  display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: 8px;
-  margin-bottom: calc(var(--pad) * .52);
-}
-.welcome-actions button { min-height: 46px; border-radius: 12px; box-shadow: none; font-weight: var(--w-semibold); }
-#welcome-back { border: 1px solid var(--line-strong); background: transparent; }
-#welcome-back:disabled { opacity: .48; }
-#welcome-back:hover:enabled { background: var(--panel); }
-#welcome-next { color: var(--accent-ink); background: var(--accent); border-color: transparent; }
-#welcome-next:hover { background: var(--accent-hi); }
-#welcome-today {
-  grid-area: 2 / 1 / 3 / -1;
-  justify-self: center;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 4px 10px;
-  min-height: 36px;
-  border: 0;
-  background: transparent;
-  color: var(--ink-2);
-  font-size: var(--t-small);
-  font-weight: var(--w-medium);
-}
-#welcome-today:hover { background: var(--panel); color: var(--ink); }
-#welcome-today .icon { width: 16px; height: 16px; }
-#welcome-close, #welcome-pause, #welcome-size {
-  position: absolute;
-  z-index: 1;
-  right: 10px;
-  top: 10px;
-  width: 40px;
-  min-height: 40px;
-  border: 0;
-  padding: 0;
-  border-radius: 50%;
-  background: transparent;
-  box-shadow: none;
-  color: inherit;
-  font-size: 18px;
-}
-#welcome-close:hover, #welcome-pause:hover, #welcome-size:hover { background: color-mix(in srgb, var(--canvas-top) 65%, transparent); }
-#welcome-pause { top: auto; bottom: 4px; right: 8px; font-size: 15px; }
-#welcome-size { inset: auto auto 4px 8px; }
-#welcome-size path:last-child, #welcome[data-large] #welcome-size path:first-child { display: none; }
-#welcome[data-large] #welcome-size path:last-child { display: block; }
+.welcome-brand { grid-area: brand; align-self: start; display: flex; align-items: center; gap: var(--x1); margin-top: var(--pad); font: var(--w-bold) var(--text-4); }
+.welcome-brand img { margin-inline-end: var(--x1); }
+.welcome-brand span { font-weight: var(--w-medium); }
+/* Which slide it is. The list that jumps to another one lies over these words, out of sight. */
+.welcome-switch { grid-area: switch; position: relative; justify-self: start; display: flex; align-items: center; gap: var(--x2); min-height: 36px; margin: var(--x2) var(--pad) 0; border-radius: var(--r2); color: var(--fg-muted); font: var(--w-medium) var(--text-3); }
+@media (hover: hover) { .welcome-switch:hover { color: var(--fg-neutral); } }
+:root:not([data-pointer]) .welcome-switch:has(:focus-visible) { outline: 2px solid var(--stroke-focus); outline-offset: 2px; }
+.welcome-switch .icon { --icon: 14px; rotate: 90deg; }
+#welcome-step { padding-inline-end: var(--x25); border-inline-end: 1px solid var(--stroke-weak); color: var(--fg-neutral); font-variant-numeric: tabular-nums; }
+#welcome-jump { position: absolute; inset: 0; height: 100%; min-height: 0; opacity: 0; cursor: pointer; }
+.welcome-copy { grid-area: copy; align-self: start; padding-block: var(--x25) var(--x4); }
+#welcome-title { margin-bottom: var(--x3); font: var(--w-bold) var(--text-10); white-space: pre-line; }
+/* The longest text has four lines. With room for them on every slide, the buttons stay where they are. */
+#welcome-info { min-height: 4lh; margin: 0; color: var(--fg-muted); font: var(--w-regular) var(--text-article); text-wrap: pretty; }
+.welcome-actions { grid-area: actions; align-self: end; display: grid; grid-template-columns: 2fr 3fr; gap: var(--x2); margin-bottom: calc(var(--pad) / 2); }
+#welcome-today { grid-area: 2 / 1 / auto / -1; justify-self: center; }
+#welcome-close, #welcome-size, #welcome-pause { position: absolute; }
+#welcome-close { inset: var(--x3) var(--x3) auto auto; }
+#welcome-size { --icon: 20px; inset: auto auto var(--x1) var(--x2); }
+#welcome-pause { --icon: 20px; inset: auto var(--x2) var(--x1) auto; }
+/* Each of these two holds both of its pictures, and shows what the next tap does. */
+#welcome-size path:last-child, #welcome[data-large] #welcome-size path:first-child,
 #welcome-pause path:last-child, #welcome-demo[data-paused] ~ #welcome-pause path:first-child { display: none; }
-#welcome-demo[data-paused] ~ #welcome-pause path:last-child { display: block; }
+#welcome[data-large] #welcome-size path:last-child, #welcome-demo[data-paused] ~ #welcome-pause path:last-child { display: block; }
 
-.welcome-stage {
-  grid-area: stage;
-  position: relative;
-  overflow: hidden;
-  container-type: size;
-  background:
-    radial-gradient(ellipse at 14% 42%, #ffffffcf, transparent 56%),
-    radial-gradient(ellipse at 96% 90%, #ffda6c, transparent 62%),
-    linear-gradient(153deg, #85c8ff, #d5efff 45%, #fff4cc 78%, #ffde85);
-}
-:root[data-theme="dark"] .welcome-stage {
-  background:
-    radial-gradient(ellipse at 92% 98%, #ab7240, transparent 54%),
-    linear-gradient(152deg, #102643, #224b72 52%, #466580);
-}
-.welcome-dots { position: absolute; bottom: 21px; width: 100%; display: flex; justify-content: center; gap: 5px; }
-.welcome-dots span { width: 6px; height: 6px; border-radius: 8px; background: currentColor; opacity: .26; }
-.welcome-dots span[data-current] { opacity: 1; width: 19px; }
-#welcome-questions {
-  position: absolute;
-  inset: 8% 8% 9%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-#welcome-questions li {
-  --bubble-shadow: 0 2px 4px #1e3f600b, 0 9px 22px #1e3f6017;
-  position: relative;
-  align-self: flex-start;
-  max-width: 100%;
-  border-radius: 1.25em 1.25em 1.25em .28em;
-  font-size: clamp(.8rem, min(3.45cqw, 3.65cqh), 1.09rem);
-  line-height: 1.3;
-  font-weight: var(--w-semibold);
-  word-break: keep-all;
-}
-.welcome-message {
-  display: flex;
-  gap: .65em;
-  align-items: center;
-  padding: .67em 1.05em .67em .76em;
-  background: var(--canvas-top);
-  border-radius: inherit;
-  box-shadow: var(--bubble-shadow);
-}
-#welcome-questions li:nth-child(even) { align-self: flex-end; border-radius: 1.25em 1.25em .28em; }
+/* ── the stage: six questions on the first slide, then one example for each slide. What stands on it grows and shrinks with its size. */
+.welcome-stage { grid-area: stage; position: relative; overflow: hidden; container-type: size; background: var(--bg-brand-weak); }
+:root[data-theme="dark"] .welcome-stage { background: color-mix(in srgb, var(--bg-brand-weak) 60%, var(--bg-default)); }
+.welcome-dots { position: absolute; inset: auto 0 var(--x1); display: flex; align-items: center; justify-content: center; gap: var(--x15); height: var(--control); pointer-events: none; }
+.welcome-dots span { width: 6px; height: 6px; border-radius: var(--full); background: currentColor; opacity: 0.26; }
+.welcome-dots span[data-current] { width: 18px; opacity: 1; }
+#welcome-demo { position: absolute; inset: var(--x12) 5%; display: grid; place-items: center; pointer-events: none; }
+/* On the last slide a slider takes the place of the dots. */
+.welcome-stage:has(#welcome-seek:not([hidden])) .welcome-dots { display: none; }
+#welcome-seek { --ring: -2px; position: absolute; inset: auto 56px var(--x1); width: calc(100% - 112px); height: var(--control); margin: 0; border-radius: var(--r2); accent-color: var(--fg-neutral); cursor: pointer; }
+
+#welcome-questions { position: absolute; inset: 8% 8% 9%; display: flex; flex-direction: column; justify-content: space-evenly; margin: 0; padding: 0; list-style: none; }
+#welcome-questions li { position: relative; align-self: flex-start; max-width: 100%; border-radius: var(--r5) var(--r5) var(--r5) var(--r1); font: var(--w-medium) var(--text-5); }
+#welcome-questions li:nth-child(even) { align-self: flex-end; border-radius: var(--r5) var(--r5) var(--r1) var(--r5); }
 #welcome-questions li:first-child { margin-left: 10%; }
 #welcome-questions li:nth-child(4) { margin-right: 8%; }
 #welcome-questions li:nth-child(5) { margin-left: 6%; }
-#welcome-questions li .icon {
-  flex: none;
-  width: 1.85em;
-  height: 1.85em;
-  padding: .32em;
-  border-radius: 50%;
-  color: var(--link);
-  background: color-mix(in srgb, currentColor 10%, transparent);
+.welcome-message { --icon: 1.2em; display: flex; align-items: center; gap: var(--x25); padding: var(--x25) var(--x4) var(--x25) var(--x3); border-radius: inherit; background: var(--bg-floating); box-shadow: var(--shadow-2); }
+.welcome-message .icon { box-sizing: content-box; padding: 0.32em; border-radius: var(--full); background: color-mix(in srgb, currentColor 10%, transparent); color: var(--fg-link); }
+#welcome-questions li:nth-child(3n + 1) .icon { color: var(--bg-warning-weak-fg); }
+#welcome-questions li:nth-child(3n + 3) .icon { color: var(--fg-positive); }
+@container (height < 450px) or (width < 420px) {
+  #welcome-questions li { font: var(--w-medium) var(--text-4); }
+  .welcome-message { gap: var(--x2); padding-block: var(--x15); }
 }
-#welcome-questions li:nth-child(3n + 1) .icon { color: var(--warn); }
-#welcome-questions li:nth-child(3n + 3) .icon { color: var(--good); }
-#welcome-demo { position: absolute; inset: 48px 5%; display: grid; place-items: center; pointer-events: none; }
-/* The final demo uses the space between the playback controls for a single scrubber. */
-.welcome-stage:has(#welcome-seek:not([hidden])) .welcome-dots { display: none; }
-#welcome-seek {
-  position: absolute;
-  inset: auto 56px 4px;
-  width: calc(100% - 112px);
-  height: 40px;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border: none;
-  background: transparent;
-  box-shadow: none;
-  accent-color: var(--ink);
-  cursor: pointer;
+@container (height < 360px) {
+  #welcome-questions li { font: var(--w-medium) var(--text-3); }
+  .welcome-message { padding-block: var(--x1); }
+  .welcome-message .icon { padding: 0.22em; }
 }
-#welcome-seek:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 8px; }
-#welcome [hidden] { display: none; }
+@container (height < 270px) { #welcome-questions li { font: var(--w-medium) var(--text-2); } }
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   #welcome { --dialog-time: var(--enter); --dialog-from: 0 10px; }
   /* The opening conversation has the pace of someone who types. The shared times are for what answers a tap, as a change of slide does. */
   #welcome[open][data-intro] { --state: 160ms; --regular: 220ms; --enter: 300ms; }
-  #welcome[open][data-intro] .welcome-brand img {
-    animation: welcome-mark calc(var(--enter) + var(--regular)) var(--ease-enter) backwards;
-  }
-  #welcome[open][data-intro] :is(#welcome-title, #welcome-info) {
-    animation: welcome-greeting calc(var(--enter) + var(--state)) var(--ease-enter) backwards;
-  }
+  #welcome[open][data-intro] .welcome-brand img { animation: welcome-mark calc(var(--enter) + var(--regular)) var(--ease-enter) backwards; }
+  #welcome[open][data-intro] :is(#welcome-title, #welcome-info) { animation: welcome-greeting calc(var(--enter) + var(--state)) var(--ease-enter) backwards; }
   #welcome[open][data-intro] #welcome-info { animation-delay: var(--quick); }
 
-  /* Reserve each message's final space while the typing dots appear on its side. */
-  #welcome-questions li {
-    --order: 0;
-    --arrival: calc(var(--quick) + var(--order) * var(--enter));
-    --side: -12px;
-  }
+  /* Each message has its last place from the start, and the dots of someone who types show at its side before it comes. */
+  #welcome-questions li { --order: 0; --arrival: calc(var(--quick) + var(--order) * var(--enter)); --side: -12px; }
   #welcome-questions li:nth-child(2) { --order: 1; }
   #welcome-questions li:nth-child(3) { --order: 2; }
   #welcome-questions li:nth-child(4) { --order: 3; }
   #welcome-questions li:nth-child(5) { --order: 4; }
   #welcome-questions li:nth-child(6) { --order: 5; }
   #welcome-questions li:nth-child(even) { --side: 12px; }
-  #welcome[open][data-intro] .welcome-message {
-    transform-origin: left bottom;
-    animation: welcome-message calc(var(--enter) + var(--state)) var(--ease-enter) var(--arrival) backwards;
-  }
+  #welcome[open][data-intro] .welcome-message { transform-origin: left bottom; animation: welcome-message calc(var(--enter) + var(--state)) var(--ease-enter) var(--arrival) backwards; }
   #welcome[open][data-intro] li:nth-child(even) .welcome-message { transform-origin: right bottom; }
   #welcome[open][data-intro] #welcome-questions li + li::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 3.7em;
-    border-radius: inherit;
-    box-shadow: var(--bubble-shadow);
-    --dot: radial-gradient(circle, var(--ink-2) 0 .14em, transparent .17em);
-    background: var(--dot) 30% 50%, var(--dot) 50% 50%, var(--dot) 70% 50%, var(--canvas-top);
-    background-repeat: no-repeat;
-    background-size: .4em .4em;
-    opacity: 0;
+    --dot: radial-gradient(circle, var(--fg-muted) 0 0.14em, transparent 0.17em);
+    content: ""; position: absolute; inset: 0 auto 0 0; width: 3.7em; border-radius: inherit; opacity: 0; box-shadow: var(--shadow-2);
+    background: var(--dot) 30% 50% / 0.4em 0.4em no-repeat, var(--dot) 50% 50% / 0.4em 0.4em no-repeat, var(--dot) 70% 50% / 0.4em 0.4em no-repeat, var(--bg-floating);
     animation: welcome-typing calc(var(--enter) + var(--quick)) ease-in-out calc(var(--arrival) - var(--enter));
   }
   #welcome[open][data-intro] #welcome-questions li:nth-child(even)::before { left: auto; right: 0; }
   .welcome-dots span { transition: width var(--regular) var(--ease), opacity var(--state) var(--ease); }
-}
-@keyframes welcome-mark {
-  from { opacity: 0; transform: rotate(-9deg) scale(.8); }
-  65% { transform: rotate(2deg) scale(1.045); }
-}
-@keyframes welcome-greeting { from { opacity: 0; transform: translateY(12px); } }
-@keyframes welcome-message {
-  from { opacity: 0; transform: translate(var(--side), 9px) scale(.9); }
-  70% { opacity: 1; transform: translate(0, -1px) scale(1.012); }
-}
-@keyframes welcome-typing {
-  0% { opacity: 0; transform: translateY(6px) scale(.9); }
-  25% { opacity: 1; transform: none; background-position: 30% 40%, 50% 50%, 70% 50%; }
-  45% { background-position: 30% 50%, 50% 40%, 70% 50%; }
-  65% { opacity: 1; background-position: 30% 50%, 50% 50%, 70% 40%; }
-  90% { opacity: 0; }
+  @keyframes welcome-mark { from { opacity: 0; transform: rotate(-9deg) scale(0.8); } 65% { transform: rotate(2deg) scale(1.045); } }
+  @keyframes welcome-greeting { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes welcome-message { from { opacity: 0; transform: translate(var(--side), 9px) scale(0.9); } 70% { opacity: 1; transform: translate(0, -1px) scale(1.012); } }
+  @keyframes welcome-typing {
+    0% { opacity: 0; transform: translateY(6px) scale(0.9); }
+    25% { opacity: 1; transform: none; background-position: 30% 40%, 50% 50%, 70% 50%, 0 0; }
+    45% { background-position: 30% 50%, 50% 40%, 70% 50%, 0 0; }
+    65% { opacity: 1; background-position: 30% 50%, 50% 50%, 70% 40%, 0 0; }
+    90% { opacity: 0; }
+  }
 }
 
-@media (max-width: 760px) and (min-height: 551px), (max-width: 559px) {
-  #welcome { width: min(27rem, 100% - 24px); max-height: calc(100dvh - 24px); border-radius: 18px; }
-  .welcome-layout {
-    --pad: 20px;
-    grid-template: "brand switch" auto "copy copy" auto "stage stage" auto "actions actions" auto / auto 1fr;
-    min-height: 0;
-  }
-  .welcome-brand { margin: 14px 8px 0 var(--pad); align-self: center; }
+/* ── on a phone: the words, then the example, then the buttons. The stage takes what the others leave of the height. */
+@media (max-width: 767px) and (min-height: 551px), (max-width: 479px) {
+  #welcome { width: min(27rem, 100% - 24px); max-height: calc(100dvh - 24px); }
+  .welcome-layout { --pad: var(--x5); min-height: 0; grid-template: "brand switch" auto "copy copy" auto "stage stage" auto "actions actions" auto / auto 1fr; }
+  .welcome-brand { align-self: center; margin: var(--x35) var(--x2) 0 var(--pad); }
   .welcome-brand span { display: none; }
-  .welcome-brand img { width: 23px; height: 23px; margin-right: 3px; }
-  .welcome-switch { margin: 14px 42px 0 0; gap: 5px; font-size: var(--t-mini); justify-self: end; }
-  #welcome-step { padding-right: 6px; }
-  #welcome-close { top: 12px; right: 2px; }
-  .welcome-stage { height: clamp(222px, 100svh - 353px, 378px); }
-  .welcome-copy { padding-block: 10px 16px; }
-  #welcome-title { font-size: 1.5rem; margin-bottom: 8px; }
-  #welcome-info { font-size: var(--t-regular); line-height: 1.43; }
-  .welcome-actions { margin-block: 14px 6px; gap: 4px 8px; }
-  #welcome-demo { inset: 26px 3% 34px; }
-  #welcome-questions { inset: 2% 5% 10%; }
-  .welcome-dots { bottom: 14px; gap: 4px; }
-  #welcome-pause { bottom: 0; right: 1px; min-height: 34px; }
-  #welcome-size { bottom: 0; left: 1px; min-height: 34px; }
+  .welcome-brand img { width: 24px; height: 24px; }
+  .welcome-switch { justify-self: end; gap: var(--x15); margin: var(--x35) 52px 0 0; font: var(--w-medium) var(--text-2); }
+  #welcome-step { padding-inline-end: var(--x15); }
+  #welcome-close { inset: var(--x25) var(--x1) auto auto; }
+  #welcome-title { margin-bottom: var(--x2); font: var(--w-bold) var(--text-9); }
+  #welcome-info { font: var(--w-regular) var(--text-article-small); }
+  .welcome-stage { height: clamp(222px, 100svh - 366px, 378px); }
+  #welcome-demo { inset: var(--x3) 3% var(--x12); }
+  #welcome-questions { inset: 2% 5% 11%; }
+  .welcome-actions { margin-block: var(--x35) var(--x25); }
+  .welcome-actions > .large { min-height: 48px; }
 }
-@media (max-height: 650px) and (max-width: 760px) {
-  .welcome-layout { --pad: 16px; }
-  .welcome-brand, .welcome-switch { margin-top: 7px; }
-  #welcome-close { top: 6px; }
-  .welcome-copy { padding-block: 6px 12px; }
-  #welcome-title { font-size: 1.325rem; margin-bottom: 6px; }
-  #welcome-info { font-size: .875rem; line-height: 1.4; }
-  .welcome-stage { height: clamp(192px, 100svh - 320px, 312px); }
-  .welcome-actions { margin-block: 10px 4px; gap: 2px 8px; }
-  .welcome-actions button { min-height: 42px; }
+@media (max-height: 650px) and (max-width: 767px) {
+  .welcome-layout { --pad: var(--x4); }
+  .welcome-brand, .welcome-switch { margin-top: var(--x15); }
+  #welcome-close { top: var(--x05); }
+  .welcome-copy { padding-block: var(--x15) var(--x3); }
+  #welcome-title { margin-bottom: var(--x15); font: var(--w-bold) var(--text-7); }
+  .welcome-stage { height: clamp(192px, 100svh - 324px, 312px); }
+  #welcome-demo { inset-block: var(--x2) 44px; }
+  .welcome-actions { gap: var(--x15) var(--x2); margin-block: var(--x25) var(--x15); }
+  .welcome-actions > .large { min-height: 44px; }
 }
-@media (min-width: 560px) and (max-height: 550px) {
+/* ── in a low window: both stand side by side again, with less of everything */
+@media (min-width: 480px) and (max-height: 550px) {
   #welcome { width: min(55rem, 100% - 16px); max-height: calc(100dvh - 16px); }
-  .welcome-layout { --pad: 16px; min-height: min(26rem, 100dvh - 16px); grid-template-columns: 42% 58%; grid-template-rows: auto auto 1fr auto; }
-  .welcome-brand { margin-top: 10px; font-size: var(--t-small); }
+  .welcome-layout { --pad: var(--x4); min-height: min(26rem, 100dvh - 16px); grid-template: "brand stage" auto "switch stage" auto "copy stage" 1fr "actions stage" auto / 42% 58%; }
+  .welcome-brand { margin-top: var(--x25); }
   .welcome-brand img { width: 22px; height: 22px; }
-  .welcome-copy { align-self: center; padding-block: 3px 4px; }
-  .welcome-switch { min-height: 28px; margin-top: 4px; }
-  #welcome-title { margin-bottom: 5px; font-size: 1.22rem; }
-  #welcome-info { font-size: .83rem; line-height: 1.34; min-height: 4lh; }
+  .welcome-switch { min-height: 28px; margin-top: var(--x1); }
+  .welcome-copy { align-self: center; padding-block: var(--x1); }
+  #welcome-title { margin-bottom: var(--x1); font: var(--w-bold) var(--text-6); }
+  #welcome-info { font: var(--w-regular) var(--text-3); }
+  #welcome-close { inset: var(--x1) var(--x1) auto auto; }
   .welcome-stage { height: auto; }
-  #welcome-questions { inset: 7% 5% 9%; }
-  .welcome-actions { margin-block: 0 4px; gap: 2px 8px; }
-  .welcome-actions button { min-height: 40px; padding-inline: 6px; }
-  #welcome-today { min-height: 32px; }
-  #welcome-demo { inset: 32px 4% 36px; }
-  .welcome-dots { bottom: 14px; }
-  #welcome-close { top: 0; right: 0; }
-  #welcome-pause { bottom: 0; }
+  #welcome-demo { inset: var(--x8) 4% var(--x12); }
+  #welcome-questions { inset: 7% 5% 14%; }
+  .welcome-actions { gap: var(--x1) var(--x2); margin-block: 0 var(--x15); }
+  .welcome-actions > .large { min-height: 44px; padding-inline: var(--x15); font: var(--w-bold) var(--text-4); }
 }
-/* On a small display a larger example takes the place of the description. Keep slide navigation available. */
+
+/* ── the example made large. It takes the place of the words, which a screen reader still finds. A low window has no room for that. */
 @media (max-height: 550px) { #welcome-size { display: none; } }
 @media (min-height: 551px) {
   #welcome[data-large] { width: min(60rem, 100% - 16px); max-height: calc(100dvh - 16px); }
-  #welcome[data-large] .welcome-layout {
-    height: min(54rem, 100dvh - 16px);
-    min-height: 0;
-    grid-template: "brand switch" 52px "stage stage" 1fr "actions actions" auto / auto 1fr;
-  }
-  #welcome[data-large] .welcome-brand { align-self: center; margin: 0 4px 0 14px; }
-  #welcome[data-large] .welcome-switch { margin: 0 48px 0 0; align-self: center; justify-self: end; }
+  #welcome[data-large] .welcome-layout { height: min(54rem, 100dvh - 16px); min-height: 0; grid-template: "brand switch" 52px "stage stage" 1fr "actions actions" auto / auto 1fr; }
+  #welcome[data-large] .welcome-brand { align-self: center; margin: 0 var(--x1) 0 var(--x4); }
+  #welcome[data-large] .welcome-switch { align-self: center; justify-self: end; margin: 0 52px 0 0; }
   #welcome[data-large] .welcome-copy { position: absolute; width: min(90%, 24rem); height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #welcome[data-large] #welcome-close { inset: var(--x1) var(--x1) auto auto; }
   #welcome[data-large] .welcome-stage { height: auto; }
-  #welcome[data-large] #welcome-close { top: 6px; right: 4px; }
-  #welcome[data-large] #welcome-demo { inset: 30px 8px 40px; }
-  #welcome[data-large] .welcome-actions { margin-block: 10px 6px; }
+  #welcome[data-large] #welcome-demo { inset: var(--x4) var(--x2) var(--x12); }
+  #welcome[data-large] .welcome-actions { margin-block: var(--x25) var(--x15); }
 }
-@media (max-width: 480px) and (min-height: 551px) {
-  #welcome[data-large] #welcome-demo { --example-width: 360px; --example-height: 414px; }
-}
-@media (min-width: 561px) and (min-height: 551px) {
-  #welcome[data-large] .welcome-actions { grid-template-columns: 1fr 8rem 10rem; margin: 12px 18px; }
+@media (max-width: 479px) and (min-height: 551px) { #welcome[data-large] #welcome-demo { --example-width: 360px; --example-height: 414px; } }
+@media (min-width: 480px) and (min-height: 551px) {
+  #welcome[data-large] .welcome-actions { grid-template-columns: 1fr 7rem 9rem; align-items: center; margin: var(--x3) var(--x4); }
   #welcome[data-large] #welcome-today { grid-area: 1 / 1; justify-self: start; }
-}
-
-@container (height < 450px) {
-  #welcome-seek { bottom: 0; height: 34px; }
-  .welcome-message { padding: .5em .85em .5em .6em; }
-}
-@container (height < 360px) {
-  #welcome-questions li { font-size: .815rem; }
-  .welcome-message { padding: .39em .78em .39em .56em; }
-  #welcome-questions li .icon { width: 1.55em; height: 1.55em; padding: .22em; }
-}
-@container (height < 270px) {
-  #welcome-questions li { font-size: .77rem; }
-  .welcome-message { padding: .33em .75em .33em .55em; }
 }

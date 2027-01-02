@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from datetime import date
 from queue import SimpleQueue
 
 import pytest
@@ -12,6 +13,7 @@ from app.core.spending import DailyLimits
 from app.features.notices import routes as notices_routes
 from app.research.evidence.roadmap_check import as_text, calendar, next_steps
 from app.research.search import public_search
+from tests.support.calendar import written_day
 from tests.support.chat_page import answers, click, draft, language, open_home, serve_app, submit, tap, wait_for
 from tests.support.research import GOAL
 
@@ -44,6 +46,9 @@ PLACES = """(() => {
 })()"""
 
 
+ABROAD = date(2099, 4, 10)
+
+
 def item(lane, title, needs=(1,), sources=(0,), **day):
 	return {'lane': lane, 'title': title, 'why': f'Why {title}.', 'needs': list(needs), **day, 'sources': list(sources)}
 
@@ -53,7 +58,7 @@ def made_up():
 	places = [period._asdict() for period in calendar(seoul_now().date())[:5]]
 	items = [
 		[item('programmes', 'Career camp', usual='01-20'), item('skills', 'Study for N2', sources=())],
-		[item('courses', 'Marketing', needs=(1, 2), sources=(1, 0)), item('programmes', 'Apply abroad', due='2099-04-10')],
+		[item('courses', 'Marketing', needs=(1, 2), sources=(1, 0)), item('programmes', 'Apply abroad', due=ABROAD.isoformat())],
 		[item('experience', 'Internship')],
 		[item('applying', 'Send applications')],
 		[],
@@ -213,7 +218,8 @@ def test_it_begins_now_and_ends_with_the_graduation(page):
 		'A semester abroad.',
 	):
 		assert words in text, words
-	assert 'usually due around Jan\u00a020' in text and 'by Apr\u00a010' in text
+	day = written_day(ABROAD).replace(' ', '\u00a0')
+	assert 'usually due around Jan\u00a020' in text and f'by {day}' in text
 	# What the goal demands comes before what only helps.
 	assert (
 		text.index('What this goal asks for')
@@ -357,7 +363,7 @@ def test_the_first_steps_can_be_kept_in_my_tasks(page):
 		['Career camp', 'Source 1'],
 		['Study for N2', ''],
 		['Marketing', 'Source 2'],
-		['Apply abroad\n2099-04-10 KST', 'Source 1'],
+		[f'Apply abroad\n{written_day(ABROAD)}', 'Source 1'],
 	]
 	assert tab.js('document.querySelector(".plan-head").innerText').startswith('Roadmap\nFirst steps')
 	click(tab, '.plan-track')

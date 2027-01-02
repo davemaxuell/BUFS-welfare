@@ -13,7 +13,7 @@ from app.features.eclass.container.inside import Inside
 from app.features.eclass.container.shapes import Course, Notice, Snapshot, Task
 from app.features.eclass.flow import Eclass
 from app.features.notices import routes as notices_routes
-from tests.support.calendar import private_day
+from tests.support.calendar import written_day, written_moment
 from tests.support.chat_page import assert_absent_from_disk, click, serve_app, submit, visible, wait_for
 
 pytestmark = pytest.mark.browser
@@ -296,8 +296,9 @@ def test_a_source_outside_eclass_is_not_called_eclass_and_keeps_its_lines(card, 
 	answered(tab)
 	click(tab, '.eclass-reply .record-sources summary')
 	visible(tab, '원문 보기')
-	links = tab.js('[...document.querySelectorAll(".eclass-reply .record-fact a")].map(link => [link.host, link.innerText])')
-	assert links == [['canvas.bufs.ac.kr', 'e-Class에서 보기 ↗'], ['sugang.bufs.ac.kr', '원문 보기 ↗']]
+	links = tab.js("""[...document.querySelectorAll('.eclass-reply .record-fact a')].map(link =>
+		[link.host, link.innerText, link.querySelector('use').getAttribute('href')])""")
+	assert links == [['canvas.bufs.ac.kr', 'e-Class에서 보기', '#i-external'], ['sugang.bufs.ac.kr', '원문 보기', '#i-external']]
 	assert tab.js('document.querySelector(".eclass-reply .record-sources summary").innerText') == '확인한 내용 · 2'
 	shown = tab.js('[...document.querySelectorAll(".eclass-reply .record-fact p")].at(-1).innerText')
 	assert shown == LINES
@@ -322,8 +323,8 @@ def on(days, hour=23, minute=59):
 
 
 def written(days, language, clock=''):
-	"""A day as the page writes it, such as 3.11 (수) or Mar 11, Wed."""
-	return f'{private_day(on(days), language, TODAY.year)} {clock}'.strip()
+	"""A day as the page writes it, such as 3월 11일 (수) or Wed, Mar 11, and its hour."""
+	return written_moment(on(days), clock, language) if clock else written_day(on(days), language)
 
 
 def holding(*tasks, notices=(), closed=0):

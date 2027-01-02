@@ -200,7 +200,8 @@ def test_a_site_that_does_not_answer_says_to_try_again_and_keeps_the_cards(chrom
 		submit(tab, 'When do they close?')
 		wait_for(tab, f'{STATUS}.startsWith("The BUFS site")')
 		assert (
-			tab.js(STATUS) == 'The BUFS site didn’t answer, so the attached notice couldn’t be read. Please send again shortly.'
+			tab.js(STATUS)
+			== 'The BUFS site didn’t answer, so the attached notice couldn’t be read. Please send it again in a moment.'
 		)
 		assert tab.js(CARDS) == [first['key'], second['key']]
 		assert tab.js("document.querySelectorAll('#ask-notices [data-gone]').length") == 0

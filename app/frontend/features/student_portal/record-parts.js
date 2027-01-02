@@ -37,14 +37,14 @@ window.recordParts = function ({ h, t, line, button, field }) {
       if (options.length && options.length <= MAX_CHIPS) {
         const group = h('fieldset', {}, h('legend', {}, label), h('div', { className: 'record-chips' },
           ...options.map(({ words, option, means }) => h('label', { className: 'record-chip' },
-            h('input', { type: 'radio', name: id, value: String(option), checked: words === place.value }), h('span', {}, ...both(words, means))))));
+            h('input', { type: 'radio', name: id, value: String(option), checked: words === place.value }), h('span', { className: 'button chip' }, h('span', {}, ...both(words, means)))))));
         return { el: group, option: () => group.querySelector('input:checked')?.value };
       }
       if (options.length) {
         const list = h('select', { id }, h('option', { value: '' }, t('Choose one', '선택해 주세요')),
           ...options.map(({ words, option, means }) => h('option', { value: String(option), selected: words === place.value },
             means && means !== words ? `${means} (${words})` : words)));
-        return { el: field(label, list), option: () => list.value };
+        return { el: field(label, h('span', { className: 'select' }, list)), option: () => list.value };
       }
       const long = place.type === 'long';
       const most = long ? MAX_LONG : MAX_LINE;
@@ -88,7 +88,7 @@ window.recordParts = function ({ h, t, line, button, field }) {
     const group = state => each.filter(page => page.state === state);
     const list = (found, label) => h('ul', { className: 'record-open' }, ...found.map(page => h('li', {},
       h('div', {}, h('strong', {}, page.name), page.line ? line('', page.line) : null),
-      button('record-begin-' + page.i, label, () => begin(page.i)))));
+      button('record-begin-' + page.i, label, () => begin(page.i), 'small'))));
     const open = group('open'), unsure = group('unsure'), closed = group('closed'), unread = group('unread');
     return h('div', { className: 'record-overview' },
       open.length ? list(open, t('Fill in together', '함께 작성하기'))

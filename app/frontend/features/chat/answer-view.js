@@ -592,7 +592,7 @@ const AnswerView = (() => {
   function showVisual(items, index, options) {
     const text = options.labels.images;
     const action = (label, glyph, fn) => {
-      const button = el('button', { type: 'button', title: label, 'aria-label': label }, options.icon(glyph));
+      const button = el('button', { type: 'button', class: 'icon-button', title: label, 'aria-label': label }, options.icon(glyph));
       button.addEventListener('click', fn);
       return button;
     };
@@ -679,9 +679,11 @@ const AnswerView = (() => {
 
   /** The only place an href is written. New-tab links also get the icon and a spoken label. */
   function anchor(href, children, options, cite) {
-    const a = el('a', cite ? { class: 'cite' } : {}, ...children);
+    const a = el('a', cite ? { class: 'cite' } : {});
     a.setAttribute('href', href);
-    if (SCHEMES[schemeOf(href)].newTab) {
+    const { newTab } = SCHEMES[schemeOf(href)];
+    a.append(...(newTab ? [el('span', { class: 'out' }, ...children)] : children));
+    if (newTab) {
       a.setAttribute('target', '_blank');
       a.setAttribute('rel', 'noopener noreferrer');
       a.append(options.icon('external'), el('span', { class: 'visually-hidden' }, ` (${options.labels.newTab})`));

@@ -276,16 +276,16 @@ function inspectPage(source) {
   const all = body ? [body, ...body.querySelectorAll('*')] : [];
   const forbidden = body ? body.querySelectorAll('script, iframe, img, style, object, embed, form, input, link, meta, base, svg:not(.icon)').length : 0;
   const attributes = all.flatMap((el) => [...el.attributes].map((a) => a.name)).filter((name) => /^on/i.test(name) || name === 'style');
-  const statementProbe = document.createElement('p');
-  statementProbe.className = 'statement';
-  card.append(statementProbe);
-  const statement = getComputedStyle(statementProbe);
+  const plainProbe = document.createElement('p'); // the answer as plain text, which stands in when the renderer is missing
+  plainProbe.className = 'answer-text';
+  card.append(plainProbe);
+  const plain = getComputedStyle(plainProbe);
   const only = body?.children.length === 1 && body.firstElementChild.tagName === 'P' ? getComputedStyle(body.firstElementChild) : null;
-  const statementLook = only && {
-    same: only.fontSize === statement.fontSize && only.fontWeight === statement.fontWeight && only.lineHeight === statement.lineHeight,
-    own: [only.fontSize, only.fontWeight, only.lineHeight], statement: [statement.fontSize, statement.fontWeight, statement.lineHeight],
+  const plainLook = only && {
+    same: only.fontSize === plain.fontSize && only.fontWeight === plain.fontWeight && only.lineHeight === plain.lineHeight,
+    own: [only.fontSize, only.fontWeight, only.lineHeight], plain: [plain.fontSize, plain.fontWeight, plain.lineHeight],
   };
-  statementProbe.remove();
+  plainProbe.remove();
   const overflowing = all.filter((el) => !el.closest('.answer-table, pre, .visually-hidden') && getComputedStyle(el).display !== 'inline' && el.scrollWidth > el.clientWidth + 1)
     .map((el) => `${el.tagName.toLowerCase()}(${el.scrollWidth}>${el.clientWidth}) ${el.textContent.slice(0, 40)}`);
   const stat = document.querySelector('.run-stats');
@@ -294,7 +294,7 @@ function inspectPage(source) {
   const statusRect = statusEl?.getBoundingClientRect();
   const cardRect = card.getBoundingClientRect();
   const bodyRect = body?.getBoundingClientRect();
-  const ink2 = toRgba(getComputedStyle(document.documentElement).getPropertyValue('--ink-2'));
+  const ink2 = toRgba(getComputedStyle(document.documentElement).getPropertyValue('--fg-muted'));
   const statusColor = statusStyle ? toRgba(statusStyle.color) : null;
   const statusBg = statusStyle ? toRgba(statusStyle.backgroundColor) : null;
   const statusLayout = statusRect && bodyRect ? {
@@ -314,7 +314,7 @@ function inspectPage(source) {
     topTags: body ? [...body.children].map((n) => n.tagName.toLowerCase()) : [],
     tags: [...new Set(all.map((el) => el.tagName.toLowerCase()))],
     headings: body ? [...body.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((n) => n.tagName.toLowerCase()) : [],
-    links, forbidden, attributes, statementLook, overflowing, contrasts,
+    links, forbidden, attributes, plainLook, overflowing, contrasts,
     runNote: !!card.querySelector('.run-note'),
     stats: !!stat,
     tables: body ? [...body.querySelectorAll('.answer-table')].map((t) => ({
@@ -432,7 +432,7 @@ function check(where, item, lang, seen, look) {
   if (expect.headings && JSON.stringify(seen.headings) !== JSON.stringify(expect.headings)) bad(`headings ${seen.headings}, expected ${expect.headings}`);
   for (const kept of expect.textKept ?? []) if (!seen.text.includes(kept)) bad(`missing text ${JSON.stringify(kept)}`);
   for (const literal of expect.noLiteral ?? []) if (seen.text.includes(literal)) bad(`literal ${JSON.stringify(literal)} on screen`);
-  if (expect.single && (seen.topTags.join() !== 'p' || !seen.statementLook?.same)) bad(`a simple answer should be one paragraph in the statement look: ${JSON.stringify([seen.topTags, seen.statementLook])}`);
+  if (expect.single && (seen.topTags.join() !== 'p' || !seen.plainLook?.same)) bad(`a simple answer should be one paragraph that looks like plain text: ${JSON.stringify([seen.topTags, seen.plainLook])}`);
   if (expect.tables !== undefined && seen.tables.length !== expect.tables) bad(`${seen.tables.length} tables`);
   for (const table of seen.tables) {
     if (table.role !== 'region' || table.tabindex !== '0' || table.label !== TABLE_LABELS[lang]) bad(`table scroller is not a labelled focusable region: ${JSON.stringify(table)}`);

@@ -164,7 +164,7 @@ def test_what_this_browser_remembers_turns_nothing_on(page):
 
 def test_closing_the_window_changes_nothing_and_the_keyboard_goes_on_in_the_bar(page):
 	tab, _ = page
-	for close in (press_escape, lambda tab: tap(tab, '#developer-login .profile-close')):
+	for close in (press_escape, lambda tab: tap(tab, '#developer-login .icon-button')):
 		assert not tab.js(FIELD), 'a student who only asks has no field for a password on the page'
 		press_switch(tab)
 		wait_for(tab, f'{WINDOW} && {FIELD}')
