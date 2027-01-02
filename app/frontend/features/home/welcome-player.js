@@ -34,12 +34,24 @@ const WelcomePlayer = (() => {
     })));
   }
 
-  function clear() {
+  function clear(blend = false) {
     fit.disconnect();
     if (!current) return;
-    current.animations.forEach(animation => animation.cancel());
-    current.screen.remove();
+    const view = current;
     current = null;
+    if (view.previous) discard(view.previous);
+    view.previous = null;
+    if (blend && view.screen.isConnected) {
+      // Freeze the old view over the next one. A second tap discards it straight away.
+      view.animations.forEach(animation => animation.pause());
+      return view;
+    }
+    discard(view);
+  }
+
+  function discard(view) {
+    view.animations.forEach(animation => animation.cancel());
+    view.screen.remove();
   }
 
   function pause(value) {
@@ -49,6 +61,8 @@ const WelcomePlayer = (() => {
 
   function animate({ screen, frames, animations, advance }) {
     const duration = advance ? 2400 : 3200 + frames.length * 1800;
+    // Keep fades equally long in a short clip and in a full example.
+    const fade = uiMotion.regular / duration;
     function loop(node, keyframes, easing = 'linear') {
       const motion = node.animate(keyframes, { duration, iterations: advance ? 1 : Infinity, easing, fill: 'forwards' });
       animations.push(motion);
@@ -71,10 +85,10 @@ const WelcomePlayer = (() => {
       const rect = button && button.getBoundingClientRect();
       // The next view fades over the previous one so the window never flashes blank.
       if (i) loop(node, [
-        { offset: from - .015, opacity: 0, translate: '0 4px' },
-        { offset: from + .02, opacity: 1, translate: '0 0' },
-        { offset: to === 1 ? .97 : to + .02, opacity: 1 },
-        { offset: Math.min(1, to + .03), opacity: advance ? 1 : 0 },
+        { offset: from, opacity: 0, translate: '0 4px', easing: uiMotion.glide },
+        { offset: from + fade, opacity: 1, translate: '0 0' },
+        { offset: to === 1 ? 1 - fade : to + fade, opacity: 1 },
+        { offset: Math.min(1, to + fade + .01), opacity: advance ? 1 : 0 },
       ]);
       const typing = node.querySelector('[data-typing]');
       if (typing) loop(typing, [
@@ -108,19 +122,27 @@ const WelcomePlayer = (() => {
   }
 
   function show(key, advance) {
-    clear();
+    const previous = clear(uiMotion.allowed && !paused);
     ready ??= prepare();
     const scenes = WelcomeExamples.frames(key);
     // The combined demo cuts straight to each action and its result. Build only the current clip.
     const frames = !uiMotion.allowed ? scenes.slice(-1) : advance ? scenes.slice(-2) : scenes;
     const screen = h('div', { className: 'walkthrough' }, ...frames.map(frame => frame.node));
     if (frames.length > 1) screen.append(h('div', { className: 'demo-cursor' }));
-    const example = { screen, frames, animations: [], advance };
+    const example = { screen, frames, animations: [], advance, previous };
     screen.dataset.feature = key;
     current = example;
     ready.then(() => {
       if (current !== example) return;
-      host.shadowRoot.append(screen);
+      host.shadowRoot.insertBefore(screen, previous?.screen ?? null);
+      if (previous) {
+        const fade = previous.screen.animate({ opacity: [1, 0] }, { duration: uiMotion.regular, easing: uiMotion.glide });
+        previous.animations.push(fade);
+        fade.onfinish = () => {
+          discard(previous);
+          example.previous = null;
+        };
+      }
       fit.observe(host);
       fit.observe(screen);
     });
