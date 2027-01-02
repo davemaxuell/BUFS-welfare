@@ -110,6 +110,7 @@ function buildCard(t, turn, quiet) {
       card.replaceChildren();
       return card;
     }
+    if (result.raw.ask) card.append(AskOffice.render(result.raw.ask));
     if (result.raw.sources?.length) ApplicationPlans.append(card, turn);
   } else {
     const note = limitNote(result.raw) ?? (result.kind === 'error' ? t.failed(result.message)

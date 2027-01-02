@@ -118,7 +118,7 @@ def test_a_notice_the_site_removed_is_marked_and_the_rest_send_once_it_comes_off
 		wait_for(tab, f'{CARDS}.length === 2')
 		submit(tab, 'Can I apply for both?')
 		wait_for(tab, f'{STATUS}.startsWith("The marked notice")')
-		assert tab.js(STATUS) == 'The marked notice was removed from the BUFS site. Take it off and send again.'
+		assert tab.js(STATUS) == 'The marked notice was removed from the BUFS site. Remove it and send again.'
 		marked = "[...document.querySelectorAll('#ask-notices .ask-notice')].map((card) => [card.dataset.cardKey, card.hasAttribute('data-gone'), card.querySelector('.ask-notice-board').textContent])"
 		assert tab.js(marked) == [
 			[kept['key'], False, 'Academic'],
@@ -160,7 +160,7 @@ def test_every_removed_notice_is_marked_at_once_and_brought_into_sight(chrome, t
 			tab.js("document.querySelector('#ask-notices').scrollTo({left: 0}); true")
 			submit(tab, 'Which of these still apply?')
 			wait_for(tab, f'{STATUS}.startsWith("The 2 marked")')
-			assert tab.js(STATUS) == 'The 2 marked notices were removed from the BUFS site. Take them off and send again.'
+			assert tab.js(STATUS) == 'The 2 marked notices were removed from the BUFS site. Remove them and send again.'
 			assert tab.js("[...document.querySelectorAll('#ask-notices [data-gone]')].map((card) => card.dataset.cardKey)") == [
 				listed[3]['key'],
 				listed[4]['key'],

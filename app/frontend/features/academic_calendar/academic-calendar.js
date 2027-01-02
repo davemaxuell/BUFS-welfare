@@ -17,7 +17,6 @@ const AcademicCalendar = (() => {
   const TEXT = {
     ko: {
       loading: '학사일정을 불러오는 중…',
-      empty: '학사일정을 준비하고 있어요.',
       error: '학사일정을 불러오지 못했어요.',
       none: '이 달에는 일정이 없어요.',
       noneOnDay: '이 날에는 일정이 없어요.',
@@ -34,11 +33,10 @@ const AcademicCalendar = (() => {
     },
     en: {
       loading: 'Loading the academic calendar…',
-      empty: 'The calendar is being prepared.',
       error: 'Couldn’t load the academic calendar.',
       none: 'Nothing this month.',
       noneOnDay: 'Nothing on this day.',
-      unannounced: (year) => `The public holidays of ${year} are not announced yet.`,
+      unannounced: (year) => `Public holidays for ${year} haven’t been announced yet.`,
       today: 'Today',
       previous: 'Previous month',
       next: 'Next month',
@@ -46,7 +44,7 @@ const AcademicCalendar = (() => {
       until: (days) => (days === 1 ? 'Tomorrow' : `In ${days} days`),
       closes: (days) => (days < 0 ? 'Closed' : days === 0 ? 'Closes today' : days === 1 ? 'Closes tomorrow' : `Closes in ${days} days`),
       deadline: (title) => `Deadline: ${title}`,
-      unconfirmed: 'recheck',
+      unconfirmed: 'Check date',
       source: 'View source',
     },
   };
@@ -282,7 +280,7 @@ const AcademicCalendar = (() => {
   function paintMonth(today) {
     const t = TEXT[lang];
     const academic = events();
-    const note = academic.length ? '' : t[status === 'ready' ? 'empty' : status];
+    const note = academic.length || status === 'ready' ? '' : t[status];
     $('#calendar-status').textContent = note;
     $('#calendar-status').hidden = !note;
     const first = dayOf(`${month}-01`);

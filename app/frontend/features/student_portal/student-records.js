@@ -24,10 +24,10 @@ window.openStudentRecords = function (ui, initial) {
   function privateView() {
     const view = h('iframe', {
       id: 'record-display', src: '/portal/sign-in', referrerPolicy: 'no-referrer',
-      title: t('Official BUFS sign-in in an isolated browser', '비공개 브라우저에서 부산외대 로그인'),
+      title: t('Official BUFS sign-in in a private browser', '비공개 브라우저에서 부산외대 로그인'),
     });
     return h('div', { className: 'record-display' },
-      line('record-host', 'login.bufs.ac.kr', h('span', {}, t('Isolated browser', '비공개 브라우저'))), view);
+      line('record-host', 'login.bufs.ac.kr', h('span', {}, t('Private browser', '비공개 브라우저'))), view);
   }
   /** Brings the portal in the student's own Chrome to the front, while there is a line to it. */
   let toFront = () => {};
@@ -42,7 +42,7 @@ window.openStudentRecords = function (ui, initial) {
       files: () => window.openPortalFiles(ui, () => ({ proof: session.proof, step })),
       done: { label: doneLabel(), run: () => send('done') },
       back: {
-        label: t('Back to the chat', '채팅으로 돌아가기'),
+        label: t('Back to the chat', '대화로 돌아가기'),
         run: () => {
           const input = document.getElementById('ask-text');
           // Chrome gives the focus back to the message field while the window still blocks it, and then no key writes anything there.
@@ -196,7 +196,7 @@ window.openStudentRecords = function (ui, initial) {
     filtering: () => t('Checking the academic period', '조회할 학년도와 학기를 확인하는 중'),
     selecting: () => t('Finding the relevant table in your report', '질문에 필요한 표를 찾는 중'),
     filling: () => t('Filling in the form with your answers', '답해 주신 내용을 양식에 채우는 중'),
-    reviewing: () => t('Gemini is reviewing the report', 'Gemini가 조회 결과를 검토 중이에요'),
+    reviewing: () => t('Reviewing the report', '조회 결과를 검토 중이에요'),
     opening: () => t('Opening the page…', '화면을 여는 중'),
     looking: (at, all) => t(`Looking at the application pages · ${at} of ${all}`, `신청 화면을 살펴보는 중 · ${all}곳 중 ${at}번째`),
   };
@@ -316,7 +316,7 @@ window.openStudentRecords = function (ui, initial) {
       research: t('Preparing the report lookup…', '기록 조회를 준비하고 있어요…'),
       resume: live ? t('I’ll continue once BUFS confirms sign-in.', '로그인이 확인되면 자동으로 계속해요.')
         : t('Waiting for the demo portal to confirm sign-in…', '체험용 포털에서 로그인 상태를 확인하고 있어요…'),
-      approve: t('Gemini is checking the selected rows…', 'Gemini가 선택한 항목을 확인하고 있어요…'),
+      approve: t('Checking the selected rows…', '선택한 항목을 확인하고 있어요…'),
       pick: shown?.stage === 'overview' ? opening : t('Looking into that one…', '선택한 항목을 확인하고 있어요…'),
       reply: asking?.stage === 'submit' || asking?.filling ? t('Working on the form…', '양식을 살펴보고 있어요…')
         : asking ? t('Looking into that one…', '선택한 항목을 확인하고 있어요…') : planning,
@@ -675,7 +675,7 @@ window.openStudentRecords = function (ui, initial) {
       overview: t('What you can apply for now', '지금 신청할 수 있는 것'),
       ended: data.seen ? t('The page is closed', '화면을 닫았어요') : t('Stopped here', '여기서 멈췄어요'),
       page: t('Your page is open', '화면을 열었어요'),
-      offline: t('Gemini unavailable', 'Gemini에 연결할 수 없어요'), offline_answer: t('Gemini unavailable', 'Gemini에 연결할 수 없어요'),
+      offline: t('Temporarily unavailable', '잠시 연결할 수 없어요'), offline_answer: t('Temporarily unavailable', '잠시 연결할 수 없어요'),
     };
     const past = text => [line('portal-previous', text)];
     // A question that was asked about stays in the history even when it ends without an answer.
@@ -703,7 +703,7 @@ window.openStudentRecords = function (ui, initial) {
         unsupported: t('I can look up your own records and fill in your application forms with you. You press the final button yourself. I can’t open other people’s accounts or change grades and other official records.',
           '본인의 기록을 찾아 드리고, 신청 양식을 함께 채워 드릴 수 있어요. 마지막 버튼은 직접 누르시면 돼요. 다른 사람의 계정이나 성적 같은 공식 기록을 바꾸는 일은 할 수 없어요.'),
         clarify: t('Tell me a little more about what you want to check or apply for.', '확인하거나 신청하려는 내용을 조금 더 자세히 알려 주세요.'),
-        offline: t('I couldn’t get a report suggestion from Gemini. Please try again.', 'Gemini에서 조회할 기록을 확인하지 못했어요. 다시 시도해 주세요.'),
+        offline: t('I couldn’t match a report right now. Please try again.', '지금은 조회할 기록을 확인하지 못했어요. 다시 시도해 주세요.'),
       }[stage]));
       if (data.can_clarify) frame.append(
         action('personal', t('I mean my own existing result', '제 기록을 조회하려는 거예요')));
@@ -747,7 +747,7 @@ window.openStudentRecords = function (ui, initial) {
       frame.append(h('div', { className: 'answer-body' }, h('p', { id: 'record-ask', tabIndex: -1 }, data.ask)));
       if (data.filled.length) frame.append(h('details', { className: 'record-sources' },
         h('summary', {}, t('What I filled in', '제가 채운 내용') + ' · ' + data.filled.length), places(data.filled)));
-      frame.append(note(t('If something should change, tell me in the chat.', '고칠 부분이 있으면 채팅으로 알려 주세요.')));
+      frame.append(note(t('If something should change, tell me in the chat.', '고칠 부분이 있으면 대화로 알려 주세요.')));
       if (live) openForm(data);
       else frame.append(h('div', { className: 'record-signin' }, action('done', doneLabel())));
     } else if (stage === 'page') {
@@ -763,11 +763,11 @@ window.openStudentRecords = function (ui, initial) {
           '조회 전용 링크에서 필요한 기록을 열거나 읽을 수 없었어요.'),
         absent: t('I looked in the student portal but couldn’t find what you asked about. Try another name or a few more details.',
           '학생포털에서 찾아봤지만 질문하신 내용은 없었어요. 다른 이름이나 조금 더 자세한 내용으로 다시 물어봐 주세요.'),
-        incomplete: t('I couldn’t verify every page of the report.', '보고서의 모든 페이지를 확인하지 못했어요.'),
+        incomplete: t('I couldn’t verify every page of the report.', '기록의 모든 페이지를 확인하지 못했어요.'),
         evidence: t('The available records didn’t confirm everything you asked for.',
           '조회한 기록만으로 질문하신 내용을 모두 확인할 수 없었어요.'),
-        offline: t('Gemini was unavailable while checking your answer.',
-          'Gemini에 연결할 수 없어 답을 확인하지 못했어요.'),
+        offline: t('The assistant was unavailable while checking your answer.',
+          '일시적인 오류로 답을 확인하지 못했어요.'),
         time: t('The search ran out of time before I could verify the answer.', '조회 시간 안에 답을 확인하지 못했어요.'),
         form: t('I couldn’t open or fill in this form. You can still do it yourself in the student portal.',
           '이 양식을 열거나 채우지 못했어요. 학생포털에서 직접 작성하실 수 있어요.'),
@@ -793,8 +793,8 @@ window.openStudentRecords = function (ui, initial) {
       if (data.alternate) frame.append(button('record-more', t('Review another report · ', '다른 기록 확인 · ') + data.alternate.path, () => send('next')));
       frame.append(action('again', t('Select rows again', '항목 다시 선택')));
     } else if (stage === 'offline_answer') {
-      frame.append(note(t('Gemini couldn’t verify the selected rows.', 'Gemini에서 선택한 항목을 확인하지 못했어요.')),
-        action('retry', t('Retry with Gemini', 'Gemini로 다시 시도')));
+      frame.append(note(t('Couldn’t verify the selected rows right now.', '지금은 선택한 항목을 확인하지 못했어요.')),
+        action('retry', t('Try again', '다시 시도')));
     } else {
       // Until the assistant opens something, the student can still say that they meant something else.
       canAsk = stage === 'consent';

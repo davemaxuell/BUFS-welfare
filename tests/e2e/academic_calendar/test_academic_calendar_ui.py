@@ -346,14 +346,23 @@ def test_the_month_is_there_without_academic_dates(chrome, tmp_path, monkeypatch
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
 		open_menu(tab, base)
-		wait_for(tab, "document.querySelector('#calendar-status').textContent.includes('being prepared')")
+		wait_for(tab, f'{ROWS}.some((row) => row.includes("Holiday"))')
+		assert tab.js(
+			"document.querySelector('#calendar-status').hidden && document.querySelector('#calendar-status').textContent === ''"
+		)
+		tab.js("document.querySelector('[data-lang=ko]').click()")
+		wait_for(tab, "document.documentElement.lang === 'ko'")
+		assert tab.js(
+			"document.querySelector('#calendar-status').hidden && document.querySelector('#calendar-status').textContent === ''"
+		)
+		tab.js("document.querySelector('[data-lang=en]').click()")
+		wait_for(tab, "document.documentElement.lang === 'en'")
 		assert tab.js("document.querySelectorAll('[data-calendar-day]').length") == LAST.day
-		assert 'Holiday' in tab.js(ROWS)[0]
 		for _ in range((AFTER.year - TODAY.year) * 12 + AFTER.month - TODAY.month + 12):
 			tab.js("document.querySelector('#calendar-next').click(); true")
 		assert 'Teachers' in tab.js(ROWS)[0]
 		note = "document.querySelector('#calendar-note').textContent"
-		assert 'are not announced yet' in tab.js(note)
+		assert 'haven’t been announced yet' in tab.js(note)
 		tab.js("document.querySelector('#calendar-today').click()")
 		assert tab.js(note) == ''
 
@@ -454,7 +463,7 @@ def test_the_calendar_reaches_every_saved_deadline_and_says_which_are_not_rechec
 			tab.js("document.querySelector('#calendar-next').click()")
 		assert tab.js("document.querySelector('#calendar-month').textContent") == month_name(far)
 		assert tab.js(last) == closes(far)
-		assert tab.js("document.querySelector('#calendar-events small').textContent") == 'recheck'
+		assert tab.js("document.querySelector('#calendar-events small').textContent") == 'Check date'
 
 
 def test_a_change_to_the_saved_notices_keeps_the_place_in_the_list(chrome, tmp_path, monkeypatch):

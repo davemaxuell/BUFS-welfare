@@ -258,7 +258,7 @@ def test_an_old_chat_that_does_not_load_can_be_tried_again_during_a_block(page):
 		raise HTTPException(503)
 
 	store.snapshot = broken
-	load(tab, old, f'{SAYS}.startsWith("Could not reach the server.")')
+	load(tab, old, f'{SAYS}.startsWith("Connection lost.")')
 	assert tab.js('document.querySelector("#retry").checkVisibility()')
 	store.snapshot = snapshot
 	click(tab, '#retry')

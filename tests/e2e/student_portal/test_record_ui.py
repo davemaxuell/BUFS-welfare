@@ -129,7 +129,7 @@ def test_web_card_tracks_research_without_collecting_credentials(chrome, web_rec
 			window.release.set()
 			visible(tab, 'Looking for the report in the portal menus')
 			model.menu.set()
-			visible(tab, 'Gemini is reviewing the report')
+			visible(tab, 'Reviewing the report')
 			tab.js('document.querySelector("#ask-text").focus()')
 			tab.send('Input.insertText', text=' 더 알려주세요')
 			assert tab.js('document.querySelector("#ask button[type=submit]").disabled')
@@ -141,7 +141,7 @@ def test_web_card_tracks_research_without_collecting_credentials(chrome, web_rec
 			assert not tab.js('document.querySelector("#ask button[type=submit]").disabled')
 			assert 'draft-canary' not in str(model.inputs)
 			assert window.visits == [('credit_audit', True)]
-			assert 'Gemini is reviewing the report' not in tab.js('document.body.innerText')
+			assert 'Reviewing the report' not in tab.js('document.body.innerText')
 			click(tab, '#my-close')
 			wait_for(tab, 'document.querySelector("#portal-session").hidden')
 		finally:

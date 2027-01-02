@@ -137,6 +137,7 @@ These hold only on a server with [accounts](../features/account.md#signing-in-wi
 | `BROWSER_SECONDS` | 60 seconds. With less time left, no browser agent starts. | `app/research/agents/team.py` |
 | `DELIVERY_SECONDS` | 3 seconds to check and save the reply | `app/research/agents/team.py` |
 | `MAX_IMAGES` | 6 pictures in an answer | `app/research/evidence/answer_images.py` |
+| `OFFICE_SECONDS`, `LEAST_SECONDS` | 15 seconds to choose [whom to ask](../features/research.md#naming-an-office). With less than 4 seconds left, the student gets the link to the guide. | `app/research/agents/office.py` |
 
 ## Roadmaps
 
@@ -176,6 +177,15 @@ These are in `app/tools/public_sites/scholarships.py`, for the list of [scholars
 | `KEPT` | The file stays in memory. After 12 hours the next question asks whether there is a newer one. |
 | `REST` | If that fails, the older file has to do, and the app asks again after one hour. |
 | `SHOWN` | 20 scholarships on the page of one name |
+
+These are in `app/tools/public_sites/offices.py`, for the [guide to the offices](../features/research.md#naming-an-office).
+
+| Limit | Value |
+| --- | --- |
+| `FRESH` | The guide stays in memory and is read again after a day. |
+| `REST` | If that fails, the older one has to do, and the app tries again after 30 minutes. |
+| `AT_ONCE` | 2 requests at the same time, so that the readers of a question find a free place at the site |
+| `ABOUT_CHARS`, `TASK_CHARS` | 160 characters for what an office is for, and 200 for one task |
 
 The document reader has [limits of its own](../../app/tools/document_reader/README.md#know-the-limits), and so does the [image reader](../../app/tools/vision_reader/README.md#know-the-limits).
 

@@ -150,6 +150,8 @@ If a limit ends the run without a checked reply, `limited_delivery` writes one w
 
 If the lead gives no usable output twice, the browser agent takes over with the findings so far. It also gets a reply that the second look sent back, with what was missing.
 
+A reply that stays `partial` gets one more step, `whom_to_ask` in `app/research/agents/office.py`. It [names an office](../features/research.md#naming-an-office) for the rest. With too little time left, the student gets a link to the guide instead.
+
 After a second look there is a finished reply already. The student gets that one if anything fails later. `Team.run` sends it, and `drive` does so at the time limit.
 
 ## Where to change what

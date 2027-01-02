@@ -143,7 +143,7 @@ const WelcomeExamples = (() => {
     setText(card.querySelector('.notice-ask-label'), w.askNotice);
     const keep = card.querySelector('.notice-save');
     paintBookmark(keep, false, w);
-    const count = t('Saved · 1', '저장한 공지 · 1');
+    const count = t('Saved (1)', '저장한 공지 1');
     const menu = tabs('notice-seg', [w.tabTop, w.tabSaved], false);
     const panel = side('notice', 'megaphone', w.noticesTitle,
       div('notice-tabs', menu, button('notice-filter', icon('filter'))), h('ol', { className: 'notice-list' }, card));
@@ -187,14 +187,14 @@ const WelcomeExamples = (() => {
     const dates = h('section', { className: 'dashboard-dates' },
       h('h3', {}, t('Upcoming deadlines', '다가오는 마감일'), span('', '2')),
       date('2027-03-12 · 17:00', exchange()), date('2027-03-19', t('Language scholarship', '어학 장학금 신청')));
-    const download = h('button', { id: 'download-deadlines', disabled: true }, t('Download .ics (0)', '캘린더 파일 받기 (0)'));
+    const download = h('button', { id: 'download-deadlines', disabled: true }, t('Download calendar file (0)', '캘린더 파일 받기 (0)'));
     const view = h('div', { id: 'task-dashboard' },
       h('header', {}, h('h2', {}, t('My tasks', '내 할 일')), icon('close')),
       h('div', { id: 'dashboard-body' }, dates), h('footer', {}, download));
     const before = frame(view, 'input');
     dates.querySelector('input').checked = true;
     download.disabled = false;
-    setText(download, t('Download .ics (1)', '캘린더 파일 받기 (1)'));
+    setText(download, t('Download calendar file (1)', '캘린더 파일 받기 (1)'));
     return [start, before, frame(view)];
   }
 

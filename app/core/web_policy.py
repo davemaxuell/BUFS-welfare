@@ -203,6 +203,8 @@ async def index(request: Request) -> Response:
 	page = await run_in_threadpool(_chat_page)
 	student = account(request) if request.app.state.google else known(request)
 	page = marked(request, counted(request, page, student))
+	if request.app.state.public_origin:
+		page = page.replace('<html ', '<html data-hosted ', 1)
 	if request.app.state.own_chrome:
 		page = page.replace('<html ', '<html data-own-chrome ', 1)
 	for name in request.app.state.offers:

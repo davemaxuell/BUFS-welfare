@@ -195,7 +195,6 @@ function paintComposer(t, view) {
   setText($('#message-status span'), note ? words.replace('{n}', MAX_ATTACHED).replace('{count}', state.goneNotices.length) : '');
   $('#retry').hidden = note !== 'disconnected';
   $('#hint-toggle').setAttribute('aria-expanded', String(state.hintOpen));
-  $('#hint-unread').hidden = state.hintSeen;
   $('#hint-text').hidden = !state.hintOpen;
   Skills.paint();
 }

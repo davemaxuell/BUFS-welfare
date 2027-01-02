@@ -213,14 +213,14 @@ def test_what_could_not_be_checked_is_said(chrome, tmp_path, monkeypatch):
 	tab, _ = chrome
 	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
 		open_home(tab, base, [notice(1, 'No longer rechecked', deadline=ahead(4))])
-		wait_for(tab, f"{ROWS}[0] === '4 days | No longer rechecked | Closes {name(4)} · recheck'")
+		wait_for(tab, f"{ROWS}[0] === '4 days | No longer rechecked | Closes {name(4)} · Check date'")
 
 		open_home(tab, base, [notice(2, 'No date found', posted=ahead(-3))])
 		wait_for(tab, f"{seen} && {note} === 'No deadline was found for 1 saved notice.'")
 
 		monkeypatch.setattr(academic, 'view', lambda: 1 / 0)
 		open_home(tab, base)
-		wait_for(tab, f"{seen} && {note} === 'The academic calendar did not load.'")
+		wait_for(tab, f"{seen} && {note} === 'Couldn’t load the academic calendar.'")
 
 
 def test_a_page_left_open_turns_the_day(chrome, tmp_path, monkeypatch):

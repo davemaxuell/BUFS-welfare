@@ -94,6 +94,7 @@ An arrow means "uses". `app/main.py` brings the features together. The [import r
 | Track [application plans and deadline changes](docs/features/chat.md#application-plans) | `app/features/chat/conversations.py` saves progress, `app/features/chat/plan_dates.py` checks dates and `app/frontend/features/chat/application-plans.js` draws the checklist |
 | Change [topic watches](docs/features/notices.md#topic-watches) | `app/features/notices/watches.py` and `app/frontend/features/notices/watches.js` |
 | Change [My tasks](docs/features/chat.md#my-tasks-dashboard) or [calendar export](docs/features/academic-calendar.md#calendar-export) | `app/frontend/features/home/task-dashboard.js` and `app/frontend/features/home/deadline-calendar.js`. Check `tests/e2e/home/test_task_dashboard_ui.py`. |
+| Change [whom a student can ask](docs/features/answers.md#whom-to-ask) after an incomplete answer | `app/research/agents/office.py` for the choice and the message, `app/tools/public_sites/offices.py` for the contacts and `app/frontend/features/chat/ask-office.js` for the card |
 | Change where the AI looks | `app/research/search/` and `app/tools/public_sites/` |
 | Change when a claim counts as proven | `app/research/evidence/checks.py` |
 | Change a time, step or money limit | [Change a limit](docs/how-to/change-a-limit.md) |

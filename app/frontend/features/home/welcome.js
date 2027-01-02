@@ -7,8 +7,8 @@ const WelcomeTour = (() => {
   const next = $('#welcome-next');
   const jump = $('#welcome-jump');
   const seek = $('#welcome-seek');
-  const caption = $('#welcome-example');
   const questions = $('#welcome-questions');
+  const copy = $('.welcome-copy');
   const dots = $('.welcome-dots');
   const demo = $('#welcome-demo');
   const pause = $('#welcome-pause');
@@ -19,7 +19,7 @@ const WelcomeTour = (() => {
 
   function contents() {
     return [
-      ['welcome', t('Welcome', '시작하기'),
+      ['welcome', t('Welcome', '소개'),
         t('Hi, I’m your BUFS\nAI assistant', '반가워요!\n부산외대 AI 도우미예요'),
         t('What’s on your mind? From catching the last shuttle to applying for an exchange, we can figure it out together.',
           '작은 궁금증도 편하게 물어보세요. 막차 시간부터 교환학생 준비까지, 어디서 시작할지 함께 찾아볼게요.')],
@@ -68,7 +68,6 @@ const WelcomeTour = (() => {
   function playPart() {
     const [key, label] = parts[seek.valueAsNumber];
     seek.ariaValueText = label;
-    setText(caption, t('Demo · ', '사용 예시 · ') + label);
     WelcomePlayer.show(key, () => {
       seek.value = (seek.valueAsNumber + 1) % parts.length;
       playPart();
@@ -76,7 +75,7 @@ const WelcomeTour = (() => {
   }
 
   function messages() {
-    const bubble = (symbol, text) => h('li', {}, icon(symbol), text);
+    const bubble = (symbol, text) => h('li', {}, h('span', { className: 'welcome-message' }, icon(symbol), text));
     questions.replaceChildren(
       bubble('meal', t('What’s for lunch today?', '오늘 학식 뭐 나와?')),
       bubble('award', t('Any scholarships I could apply for?', '나도 신청할 수 있는 장학금 있어?')),
@@ -102,6 +101,16 @@ const WelcomeTour = (() => {
 
   function show(at, keepPosition = false) {
     const [key, feature, title, info] = slides[at];
+    // Only a fresh opening plays the conversation. Going back should show all six questions at once.
+    dialog.toggleAttribute('data-intro', !dialog.open && uiMotion.allowed);
+    for (const element of [copy, questions, demo]) element.getAnimations().forEach(motion => motion.cancel());
+    if (dialog.open && uiMotion.allowed && at !== index) {
+      const shift = at > index ? 14 : -14;
+      const enter = [{ opacity: 0, transform: 'translateX(' + shift + 'px)' }, { opacity: 1, transform: 'none' }];
+      const timing = { duration: uiMotion.enter, easing: uiMotion.glide };
+      copy.animate(enter, timing);
+      if (!index || !at) (at ? demo : questions).animate(enter, timing);
+    }
     index = at;
     jump.value = key;
     setText($('#welcome-step'), (at + 1) + ' / ' + slides.length);
@@ -116,17 +125,14 @@ const WelcomeTour = (() => {
     back.disabled = !at;
     size.hidden = !at;
     questions.hidden = at !== 0;
-    demo.hidden = caption.hidden = !at;
+    demo.hidden = !at;
     [...dots.children].forEach((dot, i) => dot.toggleAttribute('data-current', i === at));
     seek.hidden = key !== 'overview';
     if (!seek.hidden) {
       if (!keepPosition) seek.value = 0;
       playPart();
-    } else {
-      setText(caption, t('Example', '사용 예시'));
-      if (at) WelcomePlayer.show(key);
-      else WelcomePlayer.clear();
-    }
+    } else if (at) WelcomePlayer.show(key);
+    else WelcomePlayer.clear();
     playback();
   }
 

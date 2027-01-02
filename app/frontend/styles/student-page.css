@@ -316,11 +316,6 @@ svg.campus[hidden] { display: none; }
 }
 #hint-toggle .icon { display: block; width: 14px; height: 14px; margin: 0; }
 #hint-toggle[aria-expanded="true"], #hint-toggle:hover { color: var(--ink); }
-.hint-unread { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.625rem; font-weight: var(--w-semibold); line-height: 1.4; letter-spacing: 0; }
-.hint-unread[hidden] { display: none; }
-@media (forced-colors: active) {
-  .hint-unread { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-}
 #hint-text { display: block; overflow: hidden; max-width: var(--hint-width); margin: 0; color: var(--ink-2); font-size: var(--t-mini); line-height: 1.5; }
 #hint-text[hidden] { display: none; }
 #hint-text > span { display: block; width: max-content; max-width: var(--hint-width); }
@@ -778,6 +773,7 @@ body:has(#settings:popover-open) #settings-toggle::before { opacity: 1; }
   font-size: var(--t-regular);
   text-align: start;
 }
+.switch[hidden] { display: none; }
 .switch-text { display: grid; gap: 2px; min-width: 0; }
 .switch-hint { color: var(--ink-2); font-size: var(--t-mini); font-weight: var(--w-medium); line-height: 1.4; }
 .switch-track { flex: none; position: relative; width: 40px; height: 24px; border-radius: var(--r-l); background: var(--line-strong); }

@@ -141,7 +141,8 @@ function shuffled(items) {
 }
 
 function pickExamples() {
-  const ids = Object.keys(EXAMPLES);
+  const skipPrivate = OwnChrome.offered && (matchMedia('(pointer: coarse)').matches || !window.chrome?.runtime?.sendMessage);
+  const ids = Object.keys(EXAMPLES).filter((id) => !skipPrivate || (id !== 'eclass' && id !== 'myLibrary'));
   const shown = store.readList('examples', ids);
   const picked = [...shuffled(ids.filter((id) => !shown.includes(id))), ...shuffled(shown)].slice(0, 3);
   store.write('examples', picked.join(','));

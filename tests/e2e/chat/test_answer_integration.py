@@ -805,7 +805,7 @@ def test_a_recent_chat_deletes_in_two_taps_and_its_neighbours_stay(chrome, tmp_p
 			assert tab.js(f'{rows}[0] === window.kept'), 'the other row is the same node'
 			assert tab.js(titles) == ['Second chat']
 			assert tab.js(f"fetch('/api/messages/' + {json.dumps(doomed_link.rsplit('/', 1)[1])}).then((r) => r.status)") == 404
-			tab.goto(base + doomed_link[1:], "document.body.innerText.includes('isn’t available in this browser')")
+			tab.goto(base + doomed_link[1:], "document.body.innerText.includes('isn’t available here')")
 
 			tab.goto(base + kept_link[1:], "document.querySelectorAll('.feed > .answer').length === 1")
 			wait_for(tab, f'{find("#recent-list li a[aria-current]")} !== null')

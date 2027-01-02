@@ -517,8 +517,12 @@ window.openLibrary = function (ui, first = 'loans') {
 
   function consent(issue) {
     const warning = issue ? {
-      browser: t('The private browser couldn’t open the library. Please try again in a moment.', '비공개 브라우저에서 도서관을 열지 못했어요. 잠시 후 다시 시도해 주세요.'),
-      browser_error: t('The private browser stopped responding. Please sign in again.', '비공개 브라우저가 응답하지 않아요. 다시 로그인해 주세요.'),
+      browser: OwnChrome.offered
+        ? t('Couldn’t open the library in Chrome. Please try again in a moment.', 'Chrome에서 도서관을 열지 못했어요. 잠시 후 다시 시도해 주세요.')
+        : t('The private browser couldn’t open the library. Please try again in a moment.', '비공개 브라우저에서 도서관을 열지 못했어요. 잠시 후 다시 시도해 주세요.'),
+      browser_error: OwnChrome.offered
+        ? t('Lost the connection to Chrome. Please sign in again.', 'Chrome 연결이 끊겼어요. 다시 로그인해 주세요.')
+        : t('The private browser stopped responding. Please sign in again.', '비공개 브라우저가 응답하지 않아요. 다시 로그인해 주세요.'),
       unconfirmed: t('The sign-in page changed unexpectedly, so I stopped. Please try again.', '로그인 화면이 예상과 달라 멈췄어요. 다시 시도해 주세요.'),
       login: t('Sign-in was not finished in time. Nothing was read.', '로그인이 시간 안에 끝나지 않았어요. 아무것도 읽지 않았어요.'),
       signed_out: t('Your library sign-in ended. Please sign in again.', '도서관 로그인이 끝나 버렸어요. 다시 로그인해 주세요.'),

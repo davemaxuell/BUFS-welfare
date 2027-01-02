@@ -335,11 +335,11 @@
   function publicSearch(session, question, attach) {
     const disclosure = h('details', { className: 'my-calendar' },
       h('summary', {}, attach ? t('Check current BUFS guidance', '최신 공개 안내 확인') : t('Check the public calendar', '공개 학사일정 확인')),
-      line('my-note', t('This separate public search sends only the question below to Gemini and saves it in chat.', '별도 공개 검색에는 아래 질문만 Gemini에 보내고 일반 대화에 저장해요.')),
+      line('my-note', t('This separate public search sends only the question below and saves it in your chats.', '별도 공개 검색에는 아래 질문만 보내고 일반 대화에 저장해요.')),
       h('blockquote', {}, question));
     const id = crypto.randomUUID();
     const result = h('div', { role: 'status' });
-    const search = button('', t('Search with Gemini', 'Gemini로 검색'), async () => {
+    const search = button('', t('Search public info', '공개 자료 검색'), async () => {
       if (session !== current || search.disabled) return;
       search.disabled = true;
       result.textContent = attach ? t('Checking official guidance…', '공개 안내를 찾아보고 있어요…') : t('Checking public dates…', '공개 일정을 확인하고 있어요…');

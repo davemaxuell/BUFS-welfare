@@ -123,6 +123,14 @@ test('a roadmap says which of its parts is under way, and that it takes minutes'
   assert.equal(part(['constructor', 'toString']).line, '질문을 정리했어요', 'a step of any other name changes nothing');
 });
 
+test('after an incomplete answer the card says that an office is being looked for, and only while that lasts', () => {
+  const look = (steps, lang) => describe(wire({ searches: [search(1, '질문')] }), { elapsedMs: 5000, lang, steps });
+  const office = ['Search the web', 'Office: whom the student can ask about the rest'];
+  assert.deepEqual(look(office, 'ko'), { stage: 'writing', line: '확인하지 못한 내용을 물어볼 부서를 찾고 있어요', detail: '' });
+  assert.equal(look(office, 'en').line, 'Finding the office that can answer the rest');
+  assert.equal(look([...office, 'Read a page'], 'en').stage, 'searching');
+});
+
 test('when every check is supported the card says the answer is being put together', () => {
   const all = say(wire({ progress: rows('supported', 'supported', 'supported'), searches: [search(1, '질문')] }));
   assert.deepEqual(all, { stage: 'writing', line: '찾던 내용을 모두 찾았어요', detail: '답변을 정리하고 한 번 더 확인하고 있어요' });

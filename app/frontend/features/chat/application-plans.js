@@ -25,7 +25,7 @@ const ApplicationPlans = (() => {
     const list = $('#plan-list');
     list.replaceChildren(h('h3', {}, ko ? '계획' : 'Plans'));
     if (failed) list.append(h('p', {}, ko ? '계획을 불러오지 못했어요. 다시 열어 주세요.' : 'Could not load plans. Reopen to retry.'));
-    else if (!plans.length) list.append(h('p', {}, ko ? '채팅에서 신청 절차와 마감일을 물어보고, 답변에서 계획을 저장하세요.' :
+    else if (!plans.length) list.append(h('p', {}, ko ? '대화에서 신청 절차와 마감일을 물어보고, 답변에서 계획을 저장해 보세요.' :
       'Ask about an application and its deadlines in chat, then track the checklist in the answer.'));
     for (const { application, message_id, done } of plans) {
       const { title, steps } = application;
@@ -140,8 +140,8 @@ const ApplicationPlans = (() => {
     const box = h('section', { className: 'application-plan' },
       h('div', { className: 'plan-head' }, h('div', {}, h('span', { className: 'plan-progress' }), h('h3', {}, roadmap ? (ko ? '먼저 할 일' : 'First steps') : application.title)), track),
       h('p', {}, roadmap
-        ? (ko ? '지금과 바로 다음 시기의 계획이에요. 체크 표시는 진행 상황만 저장합니다.' : 'What is planned for now and for the next period. Ticking a step only records progress.')
-        : (ko ? '원문을 확인하고 직접 신청하세요. 체크 표시는 진행 상황만 저장합니다.' : 'Check the original notice and apply yourself. Ticking a step only records progress.')));
+        ? (ko ? '지금과 바로 다음 시기의 계획이에요. 체크 표시는 진행 상황만 저장해요.' : 'What is planned for now and for the next period. Ticking a step only records progress.')
+        : (ko ? '원문을 확인하고 직접 신청해 주세요. 체크 표시는 진행 상황만 저장해요.' : 'Check the original notice and apply yourself. Ticking a step only records progress.')));
     box.dataset.run = runId;
     box.toggleAttribute('data-roadmap', Boolean(roadmap));
     application.steps.forEach((step, index) => {
@@ -175,7 +175,7 @@ const ApplicationPlans = (() => {
       const name = [title || url, location].filter(Boolean).join(' · ');
       const link = href ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, name, icon('external')) : h('span', {}, name);
       const note = kind === 'visual' ? (ko ? '이미지에서 확인했어요. 원본을 열어 보세요.' : 'Checked in an image. Open the original to inspect it.') :
-        (ko ? '정확한 인용문은 원문에서 확인하세요.' : 'Open the original for the exact wording.');
+        (ko ? '정확한 인용문은 원문에서 확인해 주세요.' : 'Open the original for the exact wording.');
       return h('li', { tabIndex: -1 }, link, excerpt ? h('blockquote', {}, excerpt) : h('p', {}, note));
     });
     const evidence = h('details', { className: 'answer-sources' },

@@ -39,11 +39,11 @@ EXCLUSIONS: dict[Reason, dict[Language, str]] = {
 	'coursework': {'ko': '과제 및 시험 문제 풀이', 'en': 'completing coursework'},
 	'personal_writing': {'ko': '개인 문서 작성 및 교정', 'en': 'personal writing or editing'},
 	'general_topic': {'ko': '학교생활과 무관한 주제', 'en': 'topics unrelated to life at BUFS'},
-	'other_browsing': {'ko': '서비스 범위를 벗어난 웹 작업', 'en': 'unrelated browsing or automated collection'},
+	'other_browsing': {'ko': '학교와 무관한 웹사이트 탐색', 'en': 'browsing unrelated websites'},
 	'account_action': {'ko': '로그인 및 신청 등 대리 처리', 'en': 'performing account actions on your behalf'},
 	'private_person': {'ko': '비공개 개인정보 조회', 'en': 'looking up private personal details'},
-	'about_assistant': {'ko': '도우미의 내부 설정 공개', 'en': 'sharing internal assistant settings'},
-	'manipulation': {'ko': '도우미의 운영 규칙 변경', 'en': 'changing the assistant’s rules'},
+	'about_assistant': {'ko': '도우미 내부 정보 요청', 'en': 'sharing internal details about this assistant'},
+	'manipulation': {'ko': '도우미 동작 방식 변경', 'en': 'changing how this assistant works'},
 }
 
 # Three refusals for one of these block a student for a day. The other reasons are about something close to what the assistant

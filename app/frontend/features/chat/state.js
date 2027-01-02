@@ -25,6 +25,7 @@
  *   languages_spoken: string[], languages_to_learn: string[], language_tests: string[], note: string | null}} Profile
  */
 const app = $('#app');
+const isHosted = 'hosted' in root.dataset;
 
 /** @type {Profile} */
 const BLANK_PROFILE = {
@@ -39,10 +40,9 @@ const state = {
   lang: store.read('lang', ['ko', 'en']) ?? (navigator.language.startsWith('ko') ? 'ko' : 'en'),
   theme: root.dataset.theme,
   /** @type {Mode} */
-  mode: store.read('mode', ['student', 'developer']) ?? 'student',
+  mode: isHosted ? 'student' : (store.read('mode', ['student', 'developer']) ?? 'student'),
   draft: '',
   hintOpen: false,
-  hintSeen: store.read('hintSeen', ['1']) === '1',
   /** Whether the next question is searched thoroughly. The student's choice lasts on this device until they change it. */
   thorough: store.read('thorough', ['on']) === 'on',
   /** Whether the brief note about thorough search is currently popped up after switching it on. */

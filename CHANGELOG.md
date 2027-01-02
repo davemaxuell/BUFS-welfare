@@ -8,12 +8,14 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
-- **[A tour of the BUFS assistant](docs/features/chat.md#home-screen)** opens on every visit or refresh. Four short slides lead to one demo you can pause or explore with a slider. Choose **오늘 그만 보기** to hide the tour until midnight in Korea. Settings can reopen it at any time.
+- **[A tour of the BUFS assistant](docs/features/chat.md#home-screen)** opens on every visit or refresh. The greeting and six questions appear in sequence. The previews fade into each other without labels above them. Four slides lead to one demo you can pause or explore with a slider. Choose **오늘 그만 보기** to hide the tour until midnight in Korea. Settings can reopen it at any time.
+- **Whom to ask when an answer is incomplete.** If the app could not confirm everything, the answer now names the BUFS office for the rest, with its task, room and telephone number. Below it stands a short Korean message that the student can copy, say on the phone or show at the desk, and what it means in the student's language. The contacts come from the university's own guide. See [Whom to ask](docs/features/answers.md#whom-to-ask).
 - **Scholarships from outside BUFS.** A question such as `지금 신청할 수 있는 교외 장학금 있어?` can now be answered from a list of the Korea Student Aid Foundation. It has what each scholarship pays, who can apply, who must recommend the student, the deadline and a link. The list comes out once a month and misses many newer ones. The source under the answer shows its day, and the link leads to the newest list. See [Reading sources](docs/features/research.md#reading-sources) and [the decision](docs/decisions/outside-scholarships.md).
 - **A bar under the chat box shows how much of today is left.** It says about how many more questions a student can ask, and it gets shorter with each answer. At two or fewer it changes its colour. When nothing is left, it says when it fills up again. It appears only on a server with a limit for the day. See [What is left today](docs/features/chat.md#what-is-left-today).
 
 ### Changed
 
+- **Hosted student polish.** Hosted servers (`BUFS_PUBLIC_ORIGIN`) hide **Developer mode** in settings and omit extension-only examples on mobile or browsers without the extension. The page title now reads **BUFS 학생 도우미** / **BUFS Student Assistant**, internal token/cost/quota/queue/extension jargon is replaced with plain student wording across chat, notices, [calendar export](docs/features/academic-calendar.md#calendar-export), [topic watches](docs/features/notices.md#topic-watches), and private cards, and the unused **Unread** badge on the usage note is removed.
 - **The page answers at once.** A sent question stands in the chat right after the tap, and **Stop** works from that moment. Another chat, a new chat and the browser's Back button no longer load the page again. See [Chat](docs/features/chat.md#what-a-student-can-do).
 - **The page loads faster.** The browser keeps scripts, styles and fonts until they change. With a slow connection in a test, the first visit was ready after 0.6 seconds instead of 1.8, and the next one after 0.3 instead of 1.7. See [the decision](docs/decisions/fast-page.md).
 - **Everything shows that it is pressed.** A button, a link or a row changes its colour the moment a finger or the mouse is down. Before, about half of them only shrank a little, and the rest showed nothing. See [Styles](docs/architecture/frontend.md#styles).
@@ -22,6 +24,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Fixed
 
+- Removed the "The calendar is being prepared." notice from the [academic calendar](docs/features/academic-calendar.md) when no university dates are loaded yet, and fixed e-Class and library `--own-chrome` error messages that still referred to a private server browser.
 - In the [profile](docs/features/profile.md), **Major** and **Double major / minor** open across both columns on wide screens and stack college and division labels below each option name so English entries no longer wrap into narrow vertical columns.
 - **No wait for a page that the browser agent may not open.** The lead could hand it a page of the library, and Chrome then refused the address. Now a reader opens the page, or the answer comes right away from what was found.
 - **A long address is no title.** After a follow-up question about a linked page, the source under the answer could begin with its address. Now it has the title of the page.

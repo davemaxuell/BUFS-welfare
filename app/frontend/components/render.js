@@ -5,7 +5,7 @@
  * takes, and the question the reader was looking at stays where it was on screen.
  */
 function setMode(mode) {
-  if (mode === state.mode) return;
+  if (mode === state.mode || (isHosted && mode !== 'student')) return;
   state.mode = mode;
   store.write('mode', mode);
   const barBottom = $('header.bar').getBoundingClientRect().bottom;
@@ -35,6 +35,7 @@ function paintFrame(view) {
   if (root.lang !== state.lang) root.lang = state.lang;
   root.dataset.mode = state.mode;
   root.toggleAttribute('data-blocked', isBlocked());
+  $('#developer-switch').hidden = isHosted;
   $('#developer-switch').setAttribute('aria-checked', String(state.mode === 'developer'));
   for (const button of document.querySelectorAll('[data-lang]')) {
     button.setAttribute('aria-pressed', String(button.dataset.lang === state.lang));
@@ -124,10 +125,6 @@ function wireControls() {
       render();
     } else if (target.id === 'hint-toggle') {
       state.hintOpen = !state.hintOpen;
-      if (state.hintOpen && !state.hintSeen) {
-        state.hintSeen = true;
-        store.write('hintSeen', '1');
-      }
       render();
     } else if (target.id === 'new-question') {
       visit('/');

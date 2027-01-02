@@ -44,8 +44,8 @@ const ClosingSoon = (() => {
       dismiss: 'Dismiss closing soon',
       check: 'Check the notice for the exact time and any changes.',
       undated: (n) => (n === 1 ? 'No deadline was found for 1 saved notice.' : `No deadline was found for ${n} saved notices.`),
-      unconfirmed: 'recheck',
-      failed: 'The academic calendar did not load.',
+      unconfirmed: 'Check date',
+      failed: 'Couldn’t load the academic calendar.',
     },
   };
   let opened = false;

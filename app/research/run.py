@@ -27,6 +27,7 @@ from app.research.agents.goals import (
 	browser_task,
 	understand_goal,
 )
+from app.research.agents.office import NO_CONTACT, whom_to_ask
 from app.research.agents.progress import UNCONFIRMED, ResearchAnswer, ResearchModel, limited_delivery
 from app.research.agents.roadmap import make_roadmap, only_changes
 from app.research.agents.scope_replies import PRIVATE_LOOKUP, UNAVAILABLE, scope_message
@@ -42,7 +43,7 @@ from app.tools import vision_reader
 from app.tools.public_sites.sources import NOT_FOR_BROWSER, Library
 
 from .events import Progress
-from .limits import ROADMAP_SECONDS, Limit, LimitReached, MeteredModel, RunLimits, RunMeter
+from .limits import ROADMAP_SECONDS, Limit, LimitReached, MeteredModel, RunLimits, RunMeter, counts
 from .question import Question
 
 # The line with which browser-use starts a task holds the words of the student. The log of the server gets only its warnings,
@@ -138,6 +139,8 @@ async def drive(
 
 	def limited(reason: Limit) -> Line:
 		fields = limited_delivery(memory, reason, question.language)
+		if not question.wants_roadmap:
+			fields['ask'] = NO_CONTACT
 		return finish(fields, meter.steps if meter else 0, metrics())
 
 	if card := card_of(question.text):
@@ -248,6 +251,12 @@ async def drive(
 				pass
 		if reason and fields['completion'] == 'partial':
 			fields['limit_reason'] = reason
+		if fields['completion'] == 'partial':
+			on_step('Office: whom the student can ask about the rest')
+			ask, asked = await whom_to_ask(model, meter, browser_task(question, intake), fields)
+			if ask:
+				fields['ask'] = ask
+			data = metrics({key: (result.usage or {}).get(key, 0) + n for key, n in counts(asked).items()}, vision_usage)
 	else:
 		fields = {'answer': '', 'success': False}
 	return finish(fields, result.steps, data, result.status)
