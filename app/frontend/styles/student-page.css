@@ -268,7 +268,12 @@ main:not([data-task=""]) .ask-notices[data-empty] { margin-top: 0; }
   main:not([data-task=""]) .thorough span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   main:not([data-task=""]) .thorough-hint b { display: inline; margin-inline-end: 0.25em; }
 }
-@media (max-width: 479px) { .dock .sites { --site: 36px; gap: var(--x05); } }
+@media (max-width: 479px) {
+  /* A finger needs the room, so they share the whole row, as far as it goes. */
+  .dock .sites { --site: 44px; gap: 0; }
+  .dock .sites li { min-width: 0; }
+  .dock .sites a { max-width: 100%; }
+}
 @media (forced-colors: active), (prefers-reduced-transparency: reduce) { main:not([data-task=""]) .dock { background: var(--bg-default); } }
 #message-status:not(.empty) { margin-bottom: var(--x2); color: var(--fg-muted); font: var(--w-regular) var(--text-3); text-align: center; }
 #message-status:not(.empty) > .icon { display: none; }

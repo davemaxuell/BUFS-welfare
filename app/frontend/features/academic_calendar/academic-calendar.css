@@ -77,7 +77,7 @@
 .calendar-events li[data-past] .calendar-what { color: var(--fg-muted); font-weight: var(--w-regular); }
 .calendar-note { display: flex; justify-content: space-between; gap: 0 var(--x2); margin: var(--x2) 0 0; padding-inline: var(--x1); color: var(--fg-muted); font: var(--w-regular) var(--text-2); }
 .calendar-note span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.calendar-note a { flex: none; color: inherit; }
+.calendar-note a { flex: none; margin-block: calc(-1 * var(--x2)); padding-block: var(--x2); color: inherit; }
 @media (max-width: 767px) { .calendar-panel { --disc: 34px; --grid: 260px; } .notice-panel .calendar-head h3 { font: var(--w-bold) var(--text-6); } }
 /* Beside the chat the calendar never gets shorter (academic-calendar.js). */
 @media (min-width: 768px) { .calendar-panel { min-height: var(--tallest); padding: var(--x4); } }
