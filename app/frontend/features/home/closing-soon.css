@@ -13,6 +13,7 @@
 .closing-what { flex: 1; min-width: 0; font-weight: var(--w-medium); }
 .closing-when { flex: none; color: var(--fg-muted); font: var(--w-regular) var(--text-3); font-variant-numeric: tabular-nums; }
 .closing-note { margin: var(--x1) 0; padding-inline: var(--x2); color: var(--fg-muted); font: var(--w-regular) var(--text-2); text-wrap: pretty; }
+.closing-retry { margin: var(--x1) var(--x2) var(--x2); }
 @media (max-width: 767px) {
   .closing-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--x05) var(--x3); min-height: 52px; }
   .closing-left { grid-row: span 2; }

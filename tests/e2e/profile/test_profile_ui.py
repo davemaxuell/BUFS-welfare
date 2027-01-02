@@ -344,6 +344,28 @@ def test_a_failed_load_disables_the_fields_and_sends_nothing(chrome, tmp_path, m
 		assert writes == []
 
 
+def test_details_that_did_not_come_can_be_asked_for_again(chrome, tmp_path, monkeypatch):
+	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
+	broken = [True]
+
+	async def sometimes(request):
+		return JSONResponse({}, status_code=500) if broken else JSONResponse({'name': 'Haneul'})
+
+	app = main.build_app(database=tmp_path / 'chat.sqlite', driver=idle_driver, scope_check=False)
+	app.state.keepers = ()
+	app.router.routes.insert(0, Route('/api/profile', sometimes, methods=['GET']))
+	tab, _ = chrome
+	with serve_app(app) as base:
+		load(tab, base)
+		tap_profile(tab)
+		wait_for(tab, f'{find("#profile-lost")}.checkVisibility()')
+		broken.clear()
+		tab.js(f'{find("#profile-lost button")}.click()')
+		wait_for(tab, f"{find(field('name'))}.value === 'Haneul'")
+		assert not tab.js(find(field('name')) + ".matches(':disabled')")
+		assert not tab.js(f'{find("#profile-lost")}.checkVisibility()')
+
+
 def test_a_failed_save_keeps_what_was_typed_and_the_next_close_sends_it(chrome, tmp_path, monkeypatch):
 	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	tab, _ = chrome

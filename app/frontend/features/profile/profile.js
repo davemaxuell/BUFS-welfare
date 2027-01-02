@@ -282,6 +282,12 @@ async function loadProfile() {
   render();
 }
 
+function retryProfile() {
+  state.profile.status = '';
+  render();
+  loadProfile();
+}
+
 let profileWrites = Promise.resolve();
 
 /** The fields to send: what the student changed here, and what a failed write may or may not have stored. */
@@ -468,6 +474,10 @@ function paintProfile(t) {
   document.querySelectorAll('.profile-chips').forEach(slidePick);
   const notes = { saved: t.profileSaved, saveFailed: t.profileSaveFailed, loadFailed: t.profileLoadFailed };
   setText($('#profile-status'), notes[status] ?? '');
+  // The form waits for what is saved. Why it does, and the way out, stand over it and not only at its end.
+  const lost = $('#profile-lost');
+  lost.hidden = status !== 'loadFailed';
+  if (!lost.hidden) fill(lost, h('span', {}, t.profileLoadFailed), retryButton(retryProfile, 'small'));
   $('#clear-profile').hidden = !saved || [draft, saved].every((profile) => profileKey(profile) === profileKey(BLANK_PROFILE));
 }
 

@@ -242,7 +242,7 @@ main:not([data-task=""]) .thorough-hint { --shift: 4px; inset: auto 0 calc(100% 
 /* ── the box at the foot of a conversation. What scrolls under it fades out above it. */
 .dock { position: sticky; bottom: 0; z-index: 5; padding: var(--x5) 0 max(var(--x1), env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--bg-default) var(--x5)); }
 main:not([data-task=""]) .dock { container: dock / inline-size; margin-top: auto; }
-#app[data-task="run"]:has(#ask[hidden]) .dock { position: static; margin: auto; }
+#app[data-task="run"]:has(#ask[hidden]) .dock { position: static; width: 100%; margin: auto; }
 main:not([data-task=""]) .composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 var(--x05); padding: var(--x15) var(--x15) var(--x15) var(--x4); border-radius: var(--r6); }
 main:not([data-task=""]) .composer textarea { min-height: var(--control); max-height: 30svh; padding: calc((var(--control) - 1.375rem) / 2) 0; }
 main:not([data-task=""]) .composer-row { gap: var(--x05); }
@@ -271,7 +271,15 @@ main:not([data-task=""]) .ask-notices[data-empty] { margin-top: 0; }
   .dock .sites { --site: 36px; }
 }
 @media (forced-colors: active), (prefers-reduced-transparency: reduce) { main:not([data-task=""]) .dock { background: var(--bg-default); } }
-#message-status { margin-bottom: var(--x2); color: var(--fg-muted); font: var(--w-regular) var(--text-3); text-align: center; }
+#message-status:not(.empty) { margin-bottom: var(--x2); color: var(--fg-muted); font: var(--w-regular) var(--text-3); text-align: center; }
+#message-status:not(.empty) > .icon { display: none; }
+#message-status.empty > span { display: contents; }
+/* A question and its answer, while a chat is on its way. */
+.thread-bones { gap: var(--x3); padding-top: var(--x6); }
+.thread-bones .bone:nth-child(1) { justify-self: end; width: min(64%, 280px); height: 44px; margin-bottom: var(--x5); border-radius: var(--r5); }
+.thread-bones .bone:nth-child(2) { width: 46%; height: 24px; }
+.thread-bones .bone:nth-child(4) { width: 92%; }
+.thread-bones .bone:nth-child(5) { width: 64%; }
 
 /* While the assistant works, a card above the box says what is happening and for how long, and can stop it. */
 .wait-card { display: flex; align-items: center; justify-content: space-between; gap: var(--x3); padding: var(--x3) var(--x3) var(--x3) var(--x4); border-radius: var(--r4); background: var(--bg-weak); }
@@ -324,6 +332,7 @@ html:has(main:not([data-task=""]) .dock > .wait:not([hidden])) { scroll-padding-
 /* A card needs no line on this ground. In a contrast theme the browser gives it one by itself. */
 .notice-panel .card { padding: var(--x4); border-color: transparent; }
 .notice-panel .notice-body > .card + .card { margin-top: var(--x2); }
+.notice-panel :not(.card) > .empty { background: var(--bg-default); }
 .notice-panel .card h3 { margin-bottom: var(--x2); }
 .notice-heading { gap: var(--x25); min-height: 48px; }
 .notice-heading::after { margin-inline-start: auto; }
@@ -338,9 +347,12 @@ details[open] > .notice-heading .notice-symbol { --icon-line: none; --icon-fill:
 #recent-list { padding-top: var(--x1); color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
 #recent-list h3 { margin: 0 var(--x3) var(--x1); color: var(--fg-muted); font: var(--w-medium) var(--text-2); }
 .recent-group + .recent-group { margin-top: var(--x4); }
-.recent-message, .recent-status { margin: 0; padding: var(--x1) var(--x3); }
-.recent-status { margin-top: var(--x2); color: var(--fg-critical); font: var(--w-regular) var(--text-3); }
-.recent-message:empty, .recent-status:empty { display: none; }
+.recent-status { margin: var(--x2) 0 0; padding: var(--x1) var(--x3); color: var(--fg-critical); font: var(--w-regular) var(--text-3); }
+.recent-status:empty { display: none; }
+.recent-bones li { display: grid; align-items: center; height: var(--control); padding-inline: var(--x3); }
+.recent-bones .bone { width: 74%; }
+.recent-bones li:nth-child(even) .bone { width: 56%; }
+.recent-bones li:nth-child(3n) .bone { width: 88%; }
 .recent-search-bar { position: sticky; top: 0; z-index: 3; padding-bottom: var(--x2); background: var(--bg-basement); }
 .recent-search { --icon: 18px; display: flex; align-items: center; gap: var(--x2); height: var(--control); min-height: 0; padding-inline: var(--x35) var(--x1); color: var(--fg-subtle); }
 .recent-search input { flex: 1; height: 100%; color: var(--fg-neutral); }
@@ -405,6 +417,13 @@ details[open] > .notice-heading .notice-symbol { --icon-line: none; --icon-fill:
 .notice-list { display: flex; flex-direction: column; gap: var(--x2); margin: 0; padding: 0; list-style: none; }
 .notice-list li { position: relative; flex: none; display: flex; flex-direction: column; }
 .notice-list li:has(.notice-ask[aria-pressed="true"]) { box-shadow: inset 0 0 0 2px var(--bg-solid); }
+.notice-bones li { display: grid; gap: var(--x3); }
+.notice-bones .bone { width: 74%; height: 20px; }
+.notice-bones .bone:first-child { width: 64px; }
+.notice-bones .bone:last-child { width: 132px; height: 36px; border-radius: var(--full); }
+/* A line over the list: what takes so long, or that the notices below are older ones. */
+.list-note { padding: var(--x1) var(--x3) var(--x3); color: var(--fg-muted); font: var(--w-regular) var(--text-3); text-align: center; }
+#notice-status.callout { margin-bottom: var(--x2); }
 /* Both lists stay in the panel and the one not chosen has no height, so switching builds no card again. */
 #notice-disclosure[data-tab="saved"] #notice-list, #notice-disclosure[data-tab="top"] #saved-list { height: 0; overflow: clip; visibility: hidden; }
 #saved-list li[data-leaving] { height: 0; margin-bottom: calc(-1 * var(--x2)); padding-block: 0; overflow: clip; opacity: 0; }
@@ -458,7 +477,7 @@ details[open] > .notice-heading .notice-symbol { --icon-line: none; --icon-fill:
      section closes. With a notice attached, the box for the question comes up below the list. */
   .chat-layout:has(.notice-panel > details[open]) { background: var(--bg-basement); }
   .notice-panel:has(> details[open]) { flex: 1; }
-  .chat-layout:has(.notice-panel > details[open]) > #app:not(:has(.ask-notices:not([data-empty]))), .chat-layout:has(.notice-panel > details[open]) > main > :not(.dock) { position: absolute; height: 0; overflow: clip; visibility: hidden; }
+  .chat-layout:has(.notice-panel > details[open]) > #app:not(:has(.ask-notices:not([data-empty]))), .chat-layout:has(.notice-panel > details[open]) > main > :not(.dock) { position: absolute; inset-inline: 0; width: auto; height: 0; overflow: clip; visibility: hidden; }
   .chat-layout:has(.notice-panel > details[open]) > main { position: sticky; bottom: 0; z-index: 4; flex: none; padding-top: 0; background: linear-gradient(to bottom, transparent, var(--bg-basement) var(--x4)); }
   .chat-layout:has(.notice-panel > details[open]) > main > .dock { position: static; padding-top: var(--x4); background: none; }
   .chat-layout:has(.notice-panel > details[open]) .dock > :not(.composer, #message-status) { display: none; }
@@ -491,7 +510,8 @@ details[open] > .notice-heading .notice-symbol { --icon-line: none; --icon-fill:
   }
   /* Chats on white, in one card. */
   #recent-disclosure { --ground: var(--bg-default); --row: var(--bg-weak); }
-  #recent-list:not(:empty) { padding: var(--x3) var(--x2) var(--x2); border-radius: var(--r4); background: var(--bg-default); }
+  #recent-list:not(:empty), .recent-bones { padding: var(--x3) var(--x2) var(--x2); border-radius: var(--r4); background: var(--bg-default); }
+  #recent-disclosure[data-loading] #recent-list { padding: 0; }
   #recent-list a { min-height: 48px; font: var(--w-regular) var(--text-5); }
   #recent-list a[aria-current] { font-weight: var(--w-bold); }
 }
@@ -608,6 +628,7 @@ details[open] > .notice-heading .notice-symbol { --icon-line: none; --icon-fill:
 #profile-status { flex: 1; min-width: 0; margin: 0; color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
 #clear-profile { --icon: 18px; flex: none; }
 
+#profile-lost { margin-bottom: var(--x4); }
 .profile-who { display: flex; align-items: end; gap: var(--x4); }
 .profile-name-field { flex: 1; }
 .profile-face { --icon: 32px; --shrink: 0.97; flex: none; width: 64px; height: 64px; padding: 0; border-radius: var(--full); color: var(--fg-muted); }
@@ -672,7 +693,7 @@ details[open] > .notice-heading .notice-symbol { --icon-line: none; --icon-fill:
   .feed > :not([data-quiet]), main[data-task=""] > :is(.hero, .dock, .examples) { animation: arrive var(--enter) var(--ease-enter) backwards; }
   main:not([data-task=""]) .dock:not([data-quiet]), .wait:not([hidden], [data-quiet]) { animation: rise var(--enter) var(--ease-enter) backwards; }
   .student:not([data-quiet], [data-landing]), .turn-again:not([data-quiet]) { transform-origin: 100% 100%; animation: rise var(--enter) var(--ease-enter) backwards; }
-  .turn-time:not([data-quiet]), .steps[data-worked]:not([data-quiet]) .steps-label, .notice-status { animation: settle var(--regular) var(--ease) backwards; }
+  .turn-time:not([data-quiet]), .steps[data-worked]:not([data-quiet]) .steps-label, .notice-panel .empty { animation: settle var(--regular) var(--ease) backwards; }
   .notice-list > li { animation: arrive var(--enter) var(--ease-enter) backwards; }
   .notice-list > li:nth-child(2) { animation-delay: calc(0.2 * var(--quick)); }
   .notice-list > li:nth-child(n + 3) { animation-delay: calc(0.4 * var(--quick)); }

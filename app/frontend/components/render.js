@@ -48,6 +48,7 @@ function paintFrame(view) {
   const waitEl = $('#wait');
   if (!waitEl.hidden && view !== 'working' && view !== 'home' && uiMotion.allowed) fadeOutWait(waitEl);
   waitEl.hidden = view !== 'working';
+  app.toggleAttribute('data-loading', view === 'opening' && !state.issue && !state.turns.length);
   form.hidden = view === 'opening';
   $('#dock nav').hidden = view === 'opening';
 }
@@ -130,6 +131,9 @@ function wireControls() {
       visit('/');
     } else if (target.id === 'retry') {
       openQuestion();
+      render(); // the answer to the tap
+    } else if (target.id === 'sign-in-to-read') {
+      askToSignIn('signInToRead');
     } else if (target.id === 'stop') {
       stop();
     }

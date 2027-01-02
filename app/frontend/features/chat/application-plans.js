@@ -6,6 +6,7 @@ const ApplicationPlans = (() => {
   let saved = null;
   let loading = 0;
   let writing = false;
+  let known = false; // whether the server has answered, or could not
   let failed = false;
   let unsaved = ''; // the answer whose last change did not reach the server
   let stale = '';
@@ -17,14 +18,15 @@ const ApplicationPlans = (() => {
 
   function paint() {
     const ko = korean();
-    const view = JSON.stringify([state.lang, plans, failed]);
+    const view = JSON.stringify([state.lang, plans, known, failed]);
     if (saved === view) return;
     saved = view;
     TaskDashboard.paint();
     setText($('#tasks-title'), ko ? '내 할 일' : 'My tasks');
     const list = $('#plan-list');
     list.replaceChildren(h('h3', {}, ko ? '계획' : 'Plans'));
-    if (failed) list.append(h('p', {}, ko ? '계획을 불러오지 못했어요. 다시 열어 주세요.' : 'Could not load plans. Reopen to retry.'));
+    if (failed) list.append(h('p', {}, ko ? '계획을 불러오지 못했어요.' : 'Couldn’t load your plans.'), retryButton(retry, 'small'));
+    else if (!known) list.append(h('i', { className: 'bone' }), h('i', { className: 'bone' }));
     else if (!plans.length) list.append(h('p', {}, ko ? '대화에서 신청 절차와 마감일을 물어보고, 답변에서 계획을 저장해 보세요.' :
       'Ask about an application and its deadlines in chat, then track the checklist in the answer.'));
     for (const { application, message_id, done } of plans) {
@@ -37,6 +39,12 @@ const ApplicationPlans = (() => {
         review ? h('span', { className: 'plan-alert badge tone-warning' }, ko ? '마감일 확인 필요' : 'Review deadline') : null,
         due ? h('span', {}, (ko ? '마감 ' : 'Due ') + due) : null));
     }
+  }
+
+  function retry() {
+    known = failed = false;
+    paint();
+    request();
   }
 
   /** While a change is on its way the controls wait. A disabled one would lose the keyboard focus. */
@@ -126,6 +134,7 @@ const ApplicationPlans = (() => {
       else failed = true;
     } finally {
       if (ticket === loading) {
+        known = true;
         writing = false;
         boxes().forEach(sync);
         paint();

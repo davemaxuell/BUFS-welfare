@@ -37,12 +37,14 @@ const NoticeWatches = (() => {
     let total = 0;
     const messages = ko ? {
       pending: '공지 확인 중…', limit: '오늘은 더 확인하지 않아요. 내일 다시 확인할게요.', delayed: '잠시 후 다시 확인할게요.',
-      ready: '현재 일치하는 공지가 없어요.', unlisted: '일치하는 공지가 있어요. 공지 목록을 불러오는 중이에요.', conflict: '이미 확인 중인 주제이거나 5개 한도에 도달했어요.', failed: '불러오거나 저장하지 못했어요. 다시 시도해 주세요.',
+      ready: '현재 일치하는 공지가 없어요.', unlisted: '일치하는 공지가 있어요. 공지 목록을 불러오는 중이에요.', conflict: '이미 확인 중인 주제이거나 5개 한도에 도달했어요.',
+      unloaded: '관심 공지 알림을 불러오지 못했어요.', failed: '저장하지 못했어요. 다시 시도해 주세요.',
     } : {
       pending: 'Checking notices…', limit: 'No more checks today. They resume tomorrow.', delayed: 'Check delayed. We’ll retry soon.',
-      ready: 'No matching open notices yet.', unlisted: 'Found a match. Loading the notices list…', conflict: 'Already watching this topic or at the five-watch limit.', failed: 'Could not load or save watches. Try again.',
+      ready: 'No matching open notices yet.', unlisted: 'Found a match. Loading the notices list…', conflict: 'Already watching this topic or at the five-watch limit.',
+      unloaded: 'Couldn’t load your topic watches.', failed: 'Couldn’t save that. Try again.',
     };
-    setText(feedback, messages[error] ?? '');
+    fill(feedback, messages[error] && h('span', {}, messages[error]), error === 'unloaded' ? retryButton(retry, 'small') : null);
     watches.forEach((watch, index) => {
       const stop = h('button', { type: 'button', className: 'watch-stop small ghost' }, ko ? '알림 중지' : 'Stop watch');
       stop.dataset.control = 'stop';
@@ -92,6 +94,12 @@ const NoticeWatches = (() => {
     TaskDashboard.paint();
   }
 
+  function retry() {
+    error = '';
+    paint();
+    request();
+  }
+
   async function request(method = 'GET', id = '', body) {
     if (signedOut() || saving) return;
     const current = ++ticket;
@@ -120,7 +128,7 @@ const NoticeWatches = (() => {
         attempts = 0;
       }
     } catch (reason) {
-      if (ticket === current) error = reason.message === '409' ? 'conflict' : 'failed';
+      if (ticket === current) error = reason.message === '409' ? 'conflict' : saving ? 'failed' : 'unloaded';
     } finally {
       if (ticket === current) {
         saving = false;
@@ -151,5 +159,5 @@ const NoticeWatches = (() => {
       .map(({ key }) => ({ topic, notice: notices.get(key) })));
   }
 
-  return { start, paint, lineup, load: () => request(), unread, failed: () => error === 'failed' };
+  return { start, paint, lineup, load: () => request(), unread, failed: () => error === 'unloaded' };
 })();

@@ -179,6 +179,9 @@ a:dir(rtl) { unicode-bidi: plaintext; }
 :where(.badge, .callout) { --tint: var(--bg-weak); --word: var(--fg-muted); background: var(--tint); color: var(--word); }
 :where(.badge) { --icon: 12px; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 3px; height: 20px; padding: 0 var(--x15); border-radius: var(--r1); font: var(--w-medium) var(--text-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
 :where(.callout) { --word: var(--fg-neutral); --icon: 18px; margin: 0; padding: var(--x35) var(--x4); border-radius: var(--r25); font: var(--w-regular) var(--text-article-small); }
+/* One line and the button that does something about it. */
+:where(.callout:has(> button)) { display: flex; align-items: center; justify-content: space-between; gap: var(--x2); padding-block: var(--x2); }
+:where(.callout > button:not(.solid)) { --face: var(--bg-alpha); --face-hover: var(--bg-alpha-pressed); flex: none; }
 .tone-critical { --tint: var(--bg-critical-weak); --word: var(--bg-critical-weak-fg); }
 .tone-brand { --tint: var(--bg-brand-weak); --word: var(--bg-brand-weak-fg); }
 .tone-informative { --tint: var(--bg-informative-weak); --word: var(--bg-informative-weak-fg); }
@@ -198,9 +201,12 @@ summary::-webkit-details-marker { display: none; }
 /* ── what stands in a list before its content, or instead of it. The bones of a list that is on its way keep its place. */
 :where(.empty) { --icon: 40px; display: grid; justify-items: center; gap: var(--x1); margin: 0; padding: var(--x8) var(--x5); border-radius: var(--r4); color: var(--fg-muted); font: var(--w-regular) var(--text-article-small); text-align: center; text-wrap: balance; }
 :where(.empty > .icon) { margin-bottom: var(--x2); color: var(--fg-subtle); }
-:where(.empty > strong) { color: var(--fg-neutral); font: var(--w-bold) var(--text-5); }
-:where(.empty > button) { margin-top: var(--x3); }
-:where(.bone) { display: block; border-radius: var(--r1); background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--bg-default) 75%, transparent) 50%, transparent 65%) 140% 0 / 300% 100%, var(--bg-weak-pressed); }
+:where(.empty > p, .empty strong) { margin: 0; color: var(--fg-neutral); font: var(--w-bold) var(--text-5); }
+:where(.empty > :is(button, .button)) { margin-top: var(--x3); }
+/* They stand in the markup of a list and show while it has data-loading. What comes within a blink never shows them. */
+:where(.bones) { display: none; gap: var(--x2); margin: 0; padding: 0; list-style: none; }
+:where([data-loading] .bones) { display: grid; }
+:where(.bone) { display: block; height: 16px; border-radius: var(--r1); background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--bg-default) 75%, transparent) 50%, transparent 65%) 140% 0 / 300% 100%, var(--bg-alpha-pressed); }
 
 /* ── a dark label that names an icon while the pointer or the keyboard is on it */
 :where(.tip)::before { position: absolute; z-index: 1; padding: var(--x2) var(--x25); border-radius: var(--r2); background: var(--bg-solid); color: var(--fg-inverted); font: var(--w-medium) var(--text-2); white-space: nowrap; pointer-events: none; }
@@ -257,6 +263,7 @@ main { flex: 1; width: 100%; padding: var(--x6) max(var(--x4), env(safe-area-ins
   .switch-track, .switch-track::after { transition: background-color var(--state) var(--ease), translate var(--regular) var(--ease-enter), scale var(--regular) var(--ease-enter); }
   :where(input:is([type="checkbox"], [type="radio"]))::before { transition: opacity var(--state) var(--ease); }
   :where(.bone) { animation: shine var(--shimmer-time) var(--ease) infinite; }
+  .bones { animation: settle var(--regular) var(--ease) var(--state) backwards; }
   /* A light passes over the words that say what is under way. */
   .shimmer { background: linear-gradient(90deg, var(--fg-muted) 38%, var(--fg-neutral) 50%, var(--fg-muted) 62%) 150% 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: shimmer var(--shimmer-time) linear infinite; }
 

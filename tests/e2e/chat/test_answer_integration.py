@@ -818,7 +818,7 @@ def test_a_recent_chat_deletes_in_two_taps_and_its_neighbours_stay(chrome, tmp_p
 			tap(tab, delete)
 			wait_for(
 				tab,
-				"location.pathname === '/' && document.querySelector('#recent-list')?.textContent === 'No conversations yet.'",
+				"location.pathname === '/' && document.querySelector('#recent-list')?.textContent === 'No conversations yet. Your questions will appear here.'",
 			)
 			assert tab.js(titles) == []
 		finally:

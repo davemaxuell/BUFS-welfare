@@ -104,6 +104,27 @@ const setText = (node, text) => {
   if (node.textContent !== text) node.textContent = text;
 };
 
+/** Puts new parts into a place, unless it says the same already. So a button in it keeps the focus, and a screen reader says nothing twice. */
+function fill(place, ...parts) {
+  const fresh = h('div', {}, ...parts);
+  if (place.textContent !== fresh.textContent) place.replaceChildren(...fresh.childNodes);
+}
+
+/** What stands in the place of a list that has nothing to show: a sign, what is so, after a line break in `text` what to do, and the button that does it. */
+function instead(sign, text, act = null) {
+  const [what, then] = text.split('\n');
+  return [icon(sign), h('strong', {}, what), then ? ` ${then}` : null, act];
+}
+
+/** Asks once more for what did not come. The button goes with its message, so the keyboard goes on at the head of the section or the window. */
+const retryButton = (act, look = '') => h('button', {
+  type: 'button', className: look,
+  onclick: ({ target }) => {
+    target.closest('details, dialog').querySelector('summary, .window-head button').focus({ preventScroll: true });
+    act();
+  },
+}, words().retry);
+
 function duration(lang, total) {
   const seconds = Math.round(total);
   const minutes = Math.floor(seconds / 60);

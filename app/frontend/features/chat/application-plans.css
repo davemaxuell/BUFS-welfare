@@ -2,6 +2,7 @@
 .application-plan { margin-block: var(--x4) var(--x3); overflow-wrap: anywhere; }
 .plan-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--x3); }
 .plan-head h3 { font: var(--w-bold) var(--text-6); }
+:is(.plan-track, .plan-source) { flex: none; }
 .plan-progress { color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
 .application-plan p { margin: var(--x1) 0 var(--x2); color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
 .application-plan p[role="status"] { margin: var(--x2) 0 0; color: var(--fg-critical); }
@@ -15,7 +16,7 @@
 .plan-source { margin-inline-end: calc(-1 * var(--x2)); }
 /* The notice says something else than the plan: what it is, where to check it, and the button that takes it over. */
 .plan-review:empty { display: none; }
-.plan-review { display: flex; flex-wrap: wrap; align-items: center; gap: var(--x2); margin-bottom: var(--x3); font-variant-numeric: tabular-nums; }
+.plan-review { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--x2); margin-bottom: var(--x3); padding-block: var(--x35); font-variant-numeric: tabular-nums; }
 .plan-review span { flex-basis: 100%; }
 .plan-review a { color: inherit; font-weight: var(--w-medium); }
 .plan-accept { margin-inline-start: auto; }
@@ -35,6 +36,9 @@
 #plan-list > :last-child { margin-bottom: 0; }
 #plan-list > .plan-link:last-child { margin-bottom: calc(-1 * var(--x2)); }
 #plan-list > p { color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
+#plan-list > button { margin-top: var(--x2); }
+#plan-list > .bone { width: 84%; }
+#plan-list > .bone + .bone { width: 60%; margin-top: var(--x2); }
 .plan-link { display: grid; justify-items: start; gap: var(--x05); width: auto; margin-inline: calc(-1 * var(--x2)); padding: var(--x25) var(--x2); border-radius: var(--r25); }
 .plan-link strong { font: var(--w-medium) var(--text-5); }
 .plan-link > span:not(.badge) { color: var(--fg-muted); font: var(--w-regular) var(--text-3); font-variant-numeric: tabular-nums; }

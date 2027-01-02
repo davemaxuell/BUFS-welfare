@@ -369,7 +369,10 @@ def test_a_search_narrows_the_list_in_place_by_title_or_any_question_and_clears_
 			tab.js("document.querySelector('#recent-search').value = ''; true")
 			tap(tab, '#recent-search')
 			tab.send('Input.insertText', text='zzz')
-			wait_for(tab, f"{ROWS}.length === 0 && document.querySelector('#recent-list').textContent === 'No matching chats'")
+			wait_for(
+				tab,
+				f"{ROWS}.length === 0 && document.querySelector('#recent-list').textContent === 'No matching chats. Try another word.'",
+			)
 
 			tab.js("document.querySelector('#recent-search').value = ''; true")
 			tab.send('Input.insertText', text='bus')
@@ -418,7 +421,7 @@ def test_delete_all_takes_two_taps_empties_the_list_and_sends_an_open_chat_home(
 			tap(tab, '#delete-all')
 			wait_for(
 				tab,
-				"location.pathname === '/' && document.querySelector('#recent-list')?.textContent === 'No conversations yet.'",
+				"location.pathname === '/' && document.querySelector('#recent-list')?.textContent === 'No conversations yet. Your questions will appear here.'",
 			)
 			assert chats(tab) == []
 		finally:
@@ -438,7 +441,8 @@ def test_delete_all_folds_every_row_away_in_place_when_no_chat_is_open(chrome, t
 			tap(tab, '#delete-all')
 			tap(tab, '#delete-all')
 			wait_for(
-				tab, f"{ROWS}.length === 0 && document.querySelector('#recent-list').textContent === 'No conversations yet.'"
+				tab,
+				f"{ROWS}.length === 0 && document.querySelector('#recent-list').textContent === 'No conversations yet. Your questions will appear here.'",
 			)
 			assert tab.js('location.pathname') == '/' and chats(tab) == []
 			assert tab.js("document.querySelectorAll('#recent-list section').length") == 0, 'no heading is left over'

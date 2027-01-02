@@ -240,3 +240,25 @@ def test_a_new_file_replaces_the_event_of_a_deadline_that_moved(chrome, tmp_path
 		assert before['DTSTART'] == ['DTSTART;VALUE=DATE:20270110'] and after['DTSTART'] == ['DTSTART;VALUE=DATE:20270105']
 		assert before['UID'] == after['UID'] and len(after['UID']) == 1
 		assert int(before['SEQUENCE'][0].split(':')[1]) < int(after['SEQUENCE'][0].split(':')[1])
+
+
+def test_what_did_not_come_can_be_asked_for_again_in_the_dashboard(chrome, tmp_path, panel):
+	note = "!!document.querySelector('#task-dashboard .callout')?.checkVisibility()"
+	tab, _ = chrome
+	with local_chat(tmp_path / 'chat.sqlite', idle_driver) as base:
+		open_home(tab, base)
+		tab.js("""(() => {
+			const real = window.fetch;
+			window.broken = true;
+			window.fetch = (url, options) => (broken && url === '/api/plans' ? Promise.reject(new TypeError('no network')) : real(url, options));
+			ApplicationPlans.load();
+			return true;
+		})()""")
+		open_dashboard(tab)
+		wait_for(tab, note)
+		click(tab, '#task-dashboard .callout button')
+		wait_for(tab, note)
+		tab.js('window.broken = false; true')
+		click(tab, '#task-dashboard .callout button')
+		wait_for(tab, f'!({note})')
+		assert tab.js('document.activeElement.id') == 'close-dashboard', 'the button has gone'

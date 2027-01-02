@@ -118,6 +118,7 @@
 <dialog id="profile" class="profile sheet" aria-labelledby="profile-title">
 <div class="window-head"><h2 id="profile-title" tabindex="-1" data-t="profile"></h2><button type="button" class="icon-button" id="profile-close" data-t-label="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <div class="profile-body window-body">
+<div class="callout tone-warning" id="profile-lost" hidden></div>
 <fieldset id="profile-fields" disabled>
 <div class="profile-who profile-wide"><button type="button" class="profile-face" id="avatar-face-toggle" aria-expanded="false" aria-controls="profile-avatar-panel" data-t-label="avatarCustomize"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg><span class="profile-badge" hidden></span><span class="profile-flag pick-flag" hidden></span></button>
 <div class="profile-name-field"><div class="profile-label-row"><label for="profile-name-input" data-t="profileName"></label><button type="button" class="avatar-edit small ghost" id="avatar-toggle" aria-expanded="false" aria-controls="profile-avatar-panel"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg><span></span></button></div><input type="text" id="profile-name-input" data-profile="name" maxlength="30" autocomplete="off" enterkeyhint="done"></div></div>
@@ -1187,14 +1188,15 @@
   </g>
   </g>
 </svg><h2 class="hero-title"></h2><p class="intro"></p></section>
-<section id="thread" hidden><div id="turns"></div></section>
+<section id="thread" hidden><div class="bones thread-bones" aria-hidden="true"><i class="bone"></i><i class="bone"></i><i class="bone"></i><i class="bone"></i><i class="bone"></i></div><div id="turns"></div></section>
 <section class="closing-soon card" id="closing-soon" aria-labelledby="closing-title" data-home data-empty>
 <div class="closing-head"><h2 id="closing-title"></h2><button type="button" class="closing-more small ghost" id="closing-more" aria-controls="closing-list" aria-expanded="false" hidden></button><button type="button" class="icon-button small" id="closing-dismiss"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <ul class="closing-list" id="closing-list"></ul>
 <p class="closing-note" id="closing-note" hidden></p>
+<button type="button" class="closing-retry small" id="closing-retry" data-t="retry" hidden></button>
 </section>
 <div id="dock" class="dock">
-<div id="message-status" role="status" hidden><span></span> <button class="small" id="retry" type="button" data-t="retry" hidden></button></div>
+<div id="message-status" role="status" hidden><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg><span></span> <button type="button" id="retry" data-t="retry" hidden></button><button type="button" id="sign-in-to-read" data-t="signIn" hidden></button><a class="button" id="leave-chat" href="/" data-t="newQuestion" hidden></a></div>
 <div id="wait" class="wait" role="status" hidden><div class="wait-card"><div class="wait-text"><p class="wait-line"><span class="wait-dots" aria-hidden="true"><span></span><span></span><span></span></span><span id="work-label" class="shimmer"></span><span class="wait-clock" id="clock" aria-live="off"></span></p><p class="wait-detail" id="work-detail" aria-live="off" hidden></p><p class="wait-hint" data-t="watchHint"></p></div><button type="button" id="stop" data-t="stop"></button></div></div>
 <form id="ask" class="composer field">
 <label id="ask-label" for="ask-text"></label>
@@ -1228,6 +1230,7 @@
 <details id="recent-disclosure"><summary class="notice-heading"><span class="notice-symbol"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg></span><h2 id="recent-title" data-t="recent"></h2><span class="menu-caption" aria-hidden="true" data-t="recentCompact"></span></summary>
 <div class="notice-body">
 <div class="recent-search-bar"><div class="recent-search field" role="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="recent-search" maxlength="100" autocomplete="off" spellcheck="false" enterkeyhint="search" data-t-label="searchChats"><button type="button" class="recent-search-clear icon-button small" id="recent-search-clear" hidden data-t-label="clearSearch"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+<ul class="bones recent-bones" aria-hidden="true"><li><i class="bone"></i></li><li><i class="bone"></i></li><li><i class="bone"></i></li><li><i class="bone"></i></li><li><i class="bone"></i></li></ul>
 <nav id="recent-list" data-t-label="recent"></nav>
 <p class="recent-status" id="recent-status" role="status"></p>
 </div></details>
@@ -1252,18 +1255,25 @@
 <div class="notice-body">
 <div class="notice-tabs"><div class="notice-seg segments" role="group" data-t-label="noticeTabs"><button type="button" class="notice-tab" data-notice-tab="top" aria-pressed="true"><span data-t="tabTop"></span></button><button type="button" class="notice-tab" data-notice-tab="saved" aria-pressed="false"><span id="saved-tab"></span></button></div><button type="button" class="notice-filter icon-button" id="notice-filter" popovertarget="notice-filter-menu" aria-haspopup="menu"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg></button>
 <button type="button" class="notice-filter-on small solid" id="notice-filter-on" hidden><span></span><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-<p class="notice-status" role="status" id="notice-status"></p>
+<div role="status" id="notice-status"></div>
+<ul class="bones notice-bones" aria-hidden="true">
+<li class="card"><i class="bone"></i><i class="bone"></i><i class="bone"></i></li>
+<li class="card"><i class="bone"></i><i class="bone"></i><i class="bone"></i></li>
+<li class="card"><i class="bone"></i><i class="bone"></i><i class="bone"></i></li>
+<li class="card"><i class="bone"></i><i class="bone"></i><i class="bone"></i></li>
+</ul>
 <ol class="notice-list" id="notice-list"></ol>
-<p class="notice-status" role="status" id="saved-status" hidden></p>
+<div class="empty" role="status" id="saved-status" hidden></div>
 <ol class="notice-list" id="saved-list"></ol>
-<div class="notice-none empty" id="notice-none" hidden><p role="status"></p><button type="button" id="notice-none-act"></button></div>
+<div class="notice-none empty" id="notice-none" hidden><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg><p role="status"></p><button type="button" id="notice-none-act"></button></div>
 </div></details>
 <details id="calendar-disclosure"><summary class="notice-heading"><span class="notice-symbol"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span><h2 data-t="calendarTitle"></h2><span class="menu-caption" aria-hidden="true" data-t="calendarCompact"></span></summary>
 <div class="notice-body">
 <div class="calendar-panel card" id="calendar">
 <div class="calendar-head"><h3 id="calendar-month" aria-live="polite"></h3><button type="button" class="small" id="calendar-today" hidden></button><button type="button" class="icon-button small" id="calendar-previous"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button><button type="button" class="icon-button small" id="calendar-next"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></div>
 <div class="calendar-days"><span class="calendar-pick" id="calendar-pick" aria-hidden="true"></span><table class="calendar-grid" aria-labelledby="calendar-month"><thead><tr id="calendar-weekdays"></tr></thead><tbody id="calendar-weeks"></tbody></table></div>
-<p class="notice-status" role="status" id="calendar-status"></p>
+<div role="status" id="calendar-status" hidden></div>
+<ul class="bones calendar-bones" aria-hidden="true"><li><i class="bone"></i><i class="bone"></i></li><li><i class="bone"></i><i class="bone"></i></li><li><i class="bone"></i><i class="bone"></i></li></ul>
 <ul class="calendar-events" id="calendar-events"></ul>
 <p class="calendar-note"><span id="calendar-note"></span><a id="calendar-source" target="_blank" rel="noopener noreferrer"></a></p>
 </div></div></details>

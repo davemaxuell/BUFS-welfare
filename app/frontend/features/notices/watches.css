@@ -17,5 +17,5 @@
 .watch-save { --icon: 22px; margin-inline-end: calc(-1 * var(--x15)); color: var(--fg-subtle); }
 .watch-save[aria-pressed="true"] { color: var(--fg-neutral); }
 .watch-stop { margin-inline: auto calc(-1 * var(--x3)); }
-#watch-feedback { margin: var(--x2) 0 0; color: var(--fg-critical); font: var(--w-regular) var(--text-3); }
+#watch-feedback { display: grid; justify-items: start; gap: var(--x2); margin: var(--x2) 0 0; color: var(--fg-critical); font: var(--w-regular) var(--text-3); }
 #watch-feedback:empty { display: none; }

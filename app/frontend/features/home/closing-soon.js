@@ -158,6 +158,7 @@ const ClosingSoon = (() => {
     const note = [all.some(({ url }) => url) && t.check, undated.length && t.undated(undated.length), failed && t.failed].filter(Boolean).join(' ');
     $('#closing-note').textContent = note;
     $('#closing-note').hidden = !note;
+    $('#closing-retry').hidden = !failed;
   }
 
   const toggle = () => { opened = !opened; };

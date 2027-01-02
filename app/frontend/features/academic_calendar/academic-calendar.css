@@ -57,6 +57,12 @@
 .calendar-due { position: absolute; top: 0; left: calc(50% + var(--disc) / 2 - 8px); width: 7px; height: 7px; border-radius: var(--full); outline: 2px solid var(--bg-default); background: var(--mark); pointer-events: none; }
 
 /* ── the events of the month, or of the chosen day */
+.calendar-panel > .empty { padding: var(--x5) var(--x2) var(--x3); }
+.calendar-events:empty { display: none; }
+.calendar-bones { gap: var(--x5); margin-top: var(--x3); padding: var(--x4) var(--x1) var(--x2); border-top: 1px solid var(--stroke-muted); }
+.calendar-bones li { display: grid; gap: var(--x2); }
+.calendar-bones .bone:first-child { width: 38%; height: 14px; }
+.calendar-bones .bone:last-child { width: 72%; }
 .calendar-events { margin: var(--x3) 0 0; padding: var(--x1) var(--x1) 0; border-top: 1px solid var(--stroke-muted); list-style: none; }
 .calendar-events li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--x05) var(--x25); padding-block: var(--x3); font: var(--w-regular) var(--text-3); }
 .calendar-events li + li { border-top: 1px solid var(--stroke-muted); }

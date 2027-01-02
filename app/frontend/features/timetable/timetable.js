@@ -250,7 +250,7 @@ window.openTimetable = function (ui, entries) {
       if (error.message === '401') return ui.expired(session);
       if (error.limit) return void (session.status.textContent = limitNote(error));
       session.status.replaceChildren(t('Could not finish. ', '답변을 확인하지 못했어요. '),
-        button('my-retry', t('Retry', '다시 시도'), () => ask(data), 'small'));
+        button('my-retry', t('Try again', '다시 시도'), () => ask(data), 'small'));
     } finally {
       if (isCurrent() && session.pending === data) {
         session.pending = null;

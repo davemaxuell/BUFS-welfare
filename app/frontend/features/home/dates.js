@@ -65,7 +65,9 @@ function wireDates() {
     render();
   });
   $('#closing-soon').addEventListener('click', (event) => {
-    if (event.target.closest('#closing-dismiss')) {
+    if (event.target.closest('#closing-retry')) {
+      AcademicCalendar.retry();
+    } else if (event.target.closest('#closing-dismiss')) {
       dismissClosingSoon();
       if (event.detail === 0 || !root.hasAttribute('data-pointer')) input.focus({ preventScroll: true });
       return;

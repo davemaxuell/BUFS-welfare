@@ -423,7 +423,7 @@ window.openStudentRecords = function (ui, initial) {
       } else {
         if (session.proof) lost ??= { what: name + JSON.stringify(data), payload: { action: name, step, message_id: messageId, ...data } };
         status.append(t('No response yet. ', '응답을 받지 못했어요. '),
-          button('record-retry', t('Retry', '재시도'), () => send(name, data, messageId), 'small'));
+          button('record-retry', t('Try again', '다시 시도'), () => send(name, data, messageId), 'small'));
       }
       if (!typing()) status.scrollIntoView({ block: 'nearest' });
     } finally {

@@ -192,8 +192,15 @@ function paintComposer(t, view) {
   $('#message-status').hidden = !note;
   const words = note === 'limitMisuse' ? limitNote({ until: state.blockedUntil })
     : note === 'noticeGone' && state.goneNotices.length > 1 ? t.noticesGone : t[note];
-  setText($('#message-status span'), note ? words.replace('{n}', MAX_ATTACHED).replace('{count}', state.goneNotices.length) : '');
+  const [what, then] = (note && words.replace('{n}', MAX_ATTACHED).replace('{count}', state.goneNotices.length)).split('\n');
+  // Nothing of the chat is here yet: shapes stand in its place, or why it did not open and the button that leads on.
+  const bare = view === 'opening' && !state.turns.length;
+  $('#message-status').className = !bare ? '' : note === 'opening' ? 'visually-hidden' : 'empty';
+  fill($('#message-status span'), bare ? h('strong', {}, what) : what, then ? ` ${then}` : null);
+  $('#retry').classList.toggle('small', !bare);
   $('#retry').hidden = note !== 'disconnected';
+  $('#sign-in-to-read').hidden = note !== 'signInToRead';
+  $('#leave-chat').hidden = note !== 'unavailable';
   $('#hint-toggle').setAttribute('aria-expanded', String(state.hintOpen));
   $('#hint-text').hidden = !state.hintOpen;
   Skills.paint();

@@ -7,6 +7,7 @@ const TaskDashboard = (() => {
   const download = $('#download-deadlines');
   const selected = new Set();
   let previous = '';
+  let asking = false;
   let dates = [];
   const ko = () => state.lang === 'ko';
   const planLink = (plan) => '/t/' + encodeURIComponent(plan.message_id);
@@ -98,6 +99,15 @@ const TaskDashboard = (() => {
     return node;
   }
 
+  /** Asks for everything once more. Meanwhile the note about it is gone, and comes back if something fails again. */
+  async function reload() {
+    asking = true;
+    paint();
+    await Promise.allSettled([ApplicationPlans.load(), NoticeWatches.load(), loadNotices()]);
+    asking = false;
+    paint();
+  }
+
   function paint() {
     setText($('#open-dashboard span'), ko() ? '내 일정 한눈에 보기' : 'Open dashboard');
     if (!dialog.open) return;
@@ -106,7 +116,7 @@ const TaskDashboard = (() => {
     const changed = state.saved.filter((notice) => notice.unreadChange);
     const hits = NoticeWatches.unread();
     const today = AcademicCalendar.today();
-    const failed = ApplicationPlans.failed() || NoticeWatches.failed() || state.notices.status === 'error';
+    const failed = !asking && (ApplicationPlans.failed() || NoticeWatches.failed() || state.notices.status === 'error');
     dates = upcoming(plans);
     const view = JSON.stringify([state.lang, today, dates, plans, changed, hits, failed]);
     if (view === previous) return;
@@ -118,8 +128,8 @@ const TaskDashboard = (() => {
     setText($('#dashboard-day'), today + (ko() ? ' · 한국 시간' : ' · Korean time (KST)'));
     $('#close-dashboard').setAttribute('aria-label', ko() ? '닫기' : 'Close');
     body.replaceChildren();
-    if (failed) body.append(h('p', { className: 'callout tone-critical', role: 'status' }, ko() ? '일부 정보를 불러오지 못했어요. 페이지를 새로 고쳐 주세요.' :
-      'Some items could not be refreshed. Reload the page to retry.'));
+    if (failed) body.append(h('div', { className: 'callout tone-warning', role: 'status' },
+      h('span', {}, ko() ? '일부 정보를 불러오지 못했어요.' : 'Some items couldn’t be loaded.'), retryButton(reload, 'small')));
     const reviews = [];
     const stamp = ({ due, time }) => [due, time].filter(Boolean).join(' ');
     for (const plan of plans) {
@@ -153,9 +163,9 @@ const TaskDashboard = (() => {
       matches.push(row(link, JSON.stringify([topic, notice.key]), notice.title[state.lang], topic));
     }
     section(ko() ? '새 관심 공지' : 'New topic matches', matches, 'dashboard-matches');
-    if (!body.childElementCount) body.append(h('p', { className: 'dashboard-empty empty' }, ko()
-      ? '공지를 저장하거나 신청 계획을 추적하면 다가오는 마감일을 볼 수 있어요. 관심 공지 알림도 여기에 표시돼요.'
-      : 'Save a notice or track an application to see upcoming deadlines. New topic matches will appear here too.'));
+    if (!body.childElementCount) body.append(h('div', { className: 'dashboard-empty empty' }, ...instead('tasks', ko()
+      ? '아직 챙길 일이 없어요.\n공지를 저장하거나 신청 계획을 추적하면 다가오는 마감일을 볼 수 있어요. 관심 공지 알림도 여기에 표시돼요.'
+      : 'Nothing to do yet.\nSave a notice or track an application to see upcoming deadlines. New topic matches will appear here too.')));
     dialog.querySelector('footer').hidden = dates.length === 0;
     setText($('#calendar-help'), ko() ? '마감일을 선택해 Google 또는 Apple 캘린더로 가져오세요. 변경 사항은 자동 반영되지 않아요.' :
       'Choose dates to import into Google or Apple Calendar. Later changes won’t sync.');

@@ -33,18 +33,34 @@ function stepLine({ day, closes_at: time, what }, t) {
   return h('p', { className: 'notice-step', textContent: text });
 }
 
+/** What the list says while it is on its way, when it is empty and when it could not be read. Older notices stay below such a message. */
+function paintListState(t) {
+  const { status, checking, items } = state.notices;
+  const place = $('#notice-status');
+  const failed = status === 'error';
+  const waiting = !items.length && (status === 'loading' || (checking && !failed));
+  const top = state.noticeTab === 'top';
+  $('#notice-disclosure').toggleAttribute('data-loading', waiting && top);
+  place.hidden = !top || Boolean(items.length && !failed);
+  if (place.hidden) return;
+  // The server needs a minute for its first notices. Then the words stand over the shapes, or nobody would know what takes so long.
+  place.className = waiting ? (checking ? 'list-note' : 'visually-hidden') : items.length ? 'callout tone-warning' : 'empty';
+  if (waiting) setText(place, checking ? t.noticesChecking : t.noticesLoading);
+  else if (items.length) fill(place, h('span', {}, t.noticesError.split('\n')[0]), retryButton(retryNotices, 'small'));
+  else fill(place, ...instead(failed ? 'warning' : 'megaphone', failed ? t.noticesError : t.noticesEmpty, failed ? retryButton(retryNotices) : null));
+}
+
+function retryNotices() {
+  state.notices.status = 'loading';
+  render();
+  loadNotices();
+}
+
 let paintedNotices = '';
 function paintNotices(t) {
   const notices = state.notices;
   const tab = state.noticeTab;
-  const status =
-    notices.status === 'loading' ? t.noticesLoading
-    : notices.status === 'error' ? t.noticesError
-    : notices.items.length ? ''
-    : notices.checking ? t.noticesChecking
-    : t.noticesEmpty;
-  setText($('#notice-status'), status);
-  $('#notice-status').hidden = !status || tab !== 'top';
+  paintListState(t);
   // Whole items, today's date in Korea and what is over, so an edit, a new day or a passed hour repaints a page left open.
   const painted = JSON.stringify([state.lang, AcademicCalendar.today(), notices.items, datesOver(notices.items)]);
   if (painted !== paintedNotices) {
@@ -58,7 +74,7 @@ function paintNotices(t) {
   const count = state.saved.length;
   setText($('#saved-tab'), count ? t.tabSavedCount.replace('{n}', count) : t.tabSaved);
   paintChangedBadge();
-  setText($('#saved-status'), t.savedEmpty);
+  fill($('#saved-status'), ...instead('bookmark', t.savedEmpty));
   $('#saved-status').hidden = tab !== 'saved' || count > 0;
   // Attaching, bookmarking and the new dots only update the cards in place, so the cards never replay their arrival.
   const saved = new Set(state.saved.map((notice) => notice.key));
@@ -309,7 +325,7 @@ function paintFilter(t, kept) {
   none.hidden = !listed.length || count > 0;
   const { saved } = state.profile;
   const noProfile = id === 'mine' && saved !== null && factsKey(saved) === factsKey(BLANK_PROFILE);
-  setText(none.firstElementChild, none.hidden ? '' : noProfile ? t.filterNoProfile : id === 'mine' ? t.filterNoneMine : t.filterNone);
+  setText(none.querySelector('p'), none.hidden ? '' : noProfile ? t.filterNoProfile : id === 'mine' ? t.filterNoneMine : t.filterNone);
   setText($('#notice-none-act'), noProfile ? t.openProfile : t.filterShowAll);
   $('#notice-none-act').dataset.act = noProfile ? 'profile' : 'all';
 }
@@ -399,7 +415,9 @@ function watchSeen() {
 }
 
 
+let noticesTimer = 0;
 async function loadNotices() {
+  clearTimeout(noticesTimer);
   let checking = false;
   try {
     const response = await fetch('/api/notices', { cache: 'no-store' });
@@ -421,7 +439,7 @@ async function loadNotices() {
   watchSeen();
   loadLabels();
   // While the server is picking, look again shortly; otherwise every 10 minutes, so a page left open sees edits and closings.
-  setTimeout(loadNotices, checking ? 20_000 : 600_000);
+  noticesTimer = setTimeout(loadNotices, checking ? 20_000 : 600_000);
 }
 
 let labelsAsked = 0;
