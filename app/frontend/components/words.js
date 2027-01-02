@@ -777,7 +777,7 @@ const WORDS = {
     },
     stopped: (steps) => `Stopped after ${steps} log ${steps === 1 ? 'line' : 'lines'}.`,
     notDone: {
-      completed: 'The agent reported that it did not finish the task.',
+      completed: 'The agent reported that it didn’t finish the task.',
       timeout: 'The time limit was reached before an answer.',
       max_steps: 'The step limit was reached before an answer.',
     },
@@ -798,7 +798,7 @@ const WORDS = {
       empty: 'No records yet.',
       loading: 'Loading…',
       failed: 'Couldn’t load the trace.',
-      unavailable: 'This record is not available in this browser.',
+      unavailable: 'This record isn’t available in this browser.',
       retry: 'Try again',
     },
   },
