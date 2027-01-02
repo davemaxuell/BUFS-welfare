@@ -31,6 +31,10 @@ USED_UP = {
 	'en': 'You’ve asked as much as you can today. You can ask again after midnight, Korean time.',
 }
 NONE_LEFT = {'ko': '오늘 한도를 모두 썼어요. 자정에 다시 채워져요.', 'en': 'You’re out of questions until midnight, Korean time.'}
+WORDS = {
+	'ko': ['개발자 모드', '관리자 아이디와 비밀번호를 입력해 주세요.', '아이디', '비밀번호', '켜기'],
+	'en': ['Developer mode', 'Enter the admin username and password.', 'Username', 'Password', 'Turn on'],
+}
 WRONG = {'ko': '아이디나 비밀번호가 맞지 않아요.', 'en': 'Wrong username or password.'}
 WAIT = {
 	'ko': '잘못된 로그인이 너무 많았어요. 10분 뒤에 다시 시도해 주세요.',
@@ -85,6 +89,13 @@ def page(chrome, tmp_path):
 		tab.goto('about:blank')
 
 
+def press_as_in_safari(tab):
+	"""Safari gives a pressed button no focus."""
+	tab.js(
+		'document.activeElement.blur(); for (const id of ["settings-toggle", "developer-switch"]) document.getElementById(id).click()'
+	)
+
+
 def press_switch(tab):
 	if not tab.js(SETTINGS):
 		tap(tab, '#settings-toggle')
@@ -124,6 +135,7 @@ def test_whoever_reached_the_limit_signs_in_and_sends_the_same_question(page, la
 
 	press_switch(tab)
 	wait_for(tab, f'{WINDOW} && !{SETTINGS} && {FOCUS}.name === "username"')
+	assert tab.js('document.querySelector("#developer-login").innerText.trim().split(/\\s*\\n\\s*/)') == WORDS[lang]
 	sign_in(tab, 'a guess')
 	says(tab, '#developer-login-failed', WRONG[lang])
 	assert tab.js(f'{WINDOW} && {MODE} === "student" && {FOCUS}.name === "password"')
@@ -164,9 +176,10 @@ def test_what_this_browser_remembers_turns_nothing_on(page):
 
 def test_closing_the_window_changes_nothing_and_the_keyboard_goes_on_in_the_bar(page):
 	tab, _ = page
-	for close in (press_escape, lambda tab: tap(tab, '#developer-login .icon-button')):
+	cross = '#developer-login .icon-button'
+	for press, close in ((press_switch, press_escape), (press_as_in_safari, lambda tab: tap(tab, cross))):
 		assert not tab.js(FIELD), 'a student who only asks has no field for a password on the page'
-		press_switch(tab)
+		press(tab)
 		wait_for(tab, f'{WINDOW} && {FIELD}')
 		close(tab)
 		wait_for(tab, f'!{WINDOW} && {FOCUS}.id === "settings-toggle" && !({FIELD})')
