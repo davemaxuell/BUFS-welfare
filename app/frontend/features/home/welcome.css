@@ -186,7 +186,6 @@ html:has(#welcome[open]) { overflow: hidden; }
 }
 #welcome-questions li:nth-child(3n + 1) .icon { color: var(--warn); }
 #welcome-questions li:nth-child(3n + 3) .icon { color: var(--good); }
-#welcome-example { position: absolute; top: 14px; left: 5%; font-size: var(--t-small); font-weight: var(--w-semibold); }
 #welcome-demo { position: absolute; inset: 48px 5%; display: grid; place-items: center; pointer-events: none; }
 /* The final demo uses the space between the playback controls for a single scrubber. */
 .welcome-stage:has(#welcome-seek:not([hidden])) .welcome-dots { display: none; }
@@ -236,7 +235,6 @@ html:has(#welcome[open]) { overflow: hidden; }
   #welcome-title { font-size: 1.5rem; margin-bottom: 8px; }
   #welcome-info { font-size: var(--t-regular); line-height: 1.43; }
   .welcome-actions { margin-block: 14px 6px; gap: 4px 8px; }
-  #welcome-example { top: 4px; left: 4%; font-size: var(--t-mini); }
   #welcome-demo { inset: 26px 3% 34px; }
   #welcome-questions { inset: 2% 5% 10%; }
   .welcome-dots { bottom: 14px; gap: 4px; }
@@ -269,7 +267,6 @@ html:has(#welcome[open]) { overflow: hidden; }
   .welcome-actions button { min-height: 40px; padding-inline: 6px; }
   #welcome-today { min-height: 32px; }
   #welcome-demo { inset: 32px 4% 36px; }
-  #welcome-example { top: 6px; }
   .welcome-dots { bottom: 14px; }
   #welcome-close { top: 0; right: 0; }
   #welcome-pause { bottom: 0; }
@@ -288,7 +285,6 @@ html:has(#welcome[open]) { overflow: hidden; }
   #welcome[data-large] .welcome-copy { position: absolute; width: min(90%, 24rem); height: 1px; overflow: hidden; clip-path: inset(50%); }
   #welcome[data-large] .welcome-stage { height: auto; }
   #welcome[data-large] #welcome-close { top: 6px; right: 4px; }
-  #welcome[data-large] #welcome-example { top: 5px; left: 12px; }
   #welcome[data-large] #welcome-demo { inset: 30px 8px 40px; }
   #welcome[data-large] .welcome-actions { margin-block: 10px 6px; }
 }

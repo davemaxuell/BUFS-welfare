@@ -351,6 +351,8 @@ def test_a_short_screen_keeps_every_feature_readable_without_motion(visit, lang,
 			return tour.scrollWidth <= tour.clientWidth && tour.scrollHeight <= tour.clientHeight
 				&& next.bottom <= innerHeight && !tour.getAnimations({subtree:true}).length;
 		})()"""), slide
+		if slide != 'welcome':
+			assert not tab.js("/Example|Demo ·|사용 예시/.test(document.querySelector('.welcome-stage').innerText)")
 		if slide == 'skills':
 			assert ('/준비' if lang == 'ko' else '/checklist') in tab.js("document.querySelector('#welcome-info').innerText")
 		if slide == 'overview':
@@ -378,9 +380,8 @@ def test_a_short_screen_keeps_every_feature_readable_without_motion(visit, lang,
 				assert tab.js(f"{DEMO}.querySelectorAll('.demo-scene').length") == 1
 				assert tab.js(f"{DEMO}.querySelector('.walkthrough').getAnimations({{subtree:true}}).length") == 0
 				assert tab.js(f"{DEMO}.querySelectorAll('a[href], form').length") == 0
-				assert tab.js(
-					f"{SEEK}.ariaValueText && document.querySelector('#welcome-example').innerText.includes({SEEK}.ariaValueText)"
-				)
+				label = tab.js(f'{SEEK}.ariaValueText')
+				assert label and label not in tab.js("document.querySelector('.welcome-stage').innerText")
 			assert tab.js("document.querySelector('#welcome-pause').hidden")
 			assert set(features) == expected and len(features) == len(expected)
 			seek(tab, features.index('thorough'))

@@ -23,7 +23,7 @@ The welcome tour opens each time the student opens or refreshes the app, includi
 
 The tour has five slides. The first shows six questions. The next three follow an exchange application from a question with sources to a checklist and a calendar deadline. Choose a slide beside the slide number or use **Next** and **Back**.
 
-The fifth slide plays one demo of a day at BUFS. Drag the slider to pause at a feature, or press **Get started** at any time. The demo includes the daily limit, roadmap and Google sign-in only where the app offers them.
+The fifth slide plays one demo of a day at BUFS. Drag the slider to pause at a feature, or press **Get started** at any time. A screen reader announces the selected scene when you move the slider. The demo includes the daily limit, roadmap and Google sign-in only where the app offers them.
 
 Each example uses made-up details. It sends no question, opens no session and saves no plan. Use the corner buttons to enlarge or pause the example. With reduced motion, the examples show results and the slider works manually. The arrow keys move between slides, or between scenes when the slider has focus. Home and End go to the first and last.
 

@@ -7,7 +7,6 @@ const WelcomeTour = (() => {
   const next = $('#welcome-next');
   const jump = $('#welcome-jump');
   const seek = $('#welcome-seek');
-  const caption = $('#welcome-example');
   const questions = $('#welcome-questions');
   const dots = $('.welcome-dots');
   const demo = $('#welcome-demo');
@@ -68,7 +67,6 @@ const WelcomeTour = (() => {
   function playPart() {
     const [key, label] = parts[seek.valueAsNumber];
     seek.ariaValueText = label;
-    setText(caption, t('Demo · ', '사용 예시 · ') + label);
     WelcomePlayer.show(key, () => {
       seek.value = (seek.valueAsNumber + 1) % parts.length;
       playPart();
@@ -116,17 +114,14 @@ const WelcomeTour = (() => {
     back.disabled = !at;
     size.hidden = !at;
     questions.hidden = at !== 0;
-    demo.hidden = caption.hidden = !at;
+    demo.hidden = !at;
     [...dots.children].forEach((dot, i) => dot.toggleAttribute('data-current', i === at));
     seek.hidden = key !== 'overview';
     if (!seek.hidden) {
       if (!keepPosition) seek.value = 0;
       playPart();
-    } else {
-      setText(caption, t('Example', '사용 예시'));
-      if (at) WelcomePlayer.show(key);
-      else WelcomePlayer.clear();
-    }
+    } else if (at) WelcomePlayer.show(key);
+    else WelcomePlayer.clear();
     playback();
   }
 
