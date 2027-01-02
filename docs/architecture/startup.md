@@ -138,6 +138,7 @@ Each task looks once right after the start, and then goes on for the life of the
 | `keep` in `app/features/notices/_keeper.py` | Every 10 minutes | Reads each board every 3 hours, and opens shown notices every 4 hours and those that stand by every 12 hours. Gemini judges and ranks new ones. | **Yes.** No paid request starts once the day in Korea has cost $1. |
 | `keep` in `app/features/academic_calendar/academic.py` | Every 10 minutes | Reads the academic dates if no update has succeeded since the 1st of this month. After a failure it waits 10 minutes, then longer, up to a day. | **Yes** |
 | `keep` in `app/features/academic_calendar/holidays.py` | Every hour | Reads the public holidays if the saved ones are a day old. | No |
+| `keep` in `app/tools/public_sites/offices.py` | Once a day, or after 30 minutes if that failed | Reads the [guide to the offices](../features/research.md#naming-an-office) of BUFS into memory, about 90 pages in half a minute. | No |
 | `keep` in `app/features/notices/watches.py` | At startup, on creation and every 10 minutes | Deletes expired topics and compares new or changed notices with active topics | **Yes**, for active watches, within student and server daily limits |
 
 Starting the server can therefore cost money before anybody asks a question.

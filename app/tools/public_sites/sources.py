@@ -198,6 +198,11 @@ class Library:
 			raise SourceError('unreadable', 'the archive holds no document')
 		return documents
 
+	async def markup(self, url: str) -> bytes:
+		"""One public page as it came, for a module of this package that knows its form, or SourceError."""
+		async with _client(self._transport) as client:
+			return (await _get(client, safe_url_string(url), MAX_PAGE_BYTES))[1]
+
 	async def _main(self, client: httpx.AsyncClient, url: str, label: str) -> _Html | _File:
 		if cached := self._files.get(url):
 			return _File(cached.url, cached.data, label or cached.name)

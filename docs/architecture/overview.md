@@ -123,7 +123,7 @@ The other cards differ after the sign-in. For e-Class, Gemini also answers quest
 
 ## Background tasks
 
-The server starts four tasks, listed in `app.state.keepers` in `app/main.py`. They keep the [notices](../features/notices.md), the academic dates and the [public holidays](../features/academic-calendar.md) current. The fourth checks [topic watches](../features/notices.md#topic-watches). **The first two and any active watches can make paid requests.** Tests put an empty tuple there. [Start of the server](startup.md#background-tasks) says when each one works.
+The server starts five tasks, listed in `app.state.keepers` in `app/main.py`. They keep the [notices](../features/notices.md), the academic dates and the [public holidays](../features/academic-calendar.md) current. The fourth reads the [guide to the offices](../features/research.md#naming-an-office). The fifth checks [topic watches](../features/notices.md#topic-watches). **The first two and any active watches can make paid requests.** Tests put an empty tuple there. [Start of the server](startup.md#background-tasks) says when each one works.
 
 ## The other architecture pages
 
