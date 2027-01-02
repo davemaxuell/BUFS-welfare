@@ -18,6 +18,16 @@ Open **View evidence** under a public answer to see the passages the research te
 
 The page uses `app/frontend/features/chat/application-plans.js` and `application-plans.css`. It treats quotes as plain text, checks destinations with `AnswerView.safeHref` and opens the original in a separate tab. Earlier answers without the new fields still open as before.
 
+## Whom to ask
+
+An answer that stayed incomplete (`partial`) ends with a card that names one contact at BUFS. It shows what is still open, the office and its task, the room, a telephone number that a phone can dial, and a link to the office in the university's guide with the day it was read. Below that stands a short message in polite Korean with a button that copies it. A student who asked in another language also sees what it means. The student fills in `[이름]` and `[학번]`. The app sends nothing itself.
+
+- If BUFS is the wrong place to ask, such as for a city bus, there is no card.
+- If no contact could be chosen, the card has only the link to the [university's guide](https://www.bufs.ac.kr/bbs/board.php?bo_table=tmp_info_webzine). This also happens when time or money ran out, and in the first half minute after a start of the server.
+- A complete answer, a question back to the student and a [roadmap](roadmap.md) have no card.
+
+`app/frontend/features/chat/ask-office.js` and `ask-office.css` draw it from `result.raw.ask`, as plain text. The card is saved with the answer and keeps the number of that day. [Naming an office](research.md#naming-an-office) says where the contact comes from. `tests/e2e/chat/test_ask_office_ui.py` covers the card.
+
 ## Visual answers
 
 [Desktop](../archive/answer-presentation/visual-desktop.png) · [Mobile](../archive/answer-presentation/visual-mobile.png) · [Enlarged view](../archive/answer-presentation/visual-mobile-viewer.png) · [Single poster](../archive/answer-presentation/visual-single.png)
@@ -43,6 +53,7 @@ The offline tests use scripted model decisions. In the [recorded check](../archi
 | `app/frontend/features/chat/answer-view.js` | `AnswerView.render(answer, { labels, icon, runId, images })` builds the reply. `runId` and `images` are optional. `AnswerView.stream(card)` reveals the finished card. |
 | `app/frontend/features/chat/answer-view.css` | Styles the answer, preview groups, enlarged viewer, and stream. |
 | `app/frontend/index.html` | Loads the renderer, stylesheet and viewer icons. |
+| `app/frontend/features/chat/ask-office.js` | `AskOffice.render(ask)` builds the card that says [whom to ask](#whom-to-ask). |
 | `app/frontend/features/chat/turns.js` | `buildCard` supplies Korean or English labels, the current run ID and retained image metadata, and adds the status line. `paintTurn` streams live replies. |
 | `app/frontend/styles/student-page.css` | Styles the status line (`.answer-foot`, `.answer-status`) and the fallback text. |
 

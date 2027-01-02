@@ -190,6 +190,14 @@ The schema for Gemini names no highest number of steps. Google copies an item fo
 
 Only a complete public reply without assumptions can carry a plan. A missing citation or a missing text passage drops the whole plan. So does a figure in an action that no passage of the answer states. It may be the passage of another step, because one step often joins two rules. Dates and hours are optional and checked against that step's own passage. An hour counts only for the day written right before it. The model still judges what an action means. Students can check the source themselves.
 
+## Naming an office
+
+When a reply stays `partial`, `whom_to_ask` in `app/research/agents/office.py` makes one more request to Gemini. It gets the question, what was confirmed, the reply and the list of contacts. It names a contact by its number on that list, or none, and writes the message. The office, the task, the room and the telephone number are then copied from the list, so the model cannot make up a contact. The list it sees has no telephone numbers.
+
+`app/tools/public_sites/offices.py` reads the list from the [guide to the offices](https://www.bufs.ac.kr/bbs/board.php?bo_table=tmp_info_webzine) (기관안내) of BUFS, once a day and not for a question. So BUFS does not learn from it what somebody asked. The guide also names the staff. The reader takes only the task and the number of each row.
+
+A failure never costs the reply. The student then gets the link to the guide. [The decision](../decisions/ask-the-office.md) has the reasons and the known gaps. `tests/research/test_office.py` and `tests/tools/test_offices.py` cover both parts.
+
 ## Limits
 
 [Settings and limits](../architecture/settings-and-limits.md) lists every number with its owner. [Reliable student searches](research-reliability.md) explains what happens when a limit is reached. Turn on **Developer mode** in the page to see live steps, tokens and estimated cost. Open **Trace** for goal, research and image usage.
