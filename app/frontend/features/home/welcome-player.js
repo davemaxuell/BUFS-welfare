@@ -47,12 +47,13 @@ const WelcomePlayer = (() => {
     current?.animations.forEach(animation => value ? animation.pause() : animation.play());
   }
 
-  function animate({ screen, frames, animations }) {
-    const duration = 3200 + frames.length * 1800;
+  function animate({ screen, frames, animations, advance }) {
+    const duration = advance ? 2400 : 3200 + frames.length * 1800;
     function loop(node, keyframes, easing = 'linear') {
-      const motion = node.animate(keyframes, { duration, iterations: Infinity, easing });
+      const motion = node.animate(keyframes, { duration, iterations: advance ? 1 : Infinity, easing, fill: 'forwards' });
       animations.push(motion);
       if (paused) motion.pause();
+      return motion;
     }
 
     // Measure the actual buttons after layout. Localized labels move the targets.
@@ -73,7 +74,7 @@ const WelcomePlayer = (() => {
         { offset: from - .015, opacity: 0, translate: '0 4px' },
         { offset: from + .02, opacity: 1, translate: '0 0' },
         { offset: to === 1 ? .97 : to + .02, opacity: 1 },
-        { offset: Math.min(1, to + .03), opacity: 0 },
+        { offset: Math.min(1, to + .03), opacity: advance ? 1 : 0 },
       ]);
       const typing = node.querySelector('[data-typing]');
       if (typing) loop(typing, [
@@ -99,17 +100,22 @@ const WelcomePlayer = (() => {
     moves.unshift({ offset: 0, transform: 'translate(245px, 250px)', opacity: 0, easing: uiMotion.glide });
     moves.push({ ...moves.at(-1), offset: starts[frames.length - 1] + .04, opacity: 0 });
     moves.push({ ...moves.at(-1), offset: 1 });
-    loop(screen.querySelector('.demo-cursor'), moves);
+    const cursor = loop(screen.querySelector('.demo-cursor'), moves);
+    if (advance) cursor.onfinish = () => {
+      // Resizing or leaving the slide can replace a clip before its finish event arrives.
+      if (current?.animations === animations && animations.includes(cursor) && !paused) advance();
+    };
   }
 
-  function show(key) {
+  function show(key, advance) {
     clear();
     ready ??= prepare();
     const scenes = WelcomeExamples.frames(key);
-    const frames = uiMotion.allowed ? scenes : scenes.slice(-1);
+    // The combined demo cuts straight to each action and its result. Build only the current clip.
+    const frames = !uiMotion.allowed ? scenes.slice(-1) : advance ? scenes.slice(-2) : scenes;
     const screen = h('div', { className: 'walkthrough' }, ...frames.map(frame => frame.node));
     if (frames.length > 1) screen.append(h('div', { className: 'demo-cursor' }));
-    const example = { screen, frames, animations: [] };
+    const example = { screen, frames, animations: [], advance };
     screen.dataset.feature = key;
     current = example;
     ready.then(() => {

@@ -12,6 +12,8 @@ pytestmark = pytest.mark.browser
 OPEN = "!!document.querySelector('#welcome:modal')"
 DEMO = "document.querySelector('#welcome-demo').shadowRoot"
 JUMP = "document.querySelector('#welcome-jump')"
+SEEK = "document.querySelector('#welcome-seek')"
+SLIDES = ['welcome', 'ask', 'skills', 'tasks', 'overview']
 
 
 @pytest.fixture
@@ -34,6 +36,56 @@ def reload_app(tab, base):
 def key(tab, name, code, text=''):
 	tab.send('Input.dispatchKeyEvent', type='keyDown', key=name, code=name, windowsVirtualKeyCode=code, text=text)
 	tab.send('Input.dispatchKeyEvent', type='keyUp', key=name, code=name, windowsVirtualKeyCode=code)
+
+
+def seek(tab, position):
+	tab.js(f"{SEEK}.value = {position}; {SEEK}.dispatchEvent(new Event('input'))")
+	wait_for(tab, f"!!{DEMO}?.querySelector('.walkthrough')")
+	return tab.js(f"{DEMO}.querySelector('.walkthrough').dataset.feature")
+
+
+def find_example(tab, feature):
+	for position in range(1 + int(tab.js(f'{SEEK}.max'))):
+		if seek(tab, position) == feature:
+			return
+	pytest.fail(f'{feature} is missing from the demo')
+
+
+def test_four_presses_open_one_combined_demo_that_can_be_scrubbed_or_finished_immediately(visit):
+	tab, base = visit
+	tab.goto(base)
+	assert tab.js(f'[...{JUMP}.options].map(o => o.value)') == SLIDES
+	for slide in SLIDES[:-1]:
+		assert tab.js(f'{JUMP}.value') == slide
+		assert tab.js(f'{SEEK}.hidden')
+		tap(tab, '#welcome-next')
+	assert tab.js(f'{JUMP}.value') == 'overview'
+	assert tab.js(f'{SEEK}.checkVisibility()')
+	assert tab.js("document.querySelectorAll('.welcome-dots span').length") == 5
+	assert tab.js("document.querySelector('#welcome-step').textContent") == '5 / 5'
+	first = tab.js(f'{SEEK}.ariaValueText')
+	wait_for(tab, f'{SEEK}.valueAsNumber > 0')
+	assert tab.js(f'{SEEK}.ariaValueText') != first
+	assert tab.js(f'{JUMP}.value') == 'overview'
+	assert seek(tab, 1) == 'eclass'
+	assert tab.js(f"!!{DEMO}.querySelector('.eclass-list')")
+	assert tab.js("document.querySelector('#welcome-demo').hasAttribute('data-paused')")
+	tab.js(f'{SEEK}.focus()')
+	key(tab, 'End', 35)
+	wait_for(tab, f"!!{DEMO}.querySelector('#recent-list')")
+	assert tab.js(f'{SEEK}.value === {SEEK}.max')
+	key(tab, 'ArrowLeft', 37)
+	assert tab.js(f'{SEEK}.valueAsNumber === Number({SEEK}.max) - 1')
+	assert tab.js(f'{JUMP}.value') == 'overview'
+	tap(tab, '#welcome-back')
+	assert tab.js(f"{JUMP}.value === 'tasks' && {SEEK}.hidden")
+	wait_for(tab, f"!!{DEMO}.querySelector('#task-dashboard')")
+	tap(tab, '#welcome-next')
+	assert tab.js(f'{SEEK}.valueAsNumber') == 0
+	tap(tab, '#welcome-next')
+	wait_for(tab, f"!{OPEN} && !{DEMO}.querySelector('.walkthrough')")
+	assert draft(tab) == ''
+	assert tab.js("fetch('/api/conversations').then(r => r.json())") == []
 
 
 def test_the_invitation_returns_after_close_escape_or_done_even_if_the_old_tour_was_seen(visit):
@@ -170,8 +222,10 @@ def test_the_sign_in_message_comes_first_then_the_tour_includes_available_featur
 			assert not tab.js(OPEN)
 			tap(tab, '#sign-in-close')
 			wait_for(tab, OPEN)
+			assert tab.js(f'[...{JUMP}.options].map(o => o.value)') == SLIDES
+			key(tab, 'End', 35)
 			for feature, selector in [('roadmap', '.road-stop'), ('account', '.google-button')]:
-				tab.js(f"{JUMP}.value = '{feature}'; {JUMP}.dispatchEvent(new Event('change'))")
+				find_example(tab, feature)
 				wait_for(tab, f"!!{DEMO}?.querySelector('{selector}')")
 				assert tab.js(f"{DEMO}.querySelectorAll('a[href], form').length") == 0
 			assert tab.js('location.href') == base
@@ -188,7 +242,9 @@ def test_the_daily_limit_example_uses_made_up_counts_and_leaves_the_real_bar_unt
 			bar = "document.querySelector('#daily-limit')"
 			assert tab.js(f'{bar}.checkVisibility()')
 			before = tab.js(f'{bar}.outerHTML')
-			tab.js(f"{JUMP}.value = 'limit'; {JUMP}.dispatchEvent(new Event('change'))")
+			assert tab.js(f'[...{JUMP}.options].map(o => o.value)') == SLIDES
+			key(tab, 'End', 35)
+			find_example(tab, 'limit')
 			wait_for(tab, f"!!{DEMO}?.querySelector('.daily-limit[data-left=little]')")
 			assert tab.js(f"[...{DEMO}.querySelectorAll('.daily-limit')].map(row => row.dataset.left)") == ['enough', 'little']
 			tap(tab, '#welcome-close')
@@ -263,7 +319,8 @@ def test_the_tour_opens_on_a_chat_link_and_only_returns_after_a_full_reload(visi
 
 
 @pytest.mark.parametrize(
-	('lang', 'theme', 'width', 'height'), [('ko', 'light', 360, 640), ('en', 'dark', 320, 568), ('en', 'light', 640, 320)]
+	('lang', 'theme', 'width', 'height'),
+	[('ko', 'light', 360, 640), ('en', 'dark', 320, 568), ('en', 'light', 640, 320), ('ko', 'dark', 560, 320)],
 )
 def test_a_short_screen_keeps_every_feature_readable_without_motion(visit, lang, theme, width, height):
 	tab, base = visit
@@ -276,25 +333,7 @@ def test_a_short_screen_keeps_every_feature_readable_without_motion(visit, lang,
 	tab.js('document.fonts.ready.then(() => true)')
 	assert ('오늘 그만 보기' if lang == 'ko' else 'Hide for today') in tab.js("document.querySelector('#welcome').innerText")
 	slides = tab.js(f'[...{JUMP}.options].map(o => o.value)')
-	assert set(slides) >= {
-		'welcome',
-		'ask',
-		'skills',
-		'thorough',
-		'notices',
-		'watches',
-		'tasks',
-		'calendar',
-		'profile',
-		'portal',
-		'timetable',
-		'eclass',
-		'library',
-		'rooms',
-		'recent',
-	}
-	assert ('roadmap' in slides) == tab.js("document.documentElement.hasAttribute('data-roadmap')")
-	assert 'limit' not in slides
+	assert slides == SLIDES
 	top = tab.js("document.querySelector('#welcome-next').getBoundingClientRect().top")
 	titles = set()
 	for slide in slides:
@@ -304,20 +343,55 @@ def test_a_short_screen_keeps_every_feature_readable_without_motion(visit, lang,
 		assert tab.js("""(() => {
 			const tour = document.querySelector('#welcome');
 			const next = tour.querySelector('#welcome-next').getBoundingClientRect();
+			const text = document.createRange();
+			for (const id of ['welcome-back', 'welcome-next']) {
+				text.selectNodeContents(document.getElementById(id));
+				if (text.getClientRects().length !== 1) return false;
+			}
 			return tour.scrollWidth <= tour.clientWidth && tour.scrollHeight <= tour.clientHeight
 				&& next.bottom <= innerHeight && !tour.getAnimations({subtree:true}).length;
 		})()"""), slide
 		if slide == 'skills':
 			assert ('/준비' if lang == 'ko' else '/checklist') in tab.js("document.querySelector('#welcome-info').innerText")
-		if slide != 'welcome':
+		if slide == 'overview':
+			features = []
+			expected = {
+				'ask',
+				'skills',
+				'thorough',
+				'notices',
+				'watches',
+				'tasks',
+				'calendar',
+				'profile',
+				'portal',
+				'timetable',
+				'eclass',
+				'library',
+				'rooms',
+				'recent',
+			}
+			if tab.js("document.documentElement.hasAttribute('data-roadmap')"):
+				expected.add('roadmap')
+			for position in range(1 + int(tab.js(f'{SEEK}.max'))):
+				features.append(seek(tab, position))
+				assert tab.js(f"{DEMO}.querySelectorAll('.demo-scene').length") == 1
+				assert tab.js(f"{DEMO}.querySelector('.walkthrough').getAnimations({{subtree:true}}).length") == 0
+				assert tab.js(f"{DEMO}.querySelectorAll('a[href], form').length") == 0
+				assert tab.js(
+					f"{SEEK}.ariaValueText && document.querySelector('#welcome-example').innerText.includes({SEEK}.ariaValueText)"
+				)
+			assert tab.js("document.querySelector('#welcome-pause').hidden")
+			assert set(features) == expected and len(features) == len(expected)
+			seek(tab, features.index('thorough'))
+			assert tab.js(f"{DEMO}.querySelector('#thorough-switch').ariaChecked") == 'true'
+			assert tab.js(f"{DEMO}.querySelector('#thorough-hint').checkVisibility()")
+			assert tab.js("document.querySelector('#thorough-switch').ariaChecked") == 'false'
+		elif slide != 'welcome':
 			wait_for(tab, f"!!{DEMO}?.querySelector('.walkthrough[data-feature={slide}]')")
 			assert tab.js(f"{DEMO}.querySelectorAll('.demo-scene').length") == 1
 			assert tab.js(f"{DEMO}.querySelector('.walkthrough').getAnimations({{subtree:true}}).length") == 0
 			assert tab.js("document.querySelector('#welcome-pause').hidden")
-		if slide == 'thorough':
-			assert tab.js(f"{DEMO}.querySelector('#thorough-switch').ariaChecked") == 'true'
-			assert tab.js(f"{DEMO}.querySelector('#thorough-hint').checkVisibility()")
-			assert tab.js("document.querySelector('#thorough-switch').ariaChecked") == 'false'
 		tap(tab, '#welcome-next')
 	assert len(titles) == len(slides)
 	assert not tab.js(OPEN)

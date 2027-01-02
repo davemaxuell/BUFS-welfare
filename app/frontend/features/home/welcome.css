@@ -188,6 +188,23 @@ html:has(#welcome[open]) { overflow: hidden; }
 #welcome-questions li:nth-child(3n + 3) .icon { color: var(--good); }
 #welcome-example { position: absolute; top: 14px; left: 5%; font-size: var(--t-small); font-weight: var(--w-semibold); }
 #welcome-demo { position: absolute; inset: 48px 5%; display: grid; place-items: center; pointer-events: none; }
+/* The final demo uses the space between the playback controls for a single scrubber. */
+.welcome-stage:has(#welcome-seek:not([hidden])) .welcome-dots { display: none; }
+#welcome-seek {
+  position: absolute;
+  inset: auto 56px 4px;
+  width: calc(100% - 112px);
+  height: 40px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+#welcome-seek:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 8px; }
 #welcome [hidden] { display: none; }
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
@@ -249,7 +266,7 @@ html:has(#welcome[open]) { overflow: hidden; }
   .welcome-stage { height: auto; }
   #welcome-questions { inset: 7% 5% 9%; }
   .welcome-actions { margin-block: 0 4px; gap: 2px 8px; }
-  .welcome-actions button { min-height: 40px; }
+  .welcome-actions button { min-height: 40px; padding-inline: 6px; }
   #welcome-today { min-height: 32px; }
   #welcome-demo { inset: 32px 4% 36px; }
   #welcome-example { top: 6px; }
@@ -284,6 +301,7 @@ html:has(#welcome[open]) { overflow: hidden; }
 }
 
 @container (height < 450px) {
+  #welcome-seek { bottom: 0; height: 34px; }
   #welcome-questions li { padding: .5em .85em .5em .6em; }
 }
 @container (height < 360px) {

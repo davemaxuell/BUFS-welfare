@@ -8,7 +8,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Added
 
-- **[A tour of the BUFS assistant](docs/features/chat.md#home-screen)** opens on every visit or refresh. Pick a feature to see an example, or choose **오늘 그만 보기** to hide the tour until midnight in Korea. Settings can reopen it at any time.
+- **[A tour of the BUFS assistant](docs/features/chat.md#home-screen)** opens on every visit or refresh. Four short slides lead to one demo you can pause or explore with a slider. Choose **오늘 그만 보기** to hide the tour until midnight in Korea. Settings can reopen it at any time.
 - **Scholarships from outside BUFS.** A question such as `지금 신청할 수 있는 교외 장학금 있어?` can now be answered from a list of the Korea Student Aid Foundation. It has what each scholarship pays, who can apply, who must recommend the student, the deadline and a link. The list comes out once a month and misses many newer ones. The source under the answer shows its day, and the link leads to the newest list. See [Reading sources](docs/features/research.md#reading-sources) and [the decision](docs/decisions/outside-scholarships.md).
 - **A bar under the chat box shows how much of today is left.** It says about how many more questions a student can ask, and it gets shorter with each answer. At two or fewer it changes its colour. When nothing is left, it says when it fills up again. It appears only on a server with a limit for the day. See [What is left today](docs/features/chat.md#what-is-left-today).
 

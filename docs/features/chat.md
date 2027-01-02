@@ -21,11 +21,13 @@ A student asks, gets an answer, and finds the conversation again later.
 
 The welcome tour opens each time the student opens or refreshes the app, including a link to a conversation. Switching chats or starting a new chat within the same page does not reopen it. It leaves a restored draft or conversation in place. If a sign-in message is open, the tour waits for it to close.
 
-The first slide shows six questions. Choose a feature from the list beside the slide number or use **Next** and **Back**. The examples cover questions with sources, Skills, Thorough search, notices, topic watches, My tasks, the calendar, Profile, the student portal, the timetable, e-Class, loans, study rooms and recent chats. The tour shows the daily question limit, roadmap and Google sign-in only where the app offers them.
+The tour has five slides. The first shows six questions. The next three follow an exchange application from a question with sources to a checklist and a calendar deadline. Choose a slide beside the slide number or use **Next** and **Back**.
 
-Each example uses made-up details. It sends no question, opens no session and saves no plan. Use the corner buttons to enlarge or pause the example. With reduced motion the tour shows the result. The arrow keys move between slides. Home and End go to the first and last slides.
+The fifth slide plays one demo of a day at BUFS. Drag the slider to pause at a feature, or press **Get started** at any time. The demo includes the daily limit, roadmap and Google sign-in only where the app offers them.
 
-**Done**, the close button and Escape close the tour for this visit. **오늘 그만 보기** (**Hide for today**) hides it across tabs in this browser until midnight in Korea. **Settings → Tour the AI assistant** opens the tour even on that day.
+Each example uses made-up details. It sends no question, opens no session and saves no plan. Use the corner buttons to enlarge or pause the example. With reduced motion, the examples show results and the slider works manually. The arrow keys move between slides, or between scenes when the slider has focus. Home and End go to the first and last.
+
+**Get started**, the close button and Escape close the tour for this visit. **오늘 그만 보기** (**Hide for today**) hides it across tabs in this browser until midnight in Korea. **Settings → Tour the AI assistant** opens the tour even on that day.
 
 `app/frontend/features/home/welcome.js` and `app/frontend/features/home/welcome.css` run the tour. `app/frontend/features/home/welcome-examples.js` builds each view using the page’s controls and styles. `app/frontend/features/home/welcome-player.js` plays the views inside an inert shadow tree with `app/frontend/features/home/welcome-examples.css`. The browser tests are in `tests/e2e/home/test_welcome_ui.py`.
 
