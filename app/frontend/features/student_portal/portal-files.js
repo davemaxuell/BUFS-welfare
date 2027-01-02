@@ -4,7 +4,7 @@
 // for it, and a document of the portal comes only here. Nothing is read, saved or sent to the assistant on the way.
 window.openPortalFiles = function ({ h, t, button, line }, auth, { want = false } = {}) {
   const PIECE = 65536, MOST = 10, MEGABYTE = 1024 * 1024, LIMIT = 50 * MEGABYTE;
-  const box = h('div', { className: 'record-files', hidden: true });
+  const box = h('div', { className: 'record-files callout', hidden: true });
   box.setAttribute('role', 'status');
   let socket, ask = 0, asked = {}, given = '', paper = null, waiting = false, saved = '', tries = 0, left = false;
   const show = (...parts) => { box.replaceChildren(...parts); box.hidden = !parts.length; };
@@ -45,8 +45,8 @@ window.openPortalFiles = function ({ h, t, button, line }, auth, { want = false 
     show(line('', problem || t('The page is asking for a file. It goes only into this BUFS page, and the assistant can’t read it. The page may send it as soon as you choose it.',
       '페이지가 파일을 요청했어요. 고른 파일은 이 BUFS 페이지에만 들어가고 AI는 읽지 않아요. 고르자마자 전송되는 페이지도 있어요.')),
     input, h('div', { className: 'record-actions' },
-      button('record-file', many ? t('Choose files', '파일 고르기 (여러 개 가능)') : t('Choose a file', '파일 고르기'), () => input.click()),
-      button('record-file-none', t('Not now', '취소'), none)));
+      button('record-file', many ? t('Choose files', '파일 고르기 (여러 개 가능)') : t('Choose a file', '파일 고르기'), () => input.click(), 'solid'),
+      button('record-file-none', t('Not now', '취소'), none, 'ghost')));
     box.scrollIntoView({ block: 'nearest' });
     // They have just pressed the file button of the page, so their own files open without a second press where the browser allows it.
     if (!problem && navigator.userActivation?.isActive) input.click();
@@ -58,7 +58,7 @@ window.openPortalFiles = function ({ h, t, button, line }, auth, { want = false 
     saved = URL.createObjectURL(new Blob(pieces, { type: 'application/octet-stream' }));
     show(line('', t('Your document is ready. It holds personal details, so save it only on your own device.',
       '문서가 준비됐어요. 개인정보가 들어 있으니 본인 기기에만 저장해 주세요.')),
-    h('a', { id: 'record-paper-save', href: saved, download: name }, t('Save ', '저장하기 · ') + name));
+    h('a', { id: 'record-paper-save', className: 'button solid', href: saved, download: name }, t('Save ', '저장하기 · ') + name));
     box.scrollIntoView({ block: 'nearest' });
   }
 

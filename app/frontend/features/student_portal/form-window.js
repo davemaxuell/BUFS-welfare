@@ -23,12 +23,12 @@
  */
 window.formWindow = function ({ h, t }, { title, told: words, ask, filled, count, files, done, back: aside, row }) {
   const line = (className, ...children) => h('p', { className }, ...children);
-  const button = (id, text, onclick) => h('button', { id, type: 'button', onclick }, text);
+  const button = (id, text, onclick, className = '') => h('button', { id, type: 'button', className, onclick }, text);
   let toChat = false, idle = false;
   const page = h('div', { className: 'form-window-page' });
   const own = h('div', { className: 'form-window-files' });
-  const close = button('record-hide', '', () => hide());
-  close.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>';
+  const close = button('record-hide', '', () => hide(), 'icon-button');
+  close.append(icon('close'));
   close.setAttribute('aria-label', t('Hide this window', '창 숨기기'));
   const back = button('record-change', aside.label, () => {
     toChat = true;
@@ -53,12 +53,12 @@ window.formWindow = function ({ h, t }, { title, told: words, ask, filled, count
   root.setAttribute('aria-labelledby', name.id);
   root.setAttribute('aria-describedby', told.id);
 
-  const opener = button('record-window', row.open, () => show(true));
+  const opener = button('record-window', row.open, () => show(true), 'primary');
   opener.setAttribute('aria-haspopup', 'dialog');
   const beside = h('span', {}, row.words);
   const card = h('div', { className: 'form-card' },
     line('', h('strong', {}, title), beside),
-    row.done && button('record-sent', done.label, done.run), opener);
+    row.done && button('record-sent', done.label, done.run, 'ghost'), opener);
 
   // The page shows where the keyboard is only after a key moved the focus, and it knows only Tab for that.
   const byKeyboard = () => document.documentElement.removeAttribute('data-pointer');

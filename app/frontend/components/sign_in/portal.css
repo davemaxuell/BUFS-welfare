@@ -1,157 +1,97 @@
 /*
- * The window around every private card (portal.js), and what several cards look alike in. A rule that only one card needs is in
- * the stylesheet of that card.
+ * The window around every private card (portal.js), and what several cards look alike in. A rule that only one card needs is in the
+ * stylesheet of that card. Buttons, fields, boxes to tick, badges and warnings come from styles/app.css.
  */
 
-/* The records turn uses the chat dock. The standalone timetable has its own input. */
-.my-entry { margin-inline-end: auto; color: var(--ink-2); font-size: var(--t-small); line-height: 1.4; text-wrap: pretty; }
-.portal-only, #portal-session[hidden], body:has(#portal-session #my-text) #dock,
-body:has(#portal-session:not([hidden])) .portal-reopen { display: none; }
+/* ── around the card: the note in the question box, and the button that opens the card again */
+.my-entry { margin-inline-end: auto; color: var(--fg-muted); font: var(--w-regular) var(--text-3); text-wrap: pretty; }
+.portal-only, #portal-session[hidden], body:has(#portal-session #my-text) #dock, body:has(#portal-session:not([hidden])) .portal-reopen { display: none; }
 #ask[data-private] #ask-notices, #ask[data-private] ~ nav { display: none; }
-#ask[data-private] .my-entry { color: var(--good); }
+#ask[data-private] .my-entry { color: var(--fg-positive); }
 #ask[data-private] textarea { max-height: 20dvh; }
-.portal-reopen { color: var(--good); font-weight: var(--w-semibold); }
 .portal-slot { min-width: 0; max-width: 100%; }
-#portal-session {
-  width: 100%; min-width: 0; padding: var(--s-4); margin-block: var(--s-3);
-  color: var(--ink); background: var(--surface); border: 0; border-radius: var(--r-l);
-  box-shadow: none; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; scroll-margin-block: 76px 24px;
-}
-#portal-session .my-records :is(#record-connect, .record-connect-card #record-show, #record-continue, #record-approve, #record-scan, #record-more, #record-fill) {
-  color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: var(--w-semibold);
-}
-#portal-session .my-message:empty { display: none; }
-.portal-history:not(:empty) { display: grid; gap: 12px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
-.portal-history > div { display: grid; gap: 10px; }
-#portal-session button { white-space: normal; }
-#portal-session :is(h2, h3, p) { margin: 0; }
-#portal-session .my-head :is(h2, span), #portal-session #my-close {
-  font-size: var(--t-small); font-weight: var(--w-medium);
-}
-#portal-session .my-head h2 { color: var(--ink-2); }
-#portal-session h3 { color: var(--ink); font-size: var(--t-large); font-weight: var(--w-semibold); line-height: 1.4; letter-spacing: 0; }
-#portal-session .my-head, .my-context, .my-controls, .my-term { display: flex; gap: 10px; align-items: center; }
-.my-head { min-height: 32px; margin: 0 0 var(--s-2); }
-.my-head > span { color: var(--good); }
+
+/* ── the card. Its top line says which site it is and that nobody else sees it, and ends it. */
+#portal-session { min-width: 0; margin-block: var(--x3); font: var(--w-regular) var(--text-article-small); overflow-wrap: anywhere; scroll-margin-block: 76px 24px; }
+:where(#portal-session) :where(h2, h3, h4, p) { margin: 0; }
+:where(#portal-session) :where(h2, h3) { font: var(--w-bold) var(--text-6); }
+:where(#portal-session) :where(label) { display: grid; gap: var(--x2); min-width: 0; font: var(--w-medium) var(--text-4); }
+:where(#portal-session) :where(summary) { width: fit-content; min-height: var(--control); color: var(--fg-muted); font: var(--w-medium) var(--text-4); }
+.my-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--x1); min-height: 32px; margin: 0 calc(-1 * var(--x3)) var(--x3) 0; color: var(--fg-muted); }
+.my-head > :is(h2, span) { font: var(--w-medium) var(--text-3); }
+.my-head > span { color: var(--fg-positive); }
 .my-head > span::before { content: '· '; }
-#my-close, #my-switch, #my-add, #portal-session .my-remove { padding: 6px 2px; min-height: 36px; font-size: var(--t-regular); color: var(--link); background: none; border: none; box-shadow: none; }
-#my-close, #my-switch { margin-inline-start: auto; }
-#portal-session #my-privacy { padding-top: var(--s-3); font-size: var(--t-small); color: var(--ink-2); text-wrap: pretty; }
-#portal-session .my-note { font-size: var(--t-body); color: var(--ink-2); margin-block: 10px; }
-#portal-session label { display: grid; gap: 4px; font-size: var(--t-small); font-weight: var(--w-semibold); min-width: 0; }
-#portal-session form > label { margin-top: 14px; }
-#portal-session textarea { field-sizing: content; resize: none; max-height: 6em; line-height: 1.45; }
-.my-source :is(input:not([type="checkbox"]), select), #portal-session textarea {
-  width: 100%; min-width: 0; max-width: 100%; min-height: 44px; padding: 8px 10px; color: var(--ink);
-  background: var(--surface); border: 1px solid var(--field-line); border-radius: var(--r-m); font: inherit; font-weight: 400; font-size: var(--t-large);
-}
-#portal-session .my-message:not(:empty) { color: var(--ink-2); font-size: var(--t-regular); padding-top: 8px; }
-#portal-session .my-question { justify-self: end; padding: var(--s-2) var(--s-3); background: var(--bubble); border-radius: var(--r-bubble) var(--r-s) var(--r-bubble) var(--r-bubble); }
-.my-calendar { margin-top: 12px; overflow-wrap: anywhere; }
-.my-calendar summary { color: var(--link); cursor: pointer; }
-.my-calendar blockquote { margin: 12px 0; padding-inline-start: 12px; border-inline-start: 3px solid var(--line-strong); }
-.my-calendar .my-note { white-space: pre-line; }
-#portal-session .my-meta { border-top: 1px solid var(--line); color: var(--ink-2); font-size: var(--t-small); padding-top: 11px; margin-top: 15px; }
-@media (max-width: 500px) {
-  .my-head { gap: 6px; }
-}
+.my-head > #my-close { margin-inline-start: auto; }
+.my-note, #my-privacy { color: var(--fg-muted); text-wrap: pretty; }
+.my-message { display: flex; flex-wrap: wrap; align-items: center; gap: var(--x2); color: var(--fg-muted); }
+.my-message:not(:empty) { margin-top: var(--x3); }
+.my-message:empty { display: none; }
+/* The session is over: why, what is kept, and how to go on. */
+#portal-session > h2 ~ p { margin-top: var(--x2); }
+#portal-session > h2 ~ .record-actions { margin-top: var(--x4); }
+@media (max-width: 767px) { #portal-session { padding: var(--x4); } }
 
-/* Private answer, consent and fallback controls. */
-.my-records { display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr); }
-#portal-session .my-records :is(.my-note, .my-calendar, .my-meta, form > label) { margin: 0; }
+/* What the student said is a bubble, as everywhere in the chat. Talk from before stands above a line. */
+.my-question { justify-self: end; width: fit-content; max-width: min(30em, 92%); padding: var(--x25) var(--x4); border-radius: var(--r5) var(--r5) var(--r1) var(--r5); background: var(--bg-brand-weak); font: var(--w-regular) var(--text-5); white-space: pre-line; }
+.portal-history { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--x3); margin-bottom: var(--x4); padding-bottom: var(--x4); border-bottom: 1px solid var(--stroke-muted); }
+.portal-history > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--x25); }
+.portal-history:empty { display: none; }
+
+/* ── what is inside: one part under the other */
+.my-records { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--x4); }
 .my-records h3:focus { outline: none; }
-#portal-session :is(.my-records, .record-thread) .my-question { max-width: 92%; margin-bottom: 4px; }
-.record-path, .record-busy { background: var(--panel); padding: 14px 16px; border-radius: var(--r-l); }
-.record-path strong, .record-fact strong { display: block; margin-top: 3px; font-size: var(--t-large); }
-.record-path p, .record-fact p { color: var(--ink-2); font-size: var(--t-small); }
-.record-sample, .record-busy { color: var(--good); font-weight: var(--w-semibold); font-size: var(--t-regular); }
-.record-warning { padding-inline-start: 12px; border-inline-start: 4px solid var(--accent); font-size: var(--t-body); }
-.record-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-:where(.my-records) button { min-height: 44px; font-size: var(--t-regular); line-height: 1.35; }
-.record-actions button:first-child { flex: 1 1 auto; }
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  @keyframes record-spin { to { transform: rotate(360deg); } }
-}
-/* The first stage is a quiet activity line, before any university UI. */
-#portal-session.portal-finding {
-  display: flex; align-items: center; gap: 12px; padding: 6px 0; background: transparent;
-  border: 0; box-shadow: none;
-}
-#portal-session.portal-finding .my-head { order: 1; margin: 0 0 0 auto; border: 0; padding: 0; }
-.portal-finding .my-head :is(h2, span), .portal-history:empty { display: none; }
-#portal-session.portal-finding .record-busy, #portal-session:has(.record-pane) .record-busy {
-  background: none; padding: 0; color: var(--ink-2); font-size: var(--t-regular); font-weight: var(--w-medium);
-}
-.portal-finding .record-busy { display: flex; align-items: center; gap: 10px; }
-.portal-finding .record-busy::before {
-  content: ''; width: 14px; height: 14px; flex: none; border: 2px solid var(--line-strong);
-  border-top-color: var(--good); border-radius: 50%;
-}
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .portal-finding .record-busy::before { animation: record-spin var(--spin-time) linear infinite; }
-}
+/* A button is as wide as its words. On a phone it has the whole width. */
+@media (min-width: 768px) { :where(#portal-session) :where(.my-records, .record-public, form) > :where(button) { justify-self: start; } }
+.record-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--x2); }
+.record-actions > :is(button, .button) { max-width: 100%; padding-block: var(--x15); }
+@media (max-width: 767px) { .record-actions > :is(button, .button) { flex: 1 0 auto; } }
+.record-sample { justify-self: start; max-width: 100%; height: auto; min-height: 20px; padding-block: var(--x05); white-space: normal; }
+.record-path { padding: var(--x35) var(--x4); border-radius: var(--r3); background: var(--bg-weak); }
+.record-path p, .record-fact p { color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
+.record-path strong { display: block; margin-top: var(--x05); font: var(--w-bold) var(--text-5); }
+#record-answer { white-space: pre-line; }
+/* What an answer rests on, one source under the other. */
+.record-fact { display: grid; justify-items: start; gap: var(--x05); padding-block: var(--x3); border-top: 1px solid var(--stroke-muted); }
+.record-fact strong { font-weight: var(--w-medium); }
+.my-meta { display: grid; gap: var(--x1); padding-top: var(--x3); border-top: 1px solid var(--stroke-muted); color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
+/* What folds has the same room between its parts. */
+:is(.my-calendar, .record-extra, .record-alternatives) > * + * { margin-top: var(--x3); }
+:is(.my-calendar, .record-extra, .record-alternatives) > summary + * { margin-top: 0; }
+/* A public question beside the private one: what would be sent, the button that sends it, and the answer. */
+.my-calendar .my-note { white-space: pre-line; }
+#record-attach { display: flex; margin-top: var(--x3); }
+.record-public { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--x3); }
+/* A message about something else while a form is open, and closing the card with an unfinished form. */
+.record-leaving { display: grid; gap: var(--x3); }
+.record-leaving .my-note { color: inherit; }
+.record-leaving .my-question { background: var(--bg-default); }
+.record-leaving .record-actions > :not(.solid) { --face: var(--bg-alpha); --face-hover: var(--bg-alpha-pressed); }
+#my-leave { margin-bottom: var(--x4); }
 
+/* ── while something runs: a small ring that turns, and what is happening */
+.record-busy { display: flex; align-items: center; gap: var(--x25); color: var(--fg-muted); font: var(--w-medium) var(--text-4); }
+.record-busy::before, .record-current::before { content: ''; flex: none; width: 16px; height: 16px; border: 2px solid var(--stroke-weak); border-top-color: var(--fg-neutral); border-radius: var(--full); }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .record-busy::before, .record-current::before { animation: record-spin var(--spin-time) linear infinite; }
+  @keyframes record-spin { to { rotate: 1turn; } }
+}
+/* The first of it is a quiet line without a card, before any page of the university. */
+#portal-session.portal-finding { display: flex; align-items: center; gap: var(--x3); padding: var(--x15) 0; border-color: transparent; background: none; }
+#portal-session.portal-finding .my-head { order: 1; margin: 0 0 0 auto; }
+.portal-finding .my-head > :is(h2, span) { display: none; }
+
+/* ── signing in: how far it is, and the real page of the site in a frame */
 .feed > .portal-slot:has(.record-pane) { animation: none; }
 #portal-session:has(.record-pane) { scroll-margin-block: 6px 14px; }
-#portal-session .record-pane { gap: var(--s-3); }
-.record-signin { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
-.record-signin .record-busy { flex: 1 1 200px; overflow-wrap: anywhere; }
-#portal-session .record-signin #record-continue { min-height: var(--control); font-size: var(--t-regular); padding: 8px 14px; }
-@media (max-height: 670px), (max-width: 510px) {
-  #portal-session .record-pane { gap: 6px; }
-  #portal-session:has(.record-pane) { padding-block: 8px 12px; }
-  #portal-session:has(.record-pane) .my-head { margin-bottom: 4px; }
-}
-@media (max-width: 510px) {
-  #record-continue { width: 100%; }
-}
-#record-answer { white-space: pre-line; }
-.record-fact { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
-/* A message about something else while a form is open, and closing the card with an unfinished form. */
-.record-leaving { display: grid; gap: 10px; padding: 14px; background: var(--panel); border-radius: var(--r-l); }
-#portal-session .record-leaving .my-note { margin: 0; color: var(--ink); }
-#my-leave { margin-bottom: 14px; }
-#record-attach { display: block; margin-top: 10px; }
-@media (max-width: 440px) {
-  .record-actions button { flex: 1 0 100%; }
-}
-
-.record-display { border-radius: var(--r-l); overflow: hidden; border: 1px solid var(--line-strong); background: #fff; }
-.record-host { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 9px 14px; font-size: var(--t-small); background: var(--panel); color: var(--good); }
-#record-display { border: 0; width: 100%; aspect-ratio: 758/608; display: block; }
-
-#portal-session .record-live .record-actions { justify-self: start; }
-#portal-session .my-records summary, #portal-session .record-permission, #portal-session .record-related {
-  font-size: var(--t-small); line-height: 1.5; color: var(--ink-2); font-weight: var(--w-medium);
-}
-#portal-session .my-records summary { cursor: pointer; width: fit-content; }
-#portal-session .my-records summary:hover { color: var(--link); }
-#portal-session .record-fact { margin-top: var(--s-2); padding: var(--s-2) 0; }
-#portal-session .record-fact strong { font-size: var(--t-body); font-weight: var(--w-medium); }
-#portal-session .record-live .record-signin #record-continue {
-  border: 0; box-shadow: none; color: var(--link); background: none;
-  padding: 0; min-height: var(--control); font-size: var(--t-small); font-weight: var(--w-medium);
-}
-#portal-session .record-live .record-signin { gap: var(--s-1); }
-#portal-session .record-live .record-busy { padding: 0; background: none; color: var(--ink-2); }
-@media (max-width: 540px) {
-  #portal-session .record-live .record-actions { justify-self: stretch; }
-  #portal-session:has(.record-pane):not(.portal-finding) { padding: var(--s-2); }
-}
-
-/* Keep controls usable in a narrow card, including the close action when text wraps. */
-#portal-session .my-head { flex-wrap: wrap; row-gap: var(--s-1); }
-#portal-session .my-head #my-close { min-height: 44px; min-width: 44px; padding-inline: var(--s-2); border-radius: var(--r-m); }
-@media (hover: hover) {
-  #portal-session .my-head #my-close:hover { background: var(--panel); }
-}
-:root:not([data-pointer]) #portal-session :is(button, summary, a, input, select, textarea):focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-#portal-session #my-privacy:not(:empty) {
-  border-top: 1px solid var(--line-strong);
-  margin-top: var(--s-3);
-  padding-top: var(--s-3);
-  line-height: 1.55;
+.record-signin { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--x2) var(--x3); }
+.record-signin > .record-busy { flex: 1 1 200px; }
+.record-display { overflow: hidden; border: 1px solid var(--stroke-weak); border-radius: var(--r3); }
+.record-host { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--x3); padding: var(--x2) var(--x4); background: var(--bg-weak); color: var(--fg-muted); font: var(--w-medium) var(--text-3); }
+#record-display { display: block; width: 100%; aspect-ratio: 758 / 608; border: 0; }
+/* A small window gives the page of the site nearly all of its width. */
+@media (max-height: 670px), (max-width: 767px) {
+  #portal-session:has(.record-display):not(.portal-finding) { padding: var(--x2); }
+  #portal-session:has(.record-display) .my-head { margin: 0 0 var(--x1) var(--x2); }
+  .record-pane:has(.record-display) { gap: var(--x2); }
+  .record-pane:has(.record-display) > :not(.record-display) { padding-inline: var(--x2); }
 }

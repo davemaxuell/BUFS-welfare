@@ -1,52 +1,44 @@
-/* The e-Class card. Its frame, sign-in view and buttons are the student portal's (portal.css), and its headings, top line and
-   links are the private cards' (private-card.css). */
+/* The e-Class card. Its frame, sign-in view and progress line are in portal.css, and its top line and links in private-card.css. */
+.eclass-reply, .eclass-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--x4); }
 .eclass-reply:empty { display: none; }
-.eclass-reply, .eclass-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
-.eclass-reply:not(:empty) { padding-bottom: var(--s-4); border-bottom: 1px solid var(--line-strong); }
+.eclass-reply { padding-bottom: var(--x5); border-bottom: 1px solid var(--stroke-muted); }
 .eclass-part { min-width: 0; }
-.eclass-board > .eclass-part + .eclass-part { padding-top: var(--s-3); border-top: 1px solid var(--line-strong); }
-.eclass-list { display: grid; gap: 2px; margin: var(--s-1) calc(-1 * var(--s-2)) 0; padding: 0; list-style: none; }
-.eclass-row, .eclass-notice > summary {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--s-2); box-sizing: border-box; width: 100%;
-  min-height: 44px; padding: var(--s-2); border-radius: var(--r-m); color: var(--ink); font-size: var(--t-regular); line-height: 1.4; text-decoration: none;
-}
-.eclass-left {
-  min-width: 3.9em; padding: 1px 7px; border-radius: 999px; background: var(--panel); color: var(--ink-2);
-  font-size: var(--t-small); font-weight: var(--w-semibold); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap;
-}
+.eclass-board > .eclass-part + .eclass-part { padding-top: var(--x4); border-top: 1px solid var(--stroke-muted); }
+.eclass-board > details.eclass-part + details.eclass-part { padding-top: var(--x1); }
+.eclass-part > summary { color: var(--fg-neutral); font: var(--w-bold) var(--text-5); }
+.eclass-part > :is(.my-note, .callout) { margin-top: var(--x2); }
+.eclass-part > h4 + .my-note { margin-top: var(--x05); }
+/* A row is as wide as the card's text, and its ground reaches out to both sides. A part that folds cuts off what sticks out of it, so the
+   box around its content is as much wider. */
+.eclass-part::details-content { margin-inline: calc(-1 * var(--x3)); padding-inline: var(--x3); }
+.eclass-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: var(--x1) calc(-1 * var(--x3)) 0; padding: 0; list-style: none; }
+.eclass-row, .eclass-notice > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--x05) var(--x3); width: 100%; min-height: 52px; padding-block: var(--x25); color: var(--fg-neutral); font: var(--w-regular) var(--text-4); }
 /* Wide enough for the longest usual label, so the titles stand in one line. */
-:lang(en) .eclass-left { min-width: 5.8em; }
-#eclass-notices .eclass-left { min-width: 5.4em; }
-.eclass-left.soon { background: var(--warn-bg); color: var(--warn); }
-.eclass-what { display: grid; min-width: 0; gap: 1px; }
-.eclass-what:first-child { grid-column: 1 / -1; }
-.eclass-what strong { font-weight: var(--w-semibold); text-wrap: pretty; }
-.eclass-row strong::after { content: ' ↗'; content: ' ↗' / ''; color: var(--link); font-size: var(--t-small); }
-.eclass-what small, .eclass-when { color: var(--ink-2); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
-.eclass-when { max-width: 19em; text-align: end; }
-.eclass-gist { margin-top: 2px; }
+.eclass-left { min-width: 52px; }
+.eclass-left:lang(en) { min-width: 76px; }
+#eclass-notices .eclass-left { min-width: 60px; }
+#eclass-notices .eclass-left:lang(en) { min-width: 84px; }
+.eclass-what { display: grid; gap: var(--x05); min-width: 0; }
+.eclass-row > .eclass-what:first-child { grid-column: 1 / -1; }
+.eclass-notice > summary > .eclass-what:first-child { grid-column: span 2; }
+.eclass-what strong { font: var(--w-medium) var(--text-5); text-wrap: pretty; }
+.eclass-what small, .eclass-when { color: var(--fg-muted); font: var(--w-regular) var(--text-3); font-variant-numeric: tabular-nums; }
+.eclass-when { max-width: 19em; padding-top: 3px; text-align: end; }
 .eclass-begins { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.eclass-day { margin-top: var(--s-2); }
-#portal-session .eclass-event { margin: 0 0 var(--s-1); color: var(--ink); font-size: var(--t-regular); font-weight: var(--w-medium); }
-#eclass-weekly .eclass-part { margin-top: var(--s-1); }
-#portal-session .eclass-date { margin: 0; color: var(--ink-2); font-size: var(--t-small); font-weight: var(--w-medium); }
-#portal-session .eclass-what .eclass-lost { color: var(--warn); }
+.eclass-day { margin-top: var(--x3); }
+.eclass-event { margin-bottom: var(--x2); font-weight: var(--w-medium); }
+.eclass-date { color: var(--fg-muted); font: var(--w-bold) var(--text-3); }
+.eclass-what .eclass-lost { color: var(--fg-critical); }
 
-#portal-session .eclass-notice > summary { width: 100%; color: var(--ink); font-size: var(--t-regular); font-weight: 400; list-style: none; }
-.eclass-notice > summary { grid-template-columns: auto minmax(0, 1fr); }
-.eclass-notice > summary::-webkit-details-marker { display: none; }
-.eclass-notice[open] { border-radius: var(--r-m); background: var(--panel); }
-.eclass-body { display: grid; justify-items: start; gap: var(--s-2); padding: var(--s-1) var(--s-2) var(--s-3); }
-#portal-session .eclass-text { font-size: var(--t-small); line-height: 1.65; white-space: pre-line; }
-#portal-session .eclass .record-fact { display: grid; gap: 2px; margin: 0; font-size: var(--t-small); line-height: 1.55; }
+/* A notice opens in its place. */
+.eclass-notice > summary::after { align-self: center; }
+.eclass-notice[open] { border-radius: var(--r3); background: var(--bg-weak); }
+.eclass-body { display: grid; justify-items: start; gap: var(--x2); padding: 0 var(--x3) var(--x3); }
+.eclass-text { white-space: pre-line; }
 /* One source can hold several lines of a file. */
-#portal-session .eclass .record-fact p { color: var(--ink); font-size: inherit; white-space: pre-line; }
-
-@media (hover: hover) {
-  .eclass-row:hover, .eclass-notice:not([open]) > summary:hover { background: var(--panel); }
-}
-@media (max-width: 599px) {
+.eclass .record-fact p { color: var(--fg-neutral); font: var(--w-regular) var(--text-article-small); white-space: pre-line; }
+@media (max-width: 767px) {
   .eclass-row { grid-template-columns: auto minmax(0, 1fr); }
   .eclass-row > .eclass-left { grid-row: span 2; }
-  .eclass-when { grid-column: 2; max-width: none; text-align: start; }
+  .eclass-when { grid-column: 2; max-width: none; padding-top: 0; text-align: start; }
 }

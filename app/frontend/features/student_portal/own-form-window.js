@@ -10,7 +10,7 @@
  * @param {(wanted: boolean) => void} front Brings the window to the front. `wanted` says that the student has asked for it.
  */
 window.ownFormWindow = function ({ h, t }, { title, done, row }, front) {
-  const button = (id, text, onclick) => h('button', { id, type: 'button', onclick }, text);
+  const button = (id, text, onclick, className) => h('button', { id, type: 'button', className, onclick }, text);
   const beside = h('span', {}, row.words);
   beside.setAttribute('role', 'status');
   // The end of the connection, once that is not far any more.
@@ -22,8 +22,8 @@ window.ownFormWindow = function ({ h, t }, { title, done, row }, front) {
   }
   const card = h('div', { className: 'form-card' },
     h('p', {}, h('strong', {}, title), beside),
-    button('record-sent', done.label, done.run),
-    button('record-window', row.open, () => { tell(end || row.words); front(true); }));
+    button('record-sent', done.label, done.run, 'ghost'),
+    button('record-window', row.open, () => { tell(end || row.words); front(true); }, 'primary'));
 
   return {
     card,

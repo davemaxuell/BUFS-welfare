@@ -48,10 +48,10 @@ window.openTimetable = function (ui, entries) {
     content.replaceChildren(own ? manualForm(entries) : h('div', { className: 'my-sample' },
       line('my-note', t('Try a fictional timetable at 09:15 KST on Tuesday, 15 September 2026. No account is connected.',
         '2026년 9월 15일 화요일 오전 9시 15분 기준의 가상 시간표예요. 실제 계정은 연결되지 않아요.')),
-      field(t('Sample timetable', '예시 시간표'), select('source', {
+      field(t('Sample timetable', '예시 시간표'), framed(select('source', {
         pine: t('Media Studies · Section 01', '미디어학부 · 01분반'),
         sea: t('Media Studies · Section 02', '미디어학부 · 02분반'),
-      }, 'pine'))));
+      }, 'pine')))));
     entries = null;
   }
   switchMode(!!entries);
@@ -102,6 +102,9 @@ window.openTimetable = function (ui, entries) {
     return el;
   }
 
+  /** A list to choose from, in the box that draws its arrow. */
+  function framed(list) { return h('span', { className: 'select' }, list); }
+
   function manualForm(entries) {
     const now = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
     const year = h('input', { name: 'year', type: 'number', min: '2000', max: '2100', required: true, value: entries?.year ?? now.slice(0, 4) });
@@ -110,21 +113,22 @@ window.openTimetable = function (ui, entries) {
     season.value = entries?.season ?? '';
     season.required = true;
     const rows = h('div', { className: 'my-rows' });
-    const add = button('my-add', t('+ Add a meeting', '+ 수업 추가'), () => addRow(true));
+    const add = button('my-add', t('Add a meeting', '수업 추가'), () => addRow(true));
+    add.prepend(icon('plus'));
     function addRow(focus, entry = {}) {
       const title = h('input', { name: 'title', maxLength: 90, required: true, autocomplete: 'off', spellcheck: false, value: entry.title ?? '' });
       const weekday = select('weekday', days(), entry.weekday ?? 0);
       const start = h('input', { name: 'start', type: 'time', required: true, value: entry.start ?? '' });
       const room = h('input', { name: 'room', maxLength: 90, autocomplete: 'off', spellcheck: false, value: entry.room ?? '', disabled: !!entry.online });
       const online = h('input', { name: 'online', type: 'checkbox', checked: !!entry.online, onchange: () => { room.disabled = online.checked; } });
-      const remove = h('button', { type: 'button', className: 'my-remove', onclick: () => {
+      const remove = h('button', { type: 'button', className: 'my-remove small ghost', onclick: () => {
         row.remove();
         add.disabled = false;
         if (rows.children.length === 1) rows.querySelector('.my-remove').disabled = true;
         add.focus();
       } }, t('Remove', '삭제'));
       const row = h('div', { className: 'my-row' },
-        field(t('Course', '과목명'), title), field(t('Day', '요일'), weekday), field(t('Start (KST)', '시작 (KST)'), start),
+        field(t('Course', '과목명'), title), field(t('Day', '요일'), framed(weekday)), field(t('Start (KST)', '시작 (KST)'), start),
         field(t('Room, if known', '강의실 (선택)'), room), h('label', { className: 'my-online' }, online, t('Online', '온라인')), remove);
       rows.append(row);
       rows.querySelector('.my-remove').disabled = rows.children.length === 1;
@@ -135,7 +139,7 @@ window.openTimetable = function (ui, entries) {
     return h('div', { className: 'my-manual' },
       line('my-note', link(portal, t('Open BUFS portal', '학생포털 열기')),
         t('  Classes → Personal Timetable. Enter weekly meetings here. Sign in only at BUFS.', '  수업 → 개인시간표 조회에서 매주 듣는 수업을 확인하세요. 로그인은 학교 사이트에서만 해 주세요.')),
-      h('div', { className: 'my-term' }, field(t('Academic year', '학년도'), year), field(t('Term', '학기'), season)),
+      h('div', { className: 'my-term' }, field(t('Academic year', '학년도'), year), field(t('Term', '학기'), framed(season))),
       rows, add);
   }
 
@@ -172,7 +176,7 @@ window.openTimetable = function (ui, entries) {
     const text = session.input = questionInput();
     text.setAttribute('aria-label', t('Ask about this timetable', '이 시간표에 대해 질문하기'));
     const send = h('button', { type: 'submit', disabled: true }, t('Ask', '질문'));
-    const form = h('form', { className: 'my-follow', autocomplete: 'off' }, text, send);
+    const form = h('form', { className: 'my-follow field', autocomplete: 'off' }, text, send);
     text.addEventListener('input', () => { send.disabled = session.busy || !text.value.trim(); });
     sendOnEnter(text, form);
     form.addEventListener('submit', event => {
@@ -188,10 +192,10 @@ window.openTimetable = function (ui, entries) {
     panel.querySelector('#my-close').textContent = t('Disconnect', '연결 해제');
     const change = session.entries ? t('Edit timetable', '시간표 수정') : t('Change timetable', '시간표 변경');
     session.frame.replaceChildren(
-      h('div', { className: 'my-context' }, h('strong', {}, source), button('my-switch', change, () => ui.restart(session.entries))),
+      h('div', { className: 'my-context' }, h('strong', {}, source), button('my-switch', change, () => ui.restart(session.entries), 'small')),
       log, controls, form);
     for (const [action, label] of Object.entries(actions())) {
-      controls.append(button('my-' + action, label, () => ask({ action })));
+      controls.append(button('my-' + action, label, () => ask({ action }), 'chip'));
     }
     const chooseDay = t('Weekday', '요일 선택');
     const day = select('day', { '': chooseDay, ...Object.fromEntries(weekdays.map(d => [d, weekdayName(d)])) }, '');
@@ -200,7 +204,7 @@ window.openTimetable = function (ui, entries) {
       if (day.value) ask({ action: day.value });
       day.value = '';
     };
-    controls.append(day);
+    controls.append(framed(day));
     panel.scrollTop = 0;
     controls.firstChild.focus({ preventScroll: true });
   }
@@ -246,7 +250,7 @@ window.openTimetable = function (ui, entries) {
       if (error.message === '401') return ui.expired(session);
       if (error.limit) return void (session.status.textContent = limitNote(error));
       session.status.replaceChildren(t('Could not finish. ', '답변을 확인하지 못했어요. '),
-        button('my-retry', t('Retry', '다시 시도'), () => ask(data)));
+        button('my-retry', t('Retry', '다시 시도'), () => ask(data), 'small'));
     } finally {
       if (isCurrent() && session.pending === data) {
         session.pending = null;

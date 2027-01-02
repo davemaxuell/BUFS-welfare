@@ -1,64 +1,46 @@
-/* The library card. Its headings, top line and links are the private cards' (private-card.css). */
-.lib-board { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s-4); container-type: inline-size; }
-.lib-stage, .lib-pane, .lib-group { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s-4); min-width: 0; }
+/* The library card. Its frame, sign-in view and progress line are in portal.css, and its top line and links in private-card.css. */
+.lib-board { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--x4); container-type: inline-size; }
+.lib-stage, .lib-pane, .lib-group { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--x4); min-width: 0; }
 .lib-group:empty { display: none; }
+.lib-board [aria-disabled="true"] { cursor: progress; }
 
-.lib-narrow { gap: var(--s-2); }
-.lib-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-1); }
-@container (min-width: 440px) { .lib-days { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
-#portal-session .lib-days button { display: grid; justify-items: center; align-content: center; gap: 0; min-width: 0; min-height: 44px; padding: 3px 2px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); box-shadow: none; color: var(--ink-2); font-size: var(--t-small); line-height: 1.3; font-variant-numeric: tabular-nums; }
-#portal-session .lib-days strong { color: var(--ink); font-weight: var(--w-semibold); }
-#portal-session .lib-days button[aria-pressed="true"] { border-color: var(--selected-edge); background: var(--bubble); color: var(--ink); }
-.lib-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
-.lib-people { display: flex; align-items: center; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); }
-.lib-people output { min-width: 3.2em; color: var(--ink); font-size: var(--t-small); font-weight: var(--w-semibold); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
-#portal-session .lib-people button { min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: var(--r-m); background: none; box-shadow: none; color: var(--ink); font-size: var(--t-regular); line-height: 1; }
-#portal-session .lib-people button[aria-disabled="true"] { color: var(--ink-2); opacity: 0.45; cursor: default; }
-.lib-hours { display: flex; flex: 1; gap: var(--s-1); min-width: 180px; }
-#portal-session .lib-hours button { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--s-1); border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); box-shadow: none; color: var(--ink-2); font-size: var(--t-small); }
-#portal-session .lib-hours button[aria-pressed="true"] { border-color: var(--selected-edge); background: var(--bubble); color: var(--ink); font-weight: var(--w-semibold); }
-.lib-free { display: flex; flex-wrap: wrap; gap: 4px var(--s-1); margin: 0; font-variant-numeric: tabular-nums; }
-.lib-free span { padding: 1px 8px; border-radius: 999px; background: var(--panel); font-size: var(--t-small); font-weight: var(--w-semibold); white-space: nowrap; }
-.lib-none { display: grid; justify-items: start; gap: var(--s-2); }
-#portal-session .lib-instead { min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--field-line); border-radius: var(--r-m); background: var(--surface); box-shadow: none; color: var(--ink); font-size: var(--t-small); }
-#portal-session .lib-board [aria-disabled="true"] { cursor: progress; }
-/* The one sentence has the whole width, with the time and the button under it. */
-.library-head h3 { flex-basis: 100%; text-wrap: pretty; }
-.library-taken { margin-inline-end: auto; }
-/* While it reads again the line of progress takes the time's place, so nothing below moves. */
-#portal-session .library-head .record-busy { order: 1; margin-inline-end: auto; padding: 0; background: none; color: var(--ink-2); font-size: var(--t-small); line-height: 44px; }
-.library-head:has(.record-busy) .library-taken { display: none; }
-.library-head .private-again { order: 2; }
-
-.lib-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); min-width: 0; }
-.lib-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
-.lib-list li { display: grid; justify-items: start; gap: 3px; min-width: 0; padding-block: var(--s-2); border-top: 1px solid var(--line); line-height: 1.45; }
-.lib-list strong { font-size: var(--t-regular); font-weight: var(--w-semibold); text-wrap: pretty; }
-.lib-due { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s-2); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
-.lib-left {
-  display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; background: var(--panel); color: var(--ink-2);
-  font-weight: var(--w-semibold); white-space: nowrap;
-}
-.lib-left .icon { width: 13px; height: 13px; }
-.lib-left.soon { background: var(--warn-bg); color: var(--warn); }
-.lib-left.late { background: var(--warn); color: var(--surface); }
-#portal-session :is(.lib-facts, .lib-fixed) { color: var(--ink-2); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
-.lib-extend { display: inline-flex; align-items: center; min-height: 32px; white-space: pre; }
-.lib-blocked { display: flex; align-items: baseline; gap: 6px; color: var(--warn); }
-.lib-blocked .icon { flex: none; align-self: center; width: 15px; height: 15px; }
+/* ── loans, reservations and restrictions */
+.lib-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--x1); min-width: 0; }
+.lib-list { margin: 0; padding: 0; list-style: none; }
+.lib-list li { display: grid; justify-items: start; gap: var(--x15); min-width: 0; padding-block: var(--x35); }
+.lib-list li + li { border-top: 1px solid var(--stroke-muted); }
+.lib-list strong { font: var(--w-medium) var(--text-5); text-wrap: pretty; }
+.lib-due { display: flex; flex-wrap: wrap; align-items: center; gap: var(--x1) var(--x2); font: var(--w-regular) var(--text-4); font-variant-numeric: tabular-nums; }
+.lib-left { --icon: 14px; gap: var(--x1); }
+.lib-left.late { --tint: var(--bg-critical); --word: var(--fg-on-critical); }
+:is(.lib-facts, .lib-fixed) { color: var(--fg-muted); font: var(--w-regular) var(--text-3); font-variant-numeric: tabular-nums; }
+.lib-extend { margin-top: var(--x1); }
+.lib-blocked { --icon: 18px; display: flex; align-items: center; gap: var(--x15); color: var(--fg-critical); }
 .lib-part > .private-open { justify-self: start; }
-#portal-session .lib-how { line-height: 1.6; text-wrap: pretty; }
-.lib-unread { display: grid; justify-items: start; gap: var(--s-1); }
-#portal-session .lib-unread .private-again {
-  min-height: 32px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--link); font-size: var(--t-small); font-weight: var(--w-medium);
-}
-.lib-board .record-actions .private-open { display: inline-flex; align-items: center; min-height: 44px; }
+.lib-unread { display: grid; gap: var(--x3); margin-top: var(--x1); }
+.lib-unread .private-again { justify-self: start; }
+
+/* ── study rooms: the day, how many people and how long, then the rooms that fit */
+.lib-narrow { gap: var(--x3); }
+.lib-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--x15); }
+@container (min-width: 440px) { .lib-days { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.lib-days button { display: grid; align-content: center; justify-items: center; gap: var(--x05); min-width: 0; min-height: 52px; padding: 0; border-radius: var(--r3); font: var(--w-regular) var(--text-2); font-variant-numeric: tabular-nums; }
+.lib-days strong { font: var(--w-bold) var(--text-4); }
+/* While a day is read, the days only wait. They keep their look, so the one that was pressed is the chosen one. */
+.lib-days [aria-disabled="true"] { --face: transparent; --face-hover: transparent; color: var(--fg-neutral); }
+.lib-days [aria-disabled="true"][aria-pressed="true"] { --face: var(--bg-solid); --face-hover: var(--bg-solid); color: var(--fg-inverted); }
+.lib-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--x2) var(--x3); }
+.lib-people { display: flex; align-items: center; border-radius: var(--full); background: var(--bg-weak); }
+.lib-people output { min-width: 3.4em; font: var(--w-bold) var(--text-4); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+.lib-people button { --face: transparent; --face-hover: var(--bg-alpha); width: 44px; min-height: 44px; padding: 0; border-radius: var(--full); font: var(--w-medium) var(--text-7); }
+.lib-people button[aria-disabled="true"] { --face-hover: transparent; cursor: default; }
+.lib-hours { display: flex; flex: 1; gap: var(--x15); min-width: 180px; }
+.lib-hours button { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--x1); }
+.lib-free { display: flex; flex-wrap: wrap; gap: var(--x1); }
+.lib-free .badge { --word: var(--fg-neutral); height: 24px; padding: 0 var(--x2); border-radius: var(--r15); font: var(--w-medium) var(--text-3); }
+.lib-none { display: grid; justify-items: start; gap: var(--x2); }
 
 /* The first reading settles in without moving its neighbours. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .lib-board[data-arrive] .lib-pane { animation: arrive var(--regular) var(--ease-enter) backwards; }
-}
-@media (forced-colors: active) {
-  #portal-session :is(.lib-days, .lib-hours) button[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
-  #portal-session .lib-days button[aria-pressed="true"] strong { color: HighlightText; }
 }

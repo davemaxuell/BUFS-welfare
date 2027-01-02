@@ -3,26 +3,25 @@
 @source "./ui/permission-grant.tsx";
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* The names of the component, in the values of app/frontend/styles/tokens.css. */
 @theme inline {
-  --color-card: var(--surface);
-  --color-foreground: var(--ink);
-  --color-muted-foreground: var(--ink-2);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-ring: var(--focus);
-  --color-muted: var(--panel);
-  --color-border: var(--line-strong);
-  --color-background: var(--surface);
-  --color-destructive: var(--danger-text);
-  --shadow-card: inset 0 0 0 1px var(--line-strong);
+  --color-card: var(--bg-default);
+  --color-foreground: var(--fg-neutral);
+  --color-muted-foreground: var(--fg-muted);
+  --color-primary: var(--bg-brand);
+  --color-primary-foreground: var(--fg-on-brand);
+  --color-ring: var(--stroke-focus);
+  --color-muted: var(--bg-weak);
+  --color-border: var(--stroke-weak);
+  --color-background: var(--bg-default);
+  --color-destructive: var(--fg-critical);
 }
 
 #portal-session bufs-permission {
-  --primary: var(--accent);
-  --primary-foreground: var(--accent-ink);
+  --primary: var(--bg-brand);
+  --primary-foreground: var(--fg-on-brand);
   display: block;
   min-width: 0;
-  container-type: inline-size;
   overflow-wrap: anywhere;
 
   & :where(h3, p, ul, li, button) {
@@ -39,67 +38,68 @@
   @tailwind utilities source(none);
 }
 
+/* The card around every private card has the frame, so this one draws none. A picture and the question stand in one line, and the rest
+   has the whole width below them. */
 #portal-session bufs-permission [data-slot="permission-grant"] {
-  border-radius: var(--r-l);
-  font-family: inherit;
-  line-height: 1.5;
-  transition: opacity var(--state) var(--ease), translate var(--regular) var(--ease-enter);
-}
-
-#portal-session bufs-permission [data-slot="content"] h3 { font-weight: var(--w-semibold); }
-#portal-session bufs-permission [data-slot="permissions"] { border-radius: var(--r-m); background: var(--panel); }
-#portal-session bufs-permission [data-slot="permissions"] p { font-weight: var(--w-semibold); }
-#portal-session bufs-permission [data-slot="permissions"] li + li { margin-top: var(--s-2); }
-#portal-session bufs-permission [data-slot="actions"] { align-items: center; flex-wrap: wrap; }
-#portal-session bufs-permission [data-slot="actions"] button {
-  min-width: 44px;
-  min-height: 44px;
-  max-width: 100%;
-  height: auto;
-  padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-m);
-  font-size: var(--t-regular);
-  font-weight: var(--w-medium);
+  overflow: visible;
+  border-radius: 0;
+  background: none;
   box-shadow: none;
-  transition: background-color var(--state) var(--ease), color var(--state) var(--ease), transform var(--state) var(--ease);
-  white-space: normal;
-  line-height: 1.35;
-}
-#portal-session bufs-permission [data-slot="actions"] [data-action="grant"] {
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: var(--w-semibold);
-}
-@media (hover: hover) {
-  #portal-session bufs-permission [data-slot="actions"] [data-action="grant"]:hover {
-    background: var(--accent-hi);
+  color: var(--fg-muted);
+  font: var(--w-regular) var(--text-article-small);
+  letter-spacing: 0;
+  transition: opacity var(--state) var(--ease), translate var(--regular) var(--ease-enter);
+
+  & [data-slot="content"] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 var(--x3); padding: 0; }
+  & [data-slot="content"] > span { width: 44px; height: 44px; border-radius: var(--r3); background: var(--bg-weak); color: var(--fg-neutral); }
+  & [data-slot="content"] > span svg { width: 22px; height: 22px; }
+  & [data-slot="content"] > div { display: contents; }
+  & [data-slot="content"] > div > :not(h3) { grid-column: 1 / -1; }
+  & h3 { color: var(--fg-neutral); font: var(--w-bold) var(--text-6); letter-spacing: 0; text-wrap: balance; }
+  & h3:focus { outline: none; }
+  & h3 + p { margin-top: var(--x3); color: var(--fg-muted); font: var(--w-regular) var(--text-article-small); text-wrap: pretty; }
+
+  & [data-slot="permissions"] { margin-top: var(--x4); padding: var(--x4); border-radius: var(--r3); background: var(--bg-weak); }
+  & [data-slot="permissions"] p { margin-bottom: var(--x2); color: var(--fg-muted); font: var(--w-bold) var(--text-3); }
+  & [data-slot="permissions"] li { color: var(--fg-neutral); font: var(--w-regular) var(--text-article-small); }
+  & [data-slot="permissions"] li + li { margin-top: var(--x2); }
+  & [data-slot="permissions"] li svg { flex: none; margin-top: var(--x05); }
+  & [data-slot="scope"] li svg { color: var(--fg-positive); }
+  & [data-slot="duration"] { margin-top: var(--x3); color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
+  & [data-slot="options"] { margin-top: var(--x3); }
+  & [data-slot="options"] :is(summary, label) { min-height: 44px; }
+
+  /* The two answers share a line while both fit. On a narrow screen the gold one stands above the other. */
+  & [data-slot="actions"] { flex-wrap: wrap-reverse; gap: var(--x2); margin-top: var(--x5); padding: 0; }
+  & [data-action] {
+    --shrink: 0.98;
+    flex: 1 1 auto;
+    min-width: 44px;
+    max-width: 100%;
+    height: auto;
+    min-height: 52px;
+    padding: var(--x2) var(--x5);
+    border-radius: var(--r3);
+    background: var(--face);
+    box-shadow: none;
+    font: var(--w-bold) var(--text-5);
+    letter-spacing: 0;
+    white-space: normal;
     filter: none;
+    translate: none;
+    transition: background-color var(--state) var(--ease), box-shadow var(--state) var(--ease), scale var(--state) var(--ease);
   }
-}
-#portal-session bufs-permission [data-slot="options"] { margin-top: var(--s-3); }
-#portal-session bufs-permission [data-slot="options"] summary { min-height: 44px; align-content: center; }
-#portal-session bufs-permission [data-slot="options"] label { min-height: 44px; }
-#portal-session bufs-permission [data-slot="permissions"] li svg { flex: none; }
-#portal-session bufs-permission [data-slot="actions"] button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  & [data-action]:active { translate: none; transition-duration: 0s; }
+  & [data-action="deny"] { --face: var(--bg-weak); --face-hover: var(--bg-weak-pressed); color: var(--fg-neutral); }
+  & [data-action="grant"] { --face: var(--bg-brand); --face-hover: var(--bg-brand-pressed); color: var(--fg-on-brand); }
+  & [data-action]:focus-visible { outline: 2px solid var(--stroke-focus); outline-offset: 2px; }
+  @media (hover: hover) { & [data-action]:hover { background: var(--face-hover); filter: none; } }
 }
 
-@container (max-width: 30rem) {
-  #portal-session bufs-permission [data-slot="content"] { display: block; padding: var(--s-4); }
-  #portal-session bufs-permission [data-slot="content"] > span { float: left; margin-inline-end: var(--s-2); }
-  #portal-session bufs-permission h3 { display: flex; align-items: center; min-height: 36px; }
-  #portal-session bufs-permission h3 + p { clear: both; margin-top: var(--s-2); }
-  #portal-session bufs-permission [data-slot="permissions"] { padding: var(--s-3); margin-top: var(--s-3); }
-  #portal-session bufs-permission [data-slot="actions"] { padding: 0 var(--s-4) var(--s-4); }
-  #portal-session bufs-permission [data-slot="actions"] button { padding-inline: var(--s-3); }
-  #portal-session bufs-permission [data-action="grant"] { flex: 1 1 8rem; }
-}
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
   #portal-session bufs-permission [data-slot="permission-grant"] { transition: none; translate: none; opacity: 1; }
-  #portal-session bufs-permission [data-slot="actions"] button { transition: none; translate: none; }
+  #portal-session bufs-permission [data-slot="permission-grant"] [data-action] { transition: none; scale: none; }
 }
 @media (forced-colors: active) {
-  #portal-session bufs-permission [data-slot="permission-grant"],
-  #portal-session bufs-permission [data-slot="actions"] button { border: 1px solid ButtonText; }
+  #portal-session bufs-permission [data-slot="permission-grant"] :is([data-action], [data-slot="permissions"]) { border: 1px solid ButtonText; }
 }
