@@ -34,6 +34,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Fixed
 
+- **The chat box stays in its place when the first question of a chat is refused at once.** It used to jump up for a moment, and a quick tap on **Send** could miss it.
 - **The words in the sign-in window can be read while it connects.** They were dark on a dark ground. This and the button to connect again now look like the rest of the page.
 - Removed the "The calendar is being prepared." notice from the [academic calendar](docs/features/academic-calendar.md) when no university dates are loaded yet, and fixed e-Class and library `--own-chrome` error messages that still referred to a private server browser.
 - In the [profile](docs/features/profile.md), **Major** and **Double major / minor** open across both columns on wide screens and stack college and division labels below each option name so English entries no longer wrap into narrow vertical columns.

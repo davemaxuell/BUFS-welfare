@@ -135,6 +135,23 @@ def test_a_question_that_got_lost_leaves_the_chat_and_its_words_are_back(page, i
 	assert tab.js('sent[0].message_id === sent[1].message_id'), 'it is still the same question'
 
 
+def test_a_first_question_that_comes_back_at_once_leaves_the_box_in_its_place(page):
+	"""The box glides to the foot of the chat with the first question. A glide that takes a minute is still under way when it comes back."""
+	tab, _ = page
+	tab.js(HOLD)
+	tab.js("""(() => {
+		const box = document.querySelector('#ask'), animate = box.animate.bind(box);
+		box.animate = (frames, timing) => animate(frames, { ...timing, duration: 60_000 });
+		return true;
+	})()""")
+	offset = "getComputedStyle(document.querySelector('#ask')).transform"
+	submit(tab, 'When is the deadline?')
+	wait_for(tab, f"{WAITING} && {offset} !== 'none'")
+	tab.js("letGo('lost')")
+	wait_for(tab, NOT_CONFIRMED)
+	assert tab.js(offset) == 'none', 'a tap would miss a button that still moves'
+
+
 def test_a_refused_notice_comes_back_marked_and_in_sight(chrome, tmp_path, monkeypatch):
 	"""The server opens the page of each notice first. By then the cards have left the box."""
 	listed = [notice(number, f'Notice {number}') for number in range(1, 6)]
