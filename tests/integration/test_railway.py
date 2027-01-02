@@ -18,7 +18,7 @@ REQUIRED = {
 	'app/main.py',
 	'app/frontend/index.html',
 	'app/frontend/assets/fonts/fonts.css',
-	'app/frontend/assets/fonts/NanumSquareRoundR.woff2',
+	'app/frontend/assets/fonts/Pretendard-Regular.subset.woff2',
 	'app/frontend/components/sign_in/permission-grant.LICENSE.txt',
 	'app/frontend/components/sign_in/permission-grant.css',
 	'app/frontend/components/sign_in/permission-grant.js',

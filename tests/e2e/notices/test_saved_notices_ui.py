@@ -277,7 +277,7 @@ def test_cards_not_seen_on_the_last_visit_carry_a_dot_that_stays_for_this_visit(
 		dot = find('#notice-list > li[data-unseen] .notice-new')
 		assert tab.js(f'getComputedStyle({dot}).display') == 'block'
 		assert tab.js(f'{dot}.getAttribute("aria-label")') == 'New'
-		assert tab.js(f'{dot}.nextElementSibling.className') == 'notice-category'
+		assert tab.js(f'{dot}.nextElementSibling.matches(".notice-category")')
 		assert (
 			tab.js("getComputedStyle(document.querySelector('#notice-list > li:not([data-unseen]) .notice-new')).display")
 			== 'none'

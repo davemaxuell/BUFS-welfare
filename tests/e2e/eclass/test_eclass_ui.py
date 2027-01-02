@@ -296,8 +296,9 @@ def test_a_source_outside_eclass_is_not_called_eclass_and_keeps_its_lines(card, 
 	answered(tab)
 	click(tab, '.eclass-reply .record-sources summary')
 	visible(tab, '원문 보기')
-	links = tab.js('[...document.querySelectorAll(".eclass-reply .record-fact a")].map(link => [link.host, link.innerText])')
-	assert links == [['canvas.bufs.ac.kr', 'e-Class에서 보기 ↗'], ['sugang.bufs.ac.kr', '원문 보기 ↗']]
+	links = tab.js("""[...document.querySelectorAll('.eclass-reply .record-fact a')].map(link =>
+		[link.host, link.innerText, link.querySelector('use').getAttribute('href')])""")
+	assert links == [['canvas.bufs.ac.kr', 'e-Class에서 보기', '#i-external'], ['sugang.bufs.ac.kr', '원문 보기', '#i-external']]
 	assert tab.js('document.querySelector(".eclass-reply .record-sources summary").innerText') == '확인한 내용 · 2'
 	shown = tab.js('[...document.querySelectorAll(".eclass-reply .record-fact p")].at(-1).innerText')
 	assert shown == LINES
