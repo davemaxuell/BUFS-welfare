@@ -55,12 +55,14 @@ HEADERS = {
 # renderer without copying them. Nothing else under that folder is reachable. Font files sit next to fonts.css here
 # because the stylesheet names them relative to itself.
 SHARED = {
+	'tokens.css': config.FRONTEND / 'styles/tokens.css',
 	'app.css': config.FRONTEND / 'styles/app.css',
 	'answer-view.js': config.FRONTEND / 'features/chat/answer-view.js',
 	'answer-view.css': config.FRONTEND / 'features/chat/answer-view.css',
 	'fonts.css': config.FRONTEND / 'assets/fonts/fonts.css',
-	'NanumSquareRoundR.woff2': config.FRONTEND / 'assets/fonts/NanumSquareRoundR.woff2',
-	'NanumSquareRoundB.woff2': config.FRONTEND / 'assets/fonts/NanumSquareRoundB.woff2',
+	'Pretendard-Regular.subset.woff2': config.FRONTEND / 'assets/fonts/Pretendard-Regular.subset.woff2',
+	'Pretendard-Medium.subset.woff2': config.FRONTEND / 'assets/fonts/Pretendard-Medium.subset.woff2',
+	'Pretendard-Bold.subset.woff2': config.FRONTEND / 'assets/fonts/Pretendard-Bold.subset.woff2',
 }
 NO_COOKIE = (
 	'Open the assistant at http://127.0.0.1:7861 in this browser first. '
