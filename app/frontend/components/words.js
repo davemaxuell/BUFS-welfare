@@ -186,7 +186,7 @@ const WORDS = {
     profileNoteUsed: '내 메모',
     noteQuick: ['장학금 조건이 궁금해요', '교환학생 파견 준비 중', '졸업 학점·요건 확인 중', '해외 인턴·취업 목표'],
     pickHints: {
-      department: '전공 검색', second_major: '연계·마이크로전공 포함 검색', nationality: '나라 검색', visa_type: '비자 선택',
+      department: '전공 검색', second_major: '복수·부·연계전공 검색', nationality: '나라 검색', visa_type: '비자 선택',
       entry_year: '연도 선택', expected_graduation: '졸업 시기 선택', target_countries: '희망 국가 검색',
       languages_spoken: '언어 검색', languages_to_learn: '언어 검색', language_tests: 'TOPIK, TOEIC, JLPT 등 검색·입력',
     },
@@ -587,7 +587,7 @@ const WORDS = {
     profileNoteUsed: 'your note',
     noteQuick: ['Checking scholarship criteria', 'Preparing for exchange abroad', 'Checking graduation credits', 'Aiming for a job abroad'],
     pickHints: {
-      department: 'Search majors', second_major: 'Double, minor, linked or micro major', nationality: 'Search countries', visa_type: 'Choose a visa',
+      department: 'Search majors', second_major: 'Search second major', nationality: 'Search countries', visa_type: 'Choose a visa',
       entry_year: 'Choose a year', expected_graduation: 'Choose term', target_countries: 'Search countries',
       languages_spoken: 'Search languages', languages_to_learn: 'Search languages', language_tests: 'Search or type TOPIK, TOEIC, JLPT…',
     },

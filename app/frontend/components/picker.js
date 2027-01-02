@@ -132,7 +132,7 @@ window.Picker = (() => {
     function row(option) {
       let node = rows.get(option);
       if (!node) {
-        node = h('li', { id: `${id}-${rows.size}`, className: 'pick-option' }, ...(option.flag === undefined ? [] : [flag(option)]), h('span', { className: 'pick-name' }), h('small', {}), icon('check'));
+        node = h('li', { id: `${id}-${rows.size}`, className: 'pick-option' }, ...(option.flag === undefined ? [] : [flag(option)]), h('span', { className: 'pick-text' }, h('span', { className: 'pick-name' }), h('small', {})), icon('check'));
         node.setAttribute('role', 'option');
         node.addEventListener('pointermove', (event) => event.pointerType === 'mouse' && active !== option && point(option, false));
         node.addEventListener('click', () => take(option));

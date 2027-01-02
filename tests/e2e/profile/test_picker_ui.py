@@ -374,3 +374,104 @@ def test_the_list_opens_with_the_chosen_row_in_view(window, height):
 		return row.top >= list.top && row.bottom <= list.bottom;
 	})()"""
 	assert tab.js(seen)
+
+
+def test_major_and_second_major_lists_keep_details_readable_in_english_and_korean(window):
+	tab = window
+	tab.send('Emulation.setDeviceMetricsOverride', width=1280, height=850, deviceScaleFactor=1, mobile=False)
+	tab.js("document.querySelector('[data-lang=en]').click()")
+	wait_for(tab, "document.documentElement.lang === 'en'")
+	settle(tab)
+
+	# On desktop, Major and Double major / minor keep their 2-column inputs while their open lists span both columns.
+	for field in ('department', 'second_major'):
+		tap(tab, box(field))
+		wait_for(tab, is_open(field))
+		settle(tab)
+		panel_fits = tab.js(f"""(() => {{
+			const panel = document.querySelector('#profile [data-pick="{field}"] .pick-panel').getBoundingClientRect();
+			const left = document.querySelector('#profile [data-pick="department"] .pick-box').getBoundingClientRect().left;
+			const right = document.querySelector('#profile [data-pick="second_major"] .pick-box').getBoundingClientRect().right;
+			return Math.abs(panel.left - left) <= 1 && Math.abs(panel.right - right) <= 1;
+		}})()""")
+		assert panel_fits, field
+		press(tab, 'Escape', 27)
+		wait_for(tab, f'!{is_open(field)}')
+		settle(tab)
+
+	def check_rows(field, max_height):
+		problems = tab.js(f"""(() => {{
+			const scroll = document.querySelector('#profile [data-pick="{field}"] .pick-scroll');
+			const bad = [];
+			if (scroll.scrollWidth > scroll.clientWidth + 1) bad.push(['overflow', scroll.scrollWidth, scroll.clientWidth]);
+			for (const row of scroll.querySelectorAll('.pick-option')) {{
+				const rect = row.getBoundingClientRect();
+				if (rect.height > {max_height}) bad.push(['tall', row.querySelector('.pick-name').textContent, Math.round(rect.height)]);
+				const small = row.querySelector('small');
+				if (small.textContent) {{
+					const name = row.querySelector('.pick-name').getBoundingClientRect();
+					const sub = small.getBoundingClientRect();
+					if (sub.top < name.bottom - 1) bad.push(['beside', row.querySelector('.pick-name').textContent, sub.top, name.bottom]);
+					if (sub.width < rect.width * 0.5) bad.push(['narrow', small.textContent, Math.round(sub.width), Math.round(rect.width)]);
+				}}
+			}}
+			return bad;
+		}})()""")
+		assert problems == [], (field, problems)
+
+	for field in ('department', 'second_major'):
+		tap(tab, box(field))
+		wait_for(tab, is_open(field))
+		check_rows(field, 96)
+		# Keyboard navigation highlights the full stacked row.
+		press(tab, 'ArrowDown', 40)
+		press(tab, 'ArrowDown', 40)
+		glow_matches = tab.js(f"""(() => {{
+			const activeId = document.querySelector('#profile [data-pick="{field}"] input').getAttribute('aria-activedescendant');
+			const row = document.getElementById(activeId);
+			const glow = document.querySelector('#profile [data-pick="{field}"] .pick-glow');
+			return glow.hasAttribute('data-on') && parseFloat(glow.style.getPropertyValue('--height')) === row.offsetHeight;
+		}})()""")
+		assert glow_matches, field
+		# Search results show both college and division without squeezing either into a narrow column.
+		type_text(tab, field, 'english')
+		assert 'English Interpretation & Translation' in tab.js(shown(field))
+		check_rows(field, 100)
+		press(tab, 'Escape', 27)
+		wait_for(tab, f'!{is_open(field)}')
+
+	# Dark theme keeps subtitle contrast updated.
+	tap(tab, box('department'))
+	wait_for(tab, is_open('department'))
+	light_sub = tab.js(
+		"getComputedStyle(document.querySelector('#profile [data-pick=department] .pick-option small:not(:empty)')).color"
+	)
+	tab.js("document.querySelector('#theme-switch').click()")
+	wait_for(tab, "document.documentElement.dataset.theme === 'dark'")
+	dark_sub = tab.js(
+		"getComputedStyle(document.querySelector('#profile [data-pick=department] .pick-option small:not(:empty)')).color"
+	)
+	assert dark_sub != light_sub
+	tab.js("document.querySelector('#theme-switch').click()")
+	wait_for(tab, "document.documentElement.dataset.theme === 'light'")
+	press(tab, 'Escape', 27)
+
+	# Korean browsing also stays compact and stacked.
+	tab.js("document.querySelector('[data-lang=ko]').click()")
+	wait_for(tab, "document.documentElement.lang === 'ko'")
+	tap(tab, box('department'))
+	wait_for(tab, is_open('department'))
+	check_rows('department', 96)
+	press(tab, 'Escape', 27)
+
+	# Narrow mobile screen in English keeps every browse and search row readable without overflow.
+	tab.send('Emulation.setDeviceMetricsOverride', width=320, height=568, deviceScaleFactor=1, mobile=True)
+	tab.js("document.querySelector('[data-lang=en]').click()")
+	wait_for(tab, "document.documentElement.lang === 'en'")
+	settle(tab)
+	tap(tab, box('department'))
+	wait_for(tab, is_open('department'))
+	check_rows('department', 120)
+	type_text(tab, 'department', 'english')
+	check_rows('department', 130)
+	press(tab, 'Escape', 27)
