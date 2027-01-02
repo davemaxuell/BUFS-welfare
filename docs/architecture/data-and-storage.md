@@ -207,6 +207,7 @@ The notices can be changed from outside, for example by a scheduled job. `data/n
 | A timetable that was typed in | In memory, until the session ends |
 | Files that a student attaches to a portal form or saves from it | They pass through the server in pieces. |
 | Which notices fit a profile | In memory, for the last 500 sets of details. A hash stands for the details. |
+| Public pages and files that were read for an answer | In memory for 15 minutes, [for every question](../decisions/copies-of-public-pages.md). Nothing there says who asked. An address from a chat is not among them. |
 
 After a restart all of this is gone. [The private browser](private-browser.md) describes the sessions.
 

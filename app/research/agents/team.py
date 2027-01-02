@@ -664,7 +664,7 @@ class Team:
 		link = self.book.links[number - 1]
 		self.on_step(f'Open {link.label} ({link.url})')
 		try:
-			shares = await self.library.open(link.url, link.label)
+			shares = await self.library.open(link.url, link.label, private=link.private)
 		except SourceError as error:
 			self.save_read('page', 'failed', link.url, link.label, str(error))
 			self.gaps.append(f'{link.label}: could not be opened ({error.kind})')
@@ -686,7 +686,8 @@ class Team:
 		if content.hexdigest() in self.seen:
 			return
 		self.seen.add(content.hexdigest())
-		label = self.book.links[number - 1].label
+		found_on = self.book.links[number - 1]
+		label = found_on.label
 		if not label.startswith(('http://', 'https://')) and label not in source.title:
 			# Every page of some sites has the site's name as its title. A link from the conversation has only its address as a label.
 			source = replace(source, title=f'{label} · {source.title}')
@@ -712,10 +713,11 @@ class Team:
 			ids = [ids[0] if 1 in picked or not any(entries) else None, *entries]
 		self.record(source, ids, reading)
 		if reading.needs_browser and for_browser(source.url):
-			page = self.book.add(source.url, source.title)
+			page = self.book.add(source.url, source.title, private=found_on.private)
 			self.gaps.append(f'{source.title}: link {page} may need the browser. {reading.needs_browser[:200]}')
 		links = [source.links[i - 1] for i in reading.follow[:3] if 1 <= i <= len(source.links)]
-		self.follow(Moves(open=[self.book.add(link.url, link.label) for link in links], searches=[]), hops - 1)
+		numbers = [self.book.add(link.url, link.label, private=found_on.private) for link in links]
+		self.follow(Moves(open=numbers, searches=[]), hops - 1)
 
 	# Records
 

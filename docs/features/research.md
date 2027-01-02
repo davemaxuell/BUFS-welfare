@@ -111,6 +111,8 @@ The dormitory's notices and weekly menu at dorm.bufs.ac.kr are drawn by a script
 
 Scholarships from outside BUFS come from a file that the Korea Student Aid Foundation (한국장학재단) publishes once a month at data.go.kr. `app/tools/public_sites/scholarships.py` reads it, and `교외장학금` is a search source that leads to the list. Any query gives the whole list, with every scholarship that is open or still to come, the next deadline first. Code leaves out only what has closed, and the agents judge what fits. Up to three readers share the list. Each one reports at most five scholarships of its share, and only these get into the record. The list also says who cannot apply and who must recommend the student. The page of an organisation adds the documents and how it chooses. Each scholarship is quoted and linked by itself, with the address of its organisation in the Foundation's own search, where a student can check the answer. The app answers these addresses from the file. It opens nothing else of that portal and keeps the browser agent from it. The list names its day, because it misses many newer scholarships. See [the decision](../decisions/outside-scholarships.md).
 
+What a question reads in public stays in memory for 15 minutes, with its pictures and files. Another question, most often a follow-up in the same chat, then gets it without a request. An address from a student and whatever is found from there are never kept. Asking again loads everything anew. See [Copies of public pages](../decisions/copies-of-public-pages.md).
+
 The browser agent reads the same kinds of source in its own workspace, with `app/tools/` and one tool of the server.
 
 | Source | How the browser agent reads it |

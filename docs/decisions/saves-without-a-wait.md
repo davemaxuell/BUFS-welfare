@@ -18,7 +18,7 @@
 
 ## Reasons
 
-We replayed 31 questions, about as many as there are in a day, with the old and the new version in the same minutes. The disk was quiet.
+We replayed 31 questions with the old and the new version in the same minutes. That is about as many as the [limit for a day](../architecture/settings-and-limits.md#options-of-the-server) allows for everybody together. The disk was quiet.
 
 | What | Before | After |
 | --- | --- | --- |

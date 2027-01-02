@@ -11,6 +11,7 @@ from uuid import uuid4
 import pytest
 from starlette.testclient import TestClient
 
+from app import main
 from app.core.database import connect
 from app.core.queue import QueueFull
 from app.core.web_policy import COOKIE
@@ -96,6 +97,25 @@ def test_retry_reopen_and_follow_up(tmp_path):
 		other = client.post('/api/messages', json=question('New question')).json()
 		assert first['conversation_id'] != other['conversation_id']
 		assert calls[-1] == Question('New question')
+
+
+def test_the_questions_of_a_server_share_what_they_download_until_it_stops(tmp_path, monkeypatch):
+	given = []
+
+	async def drive(question, max_steps, emit, *, downloads, **options):
+		given.append(downloads.get('https://www.bufs.ac.kr/'))
+		downloads.put('https://www.bufs.ac.kr/', '', 'https://www.bufs.ac.kr/main', b'page')
+		return {'type': 'done', 'answer': 'An answer.'}
+
+	monkeypatch.setattr(main, 'drive', drive)
+	app = build_app(database=tmp_path / 'test.sqlite3')
+	app.state.keepers = ()
+	for _ in range(2):
+		with TestClient(app, base_url='http://127.0.0.1') as client:
+			client.get('/')
+			for _ in range(2):
+				client.get(f'/api/runs/{client.post("/api/messages", json=question()).json()["run_id"]}/events')
+	assert given == [None, ('https://www.bufs.ac.kr/main', b'page')] * 2
 
 
 def test_links_are_private_and_input_is_validated(tmp_path):

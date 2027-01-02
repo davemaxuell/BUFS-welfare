@@ -9,9 +9,12 @@ import ipaddress
 import math
 import re
 import socket
-from collections.abc import Coroutine, Sequence
+import ssl
+import time
+from collections.abc import Awaitable, Callable, Coroutine, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Any, Literal
+from functools import cached_property
+from typing import TYPE_CHECKING, Any, Literal
 from urllib.parse import urldefrag, urljoin, urlsplit
 from weakref import WeakKeyDictionary
 
@@ -26,6 +29,9 @@ from web_tools.page import check_public
 
 from . import dorm, library, scholarships, syllabus
 
+if TYPE_CHECKING:
+	from .downloads import Downloads
+
 SHARE_CHARS = 20_000  # text one reader sees
 SHARE_TILES = 12  # picture tiles one reader sees, 1,154 input tokens each
 MAX_SHARES = 3  # readers one long source may use
@@ -34,6 +40,7 @@ OPEN_SECONDS = 25.0
 REQUEST_SECONDS = 12.0
 FILE_SECONDS = 150.0  # reading one long file whole, such as 254 pages of tables
 HOST_REQUESTS = 4
+KEEP_ALIVE = 30.0  # an unused connection stays open this long, for the next round of a question
 MAX_REDIRECTS = 5
 MAX_PAGE_BYTES = 5_000_000
 MAX_FILE_BYTES = 20_000_000
@@ -121,6 +128,14 @@ class _Html:
 	forwards_to: str
 	detail: str
 
+	@property
+	def images_to_read(self) -> list[str]:
+		return self.images[: MAX_SHARES * SHARE_TILES]
+
+	@property
+	def files_to_read(self) -> list[SourceLink]:
+		return self.files[:MAX_FILES]
+
 
 @dataclass
 class _Found:
@@ -141,15 +156,58 @@ class _Found:
 _LIMITS: WeakKeyDictionary[asyncio.AbstractEventLoop, dict[str, asyncio.Semaphore]] = WeakKeyDictionary()
 
 
-class Library:
-	"""One per run. It keeps the files it downloaded: some sites serve them only to a visitor of their notice."""
+class _Loader:
+	"""Downloads for one source. Its client is new, so the cookies of a notice reach only its own pictures and files."""
 
-	def __init__(self, *, transport: httpx.AsyncBaseTransport | None = None) -> None:
+	def __init__(
+		self, client: httpx.AsyncClient, downloads: 'Downloads | None' = None, *, anew: bool = False, private: bool = False
+	) -> None:
+		self._client = client
+		self._from = None if anew else downloads
+		self._to = None if private else downloads
+		self._new: dict[tuple[str, str], tuple[str, bytes]] = {}
+
+	def kept(self, url: str, referer: str = '') -> tuple[str, bytes] | None:
+		"""The final address and body, if another question has just read it."""
+		return self._from.get(url, referer) if self._from else None
+
+	async def load(self, url: str, cap: int, referer: str = '') -> tuple[str, bytes]:
+		final, data = await _get(self._client, url, cap, referer)
+		if self._to:
+			self._new[final, referer] = url, data
+		return final, data
+
+	def keep(self, final: str, referer: str = '') -> None:
+		"""For other questions, now that it could be read. Anything else is tried again each time, because it may be broken only now."""
+		if loaded := self._new.pop((final, referer), None):
+			self._to.put(loaded[0], referer, final, loaded[1])
+
+
+class Library:
+	"""One per run. It keeps the files it downloaded: some sites serve them only to a visitor of their notice.
+
+	With `downloads` it also uses what other questions have just read, and leaves there what it reads itself. With `anew` it loads
+	everything from the sites.
+	"""
+
+	def __init__(
+		self,
+		downloads: 'Downloads | None' = None,
+		*,
+		anew: bool = False,
+		transport: httpx.AsyncBaseTransport | None = None,
+	) -> None:
+		self._downloads = downloads
+		self._anew = anew
 		self._transport = transport
 		self._files: dict[str, _File] = {}
 
-	async def open(self, url: str, label: str = '') -> tuple[Source, ...]:
-		"""At least one share, or SourceError. `label` names a file whose URL carries no name.
+	def _client(self) -> httpx.AsyncClient:
+		return _client(self._downloads.connections() if self._downloads else PublicTransport(self._transport))
+
+	async def open(self, url: str, label: str = '', *, private: bool = False) -> tuple[Source, ...]:
+		"""At least one share, or SourceError. `label` names a file whose URL carries no name. A `private` address came from the
+		student, so nothing of it is left for other questions.
 
 		A library address that library.py reads, a course plan that syllabus.py reads, a dormitory page that dorm.py reads
 		and the search that scholarships.py answers come from the site's data, any other from the address itself.
@@ -159,7 +217,8 @@ class Library:
 			url = safe_url_string(url.strip())
 		except ValueError:
 			raise SourceError('blocked', 'not a URL that can be opened') from None
-		async with _client(self._transport) as client:
+		async with self._client() as client:
+			loader = _Loader(client, self._downloads, anew=self._anew, private=private)
 			try:
 				async with asyncio.timeout_at(deadline):
 					if library.reads(url):
@@ -170,21 +229,22 @@ class Library:
 						return _shares(await self._dorm(client, url, deadline))
 					if scholarships.reads(url):
 						return await self._scholarships(client, url)
-					main = await self._main(client, url, label)
+					main = await self._main(loader, url, label)
 					direct = await asyncio.to_thread(_read_direct, main, label) if isinstance(main, _File) else None
 			except TimeoutError:
 				raise SourceError('timeout', 'the source was not read in time') from None
 			if isinstance(main, _Html):
-				found = await self._page(client, main, deadline)
+				found = await self._page(loader, main, deadline)
 			else:
+				loader.keep(main.url)
 				found, documents = direct
 				await self._visuals(found, documents, deadline)
 		return _shares(found)
 
 	async def read_file(self, url: str, label: str) -> list[Document]:
 		"""Every document in one file, whole, or SourceError. It must be open to anyone: no cookie is ever sent."""
-		async with _client(self._transport) as client:
-			main = await self._main(client, safe_url_string(url), label)
+		async with self._client() as client:
+			main = await self._main(_Loader(client), safe_url_string(url), label)
 		if isinstance(main, _Html):
 			raise SourceError('unreadable', 'a page came instead of the file')
 		try:
@@ -200,14 +260,32 @@ class Library:
 
 	async def markup(self, url: str) -> bytes:
 		"""One public page as it came, for a module of this package that knows its form, or SourceError."""
-		async with _client(self._transport) as client:
+		async with self._client() as client:
 			return (await _get(client, safe_url_string(url), MAX_PAGE_BYTES))[1]
 
-	async def _main(self, client: httpx.AsyncClient, url: str, label: str) -> _Html | _File:
+	async def _main(self, loader: _Loader, url: str, label: str) -> _Html | _File:
 		if cached := self._files.get(url):
 			return _File(cached.url, cached.data, label or cached.name)
+
+		async def kept(address: str) -> tuple[str, bytes] | None:
+			return loader.kept(address)
+
+		async def load(address: str) -> tuple[str, bytes]:
+			return await loader.load(address, MAX_FILE_BYTES)
+
+		main = await self._read(kept, loader, url, label)
+		if main is None or isinstance(main, _Html) and not _all_kept(loader, main):
+			main = await self._read(load, loader, url, label)
+		return main
+
+	async def _read(
+		self, get: Callable[[str], Awaitable[tuple[str, bytes] | None]], loader: _Loader, url: str, label: str
+	) -> _Html | _File | None:
+		"""The page or file, after the one page that only leads to it. None if `get` does not have it all."""
 		for followed in (False, True):
-			final, data = await _get(client, url, MAX_FILE_BYTES)
+			if (got := await get(url)) is None:
+				return None
+			final, data = got
 			try:
 				page = await asyncio.to_thread(_read_html, data, final)
 			except web_tools.PageError as e:
@@ -217,6 +295,8 @@ class Library:
 				return file
 			if len(data) > MAX_PAGE_BYTES:
 				raise SourceError('unreadable', 'the page is over the size limit')
+			if page.pieces or page.images or page.forwards_to:
+				loader.keep(final)
 			if followed or not page.forwards_to:
 				return page
 			url = page.forwards_to
@@ -236,7 +316,7 @@ class Library:
 				read = await asyncio.to_thread(_read_html, markup.encode(), page.url)
 			except web_tools.PageError:
 				raise SourceError('unreadable', 'the page has no HTML document') from None
-			found = await self._page(client, read, deadline)
+			found = await self._page(_Loader(client), read, deadline)
 			found.title = page.title
 			found.text_part = ('page', page.title or page.url, read.detail)
 		else:
@@ -270,12 +350,12 @@ class Library:
 			# The attachments are named by the data, so they are not left to what the markup links.
 			files = [SourceLink(_clip(name, 200), address, True) for name, address in page.files]
 			read = replace(read, images=[*read.images, *page.pictures], files=[*read.files, *files])
-			found = await self._page(client, read, deadline)
+			found = await self._page(_Loader(client), read, deadline)
 		elif page.with_page:
-			main = await self._main(client, page.url, '')
+			main = await self._main(_Loader(client), page.url, '')
 			if not isinstance(main, _Html):
 				raise SourceError('unreadable', 'a file came instead of the page')
-			found = await self._page(client, main, deadline)
+			found = await self._page(_Loader(client), main, deadline)
 		else:
 			found = _Found(page.url, page.title)
 		found.title = page.title
@@ -299,18 +379,18 @@ class Library:
 		_add_entries(found, page.entries, 'scholarship')
 		return _shares(found)
 
-	async def _page(self, client: httpx.AsyncClient, page: _Html, deadline: float) -> _Found:
+	async def _page(self, loader: _Loader, page: _Html, deadline: float) -> _Found:
 		found = _Found(page.url, page.title, pieces=page.pieces, links=page.links, unseen=page.unseen)
 		found.text_part = ('page', page.title or page.url, page.detail)
-		images = page.images[: MAX_SHARES * SHARE_TILES]
+		images = page.images_to_read
 		if len(page.images) > len(images):
 			found.unseen.append(f'images {len(images)} to {len(page.images) - 1} were not read')
-		files, extra = page.files[:MAX_FILES], page.files[MAX_FILES:]
+		files, extra = page.files_to_read, page.files[MAX_FILES:]
 		found.unseen += [f"attachment '{link.label}' was not opened: too many attachments" for link in extra]
 		results = await _within(
 			deadline,
-			*(_picture(client, url, i, page.url) for i, url in enumerate(images)),
-			*(self._attachment(client, link, page.url) for link in files),
+			*(_picture(loader, url, i, page.url) for i, url in enumerate(images)),
+			*(self._attachment(loader, link, page.url) for link in files),
 		)
 		for i, result in enumerate(results[: len(images)]):
 			if isinstance(result, Part):
@@ -348,18 +428,18 @@ class Library:
 		await self._visuals(found, included, deadline)
 		return found
 
-	async def _attachment(
-		self, client: httpx.AsyncClient, link: SourceLink, referer: str
-	) -> tuple[list[Document], list[str]] | str:
+	async def _attachment(self, loader: _Loader, link: SourceLink, referer: str) -> tuple[list[Document], list[str]] | str:
 		"""The documents in one linked file (several for a ZIP) and what was left out of it, or why it failed."""
 		if not link.url.startswith(('http://', 'https://')):
 			return 'opens only in a browser'
 		try:
 			file = self._files.get(link.url)
 			if file is None:
-				file = _File(*await _get(client, link.url, MAX_FILE_BYTES, referer), link.label)
-				self._files[link.url] = file
-			return await asyncio.to_thread(_parse, file, link.label)
+				got = loader.kept(link.url, referer) or await loader.load(link.url, MAX_FILE_BYTES, referer)
+				self._files[link.url] = file = _File(*got, link.label)
+			read = await asyncio.to_thread(_parse, file, link.label)
+			loader.keep(file.url, referer)
+			return read
 		except SourceError as e:
 			return f'could not be downloaded: {e.kind}, {e.detail}'
 		except Exception as e:  # one bad file must not lose the page and the other files
@@ -400,7 +480,7 @@ async def public_bytes(url: str, cap: int = MAX_FILE_BYTES) -> bytes:
 		url = safe_url_string(url.strip())
 	except ValueError:
 		raise SourceError('blocked', 'not a URL that can be opened') from None
-	async with _client() as client:
+	async with _client(PublicTransport()) as client:
 		return (await _get(client, url, cap))[1]
 
 
@@ -442,19 +522,33 @@ async def public_addresses(url: str) -> list[str]:
 	return [str(address) for address in sorted(addresses, key=lambda a: a.version)]
 
 
-class _PublicTransport(httpx.AsyncBaseTransport):
+class _Pool:
+	"""The connections to one host name. A pool for several would reuse one whose certificate was checked for another name."""
+
+	def __init__(self, transport: httpx.AsyncBaseTransport) -> None:
+		self.transport = transport
+		self.used: float | None = None  # when its latest request began
+
+	async def send(self, request: httpx.Request) -> httpx.Response:
+		self.used = time.monotonic()
+		return await self.transport.handle_async_request(request)
+
+
+class PublicTransport(httpx.AsyncBaseTransport):
 	"""Checks each request's host and connects to the checked address, so the name cannot resolve differently in between."""
 
-	def __init__(self, inner: httpx.AsyncBaseTransport | None) -> None:
+	def __init__(self, inner: httpx.AsyncBaseTransport | None = None) -> None:
 		self._inner = inner
-		self._tls = httpx.create_ssl_context() if inner is None else None
-		# One per host name. A shared pool would reuse a connection whose certificate was checked for another name.
-		self._pools: dict[str, httpx.AsyncBaseTransport] = {}
+		self._pools: dict[str, _Pool] = {}
+		self._replaced: list[_Pool] = []  # somebody may still read from them
+
+	@cached_property
+	def _tls(self) -> ssl.SSLContext:
+		return httpx.create_ssl_context()
 
 	async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+		await self._close_unused()
 		host = request.url.host
-		if host not in self._pools:
-			self._pools[host] = self._inner or httpx.AsyncHTTPTransport(verify=self._tls)
 		failure: httpx.TransportError | None = None
 		for address in await public_addresses(str(request.url)):
 			pinned = httpx.Request(
@@ -465,20 +559,48 @@ class _PublicTransport(httpx.AsyncBaseTransport):
 				extensions={**request.extensions, 'sni_hostname': host},
 			)
 			try:
-				return await self._pools[host].handle_async_request(pinned)
+				return await self._send(host, pinned)
 			except (httpx.ConnectError, httpx.ConnectTimeout) as error:
 				failure = error
 		raise failure or httpx.ConnectError('no address')
 
+	async def _send(self, host: str, request: httpx.Request) -> httpx.Response:
+		pool = self._pool(host)
+		again = pool.used is not None and request.method == 'GET'
+		try:
+			return await pool.send(request)
+		except (httpx.RemoteProtocolError, httpx.ReadError, httpx.WriteError):
+			if not again:
+				raise
+		# A site can close a connection in the very moment in which we use it again. Then a new one brings the page.
+		return await self._pool(host, other_than=pool).send(request)
+
+	def _pool(self, host: str, other_than: _Pool | None = None) -> _Pool:
+		pool = self._pools.get(host)
+		if pool is None or pool is other_than:
+			self._replaced += [pool] if pool else []
+			limits = httpx.Limits(max_keepalive_connections=HOST_REQUESTS, keepalive_expiry=KEEP_ALIVE)
+			pool = self._pools[host] = _Pool(self._inner or httpx.AsyncHTTPTransport(verify=self._tls, limits=limits))
+		return pool
+
+	async def _close_unused(self) -> None:
+		"""A server that runs for weeks meets many hosts. After this time no request can still be reading, and nothing is reused."""
+		since = time.monotonic() - REQUEST_SECONDS - KEEP_ALIVE
+		unused = [pool for pool in [*self._pools.values(), *self._replaced] if pool.used is not None and pool.used < since]
+		self._pools = {host: pool for host, pool in self._pools.items() if pool not in unused}
+		self._replaced = [pool for pool in self._replaced if pool not in unused]
+		for pool in unused:
+			await pool.transport.aclose()
+
 	async def aclose(self) -> None:
-		for pool in self._pools.values():
-			await pool.aclose()
+		pools = [*self._pools.values(), *self._replaced]
+		self._pools, self._replaced = {}, []
+		for pool in pools:
+			await pool.transport.aclose()
 
 
-def _client(transport: httpx.AsyncBaseTransport | None = None) -> httpx.AsyncClient:
-	return httpx.AsyncClient(
-		transport=_PublicTransport(transport), timeout=REQUEST_SECONDS, headers={'User-Agent': 'Mozilla/5.0'}
-	)
+def _client(connections: httpx.AsyncBaseTransport) -> httpx.AsyncClient:
+	return httpx.AsyncClient(transport=connections, timeout=REQUEST_SECONDS, headers={'User-Agent': 'Mozilla/5.0'})
 
 
 async def _get(
@@ -532,6 +654,15 @@ def _add_entries(found: _Found, entries: Sequence[library.Entry], detail: str, f
 		# So a reader of a list can follow one of its things, such as a notice.
 		if follow and entry.url != found.url and not _for_the_student(entry.url):
 			found.links.append(SourceLink(_clip(entry.label, LINK_LABEL), entry.url))
+
+
+def _all_kept(loader: _Loader, page: _Html) -> bool:
+	"""Whether nothing on this page has to be downloaded. If something does, the page is loaded too, because some sites give a file
+	only to a visitor of its notice."""
+	behind = [*page.images_to_read, *(link.url for link in page.files_to_read)]
+	return all(
+		loader.kept(url, page.url) for url in behind if url.startswith(('http://', 'https://')) and not _for_the_student(url)
+	)
 
 
 def for_browser(url: str) -> bool:
@@ -669,11 +800,13 @@ def _document_links(document: Document) -> list[SourceLink]:
 	return [SourceLink(_clip(link.text, LINK_LABEL), link.url) for link in document.links]
 
 
-async def _picture(client: httpx.AsyncClient, url: str, i: int, referer: str) -> Part | str:
+async def _picture(loader: _Loader, url: str, i: int, referer: str) -> Part | str:
 	"""The picture as a part, '' when it is one solid colour, or why it failed."""
 	try:
-		final, data = await _get(client, url, tiles.MAX_BYTES, referer)
-		return await asyncio.to_thread(_image_part, data, f'image {i}', final)
+		final, data = loader.kept(url, referer) or await loader.load(url, tiles.MAX_BYTES, referer)
+		part = await asyncio.to_thread(_image_part, data, f'image {i}', final)
+		loader.keep(final, referer)
+		return part
 	except SourceError as e:
 		return f'could not be downloaded: {e.kind}, {e.detail}'
 	except tiles.VisionError:

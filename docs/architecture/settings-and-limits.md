@@ -165,10 +165,18 @@ These are in `app/tools/public_sites/sources.py`.
 | `LISTED` | 15 entries of a long list for one reader. If three readers are not enough for that, they share all of them. |
 | `OPEN_SECONDS`, `REQUEST_SECONDS`, `FILE_SECONDS` | 25 seconds for a source, 12 for one request, 150 for one long file |
 | `HOST_REQUESTS` | 4 requests to one site at the same time |
+| `KEEP_ALIVE` | A connection that nobody uses stays open for 30 seconds |
 | `MAX_REDIRECTS` | 5 |
 | `MAX_PAGE_BYTES`, `MAX_FILE_BYTES` | 5 MB for a page, 20 MB for a file |
 | `MAX_FILES`, `MAX_MEMBERS` | 10 attachments of a page, 5 files of a ZIP |
 | `MAX_LINKS` | 80 links of a page |
+
+These are in `app/tools/public_sites/downloads.py`, for the [copies that questions share](../decisions/copies-of-public-pages.md).
+
+| Limit | Value |
+| --- | --- |
+| `KEPT_SECONDS` | A copy is used for 15 minutes |
+| `KEPT_BYTES` | 64 MB for all copies together |
 
 These are in `app/tools/public_sites/scholarships.py`, for the list of [scholarships from outside BUFS](../features/research.md#reading-sources).
 

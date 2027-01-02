@@ -44,6 +44,7 @@ class World:
 		self.pages, self.checks, self.start, self.hits = (pages, checks, start, list(hits))
 		self.constraints, self.profile_used = list(constraints), list(profile_used)
 		self.opened, self.seen, self.events, self.handovers = [], [], [], []
+		self.private = {}  # by path, whether the address came from the student
 		self.active = self.most_active = 0
 		self.three_at_once = asyncio.Event()
 		self.scout = lambda text: {'open': [], 'searches': []}
@@ -54,7 +55,7 @@ class World:
 		self.others = {}  # replies of agents that only some questions have, by the name of what they return
 		self.delays = {}  # seconds, by the path of a page for its reader or by the name of what an agent returns
 		monkeypatch.setattr(ChatGoogle, 'pydantic_model', lambda _: FunctionModel(self.respond))
-		monkeypatch.setattr(research_run, 'Library', lambda: self)
+		monkeypatch.setattr(research_run, 'Library', lambda *_, **__: self)
 		monkeypatch.setattr(research_run, 'Browser', lambda *a, **k: pytest.fail('Chrome was started'))
 		monkeypatch.setattr(public_search, 'search_bufs', self.search)
 		monkeypatch.setattr(public_search, 'credentials', lambda: None)
@@ -62,9 +63,10 @@ class World:
 	async def search(self, query, table, page):
 		return [public_search.Hit(path, SITE + path, 'snippet') for path in self.hits]
 
-	async def open(self, url, label=''):
+	async def open(self, url, label='', private=False):
 		path = url.removeprefix(SITE)
 		self.opened.append(path)
+		self.private[path] = private
 		await asyncio.sleep(0)
 		found = self.pages.get(path)
 		if isinstance(found, Exception):
@@ -122,12 +124,18 @@ class World:
 		data = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
 		return ModelResponse(parts=[TextPart(data)], usage=RequestUsage(input_tokens=100, output_tokens=10))
 
-	def drive(self, question='When is the deadline?', *, steps=8, limits=None, public_readers=True, **options):
+	def drive(self, question='When is the deadline?', *, steps=8, limits=None, public_readers=True, downloads=None, **options):
 		asked = question if isinstance(question, Question) else Question(question, **options)
 		with override_allow_model_requests(False):
 			return asyncio.run(
 				research_run.drive(
-					asked, steps, self.events.append, scope_check=False, limits=limits, public_readers=public_readers
+					asked,
+					steps,
+					self.events.append,
+					scope_check=False,
+					limits=limits,
+					public_readers=public_readers,
+					downloads=downloads,
 				)
 			)
 

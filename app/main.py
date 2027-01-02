@@ -73,6 +73,7 @@ from app.research.limits import RunLimits
 from app.research.run import drive
 from app.research.skills import offers_roadmap
 from app.tools.public_sites import offices
+from app.tools.public_sites.downloads import Downloads
 
 PRIVATE_COMMANDS = private_api.Commands(
 	private_api.COMMANDS,
@@ -184,7 +185,10 @@ def build_app(
 	app.state.deepseek = deepseek_enabled()
 	app.state.database = database
 	app.state.private_interpreter = GeminiInterpreter() if private_interpreter is None else private_interpreter
-	app.state.driver = driver if driver is not None else partial(drive, scope_check=scope_check, limits=limits)
+	app.state.downloads = Downloads()
+	app.state.driver = (
+		partial(drive, scope_check=scope_check, limits=limits, downloads=app.state.downloads) if driver is None else driver
+	)
 	app.state.scope_check = scope_check
 	app.state.daily_limits = daily_limits
 	app.state.contact = contact
@@ -269,6 +273,7 @@ async def lifespan(app: Starlette):
 				task.cancel()
 			await asyncio.gather(*tasks, return_exceptions=True)
 			await app.state.runs.close()
+			await app.state.downloads.close()
 
 
 class DevelopmentServer(uvicorn.Server):

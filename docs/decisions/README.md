@@ -6,6 +6,7 @@ A decision record says why the project is built the way it is. Read the record b
 
 | Record | Date | What was decided |
 | --- | --- | --- |
+| [Copies of public pages for a quarter of an hour](copies-of-public-pages.md) | 2 Jan 2027 | Questions share the public pages that they read, and their connections. What a student pasted stays out, and asking again loads everything anew |
 | [Saves that do not wait for the disk](saves-without-a-wait.md) | 2 Jan 2027 | A save no longer stops the whole server. A power cut can undo the last seconds, but never what a student deleted |
 | [Whom to ask when an answer is incomplete](ask-the-office.md) | 2 Jan 2027 | The model chooses a contact by its number on the university's own list and writes a short Korean message. Code supplies the office and its telephone number |
 | [A page that answers at once](fast-page.md) | 2 Jan 2027 | A question and another chat appear without a wait, and the browser keeps each file until it changes |
