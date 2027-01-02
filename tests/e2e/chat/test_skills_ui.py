@@ -592,6 +592,8 @@ def test_on_a_phone_the_list_and_the_buttons_have_their_room(page, lang, width):
 	tab, _, _ = page
 	tab.send('Emulation.setDeviceMetricsOverride', width=width, height=740, deviceScaleFactor=1, mobile=True)
 	language(tab, lang)
+	# The page closes the sections of a computer's menu once it is narrow. Until then one of them covers the chat.
+	wait_for(tab, '!document.querySelector(".notice-panel > details[open]")')
 
 	def places(*parts):
 		# All at once, because the box can still move between two questions to the page.

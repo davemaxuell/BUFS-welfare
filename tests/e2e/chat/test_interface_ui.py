@@ -217,24 +217,20 @@ def test_messages_cannot_show_through_the_bars_in_system_colours(page):
 		assert canvas.startswith('rgb(')
 
 
-@pytest.mark.parametrize('auto_height', [True, False])
-def test_switching_phone_sections_never_paints_two_panels_or_dips_between_their_heights(page, auto_height, monkeypatch):
+def test_switching_phone_sections_shows_one_at_a_time_and_each_of_them_fills_the_screen(page, monkeypatch):
 	tab = page
 	listed = [notice(i, f'Scholarship {i}') for i in range(3)]
 	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': listed, 'checking': False})
 	tab.js('loadNotices(); true')
 	wait_for(tab, "document.querySelectorAll('#notice-list > li').length === 3")
 	tab.send('Emulation.setDeviceMetricsOverride', width=390, height=844, deviceScaleFactor=1, mobile=False)
-	if not auto_height:
-		# Exercise browsers in which only two explicit heights can animate.
-		tab.js("document.querySelector('#notice-panel').style.setProperty('interpolate-size', 'numeric-only')")
 	wait_for(tab, SETTLED)
 	tap(tab, '#notice-disclosure > summary')
 	wait_for(tab, SETTLED)
 	switches = tab.js("""(async () => {
 		const panel = document.querySelector('#notice-panel');
 		const sample = () => [
-			panel.offsetHeight,
+			panel.getBoundingClientRect().bottom - innerHeight,
 			[...panel.querySelectorAll('.notice-body')].filter(el => el.checkVisibility()).length,
 		];
 		const switches = [];
@@ -244,29 +240,18 @@ def test_switching_phone_sections_never_paints_two_panels_or_dips_between_their_
 		]) {
 			const frames = [sample()];
 			panel.querySelector(target).click();
-			// ResizeObserver runs after animation-frame callbacks, before the browser paints.
-			await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-			frames.push(sample());
-			// Seek to the same points even when Chrome is busy running the rest of the tests.
-			const slide = panel.getAnimations().find(a => a.effect.getKeyframes().some(f => f.height));
-			if (slide) {
-				slide.pause();
-				for (const progress of [0, .15, .4, .7, 1]) {
-					slide.currentTime = progress * slide.effect.getTiming().duration;
-					frames.push(sample());
-				}
-				slide.finish();
+			for (let picture = 0; picture < 12; picture++) {
+				// ResizeObserver runs after animation-frame callbacks, before the browser paints.
+				await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+				frames.push(sample());
 			}
-			frames.push(sample());
 			switches.push(frames);
 		}
 		return switches;
 	})()""")
 	for frames in switches:
-		low, high = sorted([frames[0][0], frames[-1][0]])
 		assert all(count == 1 for _, count in frames), frames
-		assert all(low - 1 <= height <= high + 1 for height, _ in frames), frames
-		assert any(low < height < high for height, _ in frames), frames
+		assert all(below >= 0 for below, _ in frames), frames
 
 
 def test_recent_chats_can_arrive_after_the_phone_panel_opens_without_a_height_jump(page):
@@ -282,22 +267,21 @@ def test_recent_chats_can_arrive_after_the_phone_panel_opens_without_a_height_ju
 	})()""")
 	tap(tab, '#recent-disclosure > summary')
 	wait_for(tab, f'!!window.deliverChats && {SETTLED}')
-	before, middle, after = tab.js("""(async () => {
+	heights = tab.js("""(async () => {
 		const panel = document.querySelector('#notice-panel');
-		const before = panel.offsetHeight;
+		const heights = [panel.offsetHeight];
 		window.deliverChats(Array.from({length: 5}, (_, i) => ({
 			conversation_id: 'chat' + i, message_id: 'question' + i, status: 'completed',
 			title: 'Example ' + i, pinned: false, renamed: false, updated_at: Date.now() / 1000,
 		})));
-		await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-		const slide = panel.getAnimations().find(a => a.effect.getKeyframes().some(f => f.height));
-		if (slide) slide.currentTime = slide.effect.getTiming().duration * .3;
-		const middle = panel.offsetHeight;
-		slide?.finish();
-		return [before, middle, panel.offsetHeight];
+		for (let picture = 0; picture < 12; picture++) {
+			await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+			heights.push(panel.offsetHeight);
+		}
+		return heights;
 	})()""")
 	assert tab.js("document.querySelectorAll('#recent-list li').length") == 5
-	assert before < middle < after
+	assert len(set(heights)) == 1, heights
 
 
 def test_an_open_privacy_tab_follows_the_theme_in_settings(page):

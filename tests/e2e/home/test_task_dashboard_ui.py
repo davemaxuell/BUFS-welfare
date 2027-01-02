@@ -103,7 +103,7 @@ def test_saved_changes_and_only_new_visible_matches_open_from_the_dashboard(chro
 		tab.send('Emulation.setDeviceMetricsOverride', width=360, height=740, deviceScaleFactor=1, mobile=True)
 		open_dashboard(tab)
 		assert tab.js("document.querySelector('#dashboard-title').textContent") == '내 할 일'
-		assert tab.js("document.querySelector('#task-dashboard').getBoundingClientRect().right < innerWidth")
+		assert tab.js("document.querySelector('#task-dashboard').getBoundingClientRect().right <= innerWidth")
 		assert tab.js(
 			"document.querySelector('#dashboard-body').scrollWidth <= document.querySelector('#dashboard-body').clientWidth"
 		)

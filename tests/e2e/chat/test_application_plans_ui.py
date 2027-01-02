@@ -13,6 +13,13 @@ from tests.support.chat_page import answers, click, local_chat, open_home, submi
 pytestmark = pytest.mark.browser
 
 
+@pytest.fixture(autouse=True)
+def full_size(chrome):
+	"""A test that makes the window narrow leaves it wide again. On a phone an open section covers the chat."""
+	yield
+	chrome[0].send('Emulation.clearDeviceMetricsOverride')
+
+
 async def answer(task, max_steps, emit):
 	return {
 		'type': 'done',
