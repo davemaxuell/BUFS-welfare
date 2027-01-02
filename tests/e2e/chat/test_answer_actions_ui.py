@@ -321,9 +321,11 @@ def test_a_lost_acknowledgement_never_runs_the_same_research_twice(chrome, tmp_p
 def test_a_stopped_answer_can_be_researched_again_but_has_nothing_to_copy(chrome, tmp_path, monkeypatch):
 	monkeypatch.setattr(notices_routes, 'view_notices', lambda: {'items': [], 'checking': False})
 	received = []
+	started = threading.Event()
 
 	async def driver(question, steps, emit):
 		received.append((question.text, question.retry))
+		started.set()
 		await asyncio.Event().wait()
 
 	tab, _ = chrome
@@ -333,13 +335,17 @@ def test_a_stopped_answer_can_be_researched_again_but_has_nothing_to_copy(chrome
 		submit(tab, 'Dorm curfew?')
 		wait_for(tab, "!!document.querySelector('#stop') && !document.querySelector('#wait').hidden")
 		assert tab.js("document.querySelectorAll('.answer-actions').length") == 0
+		# Stop appears as soon as the student sends the question. The server may still be waiting for it.
+		assert started.wait(timeout=10)
 		tab.js("document.querySelector('#stop').click()")
 		# The card plays in, so its buttons wait their turn before they are drawn.
 		wait_for(tab, "!!document.querySelector('.answer .run-note') && !document.querySelector('.answer [data-pending]')")
 		assert tab.js(shown(COPY)) == [False]
 		assert tab.js(shown(AGAIN)) == [True]
+		started.clear()
 		tap(tab, OPEN_AGAIN)
 		wait_for(tab, "document.querySelectorAll('.turn').length === 2 && !!document.querySelector('#stop')")
+		assert started.wait(timeout=10)
 		assert received == [('Dorm curfew?', False), ('Dorm curfew?', True)]
 		assert tab.js(shown('.answer-again')) == [False]
 		tab.js("document.querySelector('#stop').click()")

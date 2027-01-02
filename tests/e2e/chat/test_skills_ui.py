@@ -734,6 +734,7 @@ def test_a_long_list_leaves_everything_else_where_it_is_on_a_computer(page):
 	tab, _, _ = page
 	computer(tab)
 	open_home(tab, tab.js('location.origin') + '/', [notice(number, f'Kept {number}') for number in range(11, 41)])
+	wait_for(tab, SETTLED)  # Measure the list alone, after the chat box has slid into place.
 	places = """(() => {
 		const button = document.querySelector('#mention-button').getBoundingClientRect();
 		return [button.left, button.top, scrollX, scrollY, document.documentElement.scrollHeight];
