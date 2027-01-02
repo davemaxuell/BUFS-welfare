@@ -74,7 +74,7 @@ function buildClarification(turn) {
   }
   if (choices.childElementCount) choices.append(h('small', {}, state.lang === 'ko'
     ? '답변을 골라 수정하거나 아래에 직접 입력하세요.' : 'Choose a reply to edit, or write your own below.'));
-  return h('div', {}, h('p', { className: 'statement answer-text' }, turn.result.answer), choices);
+  return h('div', {}, h('p', { className: 'answer-text' }, turn.result.answer), choices);
 }
 
 function buildCard(t, turn, quiet) {
@@ -89,7 +89,7 @@ function buildCard(t, turn, quiet) {
   if (result.kind === 'done') {
     if (result.raw.clarification) card.append(buildClarification(turn));
     else if (!result.answer) card.append(h('p', { className: 'none' }, t.noAnswer));
-    else if (typeof AnswerView === 'undefined') card.append(h('p', { className: 'statement answer-text' }, result.answer));
+    else if (typeof AnswerView === 'undefined') card.append(h('p', { className: 'answer-text' }, result.answer));
     else if (result.raw.roadmap) card.append(Roadmap.render(result.raw));
     else card.append(AnswerView.render(result.answer, {
       labels: t.answerView, icon, runId: turn.runId, images: result.raw.images,

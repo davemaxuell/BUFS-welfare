@@ -266,10 +266,7 @@ main:not([data-task=""]) .ask-notices[data-empty] { margin-top: 0; }
   main:not([data-task=""]) .thorough span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   main:not([data-task=""]) .thorough-hint b { display: inline; margin-inline-end: 0.25em; }
 }
-@media (max-width: 479px) {
-  .dock .sites { gap: var(--x05); }
-  .dock .sites { --site: 36px; }
-}
+@media (max-width: 479px) { .dock .sites { --site: 36px; gap: var(--x05); } }
 @media (forced-colors: active), (prefers-reduced-transparency: reduce) { main:not([data-task=""]) .dock { background: var(--bg-default); } }
 #message-status:not(.empty) { margin-bottom: var(--x2); color: var(--fg-muted); font: var(--w-regular) var(--text-3); text-align: center; }
 #message-status:not(.empty) > .icon { display: none; }
@@ -446,8 +443,8 @@ details[open] > .notice-heading .notice-symbol { --icon-line: none; --icon-fill:
 .notice-step { margin: 0 0 var(--x1); color: var(--fg-muted); font: var(--w-regular) var(--text-3); overflow-wrap: anywhere; }
 .notice-panel .notice-list h3:has(+ .notice-step) { margin-bottom: var(--x1); }
 .notice-step:last-of-type { margin-bottom: var(--x3); }
-/* Its last line: ask about it at the left, and until when at the right. Both stand above the link that covers the card. */
-/* Where both do not fit in one line, the deadline stands above the button. */
+/* Its last line: ask about it at the left, and until when at the right, or above it where both do not fit. Both lie over the link that
+   covers the card. */
 .notice-foot { display: flex; flex-wrap: wrap-reverse; align-items: center; justify-content: space-between; gap: var(--x2); margin-top: auto; }
 .notice-ask { --icon: 14px; z-index: 1; padding-inline: var(--x25) var(--x3); }
 .notice-ask[aria-pressed="true"] { --face: var(--bg-solid); --face-hover: var(--bg-solid); color: var(--fg-inverted); }
