@@ -35,6 +35,9 @@ QUESTIONS = (
 	"[...document.querySelectorAll('.turn .student')].filter((one) => one.checkVisibility()).map((one) => one.textContent)"
 )
 WAITING = "!!document.querySelector('#wait:not([hidden])')"
+# The question flies to its place and covers the button Stop for the first 0.1 seconds. That is too quick for a finger, but not for a test.
+LANDED = f"""{WAITING} && document.getAnimations().every((one) =>
+	one.playState !== 'running' || one.effect.getComputedTiming().iterations === Infinity)"""
 ATTACHED = "document.querySelectorAll('#ask-notices .ask-notice:not([data-leaving])').length"
 BOX = "document.querySelector('#ask-text')"
 NOT_CONFIRMED = "document.querySelector('#message-status').innerText.includes('wasn’t confirmed')"
@@ -199,6 +202,7 @@ def test_an_early_stop_arrives_although_the_chat_does_not_come(page):
 	tab.js(HOLD)
 	submit(tab, 'Answer this slowly')
 	wait_for(tab, WAITING)
+	wait_for(tab, LANDED)
 	tap(tab, '#stop')
 	tab.js("letGo('on')")
 	wait_for(tab, "document.querySelector('#message-status').innerText.includes('Connection lost')")
@@ -218,6 +222,7 @@ def test_an_early_stop_that_fails_says_so(page):
 	})()""")
 	submit(tab, 'Answer this slowly')
 	wait_for(tab, WAITING)
+	wait_for(tab, LANDED)
 	tap(tab, '#stop')
 	tab.js("letGo('on')")
 	wait_for(tab, "location.pathname.startsWith('/t/') && !state.sending")
@@ -230,6 +235,7 @@ def test_stop_works_from_the_first_moment(page):
 	tab.js(HOLD)
 	submit(tab, 'Answer this slowly')
 	wait_for(tab, WAITING)
+	wait_for(tab, LANDED)
 	tap(tab, '#stop')
 	assert tab.js("document.querySelector('#stop').disabled")
 	tab.js("letGo('on')")
