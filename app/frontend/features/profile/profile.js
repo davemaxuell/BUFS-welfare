@@ -24,7 +24,7 @@ function buildBasis(turn, t) {
   const used = Object.entries(turn.goal?.profile_used ?? {});
   if (!used.length) return null;
   const text = t.basedOn(used.map(([field, value]) => detailWord(field, value, t)).join(' · '));
-  const line = h('button', { type: 'button', className: 'answer-basis' }, icon('person'), h('span', {}, text));
+  const line = h('button', { type: 'button', className: 'answer-basis small ghost' }, icon('person'), h('span', {}, text));
   line.setAttribute('aria-haspopup', 'dialog');
   line.setAttribute('aria-label', `${text}. ${t.openProfile}`);
   line.addEventListener('click', openProfile);
@@ -52,20 +52,20 @@ const tellChosen = new WeakMap();
 function buildChoices(tell, turn, field, t) {
   const chosen = tellChosen.get(turn);
   const choice = (value, text) => {
-    const button = h('button', { type: 'button', textContent: text });
+    const button = h('button', { type: 'button', className: 'chip', textContent: text });
     button.addEventListener('click', () => tellDetail(tell, turn, field, value, button));
     return button;
   };
   // Several can be chosen here, so nothing is saved before the button.
   const save = (value) => {
-    const button = h('button', { type: 'button', className: 'tell-save', textContent: t.saveDetail });
+    const button = h('button', { type: 'button', className: 'tell-save solid', textContent: t.saveDetail });
     button.addEventListener('click', () => value().length && tellDetail(tell, turn, field, value()));
     return button;
   };
   if (Array.isArray(BLANK_PROFILE[field]) && profileChips(field).length) {
     const chips = profileChips(field).map((chip) => {
       const symbol = chip.querySelector('.interest-mark use')?.getAttribute('href')?.slice(3);
-      return h('button', { type: 'button', value: chip.value }, symbol ? icon(symbol) : null, h('span', { textContent: t[chipKey(chip)] }));
+      return h('button', { type: 'button', className: 'chip', value: chip.value }, symbol ? icon(symbol) : null, h('span', { textContent: t[chipKey(chip)] }));
     });
     const pressed = () => chips.filter((chip) => chip.getAttribute('aria-pressed') === 'true').map((chip) => chip.value);
     for (const chip of chips) {
@@ -82,7 +82,7 @@ function buildChoices(tell, turn, field, t) {
     const chips = PICKS.entry_year.options.slice(0, 14).map(({ value }) => value).map((year) => choice(year, String(year)));
     const older = chips.slice(7);
     for (const chip of older) chip.hidden = true;
-    const more = h('button', { type: 'button', textContent: t.earlierYears });
+    const more = h('button', { type: 'button', className: 'chip', textContent: t.earlierYears });
     more.addEventListener('click', () => {
       for (const chip of older) chip.hidden = false;
       more.hidden = true;
@@ -115,7 +115,7 @@ function buildTell(turn, t) {
   // An answer that asks the student a question already says what it needs.
   const replies = turn.result.completion === 'clarify' ? [] : unknowns;
   if (!used && !missing.length && !replies.length) return null;
-  const tell = { root: h('div', { className: 'answer-tell' }), rows: new Map(), picked: '', pickers: [] };
+  const tell = { root: h('div', { className: 'answer-tell callout' }), rows: new Map(), picked: '', pickers: [] };
   if (!tellChosen.has(turn)) tellChosen.set(turn, new Map());
   for (const field of missing) {
     const row = h('div', { className: 'tell-row' }, h('p', {}, t.tellMore[field]), buildChoices(tell, turn, field, t));
@@ -125,7 +125,7 @@ function buildTell(turn, t) {
   }
   tell.hint = h('p', { className: 'tell-hint' }, t.tellMoreHint);
   tell.reply = replies.length ? h('div', { className: 'tell-row' }, h('p', {}, t.tellMoreReply), h('ul', {}, ...replies.map((text) => h('li', {}, text)))) : null;
-  const again = h('button', { type: 'button', className: 'tell-again' }, icon('refresh'), h('span', {}, t.askWithProfile));
+  const again = h('button', { type: 'button', className: 'tell-again solid' }, icon('refresh'), h('span', {}, t.askWithProfile));
   again.addEventListener('click', () => send(true));
   tell.changed = h('div', { className: 'tell-changed' }, h('p', {}, t.profileChanged), again);
   tell.status = h('p', { className: 'tell-hint' });

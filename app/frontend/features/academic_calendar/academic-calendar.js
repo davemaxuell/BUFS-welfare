@@ -14,6 +14,7 @@
  */
 const AcademicCalendar = (() => {
   const LANES = 3; // bars drawn under one day; the list below names every event
+  const NEAR = 3; // days: from here on a date is marked as ending soon, wherever it stands on the page
   const TEXT = {
     ko: {
       loading: '학사일정을 불러오는 중…',
@@ -227,7 +228,7 @@ const AcademicCalendar = (() => {
         url ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: event.title[lang] }) : event.title[lang],
         unconfirmed && !over && el('small', { textContent: t.unconfirmed }),
       ),
-      tag && el('span', { className: 'calendar-tag', textContent: tag }),
+      tag && el('span', { className: `calendar-tag badge${over ? '' : url && days <= NEAR ? ' tone-critical' : days <= 0 ? ' tone-positive' : ''}`, textContent: tag }),
     );
     item.toggleAttribute('data-past', over);
     item.toggleAttribute('data-now', days <= 0 && !over);
@@ -421,5 +422,5 @@ const AcademicCalendar = (() => {
     load();
   }
 
-  return { paint, start, show, events, failed, today, daysUntil, dayName, passed, noticeDates, weeks };
+  return { NEAR, paint, start, show, events, failed, today, daysUntil, dayName, passed, noticeDates, weeks };
 })();

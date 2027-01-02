@@ -15,9 +15,9 @@ function noticeWhen(item, t) {
     if (AcademicCalendar.passed(item.deadline, item.closes_at)) return { text: t.noticeClosed, soon: false, closed: true };
     const days = AcademicCalendar.daysUntil(item.deadline);
     const say = (name) => (item.closes_at ? t[`${name}At`].replace('{time}', item.closes_at) : t[name]);
-    if (days === 0) return { text: say('closesToday'), soon: true };
-    if (days === 1) return { text: say('closesTomorrow'), soon: true };
-    if (days <= SOON) return { text: say('closesSoon').replace('{n}', days), soon: true };
+    if (days === 0) return { text: say('closesToday'), soon: true, near: true };
+    if (days === 1) return { text: say('closesTomorrow'), soon: true, near: true };
+    if (days <= SOON) return { text: say('closesSoon').replace('{n}', days), soon: true, near: days <= AcademicCalendar.NEAR };
     return { text: say('closesOn').replace('{date}', monthDay(item.deadline)), soon: false };
   }
   if (AcademicCalendar.daysUntil(item.posted) >= -2) return { text: t.newPost, soon: false };
@@ -74,6 +74,8 @@ function paintNotices(t) {
     mine.hidden = !suits;
     if (suits) {
       mine.dataset.label = suits;
+      mine.classList.toggle('tone-brand', suits === 'group');
+      mine.classList.toggle('tone-informative', suits !== 'group');
       setText(mine, suits === 'group' ? t.noticeForMe : t.noticeSuits);
     }
     const attached = state.attached.some((notice) => notice.key === key);
@@ -152,19 +154,18 @@ function noticeHistory(item) {
 function buildNotice(item, t) {
   const lang = state.lang;
   const when = noticeWhen(item, t);
-  const link = h('a', { className: 'notice-link', href: item.url, target: '_blank', rel: 'noopener noreferrer' }, h('span', { textContent: item.title[lang] }));
-  link.append(icon('external'));
-  const ask = h('button', { type: 'button', className: 'notice-ask' }, icon('plus'), h('span', { className: 'notice-ask-label' }));
+  const link = h('a', { className: 'notice-link', href: item.url, target: '_blank', rel: 'noopener noreferrer' }, ...outward(item.title[lang]));
+  const ask = h('button', { type: 'button', className: 'notice-ask small' }, icon('plus'), h('span', { className: 'notice-ask-label' }));
   ask.dataset.noticeKey = item.key;
-  const keep = h('button', { type: 'button', className: 'notice-save' }, icon('bookmark'));
+  const keep = h('button', { type: 'button', className: 'notice-save icon-button small' }, icon('bookmark'));
   keep.dataset.saveKey = item.key;
   const dot = h('span', { className: 'notice-new' });
   dot.setAttribute('role', 'img');
   dot.setAttribute('aria-label', t.unseenNotice);
   const card = h(
     'li',
-    {},
-    h('p', { className: 'notice-meta' }, dot, h('span', { className: 'notice-category', textContent: item.board[lang] }), h('span', { className: 'notice-mine', hidden: true }), keep),
+    { className: 'card' },
+    h('p', { className: 'notice-meta' }, dot, h('span', { className: 'notice-category badge', textContent: item.board[lang] }), h('span', { className: 'notice-mine badge', hidden: true }), keep),
     h('h3', {}, link),
     ...(item.next_steps ?? []).filter((step) => !AcademicCalendar.passed(step.day, step.closes_at)).map((step) => stepLine(step, t)),
     noticeHistory(item),
@@ -172,7 +173,7 @@ function buildNotice(item, t) {
       'div',
       { className: 'notice-foot' },
       ask,
-      when && h('span', { className: `notice-change${when.soon ? ' soon' : ''}${when.closed ? ' closed' : ''}` }, icon('calendar'), h('span', { textContent: when.text })),
+      when && h('span', { className: `notice-change badge${when.soon ? ' soon' : ''}${when.near ? ' tone-critical' : ''}${when.closed ? ' closed' : ''}` }, icon('calendar'), h('span', { textContent: when.text })),
     ),
   );
   card.dataset.noticeCard = item.key;
@@ -321,7 +322,7 @@ function fillFilterMenu() {
   if (state.noticeFilter.startsWith(BOARD)) boards.add(state.noticeFilter);
   const choice = (id) => {
     const { name, keeps } = noticeFilter(id);
-    const button = h('button', { type: 'button' }, icon('check'), h('span', { className: 'filter-name' }, name(t)), h('span', { className: 'filter-count' }, String(listed.filter((item) => keeps(item, t)).length)));
+    const button = h('button', { type: 'button', className: 'list-row' }, icon('check'), h('span', { className: 'filter-name' }, name(t)), h('span', { className: 'filter-count' }, String(listed.filter((item) => keeps(item, t)).length)));
     button.dataset.filter = id;
     button.setAttribute('role', 'menuitemradio');
     button.setAttribute('aria-checked', String(id === state.noticeFilter));

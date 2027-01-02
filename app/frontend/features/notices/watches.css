@@ -1,27 +1,21 @@
-/* The student's task list and the notices that match a topic. */
-#tasks-disclosure .notice-body { padding-block-end: var(--s-4); font-size: var(--t-small); line-height: 1.5; overflow-wrap: anywhere; }
-#tasks-disclosure h3 { margin: 0 0 var(--s-2); font-weight: var(--w-semibold); font-size: var(--t-regular); }
-#tasks-disclosure p { margin: var(--s-1) 0 var(--s-2); color: var(--ink-2); }
-#watch-count, .watch-new { color: var(--accent-ink); background: var(--accent); font-size: var(--t-mini); font-weight: var(--w-semibold); border-radius: var(--r-s); padding: 2px var(--s-1); }
-.watch-new { margin-right: var(--s-1); }
-#watch-form input, #watch-form select, #watch-panel button { border: 1px solid var(--line-strong); border-radius: var(--r-m); background: var(--surface); color: var(--ink); font: inherit; min-height: var(--control); padding: var(--s-1) var(--s-2); }
-#watch-form :is(input, select) { border-color: var(--field-line); }
-#watch-form input { display: block; width: 100%; min-width: 0; margin-top: var(--s-1); font-size: max(16px, var(--t-body)); }
-#watch-form > div, .watch-row > div { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-#watch-panel button { cursor: pointer; font-weight: var(--w-medium); }
-#watch-panel #watch-start { background: var(--accent); color: var(--accent-ink); flex: 1; border-color: transparent; }
-#watch-panel .watch-stop { margin-inline-start: auto; border-color: transparent; background: transparent; color: var(--ink-2); }
-@media (hover: hover) {
-  #watch-panel button:hover:not(:disabled) { background: var(--panel); color: var(--ink); }
-  #watch-panel #watch-start:hover:not(:disabled) { background: var(--accent-hi); color: var(--accent-ink); }
-}
-.watch-row { border-block-start: 1px solid var(--line-strong); padding-block-start: var(--s-3); margin-block-start: var(--s-3); }
-.watch-row strong { font-size: var(--t-regular); font-weight: var(--w-semibold); }
-.watch-row a { display: block; padding-block: var(--s-2); color: var(--link); text-underline-offset: 3px; }
-.watch-row .icon { width: 1em; height: 1em; margin-left: var(--s-1); vertical-align: middle; }
-.watch-row > .watch-hit { align-items: center; flex-wrap: nowrap; }
-.watch-hit a { flex: 1; min-width: 0; }
-#watch-panel .watch-save { flex: none; background: none; border: none; color: var(--ink-2); box-shadow: none; }
-#watch-panel .watch-save:is(:hover, [aria-pressed="true"]) { color: var(--ink); }
-.watch-save .icon { width: 18px; height: 18px; margin: 0; }
-#tasks-disclosure #watch-feedback { color: var(--warn); }
+/* Topics that the student watches: a form, and a row for each topic with the notices that fit it. */
+#watch-form { margin-bottom: var(--x1); }
+#watch-form label { color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
+#watch-topic { margin-top: var(--x15); }
+#watch-info { margin: var(--x2) 0 var(--x3); color: var(--fg-muted); font: var(--w-regular) var(--text-2); }
+#watch-form > div { display: flex; gap: var(--x2); }
+#watch-days { min-height: var(--control); padding-inline-start: var(--x3); border-radius: var(--r2); font: var(--w-regular) var(--text-field); }
+#watch-start { flex: 1; }
+.watch-row { margin-top: var(--x4); padding-top: var(--x4); border-top: 1px solid var(--stroke-muted); overflow-wrap: anywhere; }
+.watch-row strong { font: var(--w-medium) var(--text-5); }
+.watch-row p { margin: var(--x05) 0 var(--x1); color: var(--fg-muted); font: var(--w-regular) var(--text-3); }
+.watch-row > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--x2); }
+.watch-row > .watch-hit { flex-wrap: nowrap; }
+.watch-hit a { flex: 1; min-width: 0; padding-block: var(--x2); color: var(--fg-neutral); font: var(--w-regular) var(--text-4); text-decoration: none; }
+@media (hover: hover) { .watch-hit a:hover { text-decoration: underline; } }
+.watch-new { --tint: var(--bg-critical); --word: var(--fg-on-critical); margin-inline-end: var(--x15); font-weight: var(--w-bold); vertical-align: 1px; }
+.watch-save { --icon: 22px; margin-inline-end: calc(-1 * var(--x15)); color: var(--fg-subtle); }
+.watch-save[aria-pressed="true"] { color: var(--fg-neutral); }
+.watch-stop { margin-inline: auto calc(-1 * var(--x3)); }
+#watch-feedback { margin: var(--x2) 0 0; color: var(--fg-critical); font: var(--w-regular) var(--text-3); }
+#watch-feedback:empty { display: none; }

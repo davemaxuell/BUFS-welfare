@@ -44,7 +44,7 @@ const NoticeWatches = (() => {
     };
     setText(feedback, messages[error] ?? '');
     watches.forEach((watch, index) => {
-      const stop = h('button', { type: 'button', className: 'watch-stop' }, ko ? '알림 중지' : 'Stop watch');
+      const stop = h('button', { type: 'button', className: 'watch-stop small ghost' }, ko ? '알림 중지' : 'Stop watch');
       stop.dataset.control = 'stop';
       stop.addEventListener('click', () => request('DELETE', watch.id));
       const row = h('article', { className: 'watch-row', tabIndex: -1 }, h('strong', {}, watch.topic),
@@ -56,13 +56,13 @@ const NoticeWatches = (() => {
       if (watch.status !== 'ready' || !shown.length) row.append(h('p', {}, messages[unlisted ? 'unlisted' : watch.status]));
       for (const match of shown) {
         const item = notices.get(match.key);
-        const link = h('a', { href: item.url, rel: 'noopener noreferrer', target: '_blank' }, item.title[state.lang], icon('external'));
+        const link = h('a', { href: item.url, rel: 'noopener noreferrer', target: '_blank' }, ...outward(item.title[state.lang]));
         link.dataset.control = 'open ' + item.key;
         if (match.unread) {
           versions.push(match.version);
-          link.prepend(h('span', { className: 'watch-new' }, ko ? '새 공지' : 'New'));
+          link.prepend(h('span', { className: 'watch-new badge' }, ko ? '새 공지' : 'New'));
         }
-        const keep = h('button', { type: 'button', className: 'watch-save' }, icon('bookmark'));
+        const keep = h('button', { type: 'button', className: 'watch-save icon-button small' }, icon('bookmark'));
         keep.dataset.saveKey = item.key;
         keep.dataset.control = 'save ' + item.key;
         paintBookmark(keep, state.saved.some((entry) => entry.key === item.key), words());
@@ -72,7 +72,7 @@ const NoticeWatches = (() => {
       const actions = h('div', {}, stop);
       if (versions.length) {
         total += versions.length;
-        const read = h('button', { type: 'button', className: 'watch-read' }, ko ? '읽음 표시' : 'Mark as read');
+        const read = h('button', { type: 'button', className: 'watch-read small' }, ko ? '읽음 표시' : 'Mark as read');
         read.dataset.control = 'read';
         read.addEventListener('click', () => request('PATCH', watch.id, { versions }));
         actions.prepend(read);

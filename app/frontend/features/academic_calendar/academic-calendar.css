@@ -1,60 +1,49 @@
-/* The calendar, the menu's last section: a month, a bar in its kind's colour under every day of an event, and the events as a list with the same colours. */
-/* The weeks of a month share --grid, so the list below stays where it is whether there are four or six. */
-.calendar-panel { --grid: 210px; --head: 20px; --disc: 26px; }
-/* Any two kinds can meet on a day, so all pairs were tested: distinct with full and with red- or green-blind vision, and 3:1 on the menu. A deadline stands out most. */
+/*
+ * The calendar, the menu's last section: a month, a bar in its kind's colour under every day of an event, and the events as a list with the
+ * same colours. Gold is today, and the dark disc is the day that the student chose.
+ */
 .calendar-panel {
-  --class: #5587f7; --exam: #7030c8; --registration: #c06d08; --break: #36956d; --ceremony: #f539b2; --holiday: #ae001b; --observance: #565550; --deadline: #021e7c;
+  --disc: 30px; --head: 24px; --grid: 232px; /* the weeks share the height of the grid, so the list below stays where it is whether there are four or six */
 }
-:root[data-theme="dark"] .calendar-panel {
-  --class: #4ca2eb; --exam: #8f69fd; --registration: #ca9127; --break: #1cb883; --ceremony: #d774bf; --holiday: #dd504a; --observance: #83817c; --deadline: #c9d8ff;
-}
-.calendar-panel [data-kind] { --mark: var(--ink-2); }
-.calendar-panel [data-kind="class"] { --mark: var(--class); }
-.calendar-panel [data-kind="exam"] { --mark: var(--exam); }
-.calendar-panel [data-kind="registration"] { --mark: var(--registration); }
-.calendar-panel [data-kind="break"] { --mark: var(--break); }
-.calendar-panel [data-kind="ceremony"] { --mark: var(--ceremony); }
-.calendar-panel [data-kind="holiday"] { --mark: var(--holiday); }
-.calendar-panel [data-kind="observance"] { --mark: var(--observance); }
-.calendar-panel [data-kind="deadline"] { --mark: var(--deadline); }
+.calendar-panel [data-kind] { --mark: var(--kind-none); }
+.calendar-panel [data-kind="class"] { --mark: var(--kind-class); }
+.calendar-panel [data-kind="exam"] { --mark: var(--kind-exam); }
+.calendar-panel [data-kind="registration"] { --mark: var(--kind-registration); }
+.calendar-panel [data-kind="break"] { --mark: var(--kind-break); }
+.calendar-panel [data-kind="ceremony"] { --mark: var(--kind-ceremony); }
+.calendar-panel [data-kind="holiday"] { --mark: var(--kind-holiday); }
+.calendar-panel [data-kind="observance"] { --mark: var(--kind-observance); }
+.calendar-panel [data-kind="deadline"] { --mark: var(--fg-neutral); }
 
-/* On a narrow screen the calendar shows whole and scrolls with the page. */
-@media (max-width: 959px) { #calendar-disclosure .notice-body { max-height: none; overflow: visible; } }
+/* It has room for two lines, so a long month beside "Today" moves no arrow. The browser may not hold on to it while the menu scrolls,
+   or the whole menu would follow the first of the two lines. */
+.calendar-head { display: flex; align-items: center; gap: var(--x05); height: 44px; overflow-anchor: none; margin-bottom: var(--x1); padding-inline-start: var(--x1); }
+.notice-panel .calendar-head h3 { flex: 1; min-width: 0; margin: 0; font: var(--w-bold) var(--text-5); text-wrap: initial; }
+.calendar-head .icon-button { --icon: 20px; width: var(--control); min-height: var(--control); margin-inline-end: calc(-1 * var(--x15)); }
+.calendar-head .icon-button::after { content: none; }
+#calendar-today { margin-inline-end: var(--x1); }
 
-.calendar-head { display: flex; align-items: center; gap: var(--s-1); min-height: 36px; }
-.calendar-head h3 { flex: 1; min-width: 0; margin: 0; color: var(--ink); font-size: var(--t-body); font-weight: var(--w-semibold); }
-.calendar-head button { display: grid; flex: none; place-items: center; min-width: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 999px; background: none; box-shadow: none; color: var(--ink); }
-.calendar-head button .icon { width: 16px; height: 16px; }
-.calendar-head button:disabled { opacity: 0.3; }
-#calendar-today { padding-inline: var(--s-3); background: var(--bubble); font-size: var(--t-small); font-weight: var(--w-semibold); }
-.calendar-panel :is(button, p, a)[hidden] { display: none; }
-@media (hover: hover) { .calendar-head button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 8%, transparent); } }
-
-.calendar-days { --row: calc(var(--grid) / var(--weeks, 5)); position: relative; }
+.calendar-days { --week-height: calc(var(--grid) / var(--weeks, 5)); position: relative; }
 .calendar-grid { width: 100%; border-spacing: 0; border-collapse: separate; table-layout: fixed; }
-.calendar-grid :is(th, td) { padding: 0; border: 0; background: none; text-align: center; }
-.calendar-grid th { height: var(--head); color: var(--ink-2); font-size: var(--t-mini); font-weight: var(--w-medium); line-height: 1; }
-.calendar-grid td { position: relative; height: var(--row); vertical-align: top; }
-.calendar-grid td button { display: grid; place-items: center; width: var(--disc); min-width: 0; height: var(--disc); min-height: 0; margin: 0 auto; padding: 0; border: 0; border-radius: 999px; background: none; box-shadow: none; color: var(--ink); font-size: var(--t-small); font-weight: var(--w-medium); font-variant-numeric: tabular-nums; letter-spacing: 0; line-height: 1; }
+.calendar-grid :is(th, td) { padding: 0; text-align: center; }
+.calendar-grid th { height: var(--head); color: var(--fg-muted); font: var(--w-medium) var(--text-2); }
+.calendar-grid td { position: relative; height: var(--week-height); vertical-align: top; }
+.calendar-grid td button { --face: transparent; --face-hover: var(--bg-alpha); --shrink: 0.94; display: grid; place-items: center; width: var(--disc); min-height: 0; height: var(--disc); margin: 0 auto; padding: 0; border-radius: var(--full); font: var(--w-regular) var(--text-4); font-variant-numeric: tabular-nums; }
 .calendar-grid td button::after { content: ""; position: absolute; inset: 0; }
-.calendar-grid :is(th:first-child, td[data-off] button) { color: var(--danger-text); }
-.calendar-grid td button[aria-current] { background: var(--accent); color: var(--accent-ink); font-weight: var(--w-semibold); }
-@media (hover: hover) { .calendar-grid td button:hover:not([aria-current], [aria-pressed="true"]) { background: color-mix(in srgb, var(--ink) 8%, transparent); } }
-/* The ring still identifies today after the selection disc moves onto it. */
-.calendar-grid td button[aria-current][aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
-.calendar-grid td button[aria-pressed="true"] { background: none; color: var(--ground); font-weight: var(--w-semibold); }
+.calendar-grid :is(th:first-child, td[data-off] button) { color: var(--fg-critical); }
+.calendar-grid td button[aria-current] { --face: var(--bg-brand); --face-hover: var(--bg-brand-pressed); color: var(--fg-on-brand); font-weight: var(--w-bold); }
+.calendar-grid td button[aria-pressed="true"] { font-weight: var(--w-bold); }
+.calendar-grid td button[aria-pressed="true"]:not([aria-current]) { --face-hover: transparent; color: var(--fg-inverted); }
+.calendar-grid td button[aria-pressed="true"][aria-current] { box-shadow: inset 0 0 0 2px var(--bg-solid); } /* today stays gold when it is chosen */
 
 /* The disc behind the chosen day is one element the size of a day, so moving it by whole days fits every width. */
-.calendar-pick { position: absolute; inset: var(--head) auto auto 0; width: calc(100% / 7); height: var(--row); translate: calc(var(--column, 0) * 100%) calc(var(--week, 0) * 100%); pointer-events: none; }
-.calendar-pick::before { content: ""; display: block; width: var(--disc); height: var(--disc); margin: 0 auto; border-radius: 999px; background: var(--ink); opacity: 0; scale: 0.8; }
+.calendar-pick { position: absolute; inset: var(--head) auto auto 0; width: calc(100% / 7); height: var(--week-height); translate: calc(var(--column, 0) * 100%) calc(var(--week, 0) * 100%); pointer-events: none; }
+.calendar-pick::before { content: ""; display: block; width: var(--disc); height: var(--disc); margin: 0 auto; border-radius: var(--full); background: var(--bg-solid); opacity: 0; scale: 0.8; }
 .calendar-pick[data-on]::before { opacity: 1; scale: 1; }
-.calendar-panel { --ground: var(--canvas-top); }
-@media (min-width: 960px) { .calendar-panel { --ground: var(--panel); min-height: var(--tallest); } }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .calendar-pick::before { transition: opacity var(--state) var(--ease), scale var(--regular) var(--ease-enter); }
   .calendar-pick[data-on] { transition: translate var(--regular) var(--ease-enter); }
-  .calendar-grid td button { transition: color var(--state) var(--ease), background-color var(--state) var(--ease), box-shadow var(--state) var(--ease); }
-  .calendar-grid td button[aria-pressed="true"] { transition-delay: var(--quick), var(--quick), 0s; } /* the disc is on its way */
+  .calendar-grid td button[aria-pressed="true"] { transition-delay: var(--quick), 0s, var(--quick), 0s; } /* the disc is on its way, and a press is there at once */
 }
 
 /* A bar fills its day from edge to edge, so the days of a range join up. Only the ends are inset and round. */
@@ -62,40 +51,34 @@
 .calendar-bar[data-lane="0"] { --lane: 0; }
 .calendar-bar[data-lane="1"] { --lane: 1; }
 .calendar-bar[data-lane="2"] { --lane: 2; }
-.calendar-bar[data-first] { inset-inline-start: 22%; border-start-start-radius: 3px; border-end-start-radius: 3px; }
-.calendar-bar[data-last] { inset-inline-end: 22%; border-start-end-radius: 3px; border-end-end-radius: 3px; }
+.calendar-bar[data-first] { inset-inline-start: 22%; border-start-start-radius: var(--full); border-end-start-radius: var(--full); }
+.calendar-bar[data-last] { inset-inline-end: 22%; border-start-end-radius: var(--full); border-end-end-radius: var(--full); }
+/* The deadline of a saved notice is a dot at the shoulder of its day's number, with a rim so that it reads on the discs too. */
+.calendar-due { position: absolute; top: 0; left: calc(50% + var(--disc) / 2 - 8px); width: 7px; height: 7px; border-radius: var(--full); outline: 2px solid var(--bg-default); background: var(--mark); pointer-events: none; }
 
-/* A saved notice's deadline: a dot at the shoulder of its day's number, with a rim so it reads on the discs too. */
-.calendar-due { position: absolute; top: -1px; left: calc(50% + var(--disc) / 2 - 7px); width: 8px; height: 8px; border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 1.5px var(--ground); pointer-events: none; }
-
-.calendar-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--mark); }
-
-.calendar-events { margin: var(--s-2) 0 0; padding: var(--s-1) var(--s-3); list-style: none; border-radius: var(--r-l); background: var(--surface); }
-.calendar-events li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 2px var(--s-2); padding-block: var(--s-2); font-size: var(--t-small); line-height: 1.4; }
-.calendar-events .calendar-dot { align-self: flex-start; margin-top: calc(0.7em - 4px); } /* the middle of the first line */
-.calendar-events .icon { flex: none; align-self: flex-start; width: 12px; height: 12px; margin: calc(0.7em - 6px) -2px 0; color: var(--mark); }
+/* ── the events of the month, or of the chosen day */
+.calendar-events { margin: var(--x3) 0 0; padding: var(--x1) var(--x1) 0; border-top: 1px solid var(--stroke-muted); list-style: none; }
+.calendar-events li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--x05) var(--x25); padding-block: var(--x3); font: var(--w-regular) var(--text-3); }
+.calendar-events li + li { border-top: 1px solid var(--stroke-muted); }
+.calendar-events li.calendar-none { display: block; color: var(--fg-muted); text-align: center; }
+.calendar-dot { width: 8px; height: 8px; border-radius: var(--full); background: var(--mark); }
+.calendar-events .icon { --icon: 14px; margin-inline: -3px; color: var(--mark); }
+.calendar-when { min-width: 0; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.calendar-what { grid-area: 2 / 2 / auto / -1; min-width: 0; font: var(--w-medium) var(--text-5); }
 .calendar-what a { color: inherit; text-decoration: none; }
-.calendar-what small { display: block; color: var(--ink-2); font-size: var(--t-mini); font-weight: 400; }
-@media (hover: hover) { .calendar-what a:hover { color: var(--link); text-decoration: underline; } }
-.calendar-when { overflow-wrap: anywhere; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.calendar-events li + li { border-top: 1px solid var(--line); }
-.calendar-events li.calendar-none { display: block; }
-.calendar-events .calendar-tag { grid-area: 1 / 3; }
-@media (max-width: 959px) {
-  .calendar-head button { min-width: 44px; min-height: 44px; }
-}
-.calendar-what { grid-row: 2; grid-column: 2 / -1; overflow-wrap: anywhere; font-size: var(--t-regular); min-width: 0; color: var(--ink); font-weight: var(--w-medium); }
-.calendar-tag { flex: none; max-width: 5.8em; color: var(--ink-2); font-size: var(--t-mini); font-variant-numeric: tabular-nums; text-align: end; word-break: keep-all; }
-.calendar-events li[data-now] .calendar-tag { max-width: none; padding: 1px 7px; white-space: nowrap; border-radius: 999px; background: var(--bubble); color: var(--ink); font-weight: var(--w-semibold); }
-.calendar-events li[data-past] .calendar-what { color: var(--ink-2); font-weight: 400; }
-.calendar-none { color: var(--ink-2); }
-.calendar-note { display: flex; justify-content: space-between; gap: 0 var(--s-2); margin: var(--s-1) 0 0; color: var(--ink-2); font-size: var(--t-mini); line-height: 1.6; }
+.calendar-what small { display: block; margin-top: var(--x05); color: var(--fg-muted); font: var(--w-regular) var(--text-2); }
+@media (hover: hover) { .calendar-what a:hover { text-decoration: underline; } }
+.calendar-events li[data-past] .calendar-what { color: var(--fg-muted); font-weight: var(--w-regular); }
+.calendar-note { display: flex; justify-content: space-between; gap: 0 var(--x2); margin: var(--x2) 0 0; padding-inline: var(--x1); color: var(--fg-muted); font: var(--w-regular) var(--text-2); }
 .calendar-note span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.calendar-note a { flex: none; color: var(--link); }
-:root:not([data-pointer]) .calendar-panel :is(button, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.calendar-note a { flex: none; color: inherit; }
+@media (max-width: 767px) { .calendar-panel { --disc: 34px; --grid: 260px; } .notice-panel .calendar-head h3 { font: var(--w-bold) var(--text-6); } }
+/* Beside the chat the calendar never gets shorter (academic-calendar.js). */
+@media (min-width: 768px) { .calendar-panel { min-height: var(--tallest); padding: var(--x4); } }
 @media (forced-colors: active) {
   .calendar-panel :is(.calendar-bar, .calendar-dot, .calendar-due) { forced-color-adjust: none; }
   .calendar-events .icon { color: CanvasText; }
+  .calendar-grid td button { border: 0; }
   .calendar-pick::before { forced-color-adjust: none; background: Highlight; }
   .calendar-grid td button[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; }
   .calendar-grid td button[aria-current] { outline: 2px solid currentColor; outline-offset: -2px; }
