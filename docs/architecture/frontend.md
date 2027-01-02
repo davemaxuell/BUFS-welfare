@@ -21,7 +21,7 @@ The scripts are classic scripts, not modules. They share one space of names. Two
 
 | Folder | What it holds |
 | --- | --- |
-| `app/frontend/styles/` | The colours, sizes, and basic parts, and the layout of the page |
+| `app/frontend/styles/` | The [values of the look](#values), the [parts](#parts-of-the-look) that all pages share, and the layout of the page |
 | `app/frontend/assets/` | Fonts, logos, icons, and flags |
 | `app/frontend/components/` | What several features use |
 | `app/frontend/features/` | One folder for each feature, with the name it has in `app/features/` |
@@ -30,7 +30,7 @@ The scripts are classic scripts, not modules. They share one space of names. Two
 
 | File | What it does |
 | --- | --- |
-| `app/frontend/components/page.js` | Saved preferences, `uiMotion` for animations, `$` to find an element, `h` to make one, `icon` and how dates are written |
+| `app/frontend/components/page.js` | Saved preferences, `uiMotion` for animations, `$` to find an element, `h` to make one, `icon`, `outward` for a name that leads out of the app, `instead` and `retryButton` for a list [without content](#loading-empty-and-failed), and `dateWords` for [days and hours](#days-and-hours) |
 | `app/frontend/components/words.js` | The words of the page in Korean and English |
 | `app/frontend/components/render.js` | Draws the page from `state`, and connects the language, theme, mode, and menu |
 | `app/frontend/components/gestures.js` | The site icons that grow under the pointer in a conversation, and the bounce at the ends of the recent chats |
@@ -102,16 +102,73 @@ Never fetch a chat that the student has not opened, for example while the pointe
 
 ## Styles
 
+The look follows the foundations of SEED Design with the gold of BUFS. [The look follows SEED Design](../decisions/seed-design.md) gives the reasons.
+
 The order in `app/frontend/index.html` decides which rule wins. There are no layers and no imports between the files.
 
-1. `app/frontend/assets/fonts/fonts.css` names the fonts.
-2. `app/frontend/styles/app.css` defines the colours and sizes as variables, for light and dark, and the basic parts.
-3. `app/frontend/styles/student-page.css` changes and extends it for the page of the students.
-4. Each feature and each shared part has its own file. It uses the variables and never a colour of its own for something that has a variable. `portal.css` comes before the files of the private cards, because they build on it.
+1. `app/frontend/assets/fonts/fonts.css` names Pretendard for computers with a mouse. Phones and Macs use their own font and load none.
+2. `app/frontend/styles/tokens.css` holds the values: colours for light and dark, text sizes, spaces, corners, shadows and times.
+3. `app/frontend/styles/app.css` draws the parts that all pages share, such as buttons, cards and windows.
+4. `app/frontend/styles/student-page.css` lays out the chat page and its menu.
+5. Each feature and each shared part has its own file. `portal.css` comes before the files of the private cards, because they build on it.
 
-The class `segments` draws a two-way choice. Its marker follows the button with `aria-pressed="true"` or the link with `aria-current="true"`. Profile choices with more than two options use the same colours and move the marker to the chosen cell.
+### Values
 
-An animation that never ends, such as the birds and the leaves of the campus drawing, moves parts with a plain `transform` or `opacity` only. Chrome then leaves it to the graphics card. With a path, a dash or `steps()` it draws the part again 60 times a second, and a tap has to wait for that.
+Write the name of a value, as in `color: var(--fg-muted)`. `tests/architecture/test_styles.py` refuses a colour, a text size, a corner, a shadow or a time that is written out anywhere but in `tokens.css`, and a name that does not exist. It lists the few exceptions with their reasons, such as the campus drawing and the button of Google.
+
+| Name | What it is for |
+| --- | --- |
+| `--fg-…` | Words and icons. `--fg-neutral` is the strongest. `--fg-subtle` is pale, so it is only for what a student can do without. |
+| `--bg-…` and `--bg-…-pressed` | A surface, and the same one under a pointer |
+| `--bg-…-weak` and `--bg-…-weak-fg` | A pale surface and the words on it. The classes `tone-critical`, `tone-brand`, `tone-informative`, `tone-positive` and `tone-warning` set both. |
+| `--stroke-…` | Lines |
+| `--text-1` to `--text-10` | A text size with its line height and font, as in `font: var(--w-bold) var(--text-5)` |
+| `--x1` to `--x16` | Space in steps of 4 px, so `--x3` is 12 px |
+| `--r1` to `--r6`, and `--full` | Corners in the same steps, and a round end |
+
+Gold is `--bg-brand`. The words on it are dark, and words are never gold.
+
+### Parts of the look
+
+A part is a class in the HTML, beside the class that says what the thing is, as in `<button class="chip note-quick-btn">`.
+
+| Class | What it draws |
+| --- | --- |
+| none, `solid`, `primary`, `ghost` | A grey button, a dark one, a gold one, and one without a face |
+| `small`, `large`, `icon-button`, `chip`, `list-row` | Other shapes of a button: a pill, one for the foot of a window, a round one for an icon, a choice among others, and a line of a menu |
+| `segments`, `switch`, `field`, `select` | A choice of two, a switch, a box to write in, and a list to choose from |
+| `card`, `callout`, `badge` | A thing of its own, a message in a box, and a word or two with a meaning |
+| `floating`, `sheet`, `window-head`, `window-body` | A menu, a window that comes up from the foot of a phone, and the two parts of a window |
+| `empty`, `bones` | A list [without content](#loading-empty-and-failed) |
+
+- **At most one button in a view is gold.** It is what most students do next. A button that sends a form is gold by itself.
+- **One class of the feature is enough to change a part**, because the rules for the parts weigh nothing. Change the colour of a button with `--face` and `--face-hover`. A plain `background` would no longer answer a pointer.
+- **The days that are left stand in a badge.** It is pale red in the last three days before a deadline, and grey before that.
+- **The icons come from Seed Icon.** They stand as symbols at the top of `app/frontend/index.html`. In one that has two states, `i-line` is off and `i-fill` is on. SEED lacks a few. We draw those with lines, in the class `i-own`.
+- The marker of `segments` follows the button with `aria-pressed="true"` or `aria-selected="true"`, or the link with `aria-current="true"`. Profile choices with more than two options move a marker of their own to the chosen cell.
+
+### Rules that are quick to find
+
+The browser files a rule under the class, the id or the tag of what the rule is for, and tries it on those elements only. Two kinds of rules cannot be filed. They slow down each change of the page, most of all on a phone.
+
+- **"Every other part" behind a `:has()`**, as in `.menu:has([open]) > :not(.box)`. The browser works out whole branches of the page again when anything in the menu changes. Name the parts instead. The style test refuses such a rule.
+- **A list in brackets that says what the rule is for**, as in `:where(button, .button)`. The browser tries it on every element. Write `:where(button), :where(.button)`, or put a rare condition such as `:active` in front.
+
+### Widths
+
+Below 768 px the page is a phone. Its menu is a row of tabs, and an open section covers the chat. From 768 px on, the menu stands beside the chat. `app/frontend/components/render.js` knows the same border. Smaller changes come at 480 and 1280 px. The test refuses any other width. The chat box follows its own width, because the menu beside it can be open or folded away.
+
+### Loading, empty and failed
+
+A list shows its own shape in grey while it loads. The shape stands in the HTML with the class `bones`, and it shows while the list has `data-loading`. If there is nothing to show or the list did not come, `instead` puts three things in its place: a sign, what is so, and what the student can do. `retryButton` asks again. Older content stays, below a line that says so.
+
+### Days and hours
+
+`dateWords` writes every day and hour on the page, such as `1월 5일 (화) 오후 5:00` and `Tue, Jan 5 at 5:00 PM`. The year shows only if it is not this year. Hours in a column or in ranges, as in the timetable, stay `17:00`.
+
+### Presses and movement
+
+An animation that never ends moves parts with a plain `transform` or `opacity` only, as the light over a loading list does. Chrome then leaves it to the graphics card. With a path, a dash or `steps()` it draws the part again 60 times a second, and a tap has to wait for that. The birds and the leaves of the campus drawing move in the same way. They stop after two seconds.
 
 **A press shows at once.** One rule in `app.css` lays a veil over every button, link, summary, option and checkbox label under a finger or the mouse. The veil has the colour of the words, so it darkens a light control and lightens a dark one. It is there without a delay and fades when the press is over. With the colours of the system no shadow is drawn, so a line marks the press. An iPhone shows a press only on a page that listens for touches. That is why `render.js` and `privacy.js` keep an empty listener.
 
@@ -121,11 +178,11 @@ A new control needs nothing for this, with three exceptions. `tests/e2e/chat/tes
 - If the control needs its own shadow during the press, keep it and add `--veil`.
 - If the control has a `transition` of its own, name `box-shadow` in it. Without it the veil stops and does not fade.
 
-**A movement takes 0.2 seconds at most.** What opens or arrives takes `--regular` or `--enter`. A menu, a list or a window closes in the shorter `--state`, because nobody waits to watch it go. Where several things arrive one after another, as the cards of the notices do, the last one starts less than a tenth of a second after the first. Only the conversation that opens the welcome tour and what runs without end, as the dots of the wait do, have a pace of their own.
+**A movement takes 0.2 seconds at most.** What opens or arrives takes `--regular` or `--enter`. A menu, a list or a window closes in the shorter `--state`, because nobody waits to watch it go. Where several things arrive one after another, as the cards of the notices do, the last one starts less than a tenth of a second after the first. Only the conversation that opens the welcome tour, the campus drawing and what runs without end, as the dots of the wait do, have a pace of their own.
 
-The times `--quick`, `--state`, `--regular` and `--enter` in `app.css` are in milliseconds. The scripts read them once through `uiMotion`. `--ease` is the curve for a change of state, `--ease-enter` for an arrival and `--ease-fold` for a panel that folds open and shut. The repeating progress indicators share `--pulse-time`, `--shimmer-time` and `--spin-time`. Check `uiMotion.allowed` before starting an animation and use `uiMotion.scroll` for scrolling. Both follow changes to reduced motion and forced colours while the page is open.
+The times `--quick`, `--state`, `--regular` and `--enter` in `tokens.css` are in milliseconds. The scripts read them once through `uiMotion`. `--ease` is the curve for a change of state, `--ease-enter` for an arrival and `--ease-fold` for a panel that folds open and shut. The repeating progress indicators share `--pulse-time`, `--shimmer-time` and `--spin-time`. Check `uiMotion.allowed` before starting an animation and use `uiMotion.scroll` for scrolling. Both follow changes to reduced motion and forced colours while the page is open.
 
-`scripts/research_inspector/app.py` shows its own page with some of these files. Look at the inspector too after a change to `app/frontend/styles/app.css` or to `app/frontend/features/chat/answer-view.css`.
+`scripts/research_inspector/app.py` shows its own page with some of these files. Look at the inspector too after a change to `tokens.css` or `app.css` in `app/frontend/styles/`, or to `app/frontend/features/chat/answer-view.css`.
 
 ## Add a script or a style
 
@@ -133,7 +190,7 @@ The times `--quick`, `--state`, `--regular` and `--enter` in `app.css` are in mi
 2. Start a script with `'use strict';` and choose names that no other script has.
 3. Add its line to `app/frontend/index.html`. A style goes after `app/frontend/styles/student-page.css`. A script goes after everything that it uses while it loads, and before `app/frontend/start.js`. Give it `fetchpriority="high"`. Without this Chrome fetches the scripts at the end of a page six at a time.
 4. Call its first function in `app/frontend/start.js`, if it has one.
-5. Run `uv run pytest tests/architecture/test_frontend.py`.
+5. Run `uv run pytest tests/architecture/test_frontend.py tests/architecture/test_styles.py`.
 
 [Add a feature](../how-to/add-a-feature.md) shows this with an example.
 
@@ -161,7 +218,9 @@ The [permission card](../how-to/change-the-permission-card.md) ships as `app/fro
 
 `app/frontend/components/sign_in/portal-display.js` is made from `app/core/browser/display/`. It holds the noVNC viewer and our code for keys and touch. The server delivers the built file, so nobody needs Node to run the app.
 
-After a change in `app/core/browser/display/`, build it again and commit both.
+The page around the picture is `app/core/browser/display/index.html`. It takes its values and buttons from `tokens.css` and `app.css` and needs no build. It is light in both themes, like the pages of the university that it shows.
+
+After a change of a script in `app/core/browser/display/`, build it again and commit both.
 
 ```sh
 npm ci --prefix app/core/browser/display

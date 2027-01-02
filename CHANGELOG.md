@@ -15,6 +15,13 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Changed
 
+- **A new look on every screen.** It follows the foundations of [SEED Design](https://seed-design.io/foundations) with the gold of BUFS: white and grey surfaces, larger text, and one kind of button, label, card, field and icon everywhere, in light and dark. At most one button in a view is gold, and that is the next step. See [the decision](docs/decisions/seed-design.md).
+- **On a phone, an open section of the menu fills the screen.** Chats, Tasks, Notices and Calendar used to share it with the chat. See [Home screen](docs/features/chat.md#home-screen).
+- **Lists show their shape while they load.** When a list is empty or does not come, it says what the student can do, and a button asks again.
+- **Days and hours look the same everywhere**, such as `1월 5일 (화) 오후 5:00` and `Tue, Jan 5 at 5:00 PM`. The year shows only if it is another one.
+- **Phones and Macs load no font any more.** They use their own, which saves 500 KB on the first visit. Other computers load Pretendard.
+- The app speaks in one friendly tone in both languages, and the campus drawing on the home screen moves for two seconds and then rests.
+- For developers, colours, sizes and times have names in `app/frontend/styles/tokens.css`, and a test refuses others. See [Styles](docs/architecture/frontend.md#styles).
 - **Hosted student polish.** Hosted servers (`BUFS_PUBLIC_ORIGIN`) hide **Developer mode** in settings and omit extension-only examples on mobile or browsers without the extension. The page title now reads **BUFS 학생 도우미** / **BUFS Student Assistant**, internal token/cost/quota/queue/extension jargon is replaced with plain student wording across chat, notices, [calendar export](docs/features/academic-calendar.md#calendar-export), [topic watches](docs/features/notices.md#topic-watches), and private cards, and the unused **Unread** badge on the usage note is removed.
 - **The page answers at once.** A sent question stands in the chat right after the tap, and **Stop** works from that moment. Another chat, a new chat and the browser's Back button no longer load the page again. See [Chat](docs/features/chat.md#what-a-student-can-do).
 - **The page loads faster.** The browser keeps scripts, styles and fonts until they change. With a slow connection in a test, the first visit was ready after 0.6 seconds instead of 1.8, and the next one after 0.3 instead of 1.7. See [the decision](docs/decisions/fast-page.md).
@@ -24,6 +31,7 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Fixed
 
+- **The words in the sign-in window can be read while it connects.** They were dark on a dark ground. This and the button to connect again now look like the rest of the page.
 - Removed the "The calendar is being prepared." notice from the [academic calendar](docs/features/academic-calendar.md) when no university dates are loaded yet, and fixed e-Class and library `--own-chrome` error messages that still referred to a private server browser.
 - In the [profile](docs/features/profile.md), **Major** and **Double major / minor** open across both columns on wide screens and stack college and division labels below each option name so English entries no longer wrap into narrow vertical columns.
 - **No wait for a page that the browser agent may not open.** The lead could hand it a page of the library, and Chrome then refused the address. Now a reader opens the page, or the answer comes right away from what was found.

@@ -112,7 +112,10 @@ An arrow means "uses". `app/main.py` brings the features together. The [import r
 | Change how an answer looks | `app/frontend/features/chat/answer-view.js` for the text, with `answer-view.css` beside it, and `app/frontend/features/chat/turns.js` for the card around it |
 | Change a word on the page | `app/frontend/components/words.js`, or the script of the feature. Always in Korean and in English |
 | Change what the privacy page says | `app/frontend/features/account/privacy.html`, in both languages, with the new date at its end. [Account](docs/features/account.md#the-privacy-page) |
-| Change shared styles or motion | `app/frontend/styles/app.css` and `student-page.css` beside it. Use `uiMotion` from `app/frontend/components/page.js` for [motion preferences and timing](docs/architecture/frontend.md#styles). |
+| Change a colour, a text size, a space or a time | `app/frontend/styles/tokens.css`, and nowhere else. The names are in [Values](docs/architecture/frontend.md#values) |
+| Change a button, a card, a label or a window | `app/frontend/styles/app.css` for [all of them](docs/architecture/frontend.md#parts-of-the-look), or the style sheet of the feature for one. `student-page.css` holds the layout of the chat page |
+| Animate something from a script | `uiMotion` in `app/frontend/components/page.js`, for [motion preferences and timing](docs/architecture/frontend.md#presses-and-movement) |
+| Change how a day or an hour is written | `dateWords` in `app/frontend/components/page.js` |
 | Change what a page may load, or who a browser is | `app/core/web_policy.py` |
 | Change a Docker image | [Change a container](docs/how-to/change-a-container.md) or [check the Railway image locally](docs/how-to/railway.md#check-locally) |
 | Change where a folder is | `app/config.py`, and nowhere else |
@@ -156,6 +159,7 @@ If the test stops you, the usual answer is to move the shared part down, or to l
 
 - Python 3.12, tabs, single quotes, up to 130 characters. Use `ruff check --no-fix` for lint and `ruff format --check` for formatting.
 - JavaScript has two spaces, single quotes and semicolons. Begin a new script with `'use strict';`. A few older ones lack it.
+- CSS takes colours, text sizes, corners, shadows and times by name from `app/frontend/styles/tokens.css`. At most one button in a view is gold.
 - Begin a Python module with a docstring that says what it owns. Use comments to explain why.
 - Data from outside becomes a typed object where it enters. This is mostly a Pydantic model. The code behind it trusts the type.
 - Time is Korean time. Use `KST` and `seoul_now()` from `app/core/clock.py`.

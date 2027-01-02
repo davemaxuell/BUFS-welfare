@@ -37,7 +37,7 @@ Clicking in the question box changes the colour of its edge without shifting the
 
 On a short phone with [upcoming dates](notices.md), the greeting takes less space. The dates stay above the question box and scroll with the page.
 
-On a phone, **Chats**, **Tasks**, **Notices** and **Calendar** share one row. Tap a shortcut to open it, then tap it again to close it. Opening another section closes the previous one. When an account is required, **Tasks** appears after sign-in. A number on **Tasks** tells the student how many new matches there are. A wider screen remembers each section separately.
+On a phone, **Chats**, **Tasks**, **Notices** and **Calendar** share one row. Tap a shortcut to open it, then tap it again to close it. The open section fills the screen. Opening another section closes the previous one. When an account is required, **Tasks** appears after sign-in. A number on **Tasks** tells the student how many new matches there are. A wider screen remembers each section separately.
 
 In a conversation, **New question** is in the top bar. The status above the question box shows the current activity and elapsed time. Long messages wrap so the student can still see the stop button.
 

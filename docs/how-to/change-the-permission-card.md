@@ -7,7 +7,7 @@ The student sees this card before e-Class, the library or the student portal use
 | File or folder | Purpose |
 | --- | --- |
 | `app/frontend/components/` | Shared parts of the existing page |
-| `app/frontend/styles/app.css` and `app/frontend/styles/student-page.css` | Shared colours, type, spacing and themes |
+| `app/frontend/styles/tokens.css` and `app/frontend/styles/app.css` | Shared colours, type, spacing, themes and buttons |
 | `components/ui/permission-grant.tsx` | Reusable [Permission Grant](https://21st.dev/@syeddhasnainn/components/permission-grant) by Syed Hasnain, adapted for the app |
 | `components/demo.tsx` | The example with repository access. Students never see the example. |
 | `components/permission-card.tsx` | Connects the React component to the private cards |

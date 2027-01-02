@@ -6,6 +6,7 @@ A decision record says why the project is built the way it is. Read the record b
 
 | Record | Date | What was decided |
 | --- | --- | --- |
+| [The look follows SEED Design](seed-design.md) | 2 Jan 2027 | One file for the values, one set of parts and the gold of BUFS, without SEED's React packages. A test keeps it |
 | [Whom to ask when an answer is incomplete](ask-the-office.md) | 2 Jan 2027 | The model chooses a contact by its number on the university's own list and writes a short Korean message. Code supplies the office and its telephone number |
 | [A page that answers at once](fast-page.md) | 2 Jan 2027 | A question and another chat appear without a wait, and the browser keeps each file until it changes |
 | [Scholarships from outside BUFS](outside-scholarships.md) | 2 Jan 2027 | The free monthly file of the Korea Student Aid Foundation is a source of the search. Code leaves out what has closed, and the agents judge the rest |

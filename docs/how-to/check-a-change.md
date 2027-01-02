@@ -18,7 +18,7 @@ uv run pytest -n 4 tests/features/notices tests/e2e/notices
 
 ### A feature
 
-A feature has its tests in `tests/features/<feature>` and the tests of its part of the page in `tests/e2e/<feature>`. These folders are for the code in `app/features/<feature>/` and for the scripts and styles in `app/frontend/features/<feature>/`. Some features are used by other code, so they need more.
+A feature has its tests in `tests/features/<feature>` and the tests of its part of the page in `tests/e2e/<feature>`. These folders are for the code in `app/features/<feature>/` and for the scripts and styles in `app/frontend/features/<feature>/`. After a change in a style sheet, run `tests/architecture/test_styles.py` too. Some features are used by other code, so they need more.
 
 | You changed | Run also |
 | --- | --- |
@@ -38,7 +38,7 @@ A feature has its tests in `tests/features/<feature>` and the tests of its part 
 | `app/frontend/components/`, `app/frontend/start.js`, `app/frontend/index.html` | `tests/architecture tests/e2e tests/features/chat`. Every feature uses these files. |
 | `app/frontend/components/sign_in/` | `tests/core tests/features/library tests/e2e/student_portal tests/e2e/eclass tests/e2e/library tests/e2e/timetable` |
 | `app/frontend/features/home/` | `tests/e2e/notices tests/e2e/academic_calendar tests/e2e/chat tests/e2e/profile tests/e2e/student_portal tests/e2e/library` |
-| `app/frontend/styles/` | `tests/e2e tests/features/chat tests/scripts` |
+| `app/frontend/styles/` | `tests/architecture tests/e2e tests/features/chat tests/scripts` |
 
 ### Shared parts of the server
 
