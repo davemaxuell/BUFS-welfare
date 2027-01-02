@@ -206,7 +206,10 @@ summary::-webkit-details-marker { display: none; }
 /* They stand in the markup of a list and show while it has data-loading. What comes within a blink never shows them. */
 :where(.bones) { display: none; gap: var(--x2); margin: 0; padding: 0; list-style: none; }
 :where([data-loading] .bones) { display: grid; }
-:where(.bone) { display: block; height: 16px; border-radius: var(--r1); background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--bg-default) 75%, transparent) 50%, transparent 65%) 140% 0 / 300% 100%, var(--bg-alpha-pressed); }
+:where(.bone) { position: relative; display: block; height: 16px; overflow: hidden; border-radius: var(--r1); background: var(--bg-alpha-pressed); }
+/* A light passes over them. It is a part of its own that only moves, so nothing else has to wait for it. */
+:where(.bone)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--bg-default) 70%, transparent), transparent); transform: translateX(-100%); }
+@media (forced-colors: active) { :where(.bone) { border: 1px solid GrayText; } }
 
 /* ── a dark label that names an icon while the pointer or the keyboard is on it */
 :where(.tip)::before { position: absolute; z-index: 1; padding: var(--x2) var(--x25); border-radius: var(--r2); background: var(--bg-solid); color: var(--fg-inverted); font: var(--w-medium) var(--text-2); white-space: nowrap; pointer-events: none; }
@@ -262,7 +265,7 @@ main { flex: 1; width: 100%; padding: var(--x6) max(var(--x4), env(safe-area-ins
   .segments::before { transition: translate var(--regular) var(--ease-enter); }
   .switch-track, .switch-track::after { transition: background-color var(--state) var(--ease), translate var(--regular) var(--ease-enter), scale var(--regular) var(--ease-enter); }
   :where(input:is([type="checkbox"], [type="radio"]))::before { transition: opacity var(--state) var(--ease); }
-  :where(.bone) { animation: shine var(--shimmer-time) var(--ease) infinite; }
+  :where(.bone)::after { animation: shine var(--shimmer-time) var(--ease) infinite; }
   .bones { animation: settle var(--regular) var(--ease) var(--state) backwards; }
   /* A light passes over the words that say what is under way. */
   .shimmer { background: linear-gradient(90deg, var(--fg-muted) 38%, var(--fg-neutral) 50%, var(--fg-muted) 62%) 150% 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: shimmer var(--shimmer-time) linear infinite; }
@@ -303,7 +306,7 @@ main { flex: 1; width: 100%; padding: var(--x6) max(var(--x4), env(safe-area-ins
   @keyframes settle { from { opacity: 0; } }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
   @keyframes drop { from { opacity: 0; translate: 0 -5px; } }
-  @keyframes shine { from { background-position: 140% 0, 0 0; } to { background-position: -40% 0, 0 0; } }
+  @keyframes shine { to { transform: translateX(100%); } }
   @keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
   @keyframes pulse { from { box-shadow: 0 0 0 0 var(--bg-selection); } to { box-shadow: 0 0 0 8px transparent; } }
 }
