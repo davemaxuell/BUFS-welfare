@@ -19,7 +19,7 @@ const WelcomeTour = (() => {
 
   function contents() {
     return [
-      ['welcome', t('Welcome', '시작하기'),
+      ['welcome', t('Welcome', '소개'),
         t('Hi, I’m your BUFS\nAI assistant', '반가워요!\n부산외대 AI 도우미예요'),
         t('What’s on your mind? From catching the last shuttle to applying for an exchange, we can figure it out together.',
           '작은 궁금증도 편하게 물어보세요. 막차 시간부터 교환학생 준비까지, 어디서 시작할지 함께 찾아볼게요.')],

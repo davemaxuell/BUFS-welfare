@@ -224,7 +224,7 @@ def test_private_question_followups_and_fallback_without_public_history(private_
 	send('Could you tell me about that?')
 	visible(tab, 'Which day')
 	send('내일은?')
-	visible(tab, 'Gemini is unavailable')
+	visible(tab, 'Questions are temporarily unavailable')
 	click(tab, '#my-retry-local')
 	wait_for(tab, "document.querySelector('.my-card:last-child')?.innerText.includes('2026-09-16')")
 	assert tab.js("document.querySelectorAll('.my-question').length === 7 && !document.querySelector('#my-retry-local')")

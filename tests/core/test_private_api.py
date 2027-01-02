@@ -32,7 +32,11 @@ def test_hosted_origin_cookie_and_portal_access(tmp_path):
 	with TestClient(app, base_url=origin, headers={'Origin': origin}) as client:
 		page = client.get('/')
 		assert page.status_code == 200 and 'Secure' in page.headers['set-cookie']
-		assert 'data-local-only' not in page.text and 'frame-ancestors' in page.headers['Content-Security-Policy']
+		assert (
+			'data-hosted' in page.text
+			and 'data-local-only' not in page.text
+			and 'frame-ancestors' in page.headers['Content-Security-Policy']
+		)
 		assert client.get('/', headers={'host': 'untrusted.example.edu'}).status_code == 400
 		assert client.post(ENDPOINT, headers={'Origin': 'https://another.example.edu'}, json={'op': 'status'}).status_code == 403
 		assert client.post('/api/messages', headers={'Origin': 'https://another.example.edu'}, json={}).status_code == 403

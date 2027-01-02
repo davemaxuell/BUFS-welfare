@@ -184,7 +184,7 @@ def test_a_question_whose_chat_does_not_come_stays_and_can_be_fetched_again(page
 	tab, _ = page
 	tab.js(LOSE_CHATS)
 	submit(tab, 'When is the deadline?')
-	wait_for(tab, "document.querySelector('#message-status').innerText.includes('Could not reach the server')")
+	wait_for(tab, "document.querySelector('#message-status').innerText.includes('Connection lost')")
 	assert tab.js(QUESTIONS) == ['When is the deadline?'] and tab.js("location.pathname.startsWith('/t/')")
 	assert tab.js("document.querySelector('#ask').hidden || document.querySelector('#ask button[type=submit]').disabled")
 	tab.js("window.back = true; document.querySelector('#retry').click()")
@@ -201,7 +201,7 @@ def test_an_early_stop_arrives_although_the_chat_does_not_come(page):
 	wait_for(tab, WAITING)
 	tap(tab, '#stop')
 	tab.js("letGo('on')")
-	wait_for(tab, "document.querySelector('#message-status').innerText.includes('Could not reach the server')")
+	wait_for(tab, "document.querySelector('#message-status').innerText.includes('Connection lost')")
 	all_ended(tab)  # nobody else ends this question
 
 

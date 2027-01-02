@@ -321,3 +321,34 @@ def test_privacy_language_follows_links_into_each_article(page):
 		wait_for(tab, f"document.documentElement.lang === '{language}'")
 		assert tab.js("document.querySelector('.paper-languages [aria-current]').lang") == language
 		assert tab.js(f"document.querySelector('#{language}').checkVisibility()")
+
+
+def test_hosted_page_hides_developer_mode_and_uses_student_assistant_title(chrome, tmp_path):
+	from app import main
+	from tests.support.chat_page import serve_app
+
+	app = main.build_app(database=tmp_path / 'chat.sqlite', driver=idle_driver, scope_check=False, own_chrome=True)
+	app.state.keepers = ()
+	app.state.public_origin = 'https://assistant.example.edu'
+	tab, _ = chrome
+	with serve_app(app) as base:
+		tab.goto(base, '!!document.querySelector("#ask-text")')
+		tab.js(
+			"window.old = true; localStorage.setItem('playground.mode', 'developer'); localStorage.removeItem('playground.lang'); true"
+		)
+		tab.goto(base, '!window.old && !!document.querySelector("#ask-text")')
+		assert tab.js("document.documentElement.hasAttribute('data-hosted')")
+		assert tab.js("document.documentElement.dataset.mode === 'student'")
+		assert tab.js("document.querySelector('#hint-unread') === null")
+		tap(tab, '#settings-toggle')
+		wait_for(tab, "document.querySelector('#settings').matches(':popover-open')")
+		assert not tab.js("document.querySelector('#developer-switch').checkVisibility()")
+		tab.js("setMode('developer'); true")
+		assert tab.js("state.mode === 'student' && document.documentElement.dataset.mode === 'student'")
+		for lang, title in (('ko', 'BUFS 학생 도우미'), ('en', 'BUFS Student Assistant')):
+			tab.js(f'document.querySelector("[data-lang={lang}]").click()')
+			wait_for(tab, f'document.documentElement.lang === "{lang}"')
+			assert tab.js('document.title') == title
+		# Without the extension on an own-chrome server, private examples stay out of random home picks.
+		picks = tab.js('Array.from({length: 25}, () => pickExamples()).flat()')
+		assert 'eclass' not in picks and 'myLibrary' not in picks

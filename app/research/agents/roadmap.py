@@ -57,10 +57,8 @@ NOT_FOUND = {
 	'tell me a little more about the job and the country.',
 }
 NO_WEB = {
-	'ko': '이번 달에 쓸 수 있는 웹 검색을 다 써서 지금은 새 로드맵을 그릴 수 없어요. 다음 달 초에 다시 물어봐 주세요. 이미 받은 로드맵은 지금도 바꿀 수 '
-	'있어요.',
-	'en': 'This month’s web searches are used up, so I can’t draw a new roadmap right now. Please ask again at the start of next month. '
-	'You can still change a roadmap that you already have.',
+	'ko': '지금은 새 로드맵을 만들기 어려워요. 잠시 뒤에 다시 물어봐 주세요. 이미 받은 로드맵은 지금도 바꿀 수 있어요.',
+	'en': 'I can’t draw a new roadmap right now. Please try again later. You can still update a roadmap that you already have.',
 }
 NOT_DRAWN = {
 	'ko': '이 목표에 필요한 것은 찾았지만 로드맵을 끝까지 그리지 못했어요. 잠시 뒤에 다시 물어봐 주세요. 찾은 내용은 아래에 정리했어요.',

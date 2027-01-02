@@ -160,7 +160,7 @@ async function loadRecent() {
     message.textContent = t.signInForChats;
     return;
   }
-  if (!recentLoaded && !groups.firstElementChild) message.textContent = t.opening;
+  if (!recentLoaded && !groups.firstElementChild) message.textContent = t.loadingChats;
   const query = recentQuery();
   try {
     const response = await fetch(`/api/conversations${query ? `?q=${encodeURIComponent(query)}` : ''}`, { cache: 'no-store' });

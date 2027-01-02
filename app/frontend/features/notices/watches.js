@@ -36,11 +36,11 @@ const NoticeWatches = (() => {
     list.replaceChildren();
     let total = 0;
     const messages = ko ? {
-      pending: '공지 확인 중…', limit: '오늘은 더 확인하지 않아요. 내일 다시 확인합니다.', delayed: '잠시 후 다시 확인합니다.',
-      ready: '현재 일치하는 공지가 없어요.', unlisted: '일치하는 공지가 있지만 아직 불러오지 못했어요.', conflict: '이미 확인 중인 주제이거나 5개 한도에 도달했어요.', failed: '불러오거나 저장하지 못했어요. 다시 시도하세요.',
+      pending: '공지 확인 중…', limit: '오늘은 더 확인하지 않아요. 내일 다시 확인할게요.', delayed: '잠시 후 다시 확인할게요.',
+      ready: '현재 일치하는 공지가 없어요.', unlisted: '일치하는 공지가 있어요. 공지 목록을 불러오는 중이에요.', conflict: '이미 확인 중인 주제이거나 5개 한도에 도달했어요.', failed: '불러오거나 저장하지 못했어요. 다시 시도해 주세요.',
     } : {
       pending: 'Checking notices…', limit: 'No more checks today. They resume tomorrow.', delayed: 'Check delayed. We’ll retry soon.',
-      ready: 'No matching open notices yet.', unlisted: 'There is a match, but the notices have not loaded yet.', conflict: 'Already watching this topic or at the five-watch limit.', failed: 'Could not load or save watches. Try again.',
+      ready: 'No matching open notices yet.', unlisted: 'Found a match. Loading the notices list…', conflict: 'Already watching this topic or at the five-watch limit.', failed: 'Could not load or save watches. Try again.',
     };
     setText(feedback, messages[error] ?? '');
     watches.forEach((watch, index) => {

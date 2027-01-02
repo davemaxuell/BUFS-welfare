@@ -15,7 +15,7 @@ A student can save a few details, so that answers fit them.
 | Tests | `tests/features/profile/`.<br>`tests/e2e/profile/` needs Chrome. |
 | Extension points | [Add a profile field](../how-to/add-a-profile-field.md) names every place that a new field touches. |
 
-The profile groups study details, interests and language tests under separate headings. A [shared selection marker](../architecture/frontend.md#styles) shows the current choice in each group of single answers. Settings shows the interface language and dark mode above developer mode.
+The profile groups study details, interests and language tests under separate headings. A [shared selection marker](../architecture/frontend.md#styles) shows the current choice in each group of single answers. Settings shows the interface language and dark mode first, with developer mode below them on local runs (hidden on hosted servers).
 
 ## What is saved
 

@@ -15,12 +15,14 @@ Write one line for each change under the day, in one of the groups Added, Change
 
 ### Changed
 
+- **Hosted student polish.** Hosted servers (`BUFS_PUBLIC_ORIGIN`) hide **Developer mode** in settings and omit extension-only examples on mobile or browsers without the extension. The page title now reads **BUFS 학생 도우미** / **BUFS Student Assistant**, internal token/cost/quota/queue/extension jargon is replaced with plain student wording across chat, notices, [calendar export](docs/features/academic-calendar.md#calendar-export), [topic watches](docs/features/notices.md#topic-watches), and private cards, and the unused **Unread** badge on the usage note is removed.
 - **The page answers at once.** A sent question stands in the chat right after the tap, and **Stop** works from that moment. Another chat, a new chat and the browser's Back button no longer load the page again. See [Chat](docs/features/chat.md#what-a-student-can-do).
 - **The page loads faster.** The browser keeps scripts, styles and fonts until they change. With a slow connection in a test, the first visit was ready after 0.6 seconds instead of 1.8, and the next one after 0.3 instead of 1.7. See [the decision](docs/decisions/fast-page.md).
 - Typing and a change of the language react faster, most of all on phones. The campus drawing on the [home screen](docs/features/chat.md#home-screen) no longer keeps the processor busy.
 
 ### Fixed
 
+- Removed the "The calendar is being prepared." notice from the [academic calendar](docs/features/academic-calendar.md) when no university dates are loaded yet, and fixed e-Class and library `--own-chrome` error messages that still referred to a private server browser.
 - In the [profile](docs/features/profile.md), **Major** and **Double major / minor** open across both columns on wide screens and stack college and division labels below each option name so English entries no longer wrap into narrow vertical columns.
 - **No wait for a page that the browser agent may not open.** The lead could hand it a page of the library, and Chrome then refused the address. Now a reader opens the page, or the answer comes right away from what was found.
 - **A long address is no title.** After a follow-up question about a linked page, the source under the answer could begin with its address. Now it has the title of the page.

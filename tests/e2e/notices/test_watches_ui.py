@@ -124,12 +124,12 @@ def test_a_match_is_not_denied_while_the_notices_are_missing(tasks, monkeypatch)
 		patch.setattr(notices_routes, 'view_notices', broken)
 		tab.goto(base, 'state?.notices?.status === "error"')
 		tab.js("document.querySelector('#tasks-disclosure').open = true")  # a wide page has opened it by itself
-		wait_for(tab, f"{LIST}.innerText.includes('There is a match, but the notices have not loaded yet.')")
+		wait_for(tab, f"{LIST}.innerText.includes('Found a match. Loading the notices list…')")
 		assert 'No matching' not in tab.js(f'{LIST}.innerText')
 	tab.js('loadNotices(); true')
 	wait_for(tab, f"{LIST}.innerText.includes('Exchange')")
 	assert (
-		'not loaded' not in tab.js(f'{LIST}.innerText')
+		'Loading the notices list' not in tab.js(f'{LIST}.innerText')
 		and tab.js("document.querySelector('#watch-count').textContent") == 'New 1'
 	)
 

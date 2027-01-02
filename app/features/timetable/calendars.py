@@ -41,9 +41,9 @@ def public_question(term: Term, korean: bool) -> str:
 		name = {'spring': '1학기', 'summer': '하계 계절학기', 'fall': '2학기', 'winter': '동계 계절학기'}[term.season]
 		return (
 			f'부산외대 {term.year}학년도 {name} 학부 수업 시작일과 종료일, 휴업일, 시험 기간을 '
-			'학교의 최신 공식 학사일정과 변경 공지에서 확인해 주세요. 출처와 확인되지 않은 부분을 알려 주세요.'
+			'학교의 최신 공식 학사일정과 변경 공지에서 확인해 주세요.'
 		)
 	return (
-		f'Check the BUFS undergraduate calendar for the {term.season} term of academic year {term.year}. '
-		'Find the first and last teaching days, breaks and exams. Check official updates, cite sources and flag uncertain dates.'
+		f'Check the BUFS undergraduate calendar for the {term.season} term of academic year {term.year}, '
+		'including the first and last teaching days, breaks, and exams.'
 	)

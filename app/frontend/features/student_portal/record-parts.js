@@ -59,7 +59,7 @@ window.recordParts = function ({ h, t, line, button, field }) {
     });
     const use = h('button', { id: 'record-fill', type: 'submit' }, t('Fill these in', '이대로 채워 주세요'));
     const form = h('form', { className: 'record-places', autocomplete: 'off' }, ...values.map(value => value.el),
-      line('my-note', t('Leave anything open if you are not sure. You can also just tell me in the chat.', '잘 모르는 건 비워 두셔도 돼요. 채팅으로 편하게 말씀해 주셔도 돼요.')),
+      line('my-note', t('Leave anything open if you are not sure. You can also just tell me in the chat.', '잘 모르는 건 비워 두셔도 돼요. 대화로 편하게 말씀해 주셔도 돼요.')),
       h('div', { className: 'record-actions' }, use));
     form.oninput = () => { use.disabled = !given().length; };
     form.oninput();

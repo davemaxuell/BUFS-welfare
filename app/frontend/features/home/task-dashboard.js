@@ -66,7 +66,7 @@ const TaskDashboard = (() => {
 
   function selection() {
     download.disabled = !selected.size;
-    setText(download, (ko() ? '캘린더 파일 받기' : 'Download .ics') + ' (' + selected.size + ')');
+    setText(download, (ko() ? '캘린더 파일 받기' : 'Download calendar file') + ' (' + selected.size + ')');
     setText($('#download-result'), '');
   }
 
@@ -182,7 +182,7 @@ const TaskDashboard = (() => {
       if (!dialog.open || !selected.size) return;
       try {
         DeadlineCalendar.download(dates.filter(({ key }) => selected.has(key)));
-        setText($('#download-result'), ko() ? '파일에서 선택한 일정을 가져오세요.' : 'Import the downloaded file in your calendar.');
+        setText($('#download-result'), ko() ? '내려받은 파일을 캘린더 앱에서 열어 일정을 추가해 주세요.' : 'Import the downloaded file in your calendar.');
       } catch {
         setText($('#download-result'), ko() ? '파일을 만들지 못했어요. 다시 시도하세요.' : 'Could not create the file. Try again.');
       }

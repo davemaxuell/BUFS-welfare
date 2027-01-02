@@ -146,7 +146,7 @@ When a linked notice changes, the checklist shows both dates. Open **Check notic
 
 Open **My tasks → Open dashboard**. Changes to review link to a plan or the saved notice's history. Steps that are done need no review. The dashboard also shows upcoming dates in Korean time, each unfinished plan with its next step, and unread matches for [topic watches](notices.md#topic-watches).
 
-Select deadlines and choose **Download .ics** to [take them to a calendar](academic-calendar.md#calendar-export). A pending correction stays out of the list until accepted. A date that could not be confirmed stays in it with a warning. A separately saved notice can still supply its current date.
+Select deadlines and choose **Download calendar file** to [take them to a calendar](academic-calendar.md#calendar-export). A pending correction stays out of the list until accepted. A date that could not be confirmed stays in it with a warning. A separately saved notice can still supply its current date.
 
 `app/frontend/features/home/task-dashboard.js` and its stylesheet draw this view. `tests/e2e/home/test_task_dashboard_ui.py` checks both languages, changed dates and the downloaded file.
 

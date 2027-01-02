@@ -29,8 +29,8 @@ window.openTimetable = function (ui, entries) {
   const form = h('form', { autocomplete: 'off' },
     h('h3', {}, t('My class schedule', '내 수업 일정')),
     h('div', { className: 'my-tabs segments' }, sample, mine), content,
-    line('my-note', t('Gemini receives typed questions. Timetable entries stay in your temporary server session.',
-      '직접 쓴 질문은 Gemini로 보내요. 입력한 시간표는 서버의 임시 세션에서만 처리해요.')),
+    line('my-note', t('Gemini receives typed questions. Timetable entries are kept only while this panel is open.',
+      '직접 쓴 질문은 Gemini로 보내요. 입력한 시간표는 이 창이 열려 있는 동안에만 임시로 보관해요.')),
     field(t('Question · optional', '시간표 질문 (선택)'), text), submit);
   text.addEventListener('input', () => {
     submit.textContent = text.value.trim() ? t('Ask', '질문') : t('Show next class', '다음 수업 보기');
@@ -49,8 +49,8 @@ window.openTimetable = function (ui, entries) {
       line('my-note', t('Try a fictional timetable at 09:15 KST on Tuesday, 15 September 2026. No account is connected.',
         '2026년 9월 15일 화요일 오전 9시 15분 기준의 가상 시간표예요. 실제 계정은 연결되지 않아요.')),
       field(t('Sample timetable', '예시 시간표'), select('source', {
-        pine: t('Media Studies · Section 01', 'Media Studies · 01분반'),
-        sea: t('Media Studies · Section 02', 'Media Studies · 02분반'),
+        pine: t('Media Studies · Section 01', '미디어학부 · 01분반'),
+        sea: t('Media Studies · Section 02', '미디어학부 · 02분반'),
       }, 'pine'))));
     entries = null;
   }
@@ -90,7 +90,7 @@ window.openTimetable = function (ui, entries) {
         400: t('Check the course names, days and start times.', '과목명, 요일, 시작 시간을 확인해 주세요.'),
         404: t('Student records are unavailable. Refresh this page or try again later.', '지금은 학사 기록을 확인할 수 없어요. 페이지를 새로고침하거나 잠시 후 다시 시도해 주세요.'),
       };
-      session.status.textContent = errors[error.message] || t('Could not start this session. Please retry.', '세션을 시작하지 못했어요. 다시 시도해 주세요.');
+      session.status.textContent = errors[error.message] || t('Could not open the timetable. Please try again.', '시간표를 열지 못했어요. 다시 시도해 주세요.');
     }
   });
   panel.scrollTop = 0;
@@ -221,7 +221,7 @@ window.openTimetable = function (ui, entries) {
     if (!retry) session.log.append(line('my-question', data.text || actions()[data.action] || weekdayName(data.action)));
     session.log.scrollTop = session.log.scrollHeight;
     session.status.textContent = data.text
-      ? t('Gemini is reading your question. Choose a button to skip the wait.', 'Gemini가 질문을 읽고 있어요. 버튼으로 바로 확인할 수 있어요.')
+      ? t('Reading your question. Choose a button to skip the wait.', '질문을 확인하고 있어요. 버튼으로 바로 확인할 수 있어요.')
       : t('Checking…', '확인 중…');
     session.input.readOnly = true;
     session.input.form.querySelector('button').disabled = true;
@@ -269,7 +269,7 @@ window.openTimetable = function (ui, entries) {
         exam: t('Exam rooms can differ from classrooms. Check Classes → Exam Room in the portal.', '시험 장소는 수업 장소와 달라질 수 있어요. 학생포털의 수업 → 시험강의실 조회에서 확인하세요.'),
         clarify: t('Which day do you mean? Choose a day or ask for the full timetable.', '어느 요일을 확인할까요? 요일을 알려 주시거나 주간 시간표를 눌러 주세요.'),
         unsupported: t('I can check this timetable. Close it to ask about campus life.', '여기서는 이 시간표만 조회할 수 있어요. 학교 정보는 일반 대화에서 물어보세요.'),
-        unavailable: t('Gemini is unavailable. Use the timetable buttons below.', 'Gemini를 사용할 수 없어요. 아래 시간표 버튼을 이용하세요.'),
+        unavailable: t('Questions are temporarily unavailable. Use the timetable buttons below.', '지금은 질문에 답하기 어려워요. 아래 시간표 버튼을 이용해 주세요.'),
       }[result.status];
       return h('article', { className: 'my-card' }, line('', message),
         ['guide', 'exam'].includes(result.status) ? link(portal, t('Open BUFS portal', '학생포털 열기')) : null);

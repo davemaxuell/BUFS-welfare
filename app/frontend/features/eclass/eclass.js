@@ -281,9 +281,9 @@ window.openEclass = function (ui, initial) {
     const open = all.filter(({ id }) => !verdicts[id]);
     const first = [...judged('Act'), ...judged('Know'), ...open.slice(0, 3)];
     const rest = all.filter(notice => !first.includes(notice));
-    const said = judging ? t('Gemini is picking out the important ones…', 'Gemini가 중요한 공지를 고르고 있어요…')
-      : open.length ? t(`Gemini hasn’t checked ${open.length} of these. Please look at the ones marked “Not checked” yourself.`,
-        `Gemini가 확인하지 않은 공지가 ${open.length}개 있어요. ‘미확인’ 공지는 직접 봐 주세요.`)
+    const said = judging ? t('Picking out the important notices…', '중요한 공지를 정리하고 있어요…')
+      : open.length ? t(`${open.length} of these weren’t checked. Please look at the ones marked “Not checked” yourself.`,
+        `확인하지 않은 공지가 ${open.length}개 있어요. ‘미확인’ 공지는 직접 봐 주세요.`)
         : first.length ? '' : t('No notice needs anything from you right now.', '지금 챙겨야 할 공지는 없어요.');
     const status = said ? note(said) : null;
     status?.setAttribute('role', 'status');
@@ -427,8 +427,12 @@ window.openEclass = function (ui, initial) {
 
   function consent(issue) {
     const warning = {
-      browser: t('The private browser couldn’t open e-Class. Please try again in a moment.', '비공개 브라우저에서 e-Class를 열지 못했어요. 잠시 후 다시 시도해 주세요.'),
-      browser_error: t('The private browser stopped responding. Please sign in again.', '비공개 브라우저가 응답하지 않아요. 다시 로그인해 주세요.'),
+      browser: OwnChrome.offered
+        ? t('Couldn’t open e-Class in Chrome. Please try again in a moment.', 'Chrome에서 e-Class를 열지 못했어요. 잠시 후 다시 시도해 주세요.')
+        : t('The private browser couldn’t open e-Class. Please try again in a moment.', '비공개 브라우저에서 e-Class를 열지 못했어요. 잠시 후 다시 시도해 주세요.'),
+      browser_error: OwnChrome.offered
+        ? t('Lost the connection to Chrome. Please sign in again.', 'Chrome 연결이 끊겼어요. 다시 로그인해 주세요.')
+        : t('The private browser stopped responding. Please sign in again.', '비공개 브라우저가 응답하지 않아요. 다시 로그인해 주세요.'),
       unconfirmed: t('The sign-in page changed unexpectedly, so I stopped. Please try again.', '로그인 화면이 예상과 달라 멈췄어요. 다시 시도해 주세요.'),
       login: t('Sign-in was not finished in time. Nothing was read.', '로그인이 시간 안에 끝나지 않았어요. 아무것도 읽지 않았어요.'),
     }[issue];

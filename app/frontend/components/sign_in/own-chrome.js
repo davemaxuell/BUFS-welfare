@@ -113,11 +113,15 @@ const OwnChrome = (() => {
 
     /** What the student has to do before they can sign in this way, if anything. The student portal needs an extension that `lends`. */
     async missing(t, lends = false) {
+      if (matchMedia('(pointer: coarse)').matches) {
+        return t('This feature requires Chrome with our extension on a computer.',
+          '이 기능은 컴퓨터의 Chrome과 확장 프로그램이 필요해요.');
+      }
       const found = await tell({ op: 'hello' });
       if (found?.status !== 200) return t('This needs our Chrome extension. Add it in Chrome on a computer, then reload this page.',
         'Chrome 확장 프로그램이 필요해요. 컴퓨터의 Chrome에 추가한 뒤 이 페이지를 새로고침해 주세요.');
-      return lends && !found.lends ? t('This needs the new version of our Chrome extension. Reload it at chrome://extensions, then reload this page.',
-        '확장 프로그램의 새 버전이 필요해요. chrome://extensions에서 확장 프로그램을 새로고침한 뒤, 이 페이지도 새로고침해 주세요.') : '';
+      return lends && !found.lends ? t('A newer version of our Chrome extension is needed. Update it in Chrome, then reload this page.',
+        'Chrome 확장 프로그램의 새 버전이 필요해요. Chrome에서 업데이트한 뒤 이 페이지를 새로고침해 주세요.') : '';
     },
 
     /** What a card says about the sign-in before it begins. */
